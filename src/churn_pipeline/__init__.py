@@ -1,1 +1,1 @@
-"""Pipeline mensual de churn. Implementación pendiente."""
+"""Pipeline mensual de churn: componentes operativos en construcción."""

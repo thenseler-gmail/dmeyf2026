@@ -85,3 +85,23 @@ Propuesta pendiente de acuerdo: VM Linux GCP + ejecutor modular Python + Postgre
 Tomás autorizó traer y versionar lo reutilizable de Clara. Se copiaron sin modificaciones los 34 archivos públicos declarados por el manifiesto fuente en referencias/clara_v1/, junto con PROCEDENCIA.json (hash de manifiesto fuente e inventario SHA256). Se verificó cada original y cada copia. Se excluyeron datos, modelos entrenados, paquetes privados y entornos. El origen no fue modificado.
 
 Mapa y condiciones de reutilización: docs/IMPORTACION_CLARA.md. README actualizado. La referencia permanece separada del pipeline activo; no se adoptaron K, políticas ni parámetros, no se ejecutó instalación, entrenamiento ni nube. Los workflows anidados no activan CI del repo. La regla localizada -text preserva bytes de la referencia en Git. Pendiente integrar por módulos después de acordar DAG y decisiones de grupo; pruebas de integración se harán luego, como pidió Tomás.
+
+## Construcción incremental del DAG (2026-11-29)
+
+Tomás pide avanzar paso a paso reutilizando al máximo el trabajo de Clara. Se inicia docs/DAG_EQUIPO.md con el contrato propuesto del nodo 01, recepción y registro, sin implementación ni decisiones de tecnología. Reutilización identificada: exclusive/process de cloud/operacion.py, sha de runtime.py y manejo de intentos/duplicados de run_month.
+
+Se propone recepción controlada inbox -> input con tiempo desde inicio de copia, registro en BD de metadatos, original inmutable, hash, exclusividad y reintentos sin duplicar publicación. Política de saltos de mes pendiente de acuerdo: Clara admite meses posteriores no consecutivos. El cupo K=3750 de Clara no viene de la consigna; en la entrega pública no se encontró su justificación y no está adoptado para el nuevo pipeline.
+
+Siguiente conversación: revisar nodo 01 con Tomás y detallar nodo 02 de validación. No interpretar el documento como aprobación de todas sus propuestas. No se migró código a src/, no se eligió BD ni se ejecutó infraestructura o entrenamiento.
+
+## Nodo 01 implementado y política de envíos (2026-11-29)
+
+Tomás autorizó implementar en src y agregar tests unitarios por componente; integración para después. Se implementó exclusivamente el nodo ya definido del DAG en src/churn_pipeline/reception: dominio, archivos/hashes/copias atómicas, bloqueo local Windows/Linux, registro operativo SQLite y servicio con dependencias inyectables. Reutilización de Clara documentada en docs/NODO_01_RECEPCION.md. El motor original permanece intacto; no se activan ni migran modelos, entrenamiento, features ni infraestructura.
+
+El contexto Reception.session conserva el lock durante los futuros pasos. Registro distingue recepción y publicación, preserva primera llegada y rechaza reintentos ambiguos hasta reconciliación. SQLite es adaptador inicial operativo, no elección final para la base de clientes/scores. La publicación final, recuperación completa y SLA de extremo a extremo siguen pendientes.
+
+Se agregaron pyproject.toml sin dependencias de ejecución y CI unitario raíz para Windows/Linux, Python 3.11/3.14. Verificación local en Windows Python 3.14.6; no confundir configuración de CI con ejecución en GitHub ni con aceptación cloud. Los tests del servicio usan dobles; archivos, BD y locks tienen pruebas de componente en temporales.
+
+Nueva instrucción de Tomás: no habrá cupo fijo de envíos. Cada estrategia tendrá su propia regla y se guardarán sus decisiones para medir desempeño y cantidad de contactos. No se adopta K=3750 ni se impone igual cantidad de contactos. Regla concreta pendiente. Documentado en docs/DECISIONES.md y DAG_EQUIPO.md.
+
+Verificación final del nodo 01: 36/36 pruebas unitarias pasan en Windows Python 3.14.6 desde el proyecto destino. Incluyen archivos, dominio, SQLite, bloqueo y servicio aislados. Aún no hay pruebas de integración ni ejecución Linux/nube. La configuración CI se publica junto con el código, sin dar por ejecutado el workflow.

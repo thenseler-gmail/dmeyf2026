@@ -1,0 +1,80 @@
+# DAG del equipo — construcción paso a paso
+
+Fecha: 2026-11-29. Estado: nodo 01 implementado con pruebas unitarias; resto del DAG en diseño. Los puntos propuestos todavía requieren revisión con Tomás. La referencia de Clara se conserva intacta en referencias/clara_v1/.
+
+## Avance actual
+
+```mermaid
+flowchart LR
+    A[Archivo mensual] --> B[01 Recepción y registro]
+    B --> C[02 Validación de datos: siguiente paso]
+```
+
+Solo se detalla el nodo 01 en esta iteración. No se eligen aún motor de BD, modelos, cupo ni infraestructura.
+
+## Nodo 01 — Recepción y registro
+
+**Objetivo:** disponer de un original completo e identificable, registrar el intento y autorizar una sola ejecución mensual a la vez. La validación del contenido y la ingesta de clientes en la BD corresponden a pasos posteriores; este nodo registra metadatos operativos.
+
+### Entrada
+
+Un archivo mensual <yyyymm>.csv y una ejecución manual. La ruta operativa definitiva de recepción en nube queda pendiente. Se propone reutilizar la recepción controlada de Clara: archivo ya transferido a inbox/, comando manual que inicia la copia a input/ y procesamiento inmediato.
+
+El reloj del presupuesto mensual empieza antes de copiar a input/ e incluye copia, hashes, validaciones y todo el flujo hasta CSV y dashboards actualizados. Si el equipo permite copiar directamente a input/, deberá registrar esa llegada; no empezar a medir recién al lanzar el script.
+
+### Responsabilidades
+
+1. Obtener exclusividad de ejecución; rechazar una segunda operación concurrente con un mensaje claro.
+2. Verificar existencia, nombre y mes calendario válidos; comprobar copia completa y legible, sin interpretar todavía las columnas del CSV.
+3. Registrar el inicio de llegada y del intento; conservar el original recibido sin sobrescribir originales anteriores.
+4. Calcular SHA256 y tamaño del original estable, registrando mes, ruta, ejecución e identidad de configuración/código. Si se usan metadatos de fuente, incorporar también su hash a la identidad.
+5. Consultar el registro mensual para distinguir un mes nuevo, un reintento y un mes ya publicado.
+6. Registrar en la BD el intento y su resultado de recepción. No marcar el mes como procesado: eso ocurre al verificar las entregas finales.
+7. Entregar el contexto de ejecución al nodo de validación.
+
+Bloqueo, consulta y registro deben evitar carreras entre procesos. La exclusividad se mantiene durante el flujo mensual; el mecanismo concreto se define con la BD y el despliegue. No copiar el bloqueo dos veces en capas nuevas sin necesidad.
+
+### Salida y decisiones
+
+| Situación | Resultado |
+|---|---|
+| Mes nuevo y recepción correcta | RECEIVED; avanzar a validación |
+| Mismo mes, archivo y metadatos ya publicados | ALREADY_PUBLISHED; devolver referencia a entrega original, sin volver a puntuar |
+| Mes publicado con archivo o metadatos distintos | CONFLICT; detener y conservar evidencia, sin reemplazar campaña |
+| Intento fallido previo | Crear nuevo intento ligado al anterior; conservar historial y reconciliar posibles publicaciones parciales |
+| Otra ejecución activa | BUSY; no iniciar otra ejecución mensual |
+| Nombre inválido, archivo ilegible o copia fallida | REJECTED o FAILED con motivo; no avanzar |
+
+Propuesta para revisar: exigir el siguiente mes calendario después del último publicado, dejando el mes inicial en la configuración de bootstrap. Clara solo exige que sea posterior y permite saltos con advertencia. La política de saltos no queda aprobada por este documento.
+
+### Metadatos mínimos propuestos
+
+- run_id e attempt_id, mes y estado de recepción.
+- SHA256, bytes y ubicación del original conservado.
+- Hash de metadatos opcionales y versión de código/configuración.
+- Inicio de llegada/copia, inicio y fin del intento, error si existe.
+- Referencia al intento anterior y a la publicación original si corresponde.
+
+Distinguir estado del intento y estado del mes publicado. Conservar el tiempo original de llegada/publicación: un reintento rápido no convierte una entrega tardía en cumplimiento del SLA. Los reintentos tras reinicio requieren timestamps persistidos; el reloj monotónico solo sirve dentro de un proceso.
+
+### Qué reutilizamos de Clara
+
+| Referencia | Reutilización |
+|---|---|
+| cloud/operacion.py: exclusive(), process() | Exclusividad, copia temporal y medición desde copia a input |
+| codigo/runtime.py: sha() | Hash SHA256 por bloques |
+| codigo/motor_resiliente.py: run_month() | Original por intento, IDs, hash de metadatos, duplicados y conflicto de mes publicado |
+| codigo/test_motor_resiliente.py y cloud/test_cloud.py | Casos de reintento, conflicto y concurrencia para adaptar después |
+
+Recepción adaptada a src/churn_pipeline/reception con registro operativo SQLite, dependencias inyectables y pruebas unitarias. La referencia original sigue intacta. Ver NODO_01_RECEPCION.md. La base de clientes y scores y la recuperación completa de publicaciones siguen pendientes.
+
+### Casos de aceptación para la futura implementación
+
+Archivo nuevo avanza una vez; archivo publicado idéntico no duplica; archivo distinto no reemplaza publicación; copia interrumpida no avanza; operación concurrente no inicia; reintento conserva evidencia y tiempo original; reintento después de publicación parcial reconcilia antes de ejecutar de nuevo.
+
+## Próximo paso de diseño
+
+Nodo 02: validación del contenido del archivo. Separar errores bloqueantes de advertencias y de transformaciones de datos; revisar las reglas de calidad de Clara antes de adoptar su saneamiento automático.
+## Política de envíos actualizada
+
+Tomás indicó que no habrá cupo fijo de contactos. Cada modelo o estrategia decidirá enviar con su propia regla; se medirán sus decisiones y resultados sin forzar igual cantidad de envíos. Los 3.750 de Clara no se adoptan. Regla concreta pendiente; ver DECISIONES.md.

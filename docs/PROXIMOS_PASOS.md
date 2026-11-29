@@ -1,16 +1,11 @@
 # Próximos pasos
 
-Trabajar por etapas, revisando cada una antes de avanzar.
+1. Nodo 01 de recepción implementado en src/churn_pipeline/reception con 36 pruebas unitarias locales aprobadas. Ver docs/NODO_01_RECEPCION.md.
+2. Definir el contrato del nodo 02 de validación: reglas bloqueantes, advertencias y tratamiento de datos, reutilizando calidad.py de Clara.
+3. Implementar ese nodo con pruebas unitarias aisladas, luego continuar con ingesta, historia y modelos según el DAG acordado.
+4. Definir la base de clientes/scores y la integración con el registro operativo. SQLite actual solo registra intentos y publicaciones.
+5. Acordar reglas de decisión por estrategia: sin cupo fijo de envíos, según instrucción de Tomás. Guardar scores y decisiones de todas las estrategias.
+6. Diseñar publicación recuperable, etiquetas posteriores y dos dashboards.
+7. Ejecutar pruebas de integración cuando corresponda y luego aceptación completa 202001–202006 en nube, con tiempos y restauración verificados.
 
-1. **Workspace y repositorio local:** estructura inicial creada. Ubicación acordada: carpeta hermana de `Tp_experimentos`. Crear el remoto GitHub cuando se solicite.
-2. **DAG:** acordar pasos, dependencias, entradas y salidas; definir contratos, validaciones y recuperación ante fallos antes de implementar cada paso.
-3. **Entorno y diseño:** elegir Python y dependencias; definir dos estrategias, recomendación principal, política de envíos, historia necesaria y contrato de etiquetas para evaluación.
-4. **Implementación por pasos:** implementar los nodos del DAG acordado y llegar al procesamiento de un primer mes con un comando manual.
-5. **Operación:** agregar registro de meses, recuperación ante fallos, logs y reporte acumulativo.
-6. **Validación:** ejecutar 202001–202006 en orden, verificar ausencia de información futura y medir el tiempo completo por mes.
-
-## Antecedentes a revisar cuando corresponda
-
-El proyecto de experimentación conserva `pipeline/funciones.py`, `pipeline/parametros.py` y la documentación de PAQ_P3 y Optuna. No forman parte de las dependencias de este proyecto.
-
-No se han elegido modelos ni copiado hiperparámetros en esta etapa.
+La referencia de Clara está en referencias/clara_v1/ y permanece intacta. Sus modelos, K y políticas no son decisiones adoptadas automáticamente. No se entrenó ni se desplegó infraestructura.

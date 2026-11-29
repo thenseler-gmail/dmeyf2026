@@ -39,3 +39,11 @@ config/local.*
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Originales y recepción local del nodo 01
+/raw/
+/inbox/
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
