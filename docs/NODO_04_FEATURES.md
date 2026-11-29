@@ -49,3 +49,7 @@ La prueba obligatoria verifica las 634 columnas y valores/nulos exactamente, sin
 El generador tools/generate_features_golden.py requiere NumPy/Pandas solo para desarrollo. No regenerar esperados para ocultar un fallo: revisar referencia, motivo y diff. Producción y pruebas obligatorias siguen usando solo biblioteca estándar.
 
 Pendientes: prueba con historia real y volumen, tiempos, recuperación, adaptación PAQ, validación de matrices por estrategia, lectura de modelos y aceptación Linux/cloud. Ver [decisiones](decisiones/04-features.md).
+
+## Consultas versionadas
+
+Las fórmulas y consultas ahora viven en src/churn_pipeline/sql/sqlite/. B0 ejecuta features_b0.sql directamente, con :month y churn_f32 registrada por conexión. Ver SQL_FEATURES.md para ejecución, plantillas y empaquetado. La semántica y la paridad permanecen iguales.

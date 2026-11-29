@@ -113,3 +113,6 @@ python -m churn_pipeline features 202001 --root .
 Calcula 634 features B0 desde SQLite, sin modificar datos ni publicar el mes. Para enero requiere cargar previamente 201911 y 201912 sin target. --export-csv materializa la matriz en artifacts/features; sin esa opción solo guarda resumen agregado. Ver [contrato y bootstrap](docs/NODO_04_FEATURES.md) y [decisiones](docs/decisiones/04-features.md).
 
 Paridad exacta con resultado sintético congelado de la función original de Clara. No equivale a aceptación de todos los meses, modelos ni familia PAQ. Verificación local actual: 109 unitarios y 12 tests de integración aprobados. Producción y suites obligatorias continúan sin dependencias externas.
+## SQL de features
+
+[Consultas SQLite versionadas](src/churn_pipeline/sql/sqlite/features_b0.sql) y [guía de ejecución](docs/SQL_FEATURES.md). Se ejecutan contra la base cargada en cada mes; Python coordina y registra churn_f32 para mantener precisión. No son una migración que se ejecute una única vez al instalar.

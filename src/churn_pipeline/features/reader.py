@@ -11,7 +11,7 @@ import uuid
 
 from ..validation import SchemaError
 from .plan import previous_month
-from .sql import build_query, float32
+from .sql import build_query, float32, read_sql
 
 
 class HistoryMissing(ValueError):
@@ -27,18 +27,18 @@ class FeatureReader:
         db = sqlite3.connect(self.path.as_uri() + "?mode=ro", uri=True)
         try:
             db.execute("BEGIN")  # Mismo snapshot para cobertura y consulta de features.
-            schema_row = db.execute("SELECT columns_json FROM ingestion_schema WHERE id=1").fetchone()
+            schema_row = db.execute(read_sql("schema.sql")).fetchone()
             if not schema_row or tuple(json.loads(schema_row[0])) != plan.raw_columns:
                 raise SchemaError("El plan no coincide con el esquema de datos cargado")
             required = [previous_month(month, lag) for lag in range(plan.max_lag + 1)]
-            records = db.execute("SELECT month,rows,input_sha256,schema_sha256 FROM ingestions WHERE month<=?", (month,)).fetchall()
+            records = db.execute(read_sql("history.sql"), {"month": month}).fetchall()
             months = {row[0]: row[1] for row in records}
             if month not in months:
                 raise HistoryMissing("El mes actual no está cargado")
             missing = [past for past in required[1:] if past not in months]
             if missing and not allow_missing_history:
                 raise HistoryMissing("Cargar primero los meses históricos: " + ", ".join(map(str, missing)))
-            count = db.execute("SELECT COUNT(*) FROM clientes_mes WHERE foto_mes=?", (month,)).fetchone()[0]
+            count = db.execute(read_sql("count.sql"), {"month": month}).fetchone()[0]
             if count < 1 or count != months[month]:
                 raise ValueError("Conteo del mes no coincide con la ingesta")
             db.create_function("churn_f32", 1, float32, deterministic=True)

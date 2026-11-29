@@ -27,3 +27,14 @@ Fecha: 2026-11-29. Todas pendientes de validación de docentes/equipo. [Contrato
 - ¿El rendimiento de joins/UDF float32 cumple 15 minutos con el volumen real?
 
 No hay aprobaciones externas. La paridad sintética no certifica ganancia ni reproduce todas las familias del trabajo de Clara.
+
+## Ampliación — archivos SQL (2026-11-29)
+
+| ID | Decisión | Motivo | Origen | Estado técnico | Validación externa |
+|---|---|---|---|---|---|
+| 04-13 | Fórmulas en .sql y B0 completo versionado | Poder revisar/ejecutar la consulta sin buscar fórmulas Python | Pedido de Tomás | Implementada | Pendiente |
+| 04-14 | Registrar churn_f32 por conexión SQLite | Preservar precisión original; CAST AS REAL no garantiza la misma matriz | Restricción técnica de receta | Implementada y paridad comprobada | Pendiente |
+| 04-15 | Empaquetar consultas con el código | La VM no debe depender de rutas del checkout para encontrarlas | Propuesta técnica | Configurado y smoke en CI | Pendiente |
+| 04-16 | Identidad de código incluye .sql | Evitar que una modificación SQL quede fuera de trazabilidad | Propuesta técnica | Implementada | Pendiente |
+
+Las consultas de features se ejecutan mensualmente sobre datos e historia cargados. Instalarlas como archivos no calcula ni publica una campaña. Detalles en ../SQL_FEATURES.md.

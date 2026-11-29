@@ -7,3 +7,5 @@
 
 # Referencia original: preservar bytes para verificar hashes de procedencia.
 /referencias/clara_v1/** -text
+
+*.sql text eol=lf

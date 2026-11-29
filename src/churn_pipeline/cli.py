@@ -25,7 +25,7 @@ def code_identity():
     """Identifica los fuentes ejecutados, incluso sin checkout Git instalado."""
     root = Path(__file__).resolve().parent
     digest = hashlib.sha256()
-    for path in sorted(root.rglob("*.py")):
+    for path in sorted(p for p in root.rglob("*") if p.suffix in (".py", ".sql")):
         name = path.relative_to(root).as_posix().encode()
         content = path.read_bytes()
         digest.update(len(name).to_bytes(8, "big") + name)

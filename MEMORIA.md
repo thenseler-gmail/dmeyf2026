@@ -179,3 +179,9 @@ Verificación local final: 109 unitarios y 12 de integración aprobados en Windo
 Guía nube actualizada al código ae1e2bb8724a3a2b0bb6e73622312afb79d3f03e: bootstrap B0 sin target, comando features, 109 unitarios/12 integración y backup del plan. Evidencia de ejecución en nube continúa pendiente.
 
 CI verificado después de publicar 2ee5a29: GitHub Actions run 46305342995 terminó success. Esto agrega evidencia de las suites configuradas en CI (Windows/Linux y Python3.11/3.14); no es despliegue ni aceptación GCP. Guía actualizada verificada con AST (3 fragmentos Python) y bash -n (13 bloques shell).
+
+## Features en archivos SQL (2026-11-29)
+
+Tomás pidió mover la lógica a .sql y consultó ejecución directa en BD. Se extrajeron fórmulas, joins y calendario a templates SQL y consulta concreta src/churn_pipeline/sql/sqlite/features_b0.sql con :month. B0 ejecuta el archivo concreto; planes alternativos usan las fórmulas de templates. Metadata de esquema/ingestas/conteos también está en .sql. Python conserva solo coordinación, enlace de identificadores autorizados y UDF churn_f32, que se registra por conexión SQLite para conservar paridad. No afirmar que un cliente SQL sin UDF puede ejecutar esa consulta.
+
+Se agregaron package-data y smoke de instalación en CI (11 SQL assets); código identity ahora incluye .sql. Herramientas render_features_sql.py y check_installed_sql.py. Docs SQL_FEATURES y decisiones 04-13 a 04-16, validación externa pendiente. Suite local: 111 unitarios y 12 integraciones aprobadas en Windows Python3.14.6, incluida ejecución directa del .sql y paridad congelada. No se instaló localmente por faltar setuptools; se verificará el paquete instalado en CI. No se creó BD real ni se ejecutó nube.

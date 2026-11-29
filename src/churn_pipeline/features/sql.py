@@ -1,7 +1,9 @@
-"""Consulta causal B0. Las variables derivadas se calculan en SQLite."""
+"""Carga de SQL versionado y enlace de identificadores autorizados del plan."""
 
+from importlib.resources import files
 import math
 import struct
+from string import Template
 
 from ..ingestion.sqlite import quoted
 from .plan import previous_month
@@ -19,36 +21,38 @@ def float32(value):
     return result
 
 
-def build_query(plan, month):
+def read_sql(name):
+    return files("churn_pipeline").joinpath("sql", "sqlite", name).read_text(encoding="utf-8")
+
+
+def fragment(name, **values):
+    return Template(read_sql("templates/" + name + ".sql").strip()).substitute(values)
+
+
+def render_query(plan):
+    """Las fórmulas viven en .sql; Python solo expande el contrato variable."""
     def raw(source, lag):
-        alias = "c" if lag == 0 else f"h{lag}"
-        source_month = previous_month(month, lag)
-        if source in plan.broken_masks.get(str(source_month), ()):
-            return "NULL"
-        # Clara convierte la historia saneada a float32 ANTES de los deltas.
-        return f"churn_f32({alias}.{quoted(source)})"
+        masks = [str(int(month)) for month, columns in plan.broken_masks.items() if source in columns]
+        return fragment("raw", alias="c" if lag == 0 else f"h{lag}",
+                        column=quoted(source), masked_months=", ".join(sorted(masks)) or "NULL")
 
     expressions = []
     for feature in plan.features():
-        current = raw(feature.source, 0)
-        past = raw(feature.source, feature.lag)
-        if feature.operation == "current":
-            expression = current
-        elif feature.operation == "lag":
-            expression = past
-        elif feature.operation == "delta":
-            expression = f"churn_f32({current} - {past})"
-        else:
-            window = [raw(feature.source, lag) for lag in range(6)]
-            missing = " OR ".join(f"({value}) IS NULL" for value in window)
-            values = ",".join(window)
-            expression = f"CASE WHEN {missing} THEN NULL ELSE churn_f32(max({values}) - min({values})) END"
+        values = {"current": raw(feature.source, 0), "past": raw(feature.source, feature.lag)}
+        if feature.operation == "range":
+            values = {f"v{lag}": raw(feature.source, lag) for lag in range(6)}
+        expression = fragment(feature.operation, **values)
         expressions.append(expression + " AS " + quoted(feature.name))
-    joins = []
-    parameters = []
-    for lag in range(1, plan.max_lag + 1):
-        joins.append(f"LEFT JOIN clientes_mes h{lag} ON h{lag}.numero_de_cliente=c.numero_de_cliente AND h{lag}.foto_mes=?")
-        parameters.append(previous_month(month, lag))
-    sql = ("SELECT c.numero_de_cliente," + ",".join(expressions) + " FROM clientes_mes c "
-           + " ".join(joins) + " WHERE c.foto_mes=? ORDER BY c.numero_de_cliente")
-    return sql, (*parameters, month)
+    joins = [fragment("join", alias=f"h{lag}", period=f"month_{lag}")
+             for lag in range(1, plan.max_lag + 1)]
+    body = fragment("features", projections=",\n    ".join(expressions), joins="\n".join(joins))
+    return f"-- plan_sha256: {plan.sha256}\n-- Requires churn_f32 on this SQLite connection; bind :month (yyyymm).\n" + body + "\n"
+
+
+def build_query(plan, month):
+    previous_month(month, 0)
+    concrete = read_sql("features_b0.sql")
+    expected_header = f"-- plan_sha256: {plan.sha256}\n"
+    # Para B0 se ejecuta el archivo concreto versionado, no una copia reconstruida.
+    sql = concrete if concrete.startswith(expected_header) else render_query(plan)
+    return sql, {"month": month}
