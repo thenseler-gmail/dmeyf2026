@@ -187,3 +187,5 @@ Tomás pidió mover la lógica a .sql y consultó ejecución directa en BD. Se e
 Se agregaron package-data y smoke de instalación en CI (11 SQL assets); código identity ahora incluye .sql. Herramientas render_features_sql.py y check_installed_sql.py. Docs SQL_FEATURES y decisiones 04-13 a 04-16, validación externa pendiente. Suite local: 111 unitarios y 12 integraciones aprobadas en Windows Python3.14.6, incluida ejecución directa del .sql y paridad congelada. No se instaló localmente por faltar setuptools; se verificará el paquete instalado en CI. No se creó BD real ni se ejecutó nube.
 
 Guía nube actualizada al código 8342379d76ff36c23df01f38e88494feaa8105f2, con SQL empaquetado, smoke de instalación y aclaración de registro UDF por conexión. Se mantienen 111 unitarios y 12 integraciones locales aprobados. Instalación real y ejecución GCP pendientes.
+
+CI del código SQL empaquetado verificado: run 46306523258 (fb12614), cuatro jobs Windows/Linux Python3.11/3.14 con success, incluyendo pip install, smoke de los 11 SQL assets y suites completas. Se verificó sintaxis de los fragmentos de la guía. No es instalación ni aceptación en GCP.
