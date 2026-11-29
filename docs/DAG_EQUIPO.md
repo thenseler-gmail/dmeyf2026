@@ -98,3 +98,7 @@ Implementado con SQLite como adaptador inicial compartido con el registro operat
 ## Nodo 04 — Features B0
 
 Consulta SQL con 634 columnas, lags/deltas exactos por calendario y precisión float32 compatible con la referencia sintética de Clara. Contrato NODO_04_FEATURES.md; decisiones 04-01 a 04-12 en decisiones/04-features.md. Bootstrap B0 documentado con 201911–201912 sin target. PAQ y otras familias pendientes. Siguiente decisión: recetas definitivas y validación de matrices por modelo, antes de cargar modelos.
+
+## Estado implementado en DuckDB local
+
+`inicializar-bd` prepara catálogo; `cargar --engine duckdb` ejecuta recepción → validación → ingesta, con estado INGESTED; `features --engine duckdb` calcula B0 desde historia. Hay ensayo sintético 202001–202006 con bootstrap 201911–201912. Faltan validación de matriz, modelos/estrategias, persistencia de scores/decisiones, publicación y dos dashboards. Ver [evidencia local](ENSAYO_LOCAL_DUCKDB.md).

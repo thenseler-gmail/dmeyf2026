@@ -35,3 +35,8 @@ jobs:
 
       - name: Verify isolated DuckDB SQL provisioning
         run: python -B -m unittest discover -s duckdb_tests -v
+
+      - name: Rehearse installed DuckDB pipeline on synthetic months
+        env:
+          PYTHONPATH: ''
+        run: python -B tools/smoke_duckdb.py --root runs/ci_duckdb

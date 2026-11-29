@@ -2,7 +2,7 @@
 
 Fecha: 2026-11-29. Motor elegido por Tomás: DuckDB. Ejecutor: un proceso Python en una VM con disco persistente. Validación del equipo/docentes y ensayo en nube pendientes.
 
-**Estado real:** los scripts crean catálogo, tabla histórica, macros B0 y registro de recepción. `DuckDBRegistry` está disponible para composición Python y probado con datos sintéticos. La CLI `cargar` y `features` todavía usa SQLite: instalar estos scripts NO migra esos comandos. No hay una base productiva creada en la nube.
+**Estado real:** DuckDB instalado localmente en el entorno propio del proyecto. Recepción, ingesta y features B0 disponibles por CLI con `--engine duckdb`. Probados con datos sintéticos, incluyendo paquete instalado. No hay despliegue productivo en nube ni modelos/campañas/dashboards implementados. Ver [ensayo local](ENSAYO_LOCAL_DUCKDB.md).
 
 ## 1. Entender qué vamos a instalar
 
@@ -12,7 +12,7 @@ Para los cálculos usamos **macros SQL persistentes**, que son las rutinas de es
 
 | Esquema | Responsabilidad | Disponible ahora |
 | --- | --- | --- |
-| `ops` | Versiones SQL y, después, intentos/ingestas/publicaciones | `schema_migrations`, `attempts`, `publications`; ingestas pendientes |
+| `ops` | Versiones SQL y, después, intentos/ingestas/publicaciones | `schema_migrations`, `attempts`, `publications`, `ingestions` |
 | `core` | Datos históricos por mes y cliente | `clientes_mes` |
 | `util` | Funciones auxiliares de cálculo | `f32_v1` |
 | `features` | Recetas versionadas | `b0_v1(mes)`, 634 features |
@@ -48,6 +48,7 @@ Orden obligatorio, desde `src/churn_pipeline/sql/duckdb/` o los recursos del paq
 3. `003_helpers.sql`: macro escalar `util.f32_v1`.
 4. `004_features_b0_v1.sql`: macro de tabla `features.b0_v1`; depende de los objetos anteriores.
 5. `005_reception.sql`: secuencia de orden, intentos y publicaciones del nodo 01.
+6. `006_ingestion.sql`: registro mensual de ingestas con identidad y linaje.
 
 Los archivos 002/004 se generan con `python tools/render_duckdb_sql.py` desde el contrato B0 y la proyección revisada. El generador es una herramienta de desarrollo: en despliegue se instalan los SQL versionados, no se regeneran.
 
@@ -71,7 +72,7 @@ print('Migraciones aplicadas:', applied)
 PY
 ```
 
-Si se instalaron los cuatro SQL de la guía anterior, se verifica ese prefijo y solo se agrega 005, conservando datos históricos. Una base existente sin ledger, con versiones desconocidas, huecos o checksums diferentes se rechaza: revisar manualmente, sin borrar datos ni editar el ledger para forzar aceptación. Si falla una migración, se revierte SQL; en una creación fallida puede quedar un archivo vacío, que también requiere revisión.
+Si se instalaron los cuatro SQL de la guía anterior, se verifica ese prefijo y se agregan 005/006, conservando datos históricos. Una base existente sin ledger, con versiones desconocidas, huecos o checksums diferentes se rechaza: revisar manualmente, sin borrar datos ni editar el ledger para forzar aceptación. Si falla una migración, se revierte SQL; en una creación fallida puede quedar un archivo vacío, que también requiere revisión.
 
 `DuckDBRegistry(path)` exige un catálogo completo y verificado; no crea ni actualiza tablas al abrirlo. Las escrituras del adaptador deben ejecutarse bajo el mismo `state/operation.lock` usado por `Reception.session`. Para cambios futuros se agregan migraciones y versiones de recetas: no editar un SQL ya aplicado ni usar `CREATE OR REPLACE` como actualización silenciosa.
 
@@ -93,9 +94,9 @@ with duckdb.connect('/srv/churn/ensayo/state/churn.duckdb', read_only=True) as c
 PY
 ```
 
-Esperado: cinco versiones, macros persistentes `f32_v1`/`b0_v1`, resultado `(1000000000.0, None)` y cero clientes en una base recién creada. Una consulta vacía solo valida instalación: no aprueba datos ni matriz para scoring.
+Esperado: seis versiones, macros persistentes `f32_v1`/`b0_v1`, resultado `(1000000000.0, None)` y cero clientes en una base recién creada. Una consulta vacía solo valida instalación: no aprueba datos ni matriz para scoring.
 
-Después de migrar la ingesta: cargar noviembre/diciembre 2019 sin target como bootstrap mínimo B0 y enero 2020, validar meses requeridos y ejecutar `SELECT * FROM features.b0_v1(?)` con parámetro `202001`. La macro calcula la receta, pero NO comprueba por sí sola que haya historia completa, valida el archivo ni registra el mes como procesado. Esos controles siguen en el ejecutor. Los joins no consultan meses futuros; ausencia de cliente histórico produce NULL. La validación posterior de matriz sigue pendiente.
+Con la CLI DuckDB disponible: cargar noviembre/diciembre 2019 sin target como bootstrap mínimo B0 y enero 2020, validar meses requeridos y ejecutar `SELECT * FROM features.b0_v1(?)` con parámetro `202001`. La macro calcula la receta, pero NO comprueba por sí sola que haya historia completa, valida el archivo ni registra el mes como procesado. Esos controles siguen en el ejecutor. Los joins no consultan meses futuros; ausencia de cliente histórico produce NULL. La validación posterior de matriz sigue pendiente.
 
 ## 5. Operación, backups y recuperación
 
@@ -105,14 +106,26 @@ Después de migrar la ingesta: cargar noviembre/diciembre 2019 sin target como b
 - No copiar un archivo mientras se escribe. Ante caída, conservar base y posibles archivos WAL para recuperación; no borrar WAL manualmente.
 - Restaurar primero en un directorio de ensayo separado, con la misma versión DuckDB/código/configuración. Verificar apertura, migraciones, conteos y repetibilidad B0 antes de habilitar operación. La restauración operativa completa depende además de migrar y probar el registro de intentos y sus rutas.
 
-## 6. Trabajo pendiente antes de usarlo en el pipeline
+## 6. Cargar datos y ejecutar B0 por CLI
 
-1. Migrar transacciones de ingesta a DuckDB y crear sus tablas `ops`. Integrar el adaptador de recepción ya implementado con esa ingesta en la misma base, manteniendo contratos e idempotencia. La CLI sigue SQLite hasta completar ese recorrido.
-2. Adaptar lector de features y configuración de la CLI a `state/churn.duckdb`. Revisar usos de `sqlite3.Row`, `rowid`, `PRAGMA`, parámetros `:month`, `BEGIN IMMEDIATE` y la API de backup SQLite; no son un contrato portable.
-3. Mantener prueba transaccional de datos + estado INGESTED y pruebas de reintento, bloqueo y recuperación. No convertir una base SQLite de ensayo mediante cambio de extensión; preferir reconstrucción controlada desde originales verificados.
-4. Agregar validación de matriz, modelos, persistencia de scores/decisiones y marts de negocio/mantenimiento, a medida que definamos sus contratos. Cada estrategia decide sus envíos; no adoptar cupo fijo.
-5. Probar instalación/restauración en VM y secuencia 202001–202006 con datos autorizados. Medir los 15 minutos incluyendo validaciones, SQL, scoring, salida y reportes; estos SQL sintéticos no certifican rendimiento.
+Con el entorno activado, desde el checkout y con originales sin target disponibles:
 
-## Evidencia
+```bash
+python -m churn_pipeline inicializar-bd --root /srv/churn/ensayo
+python -m churn_pipeline cargar inbox/201911.csv --root /srv/churn/ensayo --engine duckdb
+python -m churn_pipeline cargar inbox/201912.csv --root /srv/churn/ensayo --engine duckdb
+python -m churn_pipeline cargar inbox/202001.csv --root /srv/churn/ensayo --engine duckdb
+python -m churn_pipeline features 202001 --root /srv/churn/ensayo --engine duckdb --export-csv
+```
 
-Pruebas aisladas `duckdb_tests/`: paridad exacta de las 634 features con golden sintético de Clara, NULL/float32 y overflow, persistencia al reabrir sin UDF Python, aislamiento de meses futuros e identificadores BIGINT/clave única. Además se prueba el adaptador DuckDB de recepción, instalación y upgrade/rollback del catálogo, y los seis contratos de integración de recepción/validación con DuckDB real. No certifican aún ingesta ni CLI DuckDB. Las suites existentes siguen verificando el prototipo SQLite. Instalación cloud, datos reales, backup/restauración y aceptación del equipo/docentes: pendientes.
+`inicializar-bd` instala/actualiza explícitamente bajo lock y registra identidad de fuentes ejecutadas. `--engine duckdb` es obligatorio para seleccionar DuckDB en recibir/cargar/features; SQLite sigue siendo el predeterminado histórico. El root no puede contener bases de ambos motores. No reutilizar un root de ensayo sintético para datos reales.
+
+La ingesta usa la conversión streaming compartida y un CSV temporal normalizado dentro de state, seguido de INSERT masivo SQL. No deduce tipos del original ni redondea IDs. Datos, cabecera de ingesta y estado INGESTED se confirman juntos. Reservar disco para originales, temporal y base; el temporal se limpia al finalizar normalmente o por excepción, pero una muerte abrupta puede requerir revisar carpetas `.ingestion-*` bajo lock.
+
+El lector valida catálogo, receta y cobertura temporal, consulta la macro B0 y reutiliza exportación atómica/resumen. Solo admite la receta B0 instalada; otros planes requieren sus propias macros/versiones. No hay fallback silencioso a otra receta. Error 7 indica historia insuficiente; `--allow-missing-history` es un diagnóstico explícito, sin certificar aptitud para modelos.
+
+## 7. Pendientes y evidencia
+
+Pruebas locales: 111 unitarias, 12 integraciones SQLite y 44 pruebas DuckDB. Las últimas incluyen rollback de carga masiva, NULL/cero/precisión/ID, catálogo, integración CLI 01–04 y paridad exacta de 634 features. Paquete instalado verificado con sus 22 SQL. Ensayo sintético con bootstrap 201911–201912 y secuencia 202001–202006 documentado en [ENSAYO_LOCAL_DUCKDB](ENSAYO_LOCAL_DUCKDB.md).
+
+Pendientes: validación posterior de matriz, al menos dos estrategias, modelos, scores/decisiones, salida comercial y dos dashboards; después instalación/restauración en VM y secuencia con meses reales autorizados. Medir 15 minutos incluyendo todos los nodos; la evidencia sintética de volumen mínimo no acredita ese límite. Instalación cloud, backup/restauración operativa y aceptación del equipo/docentes siguen pendientes.

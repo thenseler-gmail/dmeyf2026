@@ -7,7 +7,7 @@ from pathlib import Path
 
 MIGRATIONS = (
     '001_schemas.sql', '002_clientes_mes.sql', '003_helpers.sql',
-    '004_features_b0_v1.sql', '005_reception.sql',
+    '004_features_b0_v1.sql', '005_reception.sql', '006_ingestion.sql',
 )
 
 
@@ -31,7 +31,7 @@ def require_catalog(db):
 def install_catalog(path, *, code_revision):
     """Create or upgrade a verified prefix; changes and ledger commit together.
 
-    Does not convert SQLite or install runtime ingestion tables. Existing
+    Does not convert SQLite or replace existing monthly data. Existing
     unversioned files are rejected. All connections close on return.
     """
     import duckdb

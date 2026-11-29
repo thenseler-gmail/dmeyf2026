@@ -211,3 +211,15 @@ Pruebas de contrato de registro (7) y recepción/validación (6) parametrizadas 
 Verificación final de este paso: 30 pruebas DuckDB aprobadas (incluyen las 5 SQL previas), 111 unitarias y 12 integraciones SQLite aprobadas en Windows Python 3.14.6. Ejemplos de la guía ejecutados en base temporal: creación, segunda instalación sin cambios y reapertura en lectura con cinco migraciones. Sin instalación cloud.
 
 CI del commit fd8ca81 verificado: GitHub Actions run 46308742460, los cuatro jobs Windows/Linux Python 3.11/3.14 terminaron success, incluyendo instalación del paquete, smoke de 16 SQL y las suites configuradas. No equivale a despliegue o aceptación cloud.
+
+## Instalación local y recorrido DuckDB 01–04 (2026-11-29)
+
+Tomás pidió instalar DuckDB en este ambiente y probar todo con ese motor. Se creó `.venv` propio del proyecto con Python 3.14.6 y DuckDB 1.5.6, más paquete instalado (sin tocar venv del proyecto anterior). Se completaron DuckDBIngestor, DuckDBFeatureReader, migración 006_ingestion y SQL de carga/metadata/llamada B0. CLI inicializar-bd y selección --engine duckdb en recibir/cargar/features; default SQLite conservado por compatibilidad y roots mixtos rechazados. Decisiones 03-14/15 y 04-18, validación externa pendiente.
+
+Ingesta comparte read_rows; normaliza en CSV temporal con precisión e IDs íntegros y carga masiva SQL dentro de la transacción de cabecera/datos/INGESTED. Lector valida catálogo, plan B0 instalado, cobertura y columnas; reutiliza exportación atómica/resumen. No introduce entrenamiento, PAQ ni modelos. No convierte ni elimina SQLite. Entorno/bases/runs fuera de Git; carpeta privada Churn_Cloud_Validacion preservada.
+
+Verificación: 111 unitarias y 12 integraciones SQLite, 44 pruebas DuckDB aprobadas localmente. Se instalaron y verificaron 22 SQL en el paquete. Nuevo tools/smoke_duckdb.py ejecuta CLI instalada sin PYTHONPATH sobre fixture sintético, bootstrap 20191112 y meses 202001–202006, valida enero exacto y replay junio. Base y evidencia quedan en runs/duckdb_smoke; guía docs/ENSAYO_LOCAL_DUCKDB y README actualizado. Tiempos sintéticos no acreditan SLA ni calidad; falta ensayo real, backup/restauración y nube. Pendientes de producto: validación matriz, dos estrategias/modelos, scores, campaña y dashboards.
+
+Ensayo instalado completado: runs/duckdb_smoke/state/churn.duckdb contiene 8 ingestas y 21 filas sintéticas; seis matrices B0 de 3 clientes y 634 features, enero exacto contra golden. Junio repetido ALREADY_INGESTED. Evidencia reports/smoke_duckdb.json con tiempos de 5.180 a 5.741 segundos por mes sintético, solo nodos implementados. No comparar estos tiempos con SLA de volumen real.
+
+Verificación contra paquete instalado (PYTHONPATH vacío): 111 unitarias, 12 integraciones SQLite y 44 DuckDB aprobadas. Ayuda CLI y consulta read-only de las ocho ingestas verificadas después del ensayo. Ninguna campaña publicada.

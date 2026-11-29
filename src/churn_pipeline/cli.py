@@ -8,7 +8,15 @@ from pathlib import Path
 import sqlite3
 import sys
 
-from .reception import FileLock, FileStore, Reception, SQLiteRegistry
+try:
+    import duckdb
+except ImportError:
+    duckdb = None
+
+DATABASE_ERRORS = (sqlite3.Error, duckdb.Error) if duckdb else (sqlite3.Error,)
+
+from .database import install_catalog
+from .reception import FileLock, FileStore, Reception, SQLiteRegistry, DuckDBRegistry
 from .reception.domain import (
     Busy, Conflict, InvalidInput, OutOfOrder, ReconciliationRequired,
     SourceChanged, Status, metadata_hash,
@@ -16,9 +24,9 @@ from .reception.domain import (
 from .reception.domain import parse_month
 from .validation import SchemaError, load_schema, validate_csv
 from .validation.report import write_report
-from .ingestion import IngestionConflict, SQLiteIngestor
+from .ingestion import IngestionConflict, SQLiteIngestor, DuckDBIngestor
 from .pipeline import ValidationRejected, receive_validate_and_ingest
-from .features import FeatureReader, HistoryMissing, load_plan
+from .features import FeatureReader, HistoryMissing, load_plan, DuckDBFeatureReader
 
 
 def code_identity():
@@ -33,24 +41,34 @@ def code_identity():
     return "source-sha256:" + digest.hexdigest()
 
 
-def build_reception(root, *, schema=None):
+def database_path(root, engine):
+    if engine == "duckdb" and duckdb is None:
+        raise ValueError('Instalar DuckDB con: python -m pip install ".[duckdb]"')
+    state = Path(root).resolve() / "state"
+    other = state / ("registry.sqlite3" if engine == "duckdb" else "churn.duckdb")
+    if other.exists():
+        raise ValueError("El root ya contiene otra base: usar un root separado para cada motor")
+    return state / ("churn.duckdb" if engine == "duckdb" else "registry.sqlite3")
+
+
+def build_reception(root, *, schema=None, engine="sqlite"):
     root = Path(root).resolve()
     effective = {
-        "command": "cargar" if schema else "recibir", "root": str(root), "registry": "sqlite-v1",
+        "command": "cargar" if schema else "recibir", "root": str(root), "registry": engine + "-v1",
         "input_policy": "outside-input", "calendar_policy": "later-than-published",
     }
     if schema is not None:
         effective["schema_sha256"] = schema.sha256
     config_version = metadata_hash(effective)
     return Reception(
-        FileStore(root), SQLiteRegistry(root / "state" / "registry.sqlite3"),
+        FileStore(root), (DuckDBRegistry if engine == "duckdb" else SQLiteRegistry)(database_path(root, engine)),
         FileLock(root / "state" / "operation.lock"),
         code_version=code_identity(), config_version=config_version,
     )
 
 
-def build_ingestor(root, schema):
-    return SQLiteIngestor(Path(root).resolve() / "state" / "registry.sqlite3", schema)
+def build_ingestor(root, schema, *, engine="sqlite"):
+    return (DuckDBIngestor if engine == "duckdb" else SQLiteIngestor)(database_path(root, engine), schema)
 
 
 def parser():
@@ -82,20 +100,35 @@ def parser():
     features.add_argument("--plan", type=Path, default=Path("config/features_b0.json"))
     features.add_argument("--allow-missing-history", action="store_true", help="Ensayo explícito con historia parcial; no certifica aptitud del modelo")
     features.add_argument("--export-csv", action="store_true", help="Exportar matriz a artifacts/features (opcional)")
+    initialize = commands.add_parser("inicializar-bd", help="Instalar o actualizar el catálogo DuckDB explícitamente")
+    initialize.add_argument("--root", type=Path, default=Path.cwd())
+    for command in (receive, load, features):
+        command.add_argument("--engine", choices=("sqlite", "duckdb"), default="sqlite",
+                             help="Motor de esta ejecución; DuckDB requiere inicializar-bd. SQLite conserva compatibilidad.")
     return result
 
 
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.command == "inicializar-bd":
+            root = args.root.resolve()
+            with FileLock(root / "state" / "operation.lock").hold():
+                path = database_path(root, "duckdb")
+                applied = install_catalog(path, code_revision=code_identity())
+            print(json.dumps({"status": "READY", "database": str(path), "engine": "duckdb",
+                              "applied": applied, "campaign_generated": False}))
+            return 0
+        engine_options = {"engine": args.engine} if getattr(args, "engine", "sqlite") != "sqlite" else {}
         if args.command == "features":
             plan = load_plan(args.plan)
             root = args.root.resolve()
             output = root / "artifacts" / "features" / plan.sha256 / f"{args.month}.csv" if args.export_csv else None
             with FileLock(root / "state" / "operation.lock").hold():
-                summary = FeatureReader(root / "state" / "registry.sqlite3").calculate(
+                summary = (DuckDBFeatureReader if args.engine == "duckdb" else FeatureReader)(database_path(root, args.engine)).calculate(
                     args.month, plan, output=output, allow_missing_history=args.allow_missing_history)
                 summary["code_version"] = code_identity()
+                summary["engine"] = args.engine
                 report_path = root / "reports" / "features" / f"{args.month}_{plan.sha256}.json"
                 write_report(report_path, summary)
             summary["report_path"] = str(report_path)
@@ -113,8 +146,8 @@ def main(argv=None):
         if args.command == "cargar":
             schema = load_schema(args.schema)
             previous = read_reference(args.reference)
-            reception = build_reception(args.root, schema=schema)
-            ingestor = build_ingestor(args.root, schema)
+            reception = build_reception(args.root, schema=schema, **engine_options)
+            ingestor = build_ingestor(args.root, schema, **engine_options)
             result = receive_validate_and_ingest(reception, ingestor, args.archivo, schema,
                                                 metadata=metadata, previous=previous)
             payload = asdict(result)
@@ -143,7 +176,7 @@ def main(argv=None):
             payload.update(stage="validation", campaign_generated=False, monthly_state_changed=False)
             print(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False))
             return 0 if report.passed else 6
-        reception = build_reception(args.root)
+        reception = build_reception(args.root, **engine_options)
         with reception.session(args.archivo, metadata) as receipt:
             payload = asdict(receipt)
             payload["stage"] = "reception"
@@ -168,7 +201,7 @@ def main(argv=None):
         code, status, message = 6, "INVALID", str(error)
     except HistoryMissing as error:
         code, status, message = 7, "HISTORY_MISSING", str(error)
-    except (OSError, sqlite3.Error, ValueError, SourceChanged) as error:
+    except (OSError, *DATABASE_ERRORS, ValueError, SourceChanged) as error:
         code, status, message = 1, "FAILED", str(error)
     except KeyboardInterrupt:
         print(json.dumps({"status": "INTERRUPTED", "error": "Revisar el intento antes de reintentar."}), file=sys.stderr)

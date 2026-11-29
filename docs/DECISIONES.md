@@ -70,3 +70,7 @@ Origen: pedido explícito de Tomás. DuckDB sustituye SQLite como motor objetivo
 ## Migración de recepción a DuckDB — 01-16 y 01-17
 
 [Decisiones del nodo 01](decisiones/01-recepcion.md): nuevo adaptador con orden explícito de intentos, publicación transaccional e instalación SQL versionada con checksums. Contratos de registro e integración 01+02 reutilizados en DuckDB. Estado: implementado como componente Python; CLI e ingesta todavía SQLite. Equipo/docentes pendiente.
+
+## DuckDB local operativo — 03-14, 03-15 y 04-18
+
+Pedido de Tomás: instalar DuckDB en este ambiente y probar el recorrido construido. Entorno propio, ingesta transaccional masiva, lector B0 y CLI con selección explícita; roots separados durante transición SQLite/DuckDB. [Ensayo local](ENSAYO_LOCAL_DUCKDB.md), [ingesta](decisiones/03-ingesta.md) y [features](decisiones/04-features.md). Sin entrenamiento ni uso de datos privados. Validación externa, rendimiento real y nube pendientes.

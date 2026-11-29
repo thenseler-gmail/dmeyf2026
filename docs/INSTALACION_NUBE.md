@@ -1,10 +1,10 @@
 # Guía de instalación en Google Cloud
 
-> Actualización 2026-11-29: DuckDB es el motor elegido por Tomás. Ver [instalación DuckDB y rutinas SQL](INSTALACION_DUCKDB.md). Las instrucciones SQLite de este documento describen el prototipo actual; no se aplican a DuckDB. La migración del ejecutor está pendiente.
+> Actualización 2026-11-29: DuckDB es el motor elegido por Tomás y ya está disponible en la CLI con `--engine duckdb`. Ver [instalación DuckDB y rutinas SQL](INSTALACION_DUCKDB.md). Las instrucciones SQLite de este documento describen el prototipo anterior; no se aplican a DuckDB. Instalación en nube pendiente.
 
 Versión inicial: 2026-11-29. **Procedimiento preparado, aún no ejecutado ni aceptado en Google Cloud.** Se mantendrá actualizado al agregar cada nodo.
 
-Alcance actual: recepción, validación, ingesta (01–03) y primera parte B0 de features (04), CLI y SQLite. PAQ pendiente. No instala modelos privados ni genera campañas o dashboards. Versión de código de referencia: `8342379d76ff36c23df01f38e88494feaa8105f2`, comprobada localmente con 111 pruebas unitarias y 12 de integración; esto no certifica el entorno destino.
+Referencia histórica SQLite de las secciones siguientes: recepción, validación, ingesta (01–03) y primera parte B0 de features (04). No instala modelos privados ni genera campañas o dashboards. Versión de referencia de ese prototipo: `8342379d76ff36c23df01f38e88494feaa8105f2`. Para instalar el motor elegido usar la guía DuckDB enlazada arriba y un commit actual revisado; ningún ensayo local certifica el entorno de nube.
 
 ## 1. Completar antes de instalar
 
@@ -319,3 +319,7 @@ Las consultas de features se ejecutan cada mes, después de la carga de datos/hi
 ## Avance DuckDB: recepción e instalador
 
 Disponible `churn_pipeline.database.install_catalog` para instalación/upgrade bajo lock, y `DuckDBRegistry` para composición Python del nodo 01. Ver la [guía DuckDB](INSTALACION_DUCKDB.md), actualizada con 005_reception.sql. No conectar el nuevo registro al ingestor SQLite: el cambio de CLI espera la ingesta DuckDB. Evidencia de nube pendiente.
+
+## DuckDB disponible por CLI — actualización local
+
+La migración de nodos 01–04 B0 ya permite `inicializar-bd` y `--engine duckdb` en recibir/cargar/features. Guía vigente de base y ejecución: [INSTALACION_DUCKDB](INSTALACION_DUCKDB.md). [Instalación y ensayo local](ENSAYO_LOCAL_DUCKDB.md) ejecutados con datos sintéticos; paquete instalado y 22 SQL verificados. La preparación de VM de este documento continúa como propuesta; sus comandos SQLite son referencia del prototipo. No hay instalación ni aceptación en nube.

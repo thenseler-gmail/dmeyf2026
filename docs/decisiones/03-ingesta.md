@@ -31,3 +31,13 @@ No se implementaron migración automática, bootstrap, features, scores, modelos
 ## 03-13 — Motor objetivo DuckDB
 
 Origen: decisión de Tomás (DEP-09). Sustituye la elección provisional de SQLite como destino, conservando su implementación hasta migrar. Mantener misma transacción para datos y estado, claves cliente/mes, hashes y reintentos sin sobrescritura. Raw DOUBLE e identificador BIGINT. Alternativas: conservar SQLite o introducir PostgreSQL; se elige DuckDB embebido con escritor único para este alcance. Tabla `core.clientes_mes` disponible en SQL; tablas operativas y adaptador pendientes. Procedimiento en [INSTALACION_DUCKDB](../INSTALACION_DUCKDB.md). Equipo/docentes: pendiente.
+
+## 03-14 — Ingesta DuckDB y carga masiva
+
+Origen: pedido de Tomás de instalar DuckDB y probar todo localmente. Se completa adaptador DuckDB sobre `core.clientes_mes` y `ops.ingestions`, manteniendo datos + registro + INGESTED en una transacción. Reutiliza read_rows para conservar exactamente reglas de ID/NULL/mes y no interpretar el original por segunda vez con otro parser. Materializa temporal normalizado y ejecuta INSERT masivo desde SQL; alternativa executemany por fila descartada por coste de carga, lectura directa del original descartada para evitar deriva semántica. Coste: espacio temporal adicional, a dimensionar con datos reales. Limpieza automática ante excepción normal; caída abrupta requiere revisión bajo lock.
+
+Pruebas: carga/cero/NULL/ID BIGINT/precisión, repetición, conflicto por archivo/código, duplicados, interrupción y cambio posterior a inserción, con rollback y limpieza. Implementado localmente; rendimiento real, nube y aprobación equipo/docentes pendientes.
+
+## 03-15 — Selección explícita y roots separados
+
+Origen: implementación del ensayo autorizado por Tomás. CLI `inicializar-bd` para DuckDB; `--engine duckdb` selecciona adaptadores de recepción/ingesta/features. Se conserva default sqlite durante transición para no cambiar silenciosamente operaciones existentes; se rechaza root con la base del otro motor. Alternativa: detección automática por existencia, descartada para evitar saltar controles o crear un registro vacío sobre datos de otra ejecución. No hay conversión automática SQLite→DuckDB ni reproceso de meses publicados. Validación externa pendiente.

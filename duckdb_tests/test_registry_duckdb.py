@@ -97,7 +97,7 @@ class CatalogTests(unittest.TestCase):
             self.install()
         with duckdb.connect(str(self.path)) as db:
             db.execute('INSERT INTO core.clientes_mes (foto_mes,numero_de_cliente,mcomisiones) VALUES (202001,1,42)')
-        self.assertEqual(self.install(), ['005_reception.sql'])
+        self.assertEqual(self.install(), list(MIGRATIONS[4:]))
         with duckdb.connect(str(self.path), read_only=True) as db:
             self.assertEqual(db.execute('SELECT mcomisiones FROM core.clientes_mes').fetchone(), (42.,))
 
@@ -134,7 +134,7 @@ class CatalogTests(unittest.TestCase):
         with duckdb.connect(str(self.path), read_only=True) as db:
             self.assertEqual(db.execute('SELECT COUNT(*) FROM ops.schema_migrations').fetchone()[0], 4)
             self.assertEqual(db.execute("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='ops' AND table_name='attempts'").fetchone()[0], 0)
-        self.assertEqual(self.install(), ['005_reception.sql'])
+        self.assertEqual(self.install(), list(MIGRATIONS[4:]))
 
     def test_unversioned_existing_file_is_not_adopted(self):
         with duckdb.connect(str(self.path)) as db:

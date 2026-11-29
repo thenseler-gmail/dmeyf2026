@@ -51,3 +51,6 @@ Thumbs.db
 # DuckDB: base local y recuperación
 *.duckdb
 *.duckdb.wal
+
+# Ensayos locales de operación
+/runs/

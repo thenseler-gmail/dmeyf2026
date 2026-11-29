@@ -42,3 +42,9 @@ Las consultas de features se ejecutan mensualmente sobre datos e historia cargad
 ## 04-17 — Macros SQL persistentes DuckDB
 
 Origen: pedido de Tomás de documentar instalación y stored procedures asumiendo DuckDB. Se usan `util.f32_v1` y macro de tabla `features.b0_v1`, persistentes en el catálogo. Python conserva cargas/transacciones/controles; una macro no certifica historia completa ni matriz apta para modelos. Alternativa: UDF Python por conexión, descartada para el nuevo motor porque FLOAT nativo conserva el contrato numérico probado. Parámetro sin tipo declarado para compatibilidad con el formato persistente predeterminado de DuckDB 1.5.6; conversión explícita dentro del SQL. Paridad sintética de 634 columnas y reapertura sin UDF verificadas. Lector/CLI siguen SQLite. Validación externa pendiente.
+
+## 04-18 — Lector DuckDB B0 y ensayo instalado
+
+Origen: pedido de Tomás de instalar/probar todo en este ambiente. Nuevo DuckDBFeatureReader reutiliza resumen y exportación atómica existentes, consulta catálogo/linaje/historia y macro de tabla B0 mediante SQL versionados. Valida hash del plan instalado y nombres/orden de columnas; receta desconocida bloquea, sin fallback. Lectura por lotes desde una transacción read-only bajo lock del ejecutor. Solo B0 disponible, PAQ/validación de matriz/modelos pendientes.
+
+Paridad completa 634 columnas, bootstrap, historia parcial explícita y reintento se prueban por CLI con DuckDB real. Ensayo reproducible desde paquete instalado, 202001–202006 sintéticos, con tiempos y evidencia guardados fuera de Git. No es un benchmark de volumen real ni evaluación del TP. Equipo/docentes pendiente.
