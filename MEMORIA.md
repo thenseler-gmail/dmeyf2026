@@ -117,3 +117,7 @@ Tomás señaló que hace falta ejecutar el nodo por terminal antes de seguir con
 El comando ejecuta solo recepción, deja RECEIVED y advierte que no hay campaña ni continuación del DAG. Repetir un mes recibido necesita reconciliación (código 5); no se implementó recuperación automática. Se documentó en README, NODO_01_RECEPCION y decisiones 01-13 a 01-15, todas pendientes de validación externa.
 
 44 pruebas unitarias locales aprobadas (36 anteriores + 8 CLI); ayuda ejecutada mediante el módulo real. Integración sigue pendiente. Carpeta Churn_Cloud_Validacion/ apareció como untracked en el proyecto; no se incorporó, modificó ni eliminó por no formar parte de este cambio.
+
+## Consulta sobre despliegue (2026-11-29)
+
+Se documentó docs/DESPLIEGUE_PROPUESTO.md: propuesta de una VM Linux GCP, venv, código fijado a versión y operación en disco persistente separado; acceso IAP/OS Login reutilizando referencia de Clara. DEP-01 a DEP-05 pendientes de validación. El instalador original de Clara no se usa directamente para el código nuevo. Solo puede desplegarse hoy el nodo de recepción, no el DAG completo. No se crearon recursos, no se seleccionó VM ni BD final y no se ejecutaron pruebas en nube.

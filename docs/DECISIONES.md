@@ -27,3 +27,6 @@ A partir del pedido de Tomás del 2026-11-29, cada nodo tendrá un registro con 
 | Política de envíos sin cupo fijo | Instrucción de Tomás registrada arriba; regla por estrategia aún abierta | Pendiente |
 
 Usar [la plantilla](decisiones/PLANTILLA.md) para los siguientes nodos. Registrar la respuesta, quién valida y la fecha cuando ocurra; no completar aprobaciones por inferencia.
+## Entorno y despliegue
+
+[Propuesta de despliegue](DESPLIEGUE_PROPUESTO.md): DEP-01 a DEP-05, todas pendientes de validación. No se creó infraestructura ni se aprobó el motor final de BD.
