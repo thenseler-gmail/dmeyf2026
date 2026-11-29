@@ -121,3 +121,5 @@ El comando ejecuta solo recepción, deja RECEIVED y advierte que no hay campaña
 ## Consulta sobre despliegue (2026-11-29)
 
 Se documentó docs/DESPLIEGUE_PROPUESTO.md: propuesta de una VM Linux GCP, venv, código fijado a versión y operación en disco persistente separado; acceso IAP/OS Login reutilizando referencia de Clara. DEP-01 a DEP-05 pendientes de validación. El instalador original de Clara no se usa directamente para el código nuevo. Solo puede desplegarse hoy el nodo de recepción, no el DAG completo. No se crearon recursos, no se seleccionó VM ni BD final y no se ejecutaron pruebas en nube.
+
+Tomás consultó si vale la pena Google Workflows. Se documentó DEP-06 como alternativa no adoptada: útil para coordinar servicios/jobs, aporta poco si solo envuelve un proceso en VM. Cloud Run Jobs requeriría contenedores y adaptar el registro/bloqueo local. Recomendación provisional: modularidad y CLI actuales, definir primero DAG/BD y evaluar orquestador después. No hubo cambios de código ni despliegue.

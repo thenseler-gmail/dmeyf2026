@@ -30,3 +30,5 @@ Usar [la plantilla](decisiones/PLANTILLA.md) para los siguientes nodos. Registra
 ## Entorno y despliegue
 
 [Propuesta de despliegue](DESPLIEGUE_PROPUESTO.md): DEP-01 a DEP-05, todas pendientes de validación. No se creó infraestructura ni se aprobó el motor final de BD.
+
+DEP-06: Google Workflows evaluado como alternativa de orquestación; recomendación provisional de conservar el ejecutor Python mientras se define el DAG y la BD. No adoptado. Detalle y condiciones en DESPLIEGUE_PROPUESTO.md; validación externa pendiente.

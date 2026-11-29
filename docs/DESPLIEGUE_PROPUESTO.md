@@ -44,3 +44,20 @@ Instalador del proyecto nuevo, versión de entorno fijada, preparación de carpe
 - https://docs.cloud.google.com/compute/docs/instances/create-start-instance
 - https://docs.cloud.google.com/iap/docs/using-tcp-forwarding
 - https://docs.cloud.google.com/compute/docs/disks/snapshots
+## Alternativa evaluada: Google Workflows (2026-11-29)
+
+Estado: alternativa, no adoptada ni desplegada.
+
+DEP-06: mantener por ahora ejecutor Python en una VM; evaluar Workflows si el DAG se distribuye entre jobs y servicios. Workflows aporta orden, condiciones, reintentos y observabilidad, pero no ejecuta directamente nuestras funciones Python ni reemplaza la base o la idempotencia. Si solo invoca un único proceso mensual, su visibilidad sobre nodos internos es limitada.
+
+Alternativa: Workflows -> Cloud Run Jobs (pocas etapas gruesas) -> BD y almacenamiento persistentes. Requiere empaquetado en contenedor, permisos IAM y adaptar el almacenamiento y el bloqueo: el SQLite y el lock local actuales no coordinan jobs en máquinas distintas. No compartir matrices o CSV por variables del workflow; transmitir run_id, mes y rutas/versiones de artefactos. Límite documentado de datos acumulados del workflow: 512 KB.
+
+Los 15 minutos incluyen arranques, transferencias, consultas, cómputo, publicación y reintentos desde la llegada a input; definir y propagar un deadline único. No habilitar reintentos de efectos no idempotentes sin protección en BD. Una nueva ejecución de Workflows no debe implicar una nueva campaña del mismo mes.
+
+Ventaja principal esperada: operación observable entre servicios; costo principal para el equipo: complejidad y adaptación, no pasos YAML. Workflows tiene cobro por pasos y franquicia gratuita publicada; cómputo, almacenamiento y BD se pagan aparte. Mantener validación de docentes/equipo pendiente.
+
+Referencias oficiales:
+- https://docs.cloud.google.com/workflows/docs/overview
+- https://docs.cloud.google.com/workflows/docs/tutorials/execute-cloud-run-jobs-stored-events
+- https://docs.cloud.google.com/workflows/quotas
+- https://cloud.google.com/workflows/pricing
