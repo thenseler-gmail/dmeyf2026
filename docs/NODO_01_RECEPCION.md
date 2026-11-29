@@ -82,3 +82,7 @@ Los tests del servicio sustituyen almacenamiento, registro y bloqueo por dobles.
 ## Política futura de envíos acordada con Tomás
 
 No se impondrá un cupo fijo/top K de contactos. Cada modelo o estrategia tendrá su propia regla para decidir enviar; guardaremos scores y decisiones por estrategia para medir desempeño y cantidad de contactos. La regla concreta aún está por definir con evidencia permitida. Los 3.750 de Clara permanecen exclusivamente en la referencia; no se copiaron al código activo.
+
+## Registro para revisión del equipo
+
+Decisiones, motivos, alternativas y preguntas abiertas: [registro del nodo 01](decisiones/01-recepcion.md). Implementado no significa validado por docentes ni por el resto del equipo.

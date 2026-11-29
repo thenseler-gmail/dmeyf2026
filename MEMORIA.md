@@ -105,3 +105,7 @@ Se agregaron pyproject.toml sin dependencias de ejecución y CI unitario raíz p
 Nueva instrucción de Tomás: no habrá cupo fijo de envíos. Cada estrategia tendrá su propia regla y se guardarán sus decisiones para medir desempeño y cantidad de contactos. No se adopta K=3750 ni se impone igual cantidad de contactos. Regla concreta pendiente. Documentado en docs/DECISIONES.md y DAG_EQUIPO.md.
 
 Verificación final del nodo 01: 36/36 pruebas unitarias pasan en Windows Python 3.14.6 desde el proyecto destino. Incluyen archivos, dominio, SQLite, bloqueo y servicio aislados. Aún no hay pruebas de integración ni ejecución Linux/nube. La configuración CI se publica junto con el código, sin dar por ejecutado el workflow.
+
+## Registro de decisiones por nodo (2026-11-29)
+
+Tomás pidió documentar todas las decisiones de cada nodo para validarlas luego con docentes y equipo. Se creó docs/decisiones/PLANTILLA.md y el registro retrospectivo 01-recepcion.md con 12 decisiones, motivos, alternativas, origen, estado técnico y preguntas de validación. Todas las validaciones externas están pendientes. docs/DECISIONES.md funciona como índice; AGENTS.md exige mantener el registro al avanzar. No se cambió comportamiento ni se ejecutaron pruebas por este cambio documental.

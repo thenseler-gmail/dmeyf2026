@@ -1,0 +1,44 @@
+# Nodo 01 — Recepción y registro
+
+Fecha: 2026-11-29. Contrato: [DAG](../DAG_EQUIPO.md). Implementación y límites: [nodo 01](../NODO_01_RECEPCION.md).
+
+Estas son las decisiones actuales de trabajo. Todas tienen validación de equipo/docentes pendiente; no se atribuye aprobación colectiva a una implementación ni a una conversación con Tomás.
+
+## Registro
+
+| ID | Decisión o propuesta | Motivo y alternativa considerada | Origen | Estado técnico | Validación equipo/docentes |
+|---|---|---|---|---|---|
+| 01-01 | Recepción manual desde inbox u otra ruta fuera de input | Mantener un original completo y medir desde la copia; recepción directa en input necesitaría otro registro de llegada | Clara, adaptación técnica | Implementada | Pendiente |
+| 01-02 | Nombre exacto yyyymm.csv y mes calendario válido | Cumplir el contrato antes de interpretar contenido | Consigna | Implementada | Pendiente |
+| 01-03 | Original separado por intento, tamaño y SHA256 | Identificar archivos y preservar evidencia; usar solo nombre no detecta cambios | Clara | Implementada | Pendiente |
+| 01-04 | Copia temporal y renombre tras verificar | Evitar que una copia parcial avance; escritura directa no permite esa separación | Clara, adaptación técnica | Implementada | Pendiente |
+| 01-05 | Una ejecución a la vez; lock durante todo el DAG | Simplificar orden y estado; concurrencia distribuida no se requiere actualmente | Clara, adaptación técnica | Implementada para una VM | Pendiente |
+| 01-06 | SQLite para el registro operativo inicial | Persistencia sin dependencias; PostgreSQL u otro motor siguen abiertos para base final | Propuesta técnica del asistente | Implementada como adaptador inicial | Pendiente |
+| 01-07 | Separar intento recibido y mes publicado | Recibir no demuestra que CSV y reportes estén completos | Adaptación técnica | Implementada; publicador pendiente | Pendiente |
+| 01-08 | Mismo archivo y metadatos publicados devuelve entrega existente; distintos bloquean | Evitar duplicados y reemplazos silenciosos; corrección versionada aún por diseñar | Clara, adaptación técnica | Implementada | Pendiente |
+| 01-09 | Mantener primera llegada del mes, incluso si se corrige la entrada | Evitar reiniciar SLA con reintentos; interpretación conservadora del inicio de los 15 minutos | Consigna y propuesta técnica | Implementada; SLA completo pendiente | Pendiente |
+| 01-10 | Permitir un mes posterior no necesariamente consecutivo | Conservar comportamiento de referencia; exigir continuidad sigue como alternativa | Clara | Implementada provisionalmente | Pendiente |
+| 01-11 | Bloquear reintentos ambiguos hasta reconciliar | No ocultar una recepción inconclusa o publicación parcial; no hay recuperación automática aún | Propuesta técnica del asistente | Bloqueo implementado; reconciliación pendiente | Pendiente |
+| 01-12 | Usar timestamps UTC y registrar versión de código/configuración | Comparar ejecuciones y conservar trazabilidad; presentación local puede transformarse después | Propuesta técnica del asistente | Implementada | Pendiente |
+
+## Evidencia y límites
+
+- Código: [reception](../../src/churn_pipeline/reception/).
+- Pruebas unitarias: [dominio](../../tests/test_reception_domain.py), [archivos](../../tests/test_reception_files.py), [bloqueo](../../tests/test_reception_locking.py), [registro](../../tests/test_reception_registry.py) y [servicio](../../tests/test_reception_service.py).
+- Evidencia local registrada: 36 pruebas unitarias aprobadas en Windows Python 3.14.6. No constituye aceptación de integración, Linux o nube.
+- No se implementaron los nodos de validación, features, modelos ni publicación final. No se probaron 15 minutos de extremo a extremo ni respaldo/restauración.
+- La referencia de Clara se mantiene intacta. Tabla de reutilización en NODO_01_RECEPCION.md.
+
+## Preguntas para validar
+
+| IDs | Pregunta | Impacto | Responsable | Respuesta y fecha |
+|---|---|---|---|---|
+| 01-01, 01-09 | ¿Se acepta el ingreso controlado mediante inbox y la medición conservadora desde la primera recepción, incluso ante correcciones? | Operación en clase y definición de SLA | Docentes y equipo | Pendiente |
+| 01-05, 01-06 | ¿Una sola VM y SQLite operativo alcanzan o unificamos el registro con la BD final? | Despliegue, concurrencia, backup y adaptador | Equipo | Pendiente |
+| 01-08 | ¿Cómo se autoriza y versiona la corrección de un mes publicado? | Históricos, campañas y reporte acumulativo | Docentes y equipo | Pendiente |
+| 01-10 | ¿Se debe exigir estrictamente el mes calendario siguiente? | Orden, historia y tratamiento de archivos faltantes | Docentes y equipo | Pendiente |
+| 01-11 | ¿Quién revisa un intento inconcluso y qué evidencia permite reanudar? | Procedimiento de recuperación y responsabilidades | Equipo | Pendiente |
+
+## Cambios posteriores
+
+Registro inicial. No hay validaciones externas registradas ni decisiones sustituidas.

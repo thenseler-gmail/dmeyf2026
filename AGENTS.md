@@ -5,3 +5,5 @@
 - Actualizar `MEMORIA.md` con decisiones, trabajo realizado, verificaciones, pendientes y bloqueos relevantes al cerrar cada avance. No registrar secretos ni datos de clientes.
 - Mantener la consigna original como referencia; registrar interpretaciones y decisiones por separado.
 - Este repositorio es independiente de `Tp_experimentos`. No incorporar sus datos, dependencias o código sin revisar su necesidad.
+
+- Mantener un registro de decisiones por nodo en docs/decisiones/, enlazado desde docs/DECISIONES.md. Registrar motivo, alternativas, origen, estado técnico y validación de docentes/equipo por separado. No atribuir aprobación externa a una implementación. Conservar historial de decisiones sustituidas.
