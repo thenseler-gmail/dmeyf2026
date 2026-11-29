@@ -2,7 +2,7 @@
 
 Versión inicial: 2026-11-29. **Procedimiento preparado, aún no ejecutado ni aceptado en Google Cloud.** Se mantendrá actualizado al agregar cada nodo.
 
-Alcance actual: recepción, validación e ingesta (01–03), CLI y SQLite. No instala modelos privados ni genera campañas o dashboards. Versión de código de referencia: `186bfd613ba2b949ba249f0d4b549b8b76d2df91`, comprobada localmente con 93 pruebas unitarias y 10 de integración; esto no certifica el entorno destino.
+Alcance actual: recepción, validación, ingesta (01–03) y primera parte B0 de features (04), CLI y SQLite. PAQ pendiente. No instala modelos privados ni genera campañas o dashboards. Versión de código de referencia: `ae1e2bb8724a3a2b0bb6e73622312afb79d3f03e`, comprobada localmente con 109 pruebas unitarias y 12 de integración; esto no certifica el entorno destino.
 
 ## 1. Completar antes de instalar
 
@@ -64,7 +64,7 @@ mkdir -p /srv/churn/ensayo /srv/churn/backups /srv/churn/evidencia
 
 export CHURN_CODE="$HOME/churn-code"
 export CHURN_DATA="/srv/churn/ensayo"
-export CHURN_COMMIT="186bfd613ba2b949ba249f0d4b549b8b76d2df91"
+export CHURN_COMMIT="ae1e2bb8724a3a2b0bb6e73622312afb79d3f03e"
 ```
 
 Estas carpetas estarán en el disco persistente de la VM; no en /tmp. Si el equipo usa un disco de datos adicional, debe estar montado antes de preparar /srv/churn. En ese caso verificar el montaje tras reiniciar. Código y operación se separan por directorios; esta guía no crea automáticamente un segundo disco.
@@ -115,7 +115,7 @@ set -o pipefail
 .venv/bin/python -B -m unittest discover -s integration_tests -v 2>&1 | tee "/srv/churn/evidencia/integracion-$CHURN_STAMP.log"
 ```
 
-Como el paquete está instalado en el venv, no hace falta PYTHONPATH. Revisar el código de salida de cada comando y detenerse si falla. Con el commit indicado se esperan 93 unitarios y 10 de integración. Conservar logs y versión. La aceptación de los meses reales es una etapa posterior, no está demostrada por estas pruebas sintéticas.
+Como el paquete está instalado en el venv, no hace falta PYTHONPATH. Revisar el código de salida de cada comando y detenerse si falla. Con el commit indicado se esperan 109 unitarios y 12 de integración. Conservar logs y versión. La aceptación de los meses reales es una etapa posterior, no está demostrada por estas pruebas sintéticas.
 
 ## 7. Crear la base vacía explícitamente
 
@@ -167,6 +167,32 @@ Se conserva original y validación por intento y se carga clientes_mes. INGESTED
 Un reintento idéntico de carga completa, con el mismo código/configuración, devuelve ALREADY_INGESTED. Otra entrada, metadatos o versión para un mes cargado bloquea; la corrección versionada sigue por definir.
 
 Todavía no se genera churn_yyyymm.csv ni dashboards. No declarar cumplimiento de 15 minutos de extremo a extremo por completar este comando.
+
+## 8 bis. Historia inicial y features B0
+
+El plan B0 actual tiene 634 columnas y necesita dos meses previos. Para enero2020 cargar 201911 y 201912 sin target; no se eliminan clases automáticamente. Preparar esos archivos desde una fuente autorizada y conservar su procedencia. El bootstrap de PAQ será distinto y todavía no está resuelto.
+
+Desde la computadora que tiene los archivos:
+
+```sh
+gcloud compute scp 201911.csv 201912.csv NOMBRE_VM:/srv/churn/ensayo/inbox/ --project=ID_REAL_DEL_PROYECTO --zone=ZONA_ELEGIDA --tunnel-through-iap
+```
+
+En la VM, con la versión de código indicada por esta guía:
+
+```bash
+cd "$CHURN_CODE"
+for CHURN_MONTH in 201911 201912; do
+  .venv/bin/churn-pipeline cargar "$CHURN_DATA/inbox/$CHURN_MONTH.csv" --root "$CHURN_DATA" --schema "$CHURN_CODE/config/validation.json"
+done
+.venv/bin/churn-pipeline features 202001 --root "$CHURN_DATA" --plan "$CHURN_CODE/config/features_b0.json"
+```
+
+El mes actual debe estar cargado también. Por defecto falta de historia devuelve código7; no usar --allow-missing-history como sustituto de bootstrap para aceptar modelos. Puede usarse explícitamente en ensayo y quedará registrado como historia parcial. Clientes nuevos pueden tener lags nulos aun con los meses completos.
+
+Sin --export-csv solo se guarda resumen en reports/features. Con esa opción se exporta la matriz a artifacts/features, no output/churn_yyyymm.csv. Ninguna opción ejecuta modelos ni publica campaña.
+
+La instalación no necesita NumPy/Pandas para calcular features o correr las pruebas obligatorias: el fixture de referencia es JSON sintético congelado. La generación manual de ese fixture es una tarea de desarrollo que sí necesita esas librerías y no forma parte de instalar/operar.
 
 ## 9. Comprobar datos sin modificarlos
 
@@ -226,6 +252,8 @@ with FileLock(root / "state" / "operation.lock").hold():
             archive.add(copy, arcname="state/registry.sqlite3")
             archive.add(revision, arcname="source-revision.txt")
             archive.add(code / "config" / "validation.json", arcname="validation-contract.json")
+            if (code / "config" / "features_b0.json").exists():
+                archive.add(code / "config" / "features_b0.json", arcname="features-b0-plan.json")
             for name in ("raw", "input", "reports", "output", "artifacts"):
                 if (root / name).exists():
                     archive.add(root / name, arcname=name)
@@ -278,3 +306,4 @@ Completar al realizarla, sin anticipar resultados:
 | Restauración operativa probada | Pendiente |
 | Otro integrante repitió operación | Pendiente |
 | Aceptación del TP completo | Pendiente |
+Actualización 2026-11-29: features B0 disponible, sin PAQ/modelos. El commit fijado identifica código probado localmente; toda evidencia de destino sigue pendiente. Conservar además planes personalizados si se usan fuera de config, para reproducir y restaurar cada cálculo.
