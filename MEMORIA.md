@@ -223,3 +223,5 @@ Verificación: 111 unitarias y 12 integraciones SQLite, 44 pruebas DuckDB aproba
 Ensayo instalado completado: runs/duckdb_smoke/state/churn.duckdb contiene 8 ingestas y 21 filas sintéticas; seis matrices B0 de 3 clientes y 634 features, enero exacto contra golden. Junio repetido ALREADY_INGESTED. Evidencia reports/smoke_duckdb.json con tiempos de 5.180 a 5.741 segundos por mes sintético, solo nodos implementados. No comparar estos tiempos con SLA de volumen real.
 
 Verificación contra paquete instalado (PYTHONPATH vacío): 111 unitarias, 12 integraciones SQLite y 44 DuckDB aprobadas. Ayuda CLI y consulta read-only de las ocho ingestas verificadas después del ensayo. Ninguna campaña publicada.
+
+CI del commit e0984ff verificado: run 46310165916, cuatro jobs Windows/Linux Python 3.11/3.14 success. Incluye instalación del paquete, 22 SQL assets, suites y ensayo sintético completo 202001–202006 por CLI instalada. La base de ensayo local permanece disponible; no hubo despliegue cloud.
