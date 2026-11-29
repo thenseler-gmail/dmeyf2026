@@ -177,3 +177,5 @@ Golden tests/fixtures/features_b0_golden.json generado ejecutando preparacion_ca
 Verificación local final: 109 unitarios y 12 de integración aprobados en Windows Python3.14.6, incluidos recorrido real cargar historia/cargar mes/features y paridad de CSV. Contrato docs/NODO_04_FEATURES.md y decisiones 04-01 a 04-12 pendientes de validación externa. No hubo entrenamiento, instalación de dependencias, extracción privada, benchmark de meses reales ni cloud. Guía nube se actualizará para esta versión antes de publicar.
 
 Guía nube actualizada al código ae1e2bb8724a3a2b0bb6e73622312afb79d3f03e: bootstrap B0 sin target, comando features, 109 unitarios/12 integración y backup del plan. Evidencia de ejecución en nube continúa pendiente.
+
+CI verificado después de publicar 2ee5a29: GitHub Actions run 46305342995 terminó success. Esto agrega evidencia de las suites configuradas en CI (Windows/Linux y Python3.11/3.14); no es despliegue ni aceptación GCP. Guía actualizada verificada con AST (3 fragmentos Python) y bash -n (13 bloques shell).
