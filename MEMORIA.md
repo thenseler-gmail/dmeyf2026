@@ -209,3 +209,5 @@ Adaptador independiente reutiliza Reception; secuencia sustituye rowid, mapeo de
 Pruebas de contrato de registro (7) y recepción/validación (6) parametrizadas mínimamente para reutilizarlas en ambos motores, sin copiar lógica ni modificar comportamiento SQLite. Nuevos controles de catálogo/rollback/orden/identidad. No hubo procesamiento privado, VM, modelos ni cambio de motor en CLI. Próximo paso: ingesta DuckDB con datos y estado en una transacción; luego lector y activación CLI.
 
 Verificación final de este paso: 30 pruebas DuckDB aprobadas (incluyen las 5 SQL previas), 111 unitarias y 12 integraciones SQLite aprobadas en Windows Python 3.14.6. Ejemplos de la guía ejecutados en base temporal: creación, segunda instalación sin cambios y reapertura en lectura con cinco migraciones. Sin instalación cloud.
+
+CI del commit fd8ca81 verificado: GitHub Actions run 46308742460, los cuatro jobs Windows/Linux Python 3.11/3.14 terminaron success, incluyendo instalación del paquete, smoke de 16 SQL y las suites configuradas. No equivale a despliegue o aceptación cloud.
