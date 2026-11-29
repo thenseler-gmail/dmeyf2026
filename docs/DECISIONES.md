@@ -32,3 +32,15 @@ Usar [la plantilla](decisiones/PLANTILLA.md) para los siguientes nodos. Registra
 [Propuesta de despliegue](DESPLIEGUE_PROPUESTO.md): DEP-01 a DEP-05, todas pendientes de validación. No se creó infraestructura ni se aprobó el motor final de BD.
 
 DEP-06: Google Workflows evaluado como alternativa de orquestación; recomendación provisional de conservar el ejecutor Python mientras se define el DAG y la BD. No adoptado. Detalle y condiciones en DESPLIEGUE_PROPUESTO.md; validación externa pendiente.
+
+## 2026-11-29 — Primera versión con ejecutor Python
+
+**DEP-07 — Decisión de Tomás:** construir la primera versión con un único ejecutor Python por línea de comando y nodos modulares. Google Workflows queda fuera del alcance inicial; se podrá evaluar después si hay tiempo e interés.
+
+- Python coordina dependencias, errores y resultados de los nodos en una sola ejecución mensual.
+- Se conservan los requisitos de nube, base de datos persistente, validaciones, al menos dos estrategias y dos dashboards. Python como ejecutor no elimina SQL ni la BD.
+- Mantener la CLI y las funciones separadas permite probar cada componente y reemplazar la orquestación más adelante.
+- No agregar un framework de orquestación ni distribuir nodos entre servicios en esta versión.
+- Los tests de integración y aceptación se harán al completar los componentes, según lo acordado.
+
+Estado: arquitectura inicial elegida por Tomás; ejecutor completo todavía pendiente. Validación de docentes y resto del equipo: pendiente. Esta decisión sustituye la indefinición de orquestador de DEP-06 para la primera versión; conserva Workflows como alternativa futura.

@@ -78,3 +78,7 @@ Nodo 02: validación del contenido del archivo. Separar errores bloqueantes de a
 ## Política de envíos actualizada
 
 Tomás indicó que no habrá cupo fijo de contactos. Cada modelo o estrategia decidirá enviar con su propia regla; se medirán sus decisiones y resultados sin forzar igual cantidad de envíos. Los 3.750 de Clara no se adoptan. Regla concreta pendiente; ver DECISIONES.md.
+
+## Ejecutor de la primera versión — DEP-07
+
+Decisión de Tomás del 2026-11-29: un único ejecutor Python por CLI coordinará los nodos del DAG. Cada nodo conserva un módulo y pruebas propias. Sin Workflows en el alcance inicial; pendiente validación externa. La nube y la base persistente siguen siendo requisitos.

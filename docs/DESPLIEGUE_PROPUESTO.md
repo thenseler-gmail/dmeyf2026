@@ -61,3 +61,7 @@ Referencias oficiales:
 - https://docs.cloud.google.com/workflows/docs/tutorials/execute-cloud-run-jobs-stored-events
 - https://docs.cloud.google.com/workflows/quotas
 - https://cloud.google.com/workflows/pricing
+
+## Decisión posterior — DEP-07 (2026-11-29)
+
+Tomás eligió un ejecutor Python único por CLI para la primera versión. Workflows queda fuera del alcance inicial y solo como mejora posterior opcional. Se mantiene la propuesta de una VM Linux con módulos Python y persistencia; no se elimina el requisito de base de datos ni se define aún su motor final. Validación de docentes y resto del equipo pendiente. No se desplegó infraestructura.
