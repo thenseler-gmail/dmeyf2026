@@ -38,3 +38,7 @@ No hay aprobaciones externas. La paridad sintética no certifica ganancia ni rep
 | 04-16 | Identidad de código incluye .sql | Evitar que una modificación SQL quede fuera de trazabilidad | Propuesta técnica | Implementada | Pendiente |
 
 Las consultas de features se ejecutan mensualmente sobre datos e historia cargados. Instalarlas como archivos no calcula ni publica una campaña. Detalles en ../SQL_FEATURES.md.
+
+## 04-17 — Macros SQL persistentes DuckDB
+
+Origen: pedido de Tomás de documentar instalación y stored procedures asumiendo DuckDB. Se usan `util.f32_v1` y macro de tabla `features.b0_v1`, persistentes en el catálogo. Python conserva cargas/transacciones/controles; una macro no certifica historia completa ni matriz apta para modelos. Alternativa: UDF Python por conexión, descartada para el nuevo motor porque FLOAT nativo conserva el contrato numérico probado. Parámetro sin tipo declarado para compatibilidad con el formato persistente predeterminado de DuckDB 1.5.6; conversión explícita dentro del SQL. Paridad sintética de 634 columnas y reapertura sin UDF verificadas. Lector/CLI siguen SQLite. Validación externa pendiente.

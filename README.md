@@ -116,3 +116,7 @@ Paridad exacta con resultado sintético congelado de la función original de Cla
 ## SQL de features
 
 [Consultas SQLite versionadas](src/churn_pipeline/sql/sqlite/features_b0.sql) y [guía de ejecución](docs/SQL_FEATURES.md). Se ejecutan contra la base cargada en cada mes; Python coordina y registra churn_f32 para mantener precisión. No son una migración que se ejecute una única vez al instalar.
+
+## Base de datos elegida: DuckDB
+
+[Instalación de DuckDB y rutinas SQL](docs/INSTALACION_DUCKDB.md): entorno, scripts ordenados, macros persistentes, verificación, backups y pendientes de migración. Los SQL iniciales están probados con datos sintéticos; la CLI existente todavía usa SQLite. Para verificar solo el catálogo DuckDB: instalar `python -m pip install ".[duckdb]"` y ejecutar `python -B -m unittest discover -s duckdb_tests -v`.

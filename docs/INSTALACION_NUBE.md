@@ -1,5 +1,7 @@
 # Guía de instalación en Google Cloud
 
+> Actualización 2026-11-29: DuckDB es el motor elegido por Tomás. Ver [instalación DuckDB y rutinas SQL](INSTALACION_DUCKDB.md). Las instrucciones SQLite de este documento describen el prototipo actual; no se aplican a DuckDB. La migración del ejecutor está pendiente.
+
 Versión inicial: 2026-11-29. **Procedimiento preparado, aún no ejecutado ni aceptado en Google Cloud.** Se mantendrá actualizado al agregar cada nodo.
 
 Alcance actual: recepción, validación, ingesta (01–03) y primera parte B0 de features (04), CLI y SQLite. PAQ pendiente. No instala modelos privados ni genera campañas o dashboards. Versión de código de referencia: `8342379d76ff36c23df01f38e88494feaa8105f2`, comprobada localmente con 111 pruebas unitarias y 12 de integración; esto no certifica el entorno destino.

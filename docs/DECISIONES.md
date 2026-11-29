@@ -60,3 +60,9 @@ Pedido de Tomás: mantener una guía de instalación en nube a medida que se con
 ## Nodo 04 — Historia y features B0
 
 [Decisiones 04-01 a 04-12](decisiones/04-features.md): receta B0 de 634 columnas, joins SQL por calendario, cuantización float32 antes de deltas, máscaras conocidas en plan y bootstrap sin target. Paridad sintética verificada, pero recetas definitivas y aptitud de modelos pendientes de validación del equipo/docentes.
+
+## DEP-09 — DuckDB elegido (2026-11-29)
+
+Origen: pedido explícito de Tomás. DuckDB sustituye SQLite como motor objetivo del despliegue; el código operativo SQLite permanece hasta migrar y verificar sus adaptadores. Un archivo persistente en disco de la VM, un proceso escritor Python y un lock común. Cálculos mediante macros SQL persistentes, transacciones coordinadas por Python. No incorporar servidor de BD ni orquestador adicional.
+
+[Procedimiento y estado](INSTALACION_DUCKDB.md). Se conserva el historial de SQLite como implementación provisional. Catálogo/tablas/macros B0 probados aisladamente; migración de registro, ingesta, lector y CLI pendiente. Equipo/docentes: validación pendiente. No es despliegue cloud ni aprobación externa.

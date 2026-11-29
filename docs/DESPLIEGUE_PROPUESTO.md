@@ -1,5 +1,7 @@
 # Despliegue en nube — propuesta para validar
 
+> Actualización 2026-11-29: DuckDB es el motor elegido por Tomás. Ver [instalación DuckDB y rutinas SQL](INSTALACION_DUCKDB.md). Las instrucciones SQLite de este documento describen el prototipo actual; no se aplican a DuckDB. La migración del ejecutor está pendiente.
+
 Fecha: 2026-11-29. Estado: propuesta, sin infraestructura creada ni despliegue ejecutado.
 
 ## Arquitectura inicial propuesta

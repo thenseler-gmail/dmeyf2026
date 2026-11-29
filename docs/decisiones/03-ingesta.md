@@ -27,3 +27,7 @@ Fecha: 2026-11-29. Todas las decisiones técnicas están pendientes de validaci�
 - ¿Quién puede modificar la base? La reutilización controla identidad/conteos; no detecta todas las alteraciones manuales de valores con el mismo conteo.
 
 No se implementaron migración automática, bootstrap, features, scores, modelos ni despliegue. No hay validación externa registrada.
+
+## 03-13 — Motor objetivo DuckDB
+
+Origen: decisión de Tomás (DEP-09). Sustituye la elección provisional de SQLite como destino, conservando su implementación hasta migrar. Mantener misma transacción para datos y estado, claves cliente/mes, hashes y reintentos sin sobrescritura. Raw DOUBLE e identificador BIGINT. Alternativas: conservar SQLite o introducir PostgreSQL; se elige DuckDB embebido con escritor único para este alcance. Tabla `core.clientes_mes` disponible en SQL; tablas operativas y adaptador pendientes. Procedimiento en [INSTALACION_DUCKDB](../INSTALACION_DUCKDB.md). Equipo/docentes: pendiente.

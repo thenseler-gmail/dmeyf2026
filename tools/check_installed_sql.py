@@ -1,5 +1,6 @@
 """Smoke de instalación: debe correr sin PYTHONPATH apuntando a src."""
 
+from importlib.resources import files
 from pathlib import Path
 import sys
 
@@ -13,4 +14,7 @@ for name in ("features_b0.sql", "schema.sql", "history.sql", "count.sql",
              "templates/lag.sql", "templates/delta.sql", "templates/range.sql", "templates/join.sql"):
     if not read_sql(name).strip():
         raise SystemExit("SQL instalado vacío: " + name)
-print("Los 11 archivos SQL están disponibles en el paquete instalado")
+for name in ("001_schemas.sql", "002_clientes_mes.sql", "003_helpers.sql", "004_features_b0_v1.sql"):
+    if not files("churn_pipeline").joinpath("sql", "duckdb", name).read_text(encoding="utf-8").strip():
+        raise SystemExit("SQL DuckDB instalado vacío: " + name)
+print("Los 15 archivos SQL están disponibles en el paquete instalado")

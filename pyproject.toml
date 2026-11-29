@@ -9,6 +9,9 @@ description = "Pipeline mensual de churn para DMEyF"
 requires-python = ">=3.11"
 dependencies = []
 
+[project.optional-dependencies]
+duckdb = ["duckdb==1.5.6"]
+
 [project.scripts]
 churn-pipeline = "churn_pipeline.cli:main"
 
@@ -16,4 +19,4 @@ churn-pipeline = "churn_pipeline.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-churn_pipeline = ["sql/sqlite/*.sql", "sql/sqlite/templates/*.sql"]
+churn_pipeline = ["sql/sqlite/*.sql", "sql/sqlite/templates/*.sql", "sql/duckdb/*.sql"]

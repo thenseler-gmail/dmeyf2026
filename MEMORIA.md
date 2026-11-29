@@ -189,3 +189,13 @@ Se agregaron package-data y smoke de instalación en CI (11 SQL assets); código
 Guía nube actualizada al código 8342379d76ff36c23df01f38e88494feaa8105f2, con SQL empaquetado, smoke de instalación y aclaración de registro UDF por conexión. Se mantienen 111 unitarios y 12 integraciones locales aprobados. Instalación real y ejecución GCP pendientes.
 
 CI del código SQL empaquetado verificado: run 46306523258 (fb12614), cuatro jobs Windows/Linux Python3.11/3.14 con success, incluyendo pip install, smoke de los 11 SQL assets y suites completas. Se verificó sintaxis de los fragmentos de la guía. No es instalación ni aceptación en GCP.
+
+## DuckDB elegido y guía de instalación (2026-11-29)
+
+Tomás pidió documentar instalación de BD y stored procedures asumiendo DuckDB. Decisión DEP-09: DuckDB motor objetivo; no interpretar esto como migración ya ejecutada. Guía docs/INSTALACION_DUCKDB.md con entorno `.[duckdb]` fijado 1.5.6, archivo persistente, instalación transaccional ordenada de cuatro SQL, registro de checksums/revisión, verificación read-only, operación con lock único y backup con conexiones cerradas. Guía nube anterior señalizada como prototipo SQLite.
+
+SQL nuevo en src/churn_pipeline/sql/duckdb: esquemas ops/core/util/features/marts, ops.schema_migrations, core.clientes_mes (152 raw DOUBLE; ID BIGINT), util.f32_v1 y features.b0_v1. Macros persistentes para consultas; no procedimientos de control transaccional. Scripts 002/004 derivados mediante tools/render_duckdb_sql.py de contratos/proyección existentes. Paquete incluye cuatro assets DuckDB además de once SQLite; extra opcional, CI ampliado y bases locales ignoradas. Decisiones 03-13 y 04-17, validación equipo/docentes pendiente.
+
+Cinco pruebas SQL DuckDB aisladas aprobadas localmente con dependencia temporal, sin tocar datos privados ni instalarla en el entorno anterior: 634 features exactas contra golden sintético Clara, float32/NULL/overflow, persistencia sin UDF Python, futuro no altera pasado y BIGINT/clave única. CLI, registro, ingesta y lector aún SQLite: migrar antes de cargar datos en DuckDB. Catálogo operativo completo, validación de matriz, modelos/marts, instalación y restauración cloud, benchmark 15 minutos y aceptación pendientes.
+
+Verificación adicional: 111 pruebas unitarias y 12 de integración del prototipo aprobadas; los dos ejemplos Python de la guía ejecutados correctamente sobre una base temporal nueva y luego reabierta en lectura. No se ejecutó instalación en VM ni restauración cloud.
