@@ -14,13 +14,16 @@ from churn_pipeline.validation import load_schema
 
 
 class ReceptionValidationIntegrationTests(unittest.TestCase):
+    registry_type = SQLiteRegistry
+    registry_filename = "registry.sqlite3"
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.schema = load_schema(Path(__file__).resolve().parents[1] / "config" / "validation.json")
-        self.registry_path = self.root / "state" / "registry.sqlite3"
-        self.registry = SQLiteRegistry(self.registry_path)
+        self.registry_path = self.root / "state" / self.registry_filename
+        self.registry = self.registry_type(self.registry_path)
         self.lock_path = self.root / "state" / "operation.lock"
         self.reception = Reception(FileStore(self.root), self.registry, FileLock(self.lock_path),
                                    code_version="integration-test", config_version=self.schema.sha256)
@@ -60,7 +63,7 @@ class ReceptionValidationIntegrationTests(unittest.TestCase):
         saved = json.loads(outcome.report_path.read_text(encoding="utf-8"))
         self.assertTrue(saved["passed"])
         self.assertEqual(saved["schema_sha256"], self.schema.sha256)
-        reopened = SQLiteRegistry(self.registry_path)
+        reopened = self.registry_type(self.registry_path)
         self.assertEqual(reopened.latest_attempt(202001)["status"], Status.RECEIVED)
         self.assertIsNone(reopened.publication(202001))
         self.assertIsNone(reopened.last_published_month())

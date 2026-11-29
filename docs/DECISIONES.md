@@ -66,3 +66,7 @@ Pedido de Tomás: mantener una guía de instalación en nube a medida que se con
 Origen: pedido explícito de Tomás. DuckDB sustituye SQLite como motor objetivo del despliegue; el código operativo SQLite permanece hasta migrar y verificar sus adaptadores. Un archivo persistente en disco de la VM, un proceso escritor Python y un lock común. Cálculos mediante macros SQL persistentes, transacciones coordinadas por Python. No incorporar servidor de BD ni orquestador adicional.
 
 [Procedimiento y estado](INSTALACION_DUCKDB.md). Se conserva el historial de SQLite como implementación provisional. Catálogo/tablas/macros B0 probados aisladamente; migración de registro, ingesta, lector y CLI pendiente. Equipo/docentes: validación pendiente. No es despliegue cloud ni aprobación externa.
+
+## Migración de recepción a DuckDB — 01-16 y 01-17
+
+[Decisiones del nodo 01](decisiones/01-recepcion.md): nuevo adaptador con orden explícito de intentos, publicación transaccional e instalación SQL versionada con checksums. Contratos de registro e integración 01+02 reutilizados en DuckDB. Estado: implementado como componente Python; CLI e ingesta todavía SQLite. Equipo/docentes pendiente.

@@ -120,3 +120,5 @@ Paridad exacta con resultado sintético congelado de la función original de Cla
 ## Base de datos elegida: DuckDB
 
 [Instalación de DuckDB y rutinas SQL](docs/INSTALACION_DUCKDB.md): entorno, scripts ordenados, macros persistentes, verificación, backups y pendientes de migración. Los SQL iniciales están probados con datos sintéticos; la CLI existente todavía usa SQLite. Para verificar solo el catálogo DuckDB: instalar `python -m pip install ".[duckdb]"` y ejecutar `python -B -m unittest discover -s duckdb_tests -v`.
+
+Avance de migración: `DuckDBRegistry` y `install_catalog` implementados y probados; instalación explícita bajo lock con historial/checksums. La misma suite `duckdb_tests/` incluye contratos de recepción/validación reales con DuckDB. La CLI aún no selecciona el nuevo motor: falta migrar ingesta y lector para mantener una sola base por ejecución.

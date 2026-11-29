@@ -199,3 +199,13 @@ SQL nuevo en src/churn_pipeline/sql/duckdb: esquemas ops/core/util/features/mart
 Cinco pruebas SQL DuckDB aisladas aprobadas localmente con dependencia temporal, sin tocar datos privados ni instalarla en el entorno anterior: 634 features exactas contra golden sintético Clara, float32/NULL/overflow, persistencia sin UDF Python, futuro no altera pasado y BIGINT/clave única. CLI, registro, ingesta y lector aún SQLite: migrar antes de cargar datos en DuckDB. Catálogo operativo completo, validación de matriz, modelos/marts, instalación y restauración cloud, benchmark 15 minutos y aceptación pendientes.
 
 Verificación adicional: 111 pruebas unitarias y 12 de integración del prototipo aprobadas; los dos ejemplos Python de la guía ejecutados correctamente sobre una base temporal nueva y luego reabierta en lectura. No se ejecutó instalación en VM ni restauración cloud.
+
+## Migración de recepción a DuckDB (2026-11-29)
+
+Tomás indicó seguir tras guía DuckDB. Alcance de este paso: registro operativo y catálogo; no cambiar CLI hasta poder compartir transacción con ingesta DuckDB. Nuevo database.py con instalación explícita/idempotente y upgrade desde prefijo 001–004, rechazo de ledger desconocido/modificado/discontinuo y rollback DDL+registro. Constructor DuckDBRegistry verifica catálogo en lectura y no instala. SQL 005 agrega secuencia, ops.attempts y ops.publications; activos empaquetados suben a 16.
+
+Adaptador independiente reutiliza Reception; secuencia sustituye rowid, mapeo de filas por description, UPDATE RETURNING en lugar de rowcount, transacciones explícitas por operación. No modificar identidad publicada; referencias a intentos verificadas por el adaptador bajo lock, sin FK en tablas operativas mutables. Publicación y estado atómicos. Decisiones 01-16/17 con alternativas y validación externa pendiente. Guías instalación/nube y README actualizadas.
+
+Pruebas de contrato de registro (7) y recepción/validación (6) parametrizadas mínimamente para reutilizarlas en ambos motores, sin copiar lógica ni modificar comportamiento SQLite. Nuevos controles de catálogo/rollback/orden/identidad. No hubo procesamiento privado, VM, modelos ni cambio de motor en CLI. Próximo paso: ingesta DuckDB con datos y estado en una transacción; luego lector y activación CLI.
+
+Verificación final de este paso: 30 pruebas DuckDB aprobadas (incluyen las 5 SQL previas), 111 unitarias y 12 integraciones SQLite aprobadas en Windows Python 3.14.6. Ejemplos de la guía ejecutados en base temporal: creación, segunda instalación sin cambios y reapertura en lectura con cinco migraciones. Sin instalación cloud.

@@ -315,3 +315,7 @@ Actualización 2026-11-29: features B0 disponible, sin PAQ/modelos. El commit fi
 El paquete instala src/churn_pipeline/sql/sqlite/*.sql y sus plantillas. El smoke tools/check_installed_sql.py verifica los 11 archivos desde el paquete instalado (ejecutar sin PYTHONPATH=src). La consulta concreta features_b0.sql se ejecuta con :month; no hay que copiarla separadamente al directorio de datos.
 
 Las consultas de features se ejecutan cada mes, después de la carga de datos/historia. No se ejecutan una sola vez para instalar la BD. El CLI registra churn_f32 por conexión SQLite y llama al SELECT versionado; esa función no persiste en el archivo .sqlite3. Un cliente SQL externo debe proveerla también. Ver SQL_FEATURES.md para ejecución directa y diferencias entre consulta concreta y plantillas.
+
+## Avance DuckDB: recepción e instalador
+
+Disponible `churn_pipeline.database.install_catalog` para instalación/upgrade bajo lock, y `DuckDBRegistry` para composición Python del nodo 01. Ver la [guía DuckDB](INSTALACION_DUCKDB.md), actualizada con 005_reception.sql. No conectar el nuevo registro al ingestor SQLite: el cambio de CLI espera la ingesta DuckDB. Evidencia de nube pendiente.

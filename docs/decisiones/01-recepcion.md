@@ -51,3 +51,13 @@ Registro inicial. No hay validaciones externas registradas ni decisiones sustitu
 | 01-15 | Comando recibir termina en RECEIVED y advierte que no generó campaña | Distinguir éxito de la recepción de finalización del mes; continuar/reconciliar sigue pendiente hasta próximos nodos | Propuesta técnica | Implementada | Pendiente |
 
 Se añaden 8 pruebas de CLI aisladas con servicio sustituido. Total local: 44 pruebas unitarias aprobadas en Windows Python 3.14.6. Se verificó también la ayuda real mediante python -m churn_pipeline --help. No se ejecutó el flujo integrado con un archivo mensual.
+
+## 01-16 — Adaptador DuckDB y orden persistente de intentos
+
+Origen: continuación autorizada por Tomás tras DEP-09. Implementar `DuckDBRegistry` sin cambiar el servicio de recepción ni mezclarlo con el ingestor SQLite. Se reutiliza el contrato de siete pruebas de registro y seis integraciones reales de recepción/validación para ambos motores. La CLI continúa SQLite hasta migrar ingesta/lector.
+
+El orden de intentos usa una secuencia explícita, sin depender de `rowid`, reloj o UUID. Los huecos de secuencia después de rollback son válidos. Identificar exige estado RECEIVING; un publicado no puede cambiar identidad ni degradarse. Publicación y estado se confirman juntos o se revierten. Referencias a intentos mutables se comprueban en el adaptador dentro de la transacción y bajo lock (sin FK física en estas dos tablas); escrituras SQL manuales quedan fuera del contrato. Se conserva clave única por mes y por intento publicado. Alternativa: mantener registro SQLite separado, descartada para el destino final porque rompería la transacción común con ingesta. Validación equipo/docentes pendiente.
+
+## 01-17 — Instalación explícita y checksum de migraciones
+
+Origen: implementación técnica de DEP-09. `install_catalog` aplica un prefijo conocido de SQL versionados de forma transaccional, preservando ledger y revisión de lo ya instalado. Rechaza archivos no versionados, checksums alterados, versiones desconocidas o huecos. El adaptador verifica al abrir y no instala automáticamente. Alternativa: CREATE IF NOT EXISTS disperso en constructores, descartada porque puede ocultar deriva de esquema. Pruebas con base persistente temporal y rollback inducido; no instalación ni recuperación en nube. Aprobación externa pendiente.

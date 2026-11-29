@@ -9,11 +9,14 @@ from churn_pipeline.reception.registry import SQLiteRegistry
 
 
 class RegistryTests(unittest.TestCase):
+    registry_type = SQLiteRegistry
+    integrity_error = sqlite3.IntegrityError
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.path = Path(self.temp.name) / "registry.sqlite3"
-        self.registry = SQLiteRegistry(self.path)
+        self.registry = self.registry_type(self.path)
         self.original = StoredFile(Path("raw/original.csv"), "hash", 10)
 
     def received(self, attempt="a", month=202001, started="2026-11-29T10:00:00+00:00"):
@@ -24,7 +27,7 @@ class RegistryTests(unittest.TestCase):
 
     def test_attempt_survives_reopening_and_preserves_versions(self):
         self.received()
-        row = SQLiteRegistry(self.path).latest_attempt(202001)
+        row = self.registry_type(self.path).latest_attempt(202001)
         self.assertEqual(row["status"], Status.RECEIVED)
         self.assertEqual(row["sha256"], "hash")
         self.assertEqual((row["code_version"], row["config_version"]), ("code", "config"))
@@ -65,7 +68,7 @@ class RegistryTests(unittest.TestCase):
         receipt = self.received()
         self.registry.record_publication(receipt, published_at="later", reference="original")
         second = self.received("b")
-        with self.assertRaises(sqlite3.IntegrityError):
+        with self.assertRaises(self.integrity_error):
             self.registry.record_publication(second, published_at="other", reference="overwrite")
         self.assertEqual(self.registry.publication(202001).reference, "original")
         self.assertEqual(self.registry.latest_attempt(202001)["status"], Status.RECEIVED)
