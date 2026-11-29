@@ -109,3 +109,11 @@ Verificación final del nodo 01: 36/36 pruebas unitarias pasan en Windows Python
 ## Registro de decisiones por nodo (2026-11-29)
 
 Tomás pidió documentar todas las decisiones de cada nodo para validarlas luego con docentes y equipo. Se creó docs/decisiones/PLANTILLA.md y el registro retrospectivo 01-recepcion.md con 12 decisiones, motivos, alternativas, origen, estado técnico y preguntas de validación. Todas las validaciones externas están pendientes. docs/DECISIONES.md funciona como índice; AGENTS.md exige mantener el registro al avanzar. No se cambió comportamiento ni se ejecutaron pruebas por este cambio documental.
+
+## CLI de recepción (2026-11-29)
+
+Tomás señaló que hace falta ejecutar el nodo por terminal antes de seguir con validación. Se implementaron cli.py y __main__.py, y entrypoint churn-pipeline en pyproject.toml. Comando: PYTHONPATH=src python -m churn_pipeline recibir inbox/yyyymm.csv --root directorio. Ayuda, metadatos JSON opcionales, salida JSON y códigos de error diferenciados. Identifica fuentes y configuración efectiva mediante hash; no consume aún config/pipeline.toml.
+
+El comando ejecuta solo recepción, deja RECEIVED y advierte que no hay campaña ni continuación del DAG. Repetir un mes recibido necesita reconciliación (código 5); no se implementó recuperación automática. Se documentó en README, NODO_01_RECEPCION y decisiones 01-13 a 01-15, todas pendientes de validación externa.
+
+44 pruebas unitarias locales aprobadas (36 anteriores + 8 CLI); ayuda ejecutada mediante el módulo real. Integración sigue pendiente. Carpeta Churn_Cloud_Validacion/ apareció como untracked en el proyecto; no se incorporó, modificó ni eliminó por no formar parte de este cambio.

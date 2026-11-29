@@ -51,3 +51,23 @@ python -B -m unittest discover -s tests -v
 En Linux: `PYTHONPATH=src python -B -m unittest discover -s tests -v`.
 
 El workflow raíz configura estas pruebas en Linux/Windows con Python 3.11/3.14. No se han realizado todavía pruebas de integración ni aceptación en nube.
+## Ejecución por línea de comando
+
+Desde la raíz del proyecto, en PowerShell:
+
+```powershell
+$env:PYTHONPATH = "$PWD/src"
+python -m churn_pipeline --help
+python -m churn_pipeline recibir --help
+python -m churn_pipeline recibir .\inbox\202001.csv --root .
+```
+
+El archivo debe existir y estar completo en inbox u otra ubicación fuera de input. El nombre es yyyymm.csv. `--root` indica dónde crear raw/, input/ y state/registry.sqlite3. Por defecto se usa el directorio actual. Para separar código y operación se puede indicar otra carpeta persistente.
+
+Opcional: `--metadata ruta/al/metadata.json` (objeto JSON UTF-8). La CLI registra un hash del código fuente ejecutado y de su configuración efectiva; no interpreta todavía config/pipeline.toml como configuración operativa.
+
+Salida JSON por stdout con RECEIVED, rutas, hash y estado de recepción. Los errores se escriben en stderr. Códigos: 0 recepción terminada o entrega ya publicada; 1 fallo operativo; 2 entrada/argumentos inválidos; 3 otra ejecución activa; 4 conflicto con mes publicado; 5 requiere reconciliación; 130 interrupción del usuario.
+
+**RECEIVED no es una campaña terminada.** El comando actual solo ejecuta el nodo 01. Deja el intento recibido para los próximos pasos; volver a recibir ese mes sin completar o reconciliar el intento devuelve código 5. No borrar la BD ni marcar publicaciones para eludir ese control. Todavía falta implementar la continuación y recuperación del DAG.
+
+No se necesita instalación para `python -m` con PYTHONPATH. Alternativamente, instalado el proyecto con `python -m pip install -e .`, el mismo comando está disponible como `churn-pipeline recibir ...`.

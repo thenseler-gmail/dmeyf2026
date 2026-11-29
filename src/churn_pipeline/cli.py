@@ -1,0 +1,96 @@
+"""Interfaz manual del pipeline. Actualmente ejecuta solo recepción."""
+
+import argparse
+from dataclasses import asdict
+import hashlib
+import json
+from pathlib import Path
+import sqlite3
+import sys
+
+from .reception import FileLock, FileStore, Reception, SQLiteRegistry
+from .reception.domain import (
+    Busy, Conflict, InvalidInput, OutOfOrder, ReconciliationRequired,
+    SourceChanged, Status, metadata_hash,
+)
+
+
+def code_identity():
+    """Identifica los fuentes ejecutados, incluso sin checkout Git instalado."""
+    root = Path(__file__).resolve().parent
+    digest = hashlib.sha256()
+    for path in sorted(root.rglob("*.py")):
+        name = path.relative_to(root).as_posix().encode()
+        content = path.read_bytes()
+        digest.update(len(name).to_bytes(8, "big") + name)
+        digest.update(len(content).to_bytes(8, "big") + content)
+    return "source-sha256:" + digest.hexdigest()
+
+
+def build_reception(root):
+    root = Path(root).resolve()
+    effective = {
+        "command": "recibir", "root": str(root), "registry": "sqlite-v1",
+        "input_policy": "outside-input", "calendar_policy": "later-than-published",
+    }
+    config_version = metadata_hash(effective)
+    return Reception(
+        FileStore(root), SQLiteRegistry(root / "state" / "registry.sqlite3"),
+        FileLock(root / "state" / "operation.lock"),
+        code_version=code_identity(), config_version=config_version,
+    )
+
+
+def parser():
+    result = argparse.ArgumentParser(
+        prog="churn-pipeline",
+        description="Pipeline mensual de churn. Disponible: recepción; todavía no genera campañas.",
+    )
+    commands = result.add_subparsers(dest="command", required=True)
+    receive = commands.add_parser("recibir", help="Recibir y registrar un archivo mensual")
+    receive.add_argument("archivo", type=Path, help="Archivo completo fuera de input/, por ejemplo inbox/202001.csv")
+    receive.add_argument("--root", type=Path, default=Path.cwd(), help="Directorio persistente de operación (por defecto: directorio actual)")
+    receive.add_argument("--metadata", type=Path, help="Archivo JSON opcional con metadatos de fuente")
+    return result
+
+
+def main(argv=None):
+    args = parser().parse_args(argv)
+    try:
+        metadata = None
+        if args.metadata:
+            try:
+                metadata = json.loads(args.metadata.read_text(encoding="utf-8"))
+            except (json.JSONDecodeError, UnicodeError) as error:
+                raise InvalidInput("El archivo de metadatos no es JSON UTF-8 válido") from error
+            if not isinstance(metadata, dict):
+                raise InvalidInput("Los metadatos deben ser un objeto JSON")
+            metadata_hash(metadata)
+        reception = build_reception(args.root)
+        with reception.session(args.archivo, metadata) as receipt:
+            payload = asdict(receipt)
+            payload["stage"] = "reception"
+            payload["campaign_generated"] = False
+            payload["message"] = (
+                "Mes ya publicado; se devuelve la referencia original."
+                if receipt.status == Status.ALREADY_PUBLISHED else
+                "Archivo recibido. Validación, scores y campaña aún no ejecutados. "
+                "El intento queda RECEIVED; no repetir sin reconciliar."
+            )
+            print(json.dumps(payload, ensure_ascii=False, indent=2, default=str))
+        return 0
+    except (InvalidInput, OutOfOrder) as error:
+        code, status, message = 2, "REJECTED", str(error)
+    except Busy as error:
+        code, status, message = 3, "BUSY", str(error)
+    except Conflict as error:
+        code, status, message = 4, "CONFLICT", str(error)
+    except ReconciliationRequired as error:
+        code, status, message = 5, "RECONCILIATION_REQUIRED", str(error)
+    except (OSError, sqlite3.Error, ValueError, SourceChanged) as error:
+        code, status, message = 1, "FAILED", str(error)
+    except KeyboardInterrupt:
+        print(json.dumps({"status": "INTERRUPTED", "error": "Revisar el intento antes de reintentar."}), file=sys.stderr)
+        return 130
+    print(json.dumps({"status": status, "error": message}, ensure_ascii=False), file=sys.stderr)
+    return code

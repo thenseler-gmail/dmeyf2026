@@ -42,3 +42,12 @@ Estas son las decisiones actuales de trabajo. Todas tienen validación de equipo
 ## Cambios posteriores
 
 Registro inicial. No hay validaciones externas registradas ni decisiones sustituidas.
+## Ampliación 2026-11-29 — Entrada manual por terminal
+
+| ID | Decisión | Motivo y alternativa | Origen | Estado técnico | Validación equipo/docentes |
+|---|---|---|---|---|---|
+| 01-13 | Agregar python -m churn_pipeline recibir, ayuda y códigos de retorno | Operar el nodo desde terminal sin escribir un script propio; se conserva API Python para el futuro DAG | Pedido de Tomás | Implementada, tests unitarios CLI | Pendiente |
+| 01-14 | CLI identifica automáticamente fuentes y configuración efectiva | Evitar versiones vacías o manuales; el TOML inicial sigue siendo contrato documental, no se simula que se consume | Propuesta técnica | Implementada | Pendiente |
+| 01-15 | Comando recibir termina en RECEIVED y advierte que no generó campaña | Distinguir éxito de la recepción de finalización del mes; continuar/reconciliar sigue pendiente hasta próximos nodos | Propuesta técnica | Implementada | Pendiente |
+
+Se añaden 8 pruebas de CLI aisladas con servicio sustituido. Total local: 44 pruebas unitarias aprobadas en Windows Python 3.14.6. Se verificó también la ayuda real mediante python -m churn_pipeline --help. No se ejecutó el flujo integrado con un archivo mensual.

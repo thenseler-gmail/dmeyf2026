@@ -9,5 +9,8 @@ description = "Pipeline mensual de churn para DMEyF"
 requires-python = ">=3.11"
 dependencies = []
 
+[project.scripts]
+churn-pipeline = "churn_pipeline.cli:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
