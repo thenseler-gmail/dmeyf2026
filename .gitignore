@@ -1,0 +1,41 @@
+# Entornos y cachés
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Credenciales y configuración local
+.env
+.env.*
+!.env.example
+config/local.*
+*.pem
+*.key
+.aws/
+.gcp/
+
+# Datos y productos de ejecución
+/input/*
+!/input/.gitkeep
+/output/*
+!/output/.gitkeep
+/reports/*
+!/reports/.gitkeep
+/artifacts/*
+!/artifacts/.gitkeep
+/data/*
+!/data/.gitkeep
+/state/*
+!/state/.gitkeep
+/logs/*
+!/logs/.gitkeep
+
+# Editor y sistema
+.vscode/
+.DS_Store
+Thumbs.db

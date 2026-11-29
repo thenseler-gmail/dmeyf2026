@@ -1,0 +1,29 @@
+# Contrato inicial. Todavía no hay código que lea esta configuración.
+[input]
+directory = "input"
+filename_pattern = "<yyyymm>.csv"
+separator = ","
+client_column = "numero_de_cliente"
+
+[output]
+directory = "output"
+filename_pattern = "churn_<yyyymm>.csv"
+required_columns = ["numero_de_cliente", "probabilidad", "enviar"]
+
+[execution]
+budget_seconds = 900
+state_directory = "state"
+log_directory = "logs"
+
+[training]
+allowed_period_start = 201901
+allowed_period_end = 201912
+# 201912 no tiene target. Esto no define todavía los meses entrenables.
+
+[strategies]
+minimum_count = 2
+# Modelos, estrategia principal y política de envíos: pendientes de definir.
+
+[reports]
+directory = "reports"
+cumulative = true
