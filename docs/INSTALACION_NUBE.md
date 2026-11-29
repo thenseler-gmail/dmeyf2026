@@ -2,7 +2,7 @@
 
 Versión inicial: 2026-11-29. **Procedimiento preparado, aún no ejecutado ni aceptado en Google Cloud.** Se mantendrá actualizado al agregar cada nodo.
 
-Alcance actual: recepción, validación, ingesta (01–03) y primera parte B0 de features (04), CLI y SQLite. PAQ pendiente. No instala modelos privados ni genera campañas o dashboards. Versión de código de referencia: `ae1e2bb8724a3a2b0bb6e73622312afb79d3f03e`, comprobada localmente con 109 pruebas unitarias y 12 de integración; esto no certifica el entorno destino.
+Alcance actual: recepción, validación, ingesta (01–03) y primera parte B0 de features (04), CLI y SQLite. PAQ pendiente. No instala modelos privados ni genera campañas o dashboards. Versión de código de referencia: `8342379d76ff36c23df01f38e88494feaa8105f2`, comprobada localmente con 111 pruebas unitarias y 12 de integración; esto no certifica el entorno destino.
 
 ## 1. Completar antes de instalar
 
@@ -64,7 +64,7 @@ mkdir -p /srv/churn/ensayo /srv/churn/backups /srv/churn/evidencia
 
 export CHURN_CODE="$HOME/churn-code"
 export CHURN_DATA="/srv/churn/ensayo"
-export CHURN_COMMIT="ae1e2bb8724a3a2b0bb6e73622312afb79d3f03e"
+export CHURN_COMMIT="8342379d76ff36c23df01f38e88494feaa8105f2"
 ```
 
 Estas carpetas estarán en el disco persistente de la VM; no en /tmp. Si el equipo usa un disco de datos adicional, debe estar montado antes de preparar /srv/churn. En ese caso verificar el montaje tras reiniciar. Código y operación se separan por directorios; esta guía no crea automáticamente un segundo disco.
@@ -86,6 +86,7 @@ python3 -m venv .venv
 .venv/bin/python -m pip check
 .venv/bin/churn-pipeline --help
 .venv/bin/churn-pipeline cargar --help
+.venv/bin/python tools/check_installed_sql.py
 ```
 
 Si test indica carpeta existente, detener ese bloque y revisar la instalación; no clonar encima. No mover el venv de Windows a Linux. Si GitHub pasa a privado, configurar acceso individual mediante el mecanismo autorizado; no colocar tokens en comandos o archivos del repo.
@@ -115,7 +116,7 @@ set -o pipefail
 .venv/bin/python -B -m unittest discover -s integration_tests -v 2>&1 | tee "/srv/churn/evidencia/integracion-$CHURN_STAMP.log"
 ```
 
-Como el paquete está instalado en el venv, no hace falta PYTHONPATH. Revisar el código de salida de cada comando y detenerse si falla. Con el commit indicado se esperan 109 unitarios y 12 de integración. Conservar logs y versión. La aceptación de los meses reales es una etapa posterior, no está demostrada por estas pruebas sintéticas.
+Como el paquete está instalado en el venv, no hace falta PYTHONPATH. Revisar el código de salida de cada comando y detenerse si falla. Con el commit indicado se esperan 111 unitarios y 12 de integración. Conservar logs y versión. La aceptación de los meses reales es una etapa posterior, no está demostrada por estas pruebas sintéticas.
 
 ## 7. Crear la base vacía explícitamente
 
@@ -307,3 +308,8 @@ Completar al realizarla, sin anticipar resultados:
 | Otro integrante repitió operación | Pendiente |
 | Aceptación del TP completo | Pendiente |
 Actualización 2026-11-29: features B0 disponible, sin PAQ/modelos. El commit fijado identifica código probado localmente; toda evidencia de destino sigue pendiente. Conservar además planes personalizados si se usan fuera de config, para reproducir y restaurar cada cálculo.
+## Consultas SQL incluidas en la instalación
+
+El paquete instala src/churn_pipeline/sql/sqlite/*.sql y sus plantillas. El smoke tools/check_installed_sql.py verifica los 11 archivos desde el paquete instalado (ejecutar sin PYTHONPATH=src). La consulta concreta features_b0.sql se ejecuta con :month; no hay que copiarla separadamente al directorio de datos.
+
+Las consultas de features se ejecutan cada mes, después de la carga de datos/historia. No se ejecutan una sola vez para instalar la BD. El CLI registra churn_f32 por conexión SQLite y llama al SELECT versionado; esa función no persiste en el archivo .sqlite3. Un cliente SQL externo debe proveerla también. Ver SQL_FEATURES.md para ejecución directa y diferencias entre consulta concreta y plantillas.
