@@ -1,6 +1,6 @@
 # DAG del equipo — construcción paso a paso
 
-Fecha: 2026-11-29. Estado: nodos 01 y 02 implementados con pruebas unitarias y composición parcial probada; resto del DAG pendiente. Los puntos propuestos todavía requieren revisión con Tomás. La referencia de Clara se conserva intacta en referencias/clara_v1/.
+Fecha: 2026-11-29. Estado: nodos 01–03 implementados y probados por CLI; resto del DAG pendiente. Los puntos propuestos todavía requieren revisión con Tomás. La referencia de Clara se conserva intacta en referencias/clara_v1/.
 
 ## Avance actual
 
@@ -8,6 +8,7 @@ Fecha: 2026-11-29. Estado: nodos 01 y 02 implementados con pruebas unitarias y c
 flowchart LR
     A[Archivo mensual] --> B[01 Recepción y registro]
     B --> C[02 Validación de datos]
+    C --> D[03 Ingesta en BD]
 ```
 
 Nodos 01 y 02 detallados en sus contratos y registros de decisiones. Motor de BD final, modelos e infraestructura pendientes. La política vigente excluye un cupo fijo de envíos.
@@ -74,7 +75,7 @@ Archivo nuevo avanza una vez; archivo publicado idéntico no duplica; archivo di
 
 ## Próximo paso de diseño
 
-Nodo 03: ingesta en la base de datos. Definir contrato, esquema y motor antes de implementarlo. La validación del nodo 02 ya está disponible como componente independiente.
+Nodo 04: historia y features. Definir ventanas, bootstrap de 2019, semántica de meses ausentes y prueba de paridad con entrenamiento antes de implementar. La ingesta del nodo 03 ya está disponible.
 ## Política de envíos actualizada
 
 Tomás indicó que no habrá cupo fijo de contactos. Cada modelo o estrategia decidirá enviar con su propia regla; se medirán sus decisiones y resultados sin forzar igual cantidad de envíos. Los 3.750 de Clara no se adoptan. Regla concreta pendiente; ver DECISIONES.md.
@@ -88,3 +89,7 @@ Decisión de Tomás del 2026-11-29: un único ejecutor Python por CLI coordinar�
 Contrato implementado en [NODO_02_VALIDACION.md](NODO_02_VALIDACION.md). Código src/churn_pipeline/validation, CLI validar. Reglas bloqueantes y advertencias separadas; no sanea el original. Decisiones 02-01 a 02-15 en [registro del nodo](decisiones/02-validacion.md), todas pendientes de validación externa. Integración con recepción/registro y persistencia de resultados de etapa pendiente; no se considera un pipeline mensual completo. Siguiente nodo a definir: ingesta en BD.
 
 Integración parcial 01+02: implementada en src/churn_pipeline/pipeline.py y probada con seis casos reales locales. Ver INTEGRACION_01_02.md. El DAG completo y su comando mensual siguen pendientes.
+
+## Nodo 03 — Ingesta en BD
+
+Implementado con SQLite como adaptador inicial compartido con el registro operativo. Contrato en NODO_03_INGESTA.md y decisiones 03-01 a 03-12 en decisiones/03-ingesta.md. CLI cargar coordina 01–03; estado INGESTED diferente de PUBLISHED. Pruebas locales: 93 unitarias y 10 de integración. Siguiente nodo a definir: historia y features, incluyendo bootstrap de 2019 y paridad con las variables de entrenamiento.

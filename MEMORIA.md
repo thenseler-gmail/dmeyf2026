@@ -145,3 +145,13 @@ Verificación final nodo 02: 79/79 pruebas unitarias locales aprobadas en Window
 Tomás pidió prueba de integración. Se agregó pipeline.py con receive_and_validate y validate_received, composición real bajo Reception.session: original/hash/metadatos coherentes, reporte por intento y ValidationRejected que dispara FAILED cuando no pasa validación. Una validación aprobada queda RECEIVED, nunca publica el mes. APIs Python parciales; no se agregó comando mensual completo.
 
 Seis tests en integration_tests/test_nodes_01_02.py usan contrato de 152 columnas, CSV sintéticos, FileStore, FileLock y SQLite reales, sin mocks. Casos: válido, target rechazado, corrección tras duplicados conservando primera llegada/originales, repetición inconclusa, concurrencia y alteración del original entre nodos. Los seis pasan localmente en Windows Python 3.14.6. CI raíz actualizado para ambas suites por separado. Documento y decisiones INT-01 a INT-04 en docs/INTEGRACION_01_02.md; validación externa pendiente. No se probaron datos privados ni nube.
+
+## Nodo 03 — Ingesta (2026-11-29)
+
+Tomás indicó seguir después de integración 01+02. Se implementó ingestion/rows.py y sqlite.py con adaptador SQLite inicial compartiendo state/registry.sqlite3. Tablas ingestion_schema, ingestions (una por mes) y clientes_mes (clave mes/cliente y columnas REAL nullable). Carga por lotes en BEGIN IMMEDIATE con rollback completo; conteo/hash/versiones y estado INGESTED en la misma transacción. IDs/mes INTEGER, cero separado de SQL NULL. No hay saneamiento ni reemplazo automático de meses.
+
+Nuevo estado INGESTED permite reintentar una carga completa; RECEIVED inconcluso sigue bloqueando hasta reconciliación. Reutilización exige mismo archivo, metadatos, contrato, código y configuración. Conflictos preservan carga anterior; migraciones físicas/versiones se revisan explícitamente. No equivale a publicación y los datos de ingesta pueden permanecer si un nodo posterior falla.
+
+CLI cargar compone nodos 01–03 bajo Reception.session y guarda validación por intento; aún no ejecuta features/modelos/publicación. Pruebas finales en destino: 93 unitarias y 10 de integración locales aprobadas en Windows Python 3.14.6, incluyendo 14 unitarias y 4 integraciones nuevas por CLI real. Ayuda de cargar verificada. Sin datos privados, benchmarks ni nube.
+
+Contrato docs/NODO_03_INGESTA.md y decisiones 03-01 a 03-12 en docs/decisiones/03-ingesta.md. SQLite para clientes es una elección técnica provisional, comunicada en comentario, pendiente de equipo/docentes; PostgreSQL sigue abierto. Próximo nodo: historia y features, previa definición de bootstrap 2019 y semántica/paridad. Carpeta untracked Churn_Cloud_Validacion/ preservada y no incluida.

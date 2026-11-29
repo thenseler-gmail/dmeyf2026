@@ -16,6 +16,8 @@ from .reception.domain import (
 from .reception.domain import parse_month
 from .validation import SchemaError, load_schema, validate_csv
 from .validation.report import write_report
+from .ingestion import IngestionConflict, SQLiteIngestor
+from .pipeline import ValidationRejected, receive_validate_and_ingest
 
 
 def code_identity():
@@ -30,12 +32,14 @@ def code_identity():
     return "source-sha256:" + digest.hexdigest()
 
 
-def build_reception(root):
+def build_reception(root, *, schema=None):
     root = Path(root).resolve()
     effective = {
-        "command": "recibir", "root": str(root), "registry": "sqlite-v1",
+        "command": "cargar" if schema else "recibir", "root": str(root), "registry": "sqlite-v1",
         "input_policy": "outside-input", "calendar_policy": "later-than-published",
     }
+    if schema is not None:
+        effective["schema_sha256"] = schema.sha256
     config_version = metadata_hash(effective)
     return Reception(
         FileStore(root), SQLiteRegistry(root / "state" / "registry.sqlite3"),
@@ -44,10 +48,14 @@ def build_reception(root):
     )
 
 
+def build_ingestor(root, schema):
+    return SQLiteIngestor(Path(root).resolve() / "state" / "registry.sqlite3", schema)
+
+
 def parser():
     result = argparse.ArgumentParser(
         prog="churn-pipeline",
-        description="Pipeline mensual de churn. Disponibles: recibir y validar; todavía no genera campañas.",
+        description="Pipeline mensual de churn. Disponibles: recibir, validar y cargar; todavía no genera campañas.",
     )
     commands = result.add_subparsers(dest="command", required=True)
     receive = commands.add_parser("recibir", help="Recibir y registrar un archivo mensual")
@@ -61,6 +69,12 @@ def parser():
     validate.add_argument("--metadata", type=Path, help="Metadatos de fuente JSON opcionales")
     validate.add_argument("--reference", type=Path, help="Reporte JSON previo válido, del mismo contrato")
     validate.add_argument("--report", type=Path, help="Guardar reporte JSON agregado (se reemplaza si existe)")
+    load = commands.add_parser("cargar", help="Recibir, validar e ingresar el mes a la BD; no genera campaña")
+    load.add_argument("archivo", type=Path, help="CSV completo en inbox u otra ruta fuera de input")
+    load.add_argument("--root", type=Path, default=Path.cwd(), help="Directorio persistente de operación")
+    load.add_argument("--schema", type=Path, default=Path("config/validation.json"))
+    load.add_argument("--metadata", type=Path)
+    load.add_argument("--reference", type=Path, help="Reporte previo válido para comparación")
     return result
 
 
@@ -76,6 +90,18 @@ def main(argv=None):
             if not isinstance(metadata, dict):
                 raise InvalidInput("Los metadatos deben ser un objeto JSON")
             metadata_hash(metadata)
+        if args.command == "cargar":
+            schema = load_schema(args.schema)
+            previous = read_reference(args.reference)
+            reception = build_reception(args.root, schema=schema)
+            ingestor = build_ingestor(args.root, schema)
+            result = receive_validate_and_ingest(reception, ingestor, args.archivo, schema,
+                                                metadata=metadata, previous=previous)
+            payload = asdict(result)
+            payload.update(stage="ingestion", campaign_generated=False,
+                           message="Carga parcial: faltan features, modelos y publicación del mes.")
+            print(json.dumps(payload, ensure_ascii=False, indent=2, default=str, allow_nan=False))
+            return 0
         if args.command == "validar":
             protected = [args.archivo, args.schema, args.metadata, args.reference]
             if args.report and args.report.resolve() in [p.resolve() for p in protected if p]:
@@ -114,10 +140,12 @@ def main(argv=None):
         code, status, message = 2, "REJECTED", str(error)
     except Busy as error:
         code, status, message = 3, "BUSY", str(error)
-    except Conflict as error:
+    except (Conflict, IngestionConflict) as error:
         code, status, message = 4, "CONFLICT", str(error)
     except ReconciliationRequired as error:
         code, status, message = 5, "RECONCILIATION_REQUIRED", str(error)
+    except ValidationRejected as error:
+        code, status, message = 6, "INVALID", str(error)
     except (OSError, sqlite3.Error, ValueError, SourceChanged) as error:
         code, status, message = 1, "FAILED", str(error)
     except KeyboardInterrupt:
@@ -125,3 +153,15 @@ def main(argv=None):
         return 130
     print(json.dumps({"status": status, "error": message}, ensure_ascii=False), file=sys.stderr)
     return code
+
+
+def read_reference(path):
+    if path is None:
+        return None
+    try:
+        result = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeError) as error:
+        raise InvalidInput("La referencia debe ser JSON UTF-8 válido") from error
+    if not isinstance(result, dict):
+        raise InvalidInput("La referencia debe ser un objeto JSON")
+    return result

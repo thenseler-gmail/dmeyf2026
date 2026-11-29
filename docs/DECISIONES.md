@@ -48,3 +48,7 @@ Estado: arquitectura inicial elegida por Tomás; ejecutor completo todavía pend
 ## Integración de nodos 01 y 02
 
 INT-01 a INT-04: [composición y pruebas reales](INTEGRACION_01_02.md). Registro de rechazo antes de propagar excepción, identidad entre nodos y estado recibido separado de publicación. Implementadas con validación externa pendiente.
+
+## Nodo 03 — Ingesta
+
+[Registro 03-01 a 03-12](decisiones/03-ingesta.md): adaptador SQLite provisional en la misma BD operativa, mes transaccional, tabla ancha cliente/mes y reintentos sin reemplazos. No es aprobación del motor final por el equipo. Estado implementado y probado; validación externa pendiente.

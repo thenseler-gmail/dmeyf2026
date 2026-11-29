@@ -6,6 +6,7 @@ from pathlib import Path
 from .reception.domain import InvalidInput, Receipt, SourceChanged, Status, metadata_hash
 from .validation import validate_csv
 from .validation.report import ValidationReport, write_report
+from .ingestion import IngestionResult
 
 
 class ValidationRejected(ValueError):
@@ -21,6 +22,12 @@ class ValidationOutcome:
     receipt: Receipt
     report: ValidationReport | None
     report_path: Path | None
+
+
+@dataclass(frozen=True)
+class IngestionOutcome:
+    validation: ValidationOutcome
+    ingestion: IngestionResult | None
 
 
 def validate_received(receipt, schema, *, metadata=None, previous=None):
@@ -51,3 +58,13 @@ def receive_and_validate(reception, source, schema, *, metadata=None, previous=N
         if receipt.status == Status.ALREADY_PUBLISHED:
             return ValidationOutcome(receipt, None, None)
         return validate_received(receipt, schema, metadata=metadata, previous=previous)
+
+
+def receive_validate_and_ingest(reception, ingestor, source, schema, *, metadata=None, previous=None):
+    """Composición parcial 01–03. No ejecuta features, modelos ni publicación."""
+    with reception.session(source, metadata) as receipt:
+        if receipt.status == Status.ALREADY_PUBLISHED:
+            return IngestionOutcome(ValidationOutcome(receipt, None, None), None)
+        validated = validate_received(receipt, schema, metadata=metadata, previous=previous)
+        result = ingestor.load(receipt, validated.report)
+        return IngestionOutcome(validated, result)

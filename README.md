@@ -4,7 +4,7 @@ Proyecto de DMEyF 2026. El objetivo es procesar un archivo mensual, generar una 
 
 ## Estado actual
 
-Nodos disponibles: recepción en `src/churn_pipeline/reception/` y validación de datos en `src/churn_pipeline/validation/`, con CLI y pruebas unitarias por componente. Las CLI son independientes; existe una composición Python parcial de recepción y validación con seis pruebas de integración locales. El ejecutor mensual completo y el resto del DAG siguen pendientes. Se conserva la referencia de Clara en `referencias/clara_v1/`.
+Nodos disponibles: recepción, validación e ingesta en `src/churn_pipeline/`. El comando `cargar` ejecuta los tres bajo el mismo bloqueo y persiste el mes en SQLite. Todavía faltan historia/features, modelos y publicación del pipeline completo. Se conserva la referencia de Clara en `referencias/clara_v1/`.
 
 ## Workspace
 
@@ -88,3 +88,14 @@ python -B -m unittest discover -s integration_tests -v
 ```
 
 Seis casos con componentes reales, CSV sintéticos y SQLite temporal. La composición Python parcial está en `src/churn_pipeline/pipeline.py`; no es todavía el ejecutor mensual completo. Ver [alcance y decisiones](docs/INTEGRACION_01_02.md).
+
+## Carga integrada — nodos 01 a 03
+
+```powershell
+$env:PYTHONPATH = "$PWD/src"
+python -m churn_pipeline cargar .\inbox\202001.csv --root .
+```
+
+Recibe, valida y carga `clientes_mes` en `state/registry.sqlite3`. Repetir un archivo idéntico con las mismas versiones reutiliza la carga. Otro archivo para ese mes se rechaza. El estado INGESTED no equivale a campaña publicada. Para ensayar sin tocar datos previos, usar un directorio de operación nuevo con `--root`.
+
+Ver [contrato de ingesta](docs/NODO_03_INGESTA.md) y [decisiones](docs/decisiones/03-ingesta.md). SQLite es el adaptador inicial para una VM, pendiente de validación de arquitectura. Verificación local actual: 93 pruebas unitarias y 10 de integración aprobadas.

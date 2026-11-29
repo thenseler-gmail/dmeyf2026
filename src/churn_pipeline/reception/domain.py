@@ -41,6 +41,7 @@ class ReconciliationRequired(ReceptionError):
 class Status(StrEnum):
     RECEIVING = "RECEIVING"
     RECEIVED = "RECEIVED"
+    INGESTED = "INGESTED"
     ALREADY_PUBLISHED = "ALREADY_PUBLISHED"
     CONFLICT = "CONFLICT"
     REJECTED = "REJECTED"

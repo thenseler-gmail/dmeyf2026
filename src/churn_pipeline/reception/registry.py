@@ -124,7 +124,7 @@ class SQLiteRegistry:
         with self._connect() as db:
             row = db.execute("SELECT * FROM attempts WHERE attempt_id=?",
                              (receipt.attempt_id,)).fetchone()
-            if (row is None or row["status"] != Status.RECEIVED
+            if (row is None or row["status"] not in (Status.RECEIVED, Status.INGESTED)
                     or (row["month"], row["sha256"], row["metadata_sha256"])
                     != (receipt.month, receipt.original.sha256, receipt.metadata_sha256)):
                 raise ValueError("Intento no habilitado para publicación")
