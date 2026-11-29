@@ -107,3 +107,5 @@ Salida JSON por stdout con RECEIVED, rutas, hash y estado de recepción. Los err
 **RECEIVED no es una campaña terminada.** El comando actual solo ejecuta el nodo 01. Deja el intento recibido para los próximos pasos; volver a recibir ese mes sin completar o reconciliar el intento devuelve código 5. No borrar la BD ni marcar publicaciones para eludir ese control. Todavía falta implementar la continuación y recuperación del DAG.
 
 No se necesita instalación para `python -m` con PYTHONPATH. Alternativamente, instalado el proyecto con `python -m pip install -e .`, el mismo comando está disponible como `churn-pipeline recibir ...`.
+
+Actualización 2026-11-29: seis pruebas de integración local con nodo 02 aprobadas; ver INTEGRACION_01_02.md. No sustituyen aceptación completa ni nube.

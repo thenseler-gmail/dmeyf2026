@@ -1,6 +1,6 @@
 # DAG del equipo — construcción paso a paso
 
-Fecha: 2026-11-29. Estado: nodos 01 y 02 implementados por separado con pruebas unitarias; integración y resto del DAG pendientes. Los puntos propuestos todavía requieren revisión con Tomás. La referencia de Clara se conserva intacta en referencias/clara_v1/.
+Fecha: 2026-11-29. Estado: nodos 01 y 02 implementados con pruebas unitarias y composición parcial probada; resto del DAG pendiente. Los puntos propuestos todavía requieren revisión con Tomás. La referencia de Clara se conserva intacta en referencias/clara_v1/.
 
 ## Avance actual
 
@@ -86,3 +86,5 @@ Decisión de Tomás del 2026-11-29: un único ejecutor Python por CLI coordinar�
 ## Nodo 02 — Validación de datos
 
 Contrato implementado en [NODO_02_VALIDACION.md](NODO_02_VALIDACION.md). Código src/churn_pipeline/validation, CLI validar. Reglas bloqueantes y advertencias separadas; no sanea el original. Decisiones 02-01 a 02-15 en [registro del nodo](decisiones/02-validacion.md), todas pendientes de validación externa. Integración con recepción/registro y persistencia de resultados de etapa pendiente; no se considera un pipeline mensual completo. Siguiente nodo a definir: ingesta en BD.
+
+Integración parcial 01+02: implementada en src/churn_pipeline/pipeline.py y probada con seis casos reales locales. Ver INTEGRACION_01_02.md. El DAG completo y su comando mensual siguen pendientes.

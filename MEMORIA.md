@@ -139,3 +139,9 @@ CLI: python -m churn_pipeline validar input/yyyymm.csv --report reports/validaci
 Contrato docs/NODO_02_VALIDACION.md y decisiones 02-01 a 02-15 en docs/decisiones/02-validacion.md. Todas pendientes de validar con docentes/equipo. No hay integración, ensayo con meses reales, benchmarks, modelos ni despliegue. Carpeta untracked Churn_Cloud_Validacion/ se preserva y no se incorpora.
 
 Verificación final nodo 02: 79/79 pruebas unitarias locales aprobadas en Windows Python 3.14.6 (35 nuevas). Ayuda real de validar y carga del contrato de 152 columnas verificadas. No se ejecutó integración ni procesamiento privado. Próximo paso: contrato del nodo 03 y diseño de base de datos.
+
+## Integración de nodos 01 y 02 (2026-11-29)
+
+Tomás pidió prueba de integración. Se agregó pipeline.py con receive_and_validate y validate_received, composición real bajo Reception.session: original/hash/metadatos coherentes, reporte por intento y ValidationRejected que dispara FAILED cuando no pasa validación. Una validación aprobada queda RECEIVED, nunca publica el mes. APIs Python parciales; no se agregó comando mensual completo.
+
+Seis tests en integration_tests/test_nodes_01_02.py usan contrato de 152 columnas, CSV sintéticos, FileStore, FileLock y SQLite reales, sin mocks. Casos: válido, target rechazado, corrección tras duplicados conservando primera llegada/originales, repetición inconclusa, concurrencia y alteración del original entre nodos. Los seis pasan localmente en Windows Python 3.14.6. CI raíz actualizado para ambas suites por separado. Documento y decisiones INT-01 a INT-04 en docs/INTEGRACION_01_02.md; validación externa pendiente. No se probaron datos privados ni nube.

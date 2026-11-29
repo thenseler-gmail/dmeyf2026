@@ -44,3 +44,7 @@ DEP-06: Google Workflows evaluado como alternativa de orquestación; recomendaci
 - Los tests de integración y aceptación se harán al completar los componentes, según lo acordado.
 
 Estado: arquitectura inicial elegida por Tomás; ejecutor completo todavía pendiente. Validación de docentes y resto del equipo: pendiente. Esta decisión sustituye la indefinición de orquestador de DEP-06 para la primera versión; conserva Workflows como alternativa futura.
+
+## Integración de nodos 01 y 02
+
+INT-01 a INT-04: [composición y pruebas reales](INTEGRACION_01_02.md). Registro de rechazo antes de propagar excepción, identidad entre nodos y estado recibido separado de publicación. Implementadas con validación externa pendiente.

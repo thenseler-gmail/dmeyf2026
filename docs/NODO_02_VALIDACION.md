@@ -1,6 +1,6 @@
 # Nodo 02 — Validación de datos
 
-Estado: implementado como componente y comando independiente; integración con recepción e ingesta pendiente. No modifica datos, no avanza el estado del mes ni genera campañas.
+Estado: componente y CLI independiente, con composición Python de recepción y validación probada localmente. Ingesta y ejecutor completo pendientes. No modifica datos, no avanza el estado del mes ni genera campañas.
 
 ## Contrato
 
@@ -74,3 +74,5 @@ De Clara se adaptan controles de claves, mes, target y fuentes, agrupación de v
 Pruebas unitarias con archivos sintéticos temporales y dobles para CLI. No se probaron archivos privados, integración entre nodos, Linux de destino ni tiempo sobre meses reales. La lectura es streaming, pero detectar IDs duplicados conserva un hash por cliente en memoria: no se garantiza memoria constante ni SLA hasta medir datos reales.
 
 Ver decisiones y preguntas en [02-validacion.md](decisiones/02-validacion.md).
+
+Actualización 2026-11-29: se agregó composición Python con recepción y seis pruebas de integración locales aprobadas; ver INTEGRACION_01_02.md. El comando validar permanece independiente y no modifica el estado mensual.

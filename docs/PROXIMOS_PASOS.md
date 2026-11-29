@@ -18,3 +18,4 @@
 6. Realizar pruebas de integración cuando corresponda y aceptación 202001–202006 en nube, incluyendo tiempos, fallos y restauración.
 
 No se entrenó ni desplegó infraestructura. El comando mensual completo todavía no existe.
+Actualización 2026-11-29: composición parcial 01+02 probada con 6 tests de integración reales; se mantienen 79 unitarios aprobados. Falta todavía integración del DAG completo y aceptación en nube.

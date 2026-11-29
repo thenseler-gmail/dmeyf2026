@@ -4,7 +4,7 @@ Proyecto de DMEyF 2026. El objetivo es procesar un archivo mensual, generar una 
 
 ## Estado actual
 
-Nodos disponibles: recepción en `src/churn_pipeline/reception/` y validación de datos en `src/churn_pipeline/validation/`, con CLI y pruebas unitarias por componente. Son comandos independientes; el ejecutor integrado y el resto del DAG todavía no están implementados. Se conserva la referencia de Clara en `referencias/clara_v1/`.
+Nodos disponibles: recepción en `src/churn_pipeline/reception/` y validación de datos en `src/churn_pipeline/validation/`, con CLI y pruebas unitarias por componente. Las CLI son independientes; existe una composición Python parcial de recepción y validación con seis pruebas de integración locales. El ejecutor mensual completo y el resto del DAG siguen pendientes. Se conserva la referencia de Clara en `referencias/clara_v1/`.
 
 ## Workspace
 
@@ -80,3 +80,11 @@ python -m churn_pipeline validar .\input\202001.csv --report .\reports\validacio
 ```
 
 Código 0 si no hay errores bloqueantes; 6 si los datos son inválidos. `--schema` selecciona contrato, `--month` permite validar una copia archivada y `--reference` admite un reporte previo válido. El comando no modifica datos ni el estado mensual. Ver [contrato y reglas](docs/NODO_02_VALIDACION.md) y [decisiones pendientes](docs/decisiones/02-validacion.md).
+## Integración de recepción y validación
+
+```powershell
+$env:PYTHONPATH = "$PWD/src"
+python -B -m unittest discover -s integration_tests -v
+```
+
+Seis casos con componentes reales, CSV sintéticos y SQLite temporal. La composición Python parcial está en `src/churn_pipeline/pipeline.py`; no es todavía el ejecutor mensual completo. Ver [alcance y decisiones](docs/INTEGRACION_01_02.md).
