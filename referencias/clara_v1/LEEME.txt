@@ -1,0 +1,21 @@
+CHURN — ENTREGA PARA GOOGLE CLOUD
+
+Esta carpeta pertenece al proyecto de churn. No depende del portal de Fleni.
+
+1. repositorio/README.md: instrucciones completas de instalación y uso.
+2. churn-cloud-codigo.zip: código y guía, sin datos ni modelos privados.
+3. churn-cloud-entrega-privada.tar.gz: paquete completo para subir al proyecto
+   autorizado de Google Cloud. Contiene datos privados; no subir a GitHub.
+4. evidencia/: resultados reales de las pruebas locales y estado de la entrega.
+
+La preparación local no equivale a haber desplegado en Google Cloud.
+Se necesita autenticar Google Cloud CLI y ejecutar la aceptación en la VM.
+
+Operación una vez instalado:
+  ./churn aceptar
+  ./churn preparar
+  ./churn mes ../inbox/202007.csv
+
+Los modelos se entregan entrenados; no se entrena durante el uso mensual.
+La validación técnica no garantiza ganancia futura ni resuelve la causa de
+los ceros masivos observados en junio.

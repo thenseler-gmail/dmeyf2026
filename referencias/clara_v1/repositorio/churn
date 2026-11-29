@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+CHURN_REPO=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+CHURN_ROOT=$(dirname -- "$CHURN_REPO")
+if [[ ! -x "$CHURN_ROOT/.venv/bin/python" ]]; then
+  echo 'Primero instalar: bash cloud/instalar.sh --sistema' >&2
+  exit 1
+fi
+exec "$CHURN_ROOT/.venv/bin/python" "$CHURN_REPO/cloud/operacion.py" "$@"

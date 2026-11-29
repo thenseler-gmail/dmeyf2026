@@ -4,7 +4,7 @@ Proyecto de DMEyF 2026. El objetivo es procesar un archivo mensual, generar una 
 
 ## Estado actual
 
-Esqueleto inicial. Todavía no hay entrenamiento, procesamiento mensual ni reportes implementados. No requiere instalar dependencias para revisar esta estructura.
+Esqueleto del pipeline nuevo y referencia versionada del avance de Clara en `referencias/clara_v1/`. La referencia contiene un motor previo; todavía no está integrado en `src/churn_pipeline`. No requiere instalar dependencias para revisar la estructura.
 
 ## Workspace
 
@@ -15,6 +15,7 @@ Abrir `tp3.code-workspace` en VS Code para trabajar únicamente sobre este proye
 ```text
 config/             Configuración versionada del pipeline
 docs/               Consigna, decisiones y próximos pasos
+referencias/        Código original de Clara y procedencia
 src/churn_pipeline/ Código del pipeline (pendiente)
 tests/              Pruebas (pendientes)
 input/              Archivos mensuales <yyyymm>.csv
@@ -35,3 +36,5 @@ Acordar el entorno Python y las dependencias antes de implementar. Ver `docs/PRO
 No se copiaron datos, credenciales ni código del proyecto anterior. El remoto es `https://github.com/thenseler-gmail/dmeyf2026.git`, rama dedicada `tp3-pipeline`. El pipeline vive en la raíz de esa rama; `main` conserva los otros trabajos. No hay recursos de nube configurados.
 
 Para retomar el trabajo, leer primero `MEMORIA.md`. La consigna original está en `docs/CONSIGNA_ORIGINAL.md`.
+
+Ver docs/IMPORTACION_CLARA.md para el alcance de la referencia y docs/REVISION_CLARA_DAG.md para los gaps y DAG propuesto.

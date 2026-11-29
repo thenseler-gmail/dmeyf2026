@@ -57,3 +57,31 @@ En `Tp_experimentos` existen `pipeline/funciones.py`, `pipeline/parametros.py` y
 - **2026-11-29, destino confirmado:** Tomás eligió usar thenseler-gmail/dmeyf2026 existente. Se prepara publicación del esqueleto en rama dedicada tp3-pipeline, con estructura independiente en la raíz de esa rama. main conserva su contenido. Se publica solo documentación, configuración y carpetas vacías; sin datos, credenciales ni modelos. Verificar push y sincronización al finalizar.
 
 - **2026-11-29, publicación verificada:** push inicial completado, commit 98909c3 en origin/tp3-pipeline. Se verificó igualdad del SHA local/remoto, tracking configurado y árbol de trabajo limpio. main permanece en c436bf856a2fe4005996208bbfac1845ab17752a. URL: https://github.com/thenseler-gmail/dmeyf2026/tree/tp3-pipeline. Esta entrada se publica en un commit de documentación posterior.
+
+## Requisitos nuevos y revisión pendiente (2026-11-29)
+
+- Tomás pide revisar el avance de Clara, reconstruir su DAG y evaluar qué reutilizar, qué falta y qué está mal respecto de la consigna.
+- Condiciones agregadas por Tomás: ejecución en nube y base de datos obligatorias; solución profesional sin sobreingeniería.
+- Flujo propuesto por Tomás: validación, ingesta, features históricas posiblemente en SQL, validación posterior, modelos, persistencia de resultados y dos dashboards (negocio y mantenimiento de Data Science).
+- En el workspace solo está el esqueleto. Todavía no se recibió la ubicación de los archivos de Clara; se pidió carpeta, repo/rama o adjuntos. No confundir revisión_companeros del experimento anterior con el avance nuevo.
+- Propuesta preliminar pendiente de contrastar con Clara: registro y bloqueo de ejecución; validación de archivo; ingesta en staging; validación y promoción de datos; features con historia disponible; validación de features; al menos dos estrategias; validación de scores; política de envíos; persistencia; exportación CSV y actualización de ambos dashboards; marcar éxito solo cuando las entregas están disponibles.
+- Agregar flujo separado de etiquetas posteriores para evaluar ganancia y modelos; no inventar métricas supervisadas para meses sin clase.
+- La validación posterior a features controla el contrato del modelo y la temporalidad, además de cobertura y valores inválidos. No requiere un framework nuevo.
+- Pendiente revisar meses ausentes: LAG de una fila anterior no necesariamente representa el mes calendario anterior.
+- No se eligió motor de base de datos, proveedor ni herramienta de dashboards. No se implementó ni desplegó nada en esta revisión.
+
+## Revisión de Clara completada (2026-11-29)
+
+Fuente: carpeta Churn_Cloud_Validacion/churn-cloud-entrega-privada/churn-cloud, provista por Tomás. Informe: docs/REVISION_CLARA_DAG.md. Contiene DAG actual, DAG objetivo, evidencia, prioridades y arquitectura propuesta. No se modificó el trabajo de Clara.
+
+Verificaciones: 34 archivos públicos coinciden con MANIFEST_ENTREGA; manifiesto de codigo coincide; AST válido en 20 archivos Python; 10/10 pruebas de calidad pasan en Windows Python 3.14.6. Suite completa Linux y aceptación real en nube no ejecutadas; entorno local carece de duckdb. No se extrajo paquete privado ni se verificó entrenamiento/modelos reales.
+
+Hallazgos principales: buena base reutilizable con calidad, históricos calendario, 3 estrategias de 3 semillas, fallback, hashes, publicación atómica, idempotencia y watchdog. DuckDB se usa temporalmente para Parquet, sin base persistente. Scores de alternativas se calculan y se descartan en run_month. Reporte único técnico HTML; faltan dos vistas y flujo de evaluación posterior con etiquetas. Saneamiento de columnas sospechosas es experimental y faltan criterios de cobertura. Revisar SLA e idempotencia de recibos, asserts de aceptación, provenance de entrenamiento y evidencia GCE.
+
+Propuesta pendiente de acuerdo: VM Linux GCP + ejecutor modular Python + PostgreSQL persistente + dos reportes HTML desde BD; DuckDB persistente es alternativa si solo hay un escritor y reportes estáticos. No migrar todas las features a SQL de golpe; conservar Python como referencia y demostrar paridad. No se eligió ni desplegó infraestructura. Próximo paso: acordar DAG y contratos/tablas con Tomás, antes de implementar.
+
+## Incorporación versionada de Clara (2026-11-29)
+
+Tomás autorizó traer y versionar lo reutilizable de Clara. Se copiaron sin modificaciones los 34 archivos públicos declarados por el manifiesto fuente en referencias/clara_v1/, junto con PROCEDENCIA.json (hash de manifiesto fuente e inventario SHA256). Se verificó cada original y cada copia. Se excluyeron datos, modelos entrenados, paquetes privados y entornos. El origen no fue modificado.
+
+Mapa y condiciones de reutilización: docs/IMPORTACION_CLARA.md. README actualizado. La referencia permanece separada del pipeline activo; no se adoptaron K, políticas ni parámetros, no se ejecutó instalación, entrenamiento ni nube. Los workflows anidados no activan CI del repo. La regla localizada -text preserva bytes de la referencia en Git. Pendiente integrar por módulos después de acordar DAG y decisiones de grupo; pruebas de integración se harán luego, como pidió Tomás.

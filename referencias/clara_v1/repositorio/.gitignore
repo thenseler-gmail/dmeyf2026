@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+privado/
+runtime/
+instancias/
+evidencia/
+*.csv
+*.parquet
+*.npy
+*.whl
+*.tar.gz
+*.tar.xz
+*.log
+*credentials*
+*token*
+config.local.json

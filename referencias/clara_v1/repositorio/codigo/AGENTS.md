@@ -1,0 +1,3 @@
+# Reglas de esta entrega
+
+Leer README.md antes de modificar. Datos, modelos, instancias y campañas son privados: nunca publicarlos en GitHub. No entrenar durante instalación u operación. No cambiar K, semillas, pesos, detector ni enrutamiento sin nueva versión y aceptación completa. No modificar huellas para ocultar diferencias. Mantener negativos y límites estadísticos. No presentar una prueba local como ejecución realizada por otra persona o en otra máquina. Una alerta no prueba defecto de origen; no convertirla en diagnóstico de causa. El timeout por estrategia es 180 segundos y el de operación 850 segundos.
