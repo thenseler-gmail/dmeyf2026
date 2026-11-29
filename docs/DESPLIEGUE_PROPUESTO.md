@@ -65,3 +65,7 @@ Referencias oficiales:
 ## Decisión posterior — DEP-07 (2026-11-29)
 
 Tomás eligió un ejecutor Python único por CLI para la primera versión. Workflows queda fuera del alcance inicial y solo como mejora posterior opcional. Se mantiene la propuesta de una VM Linux con módulos Python y persistencia; no se elimina el requisito de base de datos ni se define aún su motor final. Validación de docentes y resto del equipo pendiente. No se desplegó infraestructura.
+
+## Guía operativa inicial disponible
+
+Ver [INSTALACION_NUBE.md](INSTALACION_NUBE.md) para instalación y operación de nodos 01–03. Actualiza el alcance inicial: SQLite también almacena clientes_mes como adaptador provisional. Incluye creación explícita de base vacía. No se ha ejecutado la instalación ni creado una VM desde esta sesión.

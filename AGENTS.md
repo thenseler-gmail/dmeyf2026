@@ -7,3 +7,5 @@
 - Este repositorio es independiente de `Tp_experimentos`. No incorporar sus datos, dependencias o código sin revisar su necesidad.
 
 - Mantener un registro de decisiones por nodo en docs/decisiones/, enlazado desde docs/DECISIONES.md. Registrar motivo, alternativas, origen, estado técnico y validación de docentes/equipo por separado. No atribuir aprobación externa a una implementación. Conservar historial de decisiones sustituidas.
+
+- Mantener docs/INSTALACION_NUBE.md al agregar nodos, dependencias, comandos, tablas o requisitos operativos. Separar procedimiento documentado de instalación ejecutada; registrar evidencias y pendientes sin atribuir aceptación de nube a pruebas locales.

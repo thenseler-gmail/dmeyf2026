@@ -52,3 +52,7 @@ INT-01 a INT-04: [composición y pruebas reales](INTEGRACION_01_02.md). Registro
 ## Nodo 03 — Ingesta
 
 [Registro 03-01 a 03-12](decisiones/03-ingesta.md): adaptador SQLite provisional en la misma BD operativa, mes transaccional, tabla ancha cliente/mes y reintentos sin reemplazos. No es aprobación del motor final por el equipo. Estado implementado y probado; validación externa pendiente.
+
+## Guía progresiva de instalación — DEP-08
+
+Pedido de Tomás: mantener una guía de instalación en nube a medida que se construye el pipeline. Documento INSTALACION_NUBE.md con pasos actuales y evidencia de destino pendiente. Ubuntu 24.04/Python 3.12 se presentan como entorno candidato de ensayo, no versión final aceptada. Creación de base explícita, código y operación separados, backup base+archivos bajo lock y restauración con rutas originales. Validación de equipo/docentes y ejecución real pendientes.

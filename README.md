@@ -99,3 +99,6 @@ python -m churn_pipeline cargar .\inbox\202001.csv --root .
 Recibe, valida y carga `clientes_mes` en `state/registry.sqlite3`. Repetir un archivo idéntico con las mismas versiones reutiliza la carga. Otro archivo para ese mes se rechaza. El estado INGESTED no equivale a campaña publicada. Para ensayar sin tocar datos previos, usar un directorio de operación nuevo con `--root`.
 
 Ver [contrato de ingesta](docs/NODO_03_INGESTA.md) y [decisiones](docs/decisiones/03-ingesta.md). SQLite es el adaptador inicial para una VM, pendiente de validación de arquitectura. Verificación local actual: 93 pruebas unitarias y 10 de integración aprobadas.
+## Instalación en nube
+
+[Guía progresiva de instalación en Google Cloud](docs/INSTALACION_NUBE.md): VM, versión del código, entorno, creación explícita de SQLite, pruebas, carga, respaldo y restauración pendiente. Es un procedimiento preparado, todavía no ejecutado en nube. Se actualizará con cada nodo.

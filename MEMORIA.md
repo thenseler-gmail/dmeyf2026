@@ -155,3 +155,11 @@ Nuevo estado INGESTED permite reintentar una carga completa; RECEIVED inconcluso
 CLI cargar compone nodos 01–03 bajo Reception.session y guarda validación por intento; aún no ejecuta features/modelos/publicación. Pruebas finales en destino: 93 unitarias y 10 de integración locales aprobadas en Windows Python 3.14.6, incluyendo 14 unitarias y 4 integraciones nuevas por CLI real. Ayuda de cargar verificada. Sin datos privados, benchmarks ni nube.
 
 Contrato docs/NODO_03_INGESTA.md y decisiones 03-01 a 03-12 en docs/decisiones/03-ingesta.md. SQLite para clientes es una elección técnica provisional, comunicada en comentario, pendiente de equipo/docentes; PostgreSQL sigue abierto. Próximo nodo: historia y features, previa definición de bootstrap 2019 y semántica/paridad. Carpeta untracked Churn_Cloud_Validacion/ preservada y no incluida.
+
+## Guía de instalación en nube (2026-11-29)
+
+Tomás pidió generar guía progresiva. Se creó docs/INSTALACION_NUBE.md y se enlazó desde README y propuesta de despliegue. AGENTS exige mantenerla con nodos/dependencias/tablas. Alcance: VM GCP con IAP/OS Login, entorno candidato Ubuntu24.04/Python3.12, checkout fijado a 186bfd613ba2b949ba249f0d4b549b8b76d2df91, venv e instalación, suites de tests, directorio de ensayo en /srv/churn/ensayo, creación explícita de SQLite vacía y carga CLI 01–03.
+
+Incluye consulta read-only de la base, backup SQLite mediante API más originales/reportes bajo lock y copia fuera de VM. Advierte que restaurar operativamente requiere mismo root absoluto y versión porque registro guarda rutas y configuración. Restauración completa, entorno fijado y aceptación de nube pendientes. Toda evidencia de destino marcada pendiente; no se crearon recursos, no se instalaron paquetes ni se ejecutaron comandos cloud. Decisión DEP-08 registrada.
+
+Verificación documental: 3 fragmentos Python de la guía parseados con AST y 11 bloques shell comprobados con bash -n. No se ejecutaron sus operaciones de instalación/backup/cloud ni se certificó su funcionamiento en VM. Bloque de preparación usa set -euo pipefail para detenerse ante errores.

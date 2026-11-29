@@ -1,0 +1,280 @@
+# Guía de instalación en Google Cloud
+
+Versión inicial: 2026-11-29. **Procedimiento preparado, aún no ejecutado ni aceptado en Google Cloud.** Se mantendrá actualizado al agregar cada nodo.
+
+Alcance actual: recepción, validación e ingesta (01–03), CLI y SQLite. No instala modelos privados ni genera campañas o dashboards. Versión de código de referencia: `186bfd613ba2b949ba249f0d4b549b8b76d2df91`, comprobada localmente con 93 pruebas unitarias y 10 de integración; esto no certifica el entorno destino.
+
+## 1. Completar antes de instalar
+
+| Dato | Valor a completar |
+|---|---|
+| Proyecto GCP con facturación | PENDIENTE |
+| Zona | PENDIENTE; us-central1-a es solo el ejemplo de Clara |
+| VM y disco | PENDIENTE; dimensionar con mediciones |
+| Operador del sistema | PENDIENTE |
+| Integrantes con acceso | PENDIENTE |
+| Destino privado de backups fuera de la VM | PENDIENTE |
+| Presupuesto y responsable | PENDIENTE |
+| Fecha y responsable de aceptación | PENDIENTE |
+
+Propuesta para ensayo: Linux x86_64, Ubuntu 24.04 LTS y Python 3.12 provisto por la distribución. La versión patch y SQLite se registran al instalar; todavía no están congeladas ni probadas en esta VM. El paquete admite Python >=3.11 y no tiene dependencias de ejecución externas en los nodos actuales. Los futuros modelos podrán cambiar esos requisitos.
+
+## 2. Crear o seleccionar la VM
+
+Desde consola GCP o Google Cloud CLI del operador, seleccionar el proyecto autorizado. No usar los datos de ejemplo como destino real.
+
+Se puede reutilizar el plan de Clara desde un checkout local del repo:
+
+```powershell
+python referencias/clara_v1/repositorio/cloud/gcp.py --project ID_REAL_DEL_PROYECTO --zone ZONA_ELEGIDA
+```
+
+Sin --apply imprime el plan. Revisar máquina, red, disco y permisos. La referencia propone e2-standard-8, 32 GiB y 80 GB: **es una referencia sin benchmark del pipeline nuevo**, no un mínimo demostrado. Agregar --apply crea recursos facturables y usa nombres fijos; no reejecutarlo sobre recursos existentes ni reutilizarlo si el plan no corresponde al proyecto. También se puede crear la VM manualmente siguiendo [la documentación de Compute Engine](https://docs.cloud.google.com/compute/docs/instances/create-start-instance).
+
+No ejecutar cloud/instalar.sh de la referencia para instalar nuestro proyecto: corresponde a otra entrega, otro Python y activos privados que no estamos incorporando.
+
+Conservar disco al eliminar VM, definir acceso por IAP/OS Login y mantener cerrados los puertos públicos que no se usen. Una VM sin IP externa necesita una salida de red configurada para descargar GitHub y paquetes; IAP no proporciona esa salida. La referencia de Clara incluye IP externa para descargas.
+
+El administrador asigna acceso individual; IAM no concede automáticamente permisos sobre los directorios Linux del operador. Ver [OS Login](https://docs.cloud.google.com/compute/docs/oslogin/set-up-oslogin) e [IAP](https://docs.cloud.google.com/iap/docs/using-tcp-forwarding). Para una instancia compartida, acordar usuario/grupo operativo y permisos antes de usar datos reales; no compartir claves personales.
+
+## 3. Conectarse
+
+En la computadora del operador o Cloud Shell, con gcloud autenticado:
+
+```sh
+gcloud compute ssh NOMBRE_VM --project=ID_REAL_DEL_PROYECTO --zone=ZONA_ELEGIDA --tunnel-through-iap
+```
+
+No se abre un servidor web para ejecutar la CLI. [Referencia del comando SSH](https://docs.cloud.google.com/sdk/gcloud/reference/compute/ssh).
+
+**Los bloques siguientes, salvo cuando se indica lo contrario, corren en Bash dentro de la VM.** Mantener las variables en esa sesión; volver a definirlas al reconectarse.
+
+## 4. Preparar Linux y carpetas
+
+```bash
+set -euo pipefail
+sudo apt-get update
+sudo apt-get install -y python3 python3-venv python3-pip git ca-certificates tmux
+python3 --version
+python3 -c 'import sys, sqlite3; print(sys.version); print("SQLite", sqlite3.sqlite_version); assert sys.version_info >= (3, 11)'
+
+umask 077
+sudo install -d -m 0750 -o "$(id -un)" -g "$(id -gn)" /srv/churn
+mkdir -p /srv/churn/ensayo /srv/churn/backups /srv/churn/evidencia
+
+export CHURN_CODE="$HOME/churn-code"
+export CHURN_DATA="/srv/churn/ensayo"
+export CHURN_COMMIT="186bfd613ba2b949ba249f0d4b549b8b76d2df91"
+```
+
+Estas carpetas estarán en el disco persistente de la VM; no en /tmp. Si el equipo usa un disco de datos adicional, debe estar montado antes de preparar /srv/churn. En ese caso verificar el montaje tras reiniciar. Código y operación se separan por directorios; esta guía no crea automáticamente un segundo disco.
+
+Se inicia en **ensayo**, sin crear ni reutilizar una producción existente. Directorios preparados no equivalen a una base creada o datos cargados.
+
+## 5. Instalar una versión identificada
+
+Para la primera instalación, CHURN_CODE debe ser una carpeta nueva:
+
+```bash
+test ! -e "$CHURN_CODE"
+git clone --single-branch --branch tp3-pipeline https://github.com/thenseler-gmail/dmeyf2026.git "$CHURN_CODE"
+cd "$CHURN_CODE"
+git checkout --detach "$CHURN_COMMIT"
+test "$(git rev-parse HEAD)" = "$CHURN_COMMIT"
+python3 -m venv .venv
+.venv/bin/python -m pip install .
+.venv/bin/python -m pip check
+.venv/bin/churn-pipeline --help
+.venv/bin/churn-pipeline cargar --help
+```
+
+Si test indica carpeta existente, detener ese bloque y revisar la instalación; no clonar encima. No mover el venv de Windows a Linux. Si GitHub pasa a privado, configurar acceso individual mediante el mecanismo autorizado; no colocar tokens en comandos o archivos del repo.
+
+La instalación actual puede descargar dependencias de construcción de setuptools. No constituye todavía un entorno offline con hashes fijados. Registrar las versiones instaladas y congelar el entorno completo antes de aceptación con modelos.
+
+Guardar evidencia, sin incluir secretos:
+
+```bash
+CHURN_STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+{
+  date -u
+  git rev-parse HEAD
+  .venv/bin/python --version
+  .venv/bin/python -c 'import sqlite3; print("SQLite", sqlite3.sqlite_version)'
+  .venv/bin/python -m pip freeze --all
+  sha256sum config/validation.json
+} > "/srv/churn/evidencia/instalacion-$CHURN_STAMP.txt"
+```
+
+## 6. Ejecutar pruebas en destino
+
+```bash
+cd "$CHURN_CODE"
+set -o pipefail
+.venv/bin/python -B -m unittest discover -s tests -v 2>&1 | tee "/srv/churn/evidencia/unitarios-$CHURN_STAMP.log"
+.venv/bin/python -B -m unittest discover -s integration_tests -v 2>&1 | tee "/srv/churn/evidencia/integracion-$CHURN_STAMP.log"
+```
+
+Como el paquete está instalado en el venv, no hace falta PYTHONPATH. Revisar el código de salida de cada comando y detenerse si falla. Con el commit indicado se esperan 93 unitarios y 10 de integración. Conservar logs y versión. La aceptación de los meses reales es una etapa posterior, no está demostrada por estas pruebas sintéticas.
+
+## 7. Crear la base vacía explícitamente
+
+Este paso inicializa tablas sin inventar datos ni procesar un mes. Ejecutar solo para la nueva instancia de ensayo, con el contrato del código instalado:
+
+```bash
+cd "$CHURN_CODE"
+mkdir -p "$CHURN_DATA/inbox" "$CHURN_DATA/input" "$CHURN_DATA/raw" "$CHURN_DATA/state" "$CHURN_DATA/reports"
+.venv/bin/python - "$CHURN_DATA" "$CHURN_CODE/config/validation.json" <<'PY'
+from pathlib import Path
+import sys
+from churn_pipeline.reception import SQLiteRegistry
+from churn_pipeline.validation import load_schema
+from churn_pipeline.ingestion import SQLiteIngestor
+
+root, schema_path = map(Path, sys.argv[1:])
+db_path = root / "state" / "registry.sqlite3"
+if db_path.exists():
+    raise SystemExit("La base ya existe; revisar la instancia antes de inicializar")
+registry = SQLiteRegistry(db_path)
+SQLiteIngestor(registry.path, load_schema(schema_path))
+print("Base vacía creada:", db_path)
+PY
+```
+
+Ubicación de la base: `/srv/churn/ensayo/state/registry.sqlite3`. Incluye attempts, publications, ingestion_schema, ingestions y clientes_mes. SQLite no necesita un servidor independiente; [referencia de Python/SQLite](https://docs.python.org/3.12/library/sqlite3.html).
+
+## 8. Transferir y cargar un mes
+
+En la computadora que tiene el CSV, subirlo a inbox, fuera de input. El usuario SSH debe poder escribir en la carpeta preparada:
+
+```sh
+gcloud compute scp 202001.csv NOMBRE_VM:/srv/churn/ensayo/inbox/202001.csv --project=ID_REAL_DEL_PROYECTO --zone=ZONA_ELEGIDA --tunnel-through-iap
+```
+
+[Referencia de transferencia SCP](https://docs.cloud.google.com/sdk/gcloud/reference/compute/scp). Esperar a que finalice la transferencia antes de ejecutar carga.
+
+En la VM:
+
+```bash
+export CHURN_CODE="$HOME/churn-code"
+export CHURN_DATA="/srv/churn/ensayo"
+cd "$CHURN_CODE"
+.venv/bin/churn-pipeline cargar "$CHURN_DATA/inbox/202001.csv" --root "$CHURN_DATA" --schema "$CHURN_CODE/config/validation.json"
+```
+
+Se conserva original y validación por intento y se carga clientes_mes. INGESTED no es PUBLISHED. Si la entrada es inválida, no se cargan filas; revisar el JSON y el reporte del intento. Si antes se usó solo recibir, puede quedar RECEIVED inconcluso: no borrar estado para eludir la reconciliación.
+
+Un reintento idéntico de carga completa, con el mismo código/configuración, devuelve ALREADY_INGESTED. Otra entrada, metadatos o versión para un mes cargado bloquea; la corrección versionada sigue por definir.
+
+Todavía no se genera churn_yyyymm.csv ni dashboards. No declarar cumplimiento de 15 minutos de extremo a extremo por completar este comando.
+
+## 9. Comprobar datos sin modificarlos
+
+```bash
+.venv/bin/python - "$CHURN_DATA/state/registry.sqlite3" <<'PY'
+from contextlib import closing
+from pathlib import Path
+import sqlite3
+import sys
+
+path = Path(sys.argv[1]).resolve()
+with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+    print("Integridad:", db.execute("PRAGMA quick_check").fetchall())
+    print("Meses y filas:", db.execute("SELECT foto_mes, COUNT(*) FROM clientes_mes GROUP BY foto_mes ORDER BY foto_mes").fetchall())
+    print("Intentos:", db.execute("SELECT month, status, COUNT(*) FROM attempts GROUP BY month, status").fetchall())
+    print("Publicaciones:", db.execute("SELECT COUNT(*) FROM publications").fetchone()[0])
+PY
+```
+
+La conexión de lectura falla si la base no existe, en lugar de crear una base vacía por error. Con los nodos actuales se esperan cero publicaciones.
+
+## 10. Respaldo consistente de base y archivos
+
+Respaldar fuera de los horarios de ejecución. El siguiente procedimiento usa el mismo lock del pipeline y la API de backup de SQLite; conserva base, originales, entradas y reportes en un archivo privado. No copiar únicamente un archivo SQLite activo con cp. [API de backup](https://docs.python.org/3.12/library/sqlite3.html#sqlite3.Connection.backup).
+
+```bash
+.venv/bin/python - "$CHURN_DATA" /srv/churn/backups "$CHURN_CODE" <<'PY'
+from contextlib import closing
+from datetime import datetime, timezone
+from pathlib import Path
+import hashlib
+import sqlite3
+import subprocess
+import sys
+import tarfile
+import tempfile
+import uuid
+from churn_pipeline.reception import FileLock
+
+root, backups, code = (Path(p).resolve() for p in sys.argv[1:])
+backups.mkdir(parents=True, exist_ok=True)
+stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
+archive_path = backups / ("churn-" + stamp + ".tar.gz")
+with FileLock(root / "state" / "operation.lock").hold():
+    with tempfile.TemporaryDirectory(dir=backups) as temporary:
+        folder = Path(temporary)
+        copy = folder / "registry.sqlite3"
+        source = root / "state" / "registry.sqlite3"
+        with closing(sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)) as src:
+            with closing(sqlite3.connect(copy)) as dst:
+                src.backup(dst)
+                if dst.execute("PRAGMA quick_check").fetchone()[0] != "ok":
+                    raise RuntimeError("El respaldo de la base no pasa quick_check")
+        revision = folder / "source-revision.txt"
+        revision.write_text(subprocess.check_output(["git", "-C", str(code), "rev-parse", "HEAD"], text=True))
+        with tarfile.open(archive_path, "x:gz") as archive:
+            archive.add(copy, arcname="state/registry.sqlite3")
+            archive.add(revision, arcname="source-revision.txt")
+            archive.add(code / "config" / "validation.json", arcname="validation-contract.json")
+            for name in ("raw", "input", "reports", "output", "artifacts"):
+                if (root / name).exists():
+                    archive.add(root / name, arcname=name)
+digest = hashlib.sha256()
+with archive_path.open("rb") as backup_file:
+    for block in iter(lambda: backup_file.read(1024 * 1024), b""):
+        digest.update(block)
+archive_path.with_suffix(archive_path.suffix + ".sha256").write_text(digest.hexdigest() + "  " + archive_path.name + "\n")
+print("Backup privado:", archive_path)
+PY
+```
+
+Un error o interrupción puede dejar un archivo de backup incompleto: considerar utilizable solo el que terminó, tiene su SHA256 y pasó verificación posterior. No publicar backups en GitHub. Copiar archivo y .sha256 a un destino privado fuera de la VM, con scp o el almacenamiento acordado; el mismo disco no protege contra pérdida de la VM/disco. Conservar también evidencia de instalación y versiones.
+
+La guía usa código instalado y checkout coincidentes; mantenerlos inmutables. Si se editaron fuentes sin reinstalar, el SHA del checkout no identifica necesariamente el paquete instalado: reconstruir una instalación identificada antes de aceptar el backup.
+
+## 11. Restauración y actualización
+
+La prueba de restauración debe realizarse en una instancia aislada. Descargar el backup privado, verificar sha256sum -c y su integridad antes de restaurar. No extraer sobre una operación existente.
+
+El registro conserva rutas absolutas de originales y la identidad de configuración incluye root. Para reanudar en otra VM, reconstruir la versión exacta y **restaurar en la misma ruta absoluta**, con permisos correctos. Copiar a otra carpeta y consultar SQLite solo prueba lectura/integridad, no demuestra recuperación operativa. Este procedimiento completo de restauración todavía no fue ensayado y debe validarse antes de declarar recuperación disponible.
+
+Para actualizar código: conservar backup, instalar un nuevo checkout/venv identificado en ensayo, ejecutar ambas suites y revisar compatibilidad de datos/esquema antes de usar la instancia existente. No hacer git pull automático durante el procesamiento. Cambios de versión pueden bloquear reutilización de cargas; no modificar sus hashes para eludirlo.
+
+## 12. Cierre y aceptación pendiente
+
+Detener procesamiento antes de apagar. Desde el operador:
+
+```sh
+gcloud compute instances stop NOMBRE_VM --project=ID_REAL_DEL_PROYECTO --zone=ZONA_ELEGIDA
+```
+
+[Referencia de apagado](https://docs.cloud.google.com/sdk/gcloud/reference/compute/instances/stop). Apagar no elimina todos los costos de disco/otros recursos. Los snapshots pueden complementar los respaldos, pero deben planificarse de forma consistente con las aplicaciones; ver [snapshots de Compute Engine](https://docs.cloud.google.com/compute/docs/disks/create-snapshots).
+
+Antes de considerar disponible el TP completo faltan: features/historia 2019, modelos, scores y decisiones por estrategia, campaña única, dos dashboards, recepción de etiquetas y evaluación, supervisor/deadline mensual completo, respaldo/restauración ensayados y aceptación secuencial 202001–202006 en la VM. Otro integrante debe poder repetir la instalación y operar con su acceso.
+
+## Registro de ejecución de esta guía
+
+Completar al realizarla, sin anticipar resultados:
+
+| Verificación | Evidencia y resultado |
+|---|---|
+| Proyecto/VM/zona/imagen | Pendiente |
+| SHA y entorno Python/SQLite/build | Pendiente |
+| Unitarios Linux | Pendiente |
+| Integración Linux | Pendiente |
+| Base creada y consulta de tablas | Pendiente |
+| Mes de ensayo cargado | Pendiente |
+| Backup copiado fuera de VM | Pendiente |
+| Restauración operativa probada | Pendiente |
+| Otro integrante repitió operación | Pendiente |
+| Aceptación del TP completo | Pendiente |
