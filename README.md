@@ -4,7 +4,7 @@ Proyecto de DMEyF 2026. El objetivo es procesar un archivo mensual, generar una 
 
 ## Estado actual
 
-Primer nodo implementado en `src/churn_pipeline/reception/`: recepción, originales, hashes, registro operativo SQLite, exclusividad y control de reintentos. Incluye pruebas unitarias por componente. El resto del DAG todavía no está implementado. Se conserva la referencia de Clara en `referencias/clara_v1/`.
+Nodos disponibles: recepción en `src/churn_pipeline/reception/` y validación de datos en `src/churn_pipeline/validation/`, con CLI y pruebas unitarias por componente. Son comandos independientes; el ejecutor integrado y el resto del DAG todavía no están implementados. Se conserva la referencia de Clara en `referencias/clara_v1/`.
 
 ## Workspace
 
@@ -71,3 +71,12 @@ Salida JSON por stdout con RECEIVED, rutas, hash y estado de recepción. Los err
 **RECEIVED no es una campaña terminada.** El comando actual solo ejecuta el nodo 01. Deja el intento recibido para los próximos pasos; volver a recibir ese mes sin completar o reconciliar el intento devuelve código 5. No borrar la BD ni marcar publicaciones para eludir ese control. Todavía falta implementar la continuación y recuperación del DAG.
 
 No se necesita instalación para `python -m` con PYTHONPATH. Alternativamente, instalado el proyecto con `python -m pip install -e .`, el mismo comando está disponible como `churn-pipeline recibir ...`.
+
+## Validación de datos — nodo 02
+
+```powershell
+$env:PYTHONPATH = "$PWD/src"
+python -m churn_pipeline validar .\input\202001.csv --report .\reports\validacion_202001.json
+```
+
+Código 0 si no hay errores bloqueantes; 6 si los datos son inválidos. `--schema` selecciona contrato, `--month` permite validar una copia archivada y `--reference` admite un reporte previo válido. El comando no modifica datos ni el estado mensual. Ver [contrato y reglas](docs/NODO_02_VALIDACION.md) y [decisiones pendientes](docs/decisiones/02-validacion.md).

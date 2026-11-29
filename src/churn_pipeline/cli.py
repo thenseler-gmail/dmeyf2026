@@ -1,4 +1,4 @@
-"""Interfaz manual del pipeline. Actualmente ejecuta solo recepción."""
+"""Interfaz manual de los nodos disponibles del pipeline."""
 
 import argparse
 from dataclasses import asdict
@@ -13,6 +13,9 @@ from .reception.domain import (
     Busy, Conflict, InvalidInput, OutOfOrder, ReconciliationRequired,
     SourceChanged, Status, metadata_hash,
 )
+from .reception.domain import parse_month
+from .validation import SchemaError, load_schema, validate_csv
+from .validation.report import write_report
 
 
 def code_identity():
@@ -44,13 +47,20 @@ def build_reception(root):
 def parser():
     result = argparse.ArgumentParser(
         prog="churn-pipeline",
-        description="Pipeline mensual de churn. Disponible: recepción; todavía no genera campañas.",
+        description="Pipeline mensual de churn. Disponibles: recibir y validar; todavía no genera campañas.",
     )
     commands = result.add_subparsers(dest="command", required=True)
     receive = commands.add_parser("recibir", help="Recibir y registrar un archivo mensual")
     receive.add_argument("archivo", type=Path, help="Archivo completo fuera de input/, por ejemplo inbox/202001.csv")
     receive.add_argument("--root", type=Path, default=Path.cwd(), help="Directorio persistente de operación (por defecto: directorio actual)")
     receive.add_argument("--metadata", type=Path, help="Archivo JSON opcional con metadatos de fuente")
+    validate = commands.add_parser("validar", help="Validar datos sin modificarlos ni avanzar el estado mensual")
+    validate.add_argument("archivo", type=Path, help="CSV mensual o copia original archivada")
+    validate.add_argument("--schema", type=Path, default=Path("config/validation.json"), help="Contrato JSON de columnas y advertencias")
+    validate.add_argument("--month", type=int, help="Mes esperado; por defecto se obtiene del nombre yyyymm.csv")
+    validate.add_argument("--metadata", type=Path, help="Metadatos de fuente JSON opcionales")
+    validate.add_argument("--reference", type=Path, help="Reporte JSON previo válido, del mismo contrato")
+    validate.add_argument("--report", type=Path, help="Guardar reporte JSON agregado (se reemplaza si existe)")
     return result
 
 
@@ -66,6 +76,27 @@ def main(argv=None):
             if not isinstance(metadata, dict):
                 raise InvalidInput("Los metadatos deben ser un objeto JSON")
             metadata_hash(metadata)
+        if args.command == "validar":
+            protected = [args.archivo, args.schema, args.metadata, args.reference]
+            if args.report and args.report.resolve() in [p.resolve() for p in protected if p]:
+                raise InvalidInput("El reporte no puede reemplazar entrada, contrato o referencias")
+            schema = load_schema(args.schema)
+            month = args.month if args.month is not None else parse_month(args.archivo.name)
+            previous = None
+            if args.reference:
+                try:
+                    previous = json.loads(args.reference.read_text(encoding="utf-8"))
+                except (json.JSONDecodeError, UnicodeError) as error:
+                    raise InvalidInput("La referencia debe ser un reporte JSON UTF-8") from error
+                if not isinstance(previous, dict):
+                    raise InvalidInput("La referencia debe ser un objeto JSON")
+            report = validate_csv(args.archivo, month, schema, metadata=metadata, previous=previous)
+            if args.report:
+                write_report(args.report, report)
+            payload = report.to_dict()
+            payload.update(stage="validation", campaign_generated=False, monthly_state_changed=False)
+            print(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False))
+            return 0 if report.passed else 6
         reception = build_reception(args.root)
         with reception.session(args.archivo, metadata) as receipt:
             payload = asdict(receipt)
@@ -79,7 +110,7 @@ def main(argv=None):
             )
             print(json.dumps(payload, ensure_ascii=False, indent=2, default=str))
         return 0
-    except (InvalidInput, OutOfOrder) as error:
+    except (InvalidInput, OutOfOrder, SchemaError) as error:
         code, status, message = 2, "REJECTED", str(error)
     except Busy as error:
         code, status, message = 3, "BUSY", str(error)

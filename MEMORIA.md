@@ -127,3 +127,15 @@ Tomás consultó si vale la pena Google Workflows. Se documentó DEP-06 como alt
 ## Primera versión con Python — decisión DEP-07 (2026-11-29)
 
 Tomás decidió construir primero con Python solo como ejecutor, dejando Workflows para después si hay tiempo y ganas. Alcance: un proceso mensual por CLI, nodos modulares, estado persistente y despliegue en nube. La decisión no elimina SQL, la BD ni los dos dashboards. No agregar orquestadores ni distribuir nodos en esta versión. Validación de docentes/equipo pendiente. Próximo paso: definir e implementar el nodo 02 de validación, usando la CLI existente como entrada y reutilizando lo pertinente de Clara.
+
+## Nodo 02 — Validación implementada (2026-11-29)
+
+Tomás autorizó avanzar con validación. Se agregaron schema.py, profiles.py, report.py y validator.py en src/churn_pipeline/validation y CLI validar. Solo biblioteca estándar: no se añadieron dependencias. CSV streaming, original sin cambios, claves/mes/target/esquema/tipos/duplicados bloqueantes; perfiles y cambios de ceros/faltantes/población/fuentes como advertencias. No adopta saneamiento, imputación ni detector de escala de Clara.
+
+Contrato provisional config/validation.json: 152 raw_columns tomadas del spec original, todas requeridas; tokens de faltantes y umbrales experimentales versionados. Diferencias deliberadas: bloquear también duplicados idénticos, columnas requeridas ausentes y numéricos inválidos. Una fila sin features observadas bloquea. foto_mes puede faltar (advertencia, sin agregar columna). Referencia opcional única, válida, anterior y del mismo contrato; se rechaza referencia futura. Umbral poblacional comparado con diferencia de conteos para no perder el caso exacto de -10% por redondeo float.
+
+CLI: python -m churn_pipeline validar input/yyyymm.csv --report reports/validacion_yyyymm.json. Opciones --schema, --month, --metadata y --reference. Código 6 si errores de datos; 0 si solo advertencias o validación aprobada. No abre el registro de recepción ni avanza el mes: comandos independientes por ahora. Reportes sin IDs ni valores individuales, muestras de hasta 5 líneas por regla/columna; hashes de archivo, contrato y metadatos.
+
+Contrato docs/NODO_02_VALIDACION.md y decisiones 02-01 a 02-15 en docs/decisiones/02-validacion.md. Todas pendientes de validar con docentes/equipo. No hay integración, ensayo con meses reales, benchmarks, modelos ni despliegue. Carpeta untracked Churn_Cloud_Validacion/ se preserva y no se incorpora.
+
+Verificación final nodo 02: 79/79 pruebas unitarias locales aprobadas en Windows Python 3.14.6 (35 nuevas). Ayuda real de validar y carga del contrato de 152 columnas verificadas. No se ejecutó integración ni procesamiento privado. Próximo paso: contrato del nodo 03 y diseño de base de datos.

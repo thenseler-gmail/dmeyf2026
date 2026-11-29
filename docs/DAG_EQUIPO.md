@@ -1,16 +1,16 @@
 # DAG del equipo — construcción paso a paso
 
-Fecha: 2026-11-29. Estado: nodo 01 implementado con pruebas unitarias; resto del DAG en diseño. Los puntos propuestos todavía requieren revisión con Tomás. La referencia de Clara se conserva intacta en referencias/clara_v1/.
+Fecha: 2026-11-29. Estado: nodos 01 y 02 implementados por separado con pruebas unitarias; integración y resto del DAG pendientes. Los puntos propuestos todavía requieren revisión con Tomás. La referencia de Clara se conserva intacta en referencias/clara_v1/.
 
 ## Avance actual
 
 ```mermaid
 flowchart LR
     A[Archivo mensual] --> B[01 Recepción y registro]
-    B --> C[02 Validación de datos: siguiente paso]
+    B --> C[02 Validación de datos]
 ```
 
-Solo se detalla el nodo 01 en esta iteración. No se eligen aún motor de BD, modelos, cupo ni infraestructura.
+Nodos 01 y 02 detallados en sus contratos y registros de decisiones. Motor de BD final, modelos e infraestructura pendientes. La política vigente excluye un cupo fijo de envíos.
 
 ## Nodo 01 — Recepción y registro
 
@@ -74,7 +74,7 @@ Archivo nuevo avanza una vez; archivo publicado idéntico no duplica; archivo di
 
 ## Próximo paso de diseño
 
-Nodo 02: validación del contenido del archivo. Separar errores bloqueantes de advertencias y de transformaciones de datos; revisar las reglas de calidad de Clara antes de adoptar su saneamiento automático.
+Nodo 03: ingesta en la base de datos. Definir contrato, esquema y motor antes de implementarlo. La validación del nodo 02 ya está disponible como componente independiente.
 ## Política de envíos actualizada
 
 Tomás indicó que no habrá cupo fijo de contactos. Cada modelo o estrategia decidirá enviar con su propia regla; se medirán sus decisiones y resultados sin forzar igual cantidad de envíos. Los 3.750 de Clara no se adoptan. Regla concreta pendiente; ver DECISIONES.md.
@@ -82,3 +82,7 @@ Tomás indicó que no habrá cupo fijo de contactos. Cada modelo o estrategia de
 ## Ejecutor de la primera versión — DEP-07
 
 Decisión de Tomás del 2026-11-29: un único ejecutor Python por CLI coordinará los nodos del DAG. Cada nodo conserva un módulo y pruebas propias. Sin Workflows en el alcance inicial; pendiente validación externa. La nube y la base persistente siguen siendo requisitos.
+
+## Nodo 02 — Validación de datos
+
+Contrato implementado en [NODO_02_VALIDACION.md](NODO_02_VALIDACION.md). Código src/churn_pipeline/validation, CLI validar. Reglas bloqueantes y advertencias separadas; no sanea el original. Decisiones 02-01 a 02-15 en [registro del nodo](decisiones/02-validacion.md), todas pendientes de validación externa. Integración con recepción/registro y persistencia de resultados de etapa pendiente; no se considera un pipeline mensual completo. Siguiente nodo a definir: ingesta en BD.

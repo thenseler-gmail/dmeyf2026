@@ -1,11 +1,20 @@
 # Próximos pasos
 
-1. Nodo 01 de recepción implementado en src/churn_pipeline/reception con 36 pruebas unitarias locales aprobadas. Ver docs/NODO_01_RECEPCION.md.
-2. Definir el contrato del nodo 02 de validación: reglas bloqueantes, advertencias y tratamiento de datos, reutilizando calidad.py de Clara.
-3. Implementar ese nodo con pruebas unitarias aisladas, luego continuar con ingesta, historia y modelos según el DAG acordado.
-4. Definir la base de clientes/scores y la integración con el registro operativo. SQLite actual solo registra intentos y publicaciones.
-5. Acordar reglas de decisión por estrategia: sin cupo fijo de envíos, según instrucción de Tomás. Guardar scores y decisiones de todas las estrategias.
-6. Diseñar publicación recuperable, etiquetas posteriores y dos dashboards.
-7. Ejecutar pruebas de integración cuando corresponda y luego aceptación completa 202001–202006 en nube, con tiempos y restauración verificados.
+## Estado actual
 
-La referencia de Clara está en referencias/clara_v1/ y permanece intacta. Sus modelos, K y políticas no son decisiones adoptadas automáticamente. No se entrenó ni se desplegó infraestructura.
+- Nodo 01 de recepción y registro implementado con CLI recibir.
+- Nodo 02 de validación implementado con CLI validar, sin modificar datos ni avanzar el estado mensual.
+- 79 pruebas unitarias locales aprobadas en Windows Python 3.14.6; 35 corresponden al nodo 02 y su CLI.
+- Referencia de Clara conservada íntegra en referencias/clara_v1/.
+- Ejecutor integrado, pruebas de integración y despliegue pendientes.
+
+## Secuencia siguiente
+
+1. Revisar decisiones de validación en docs/decisiones/02-validacion.md; son políticas iniciales pendientes de validar con equipo/docentes.
+2. Definir contrato de ingesta en BD, esquema de clientes por mes y motor de base final; distinguirlo del SQLite operativo actual.
+3. Implementar ingesta con pruebas unitarias y coordinar los nodos en el ejecutor Python único.
+4. Continuar con historia, validación de features y modelos; cada estrategia decide sus envíos sin cupo fijo.
+5. Persistir todos los scores/decisiones y construir publicación recuperable, etiquetas posteriores y dos dashboards.
+6. Realizar pruebas de integración cuando corresponda y aceptación 202001–202006 en nube, incluyendo tiempos, fallos y restauración.
+
+No se entrenó ni desplegó infraestructura. El comando mensual completo todavía no existe.

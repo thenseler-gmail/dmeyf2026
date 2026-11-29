@@ -23,7 +23,7 @@ A partir del pedido de Tomás del 2026-11-29, cada nodo tendrá un registro con 
 | Nodo o tema | Registro | Estado de validación externa |
 |---|---|---|
 | 01 Recepción y registro | [Decisiones del nodo 01](decisiones/01-recepcion.md) | Pendiente |
-| 02 Validación de datos | Se creará al definir su contrato | Pendiente |
+| 02 Validación de datos | [Decisiones del nodo 02](decisiones/02-validacion.md) | Pendiente |
 | Política de envíos sin cupo fijo | Instrucción de Tomás registrada arriba; regla por estrategia aún abierta | Pendiente |
 
 Usar [la plantilla](decisiones/PLANTILLA.md) para los siguientes nodos. Registrar la respuesta, quién valida y la fecha cuando ocurra; no completar aprobaciones por inferencia.
