@@ -18,6 +18,7 @@ from .validation import SchemaError, load_schema, validate_csv
 from .validation.report import write_report
 from .ingestion import IngestionConflict, SQLiteIngestor
 from .pipeline import ValidationRejected, receive_validate_and_ingest
+from .features import FeatureReader, HistoryMissing, load_plan
 
 
 def code_identity():
@@ -55,7 +56,7 @@ def build_ingestor(root, schema):
 def parser():
     result = argparse.ArgumentParser(
         prog="churn-pipeline",
-        description="Pipeline mensual de churn. Disponibles: recibir, validar y cargar; todavía no genera campañas.",
+        description="Pipeline mensual de churn. Disponibles: recibir, validar, cargar y features; todavía no genera campañas.",
     )
     commands = result.add_subparsers(dest="command", required=True)
     receive = commands.add_parser("recibir", help="Recibir y registrar un archivo mensual")
@@ -75,12 +76,31 @@ def parser():
     load.add_argument("--schema", type=Path, default=Path("config/validation.json"))
     load.add_argument("--metadata", type=Path)
     load.add_argument("--reference", type=Path, help="Reporte previo válido para comparación")
+    features = commands.add_parser("features", help="Calcular B0 desde la BD; todavía no puntúa modelos")
+    features.add_argument("month", type=int)
+    features.add_argument("--root", type=Path, default=Path.cwd())
+    features.add_argument("--plan", type=Path, default=Path("config/features_b0.json"))
+    features.add_argument("--allow-missing-history", action="store_true", help="Ensayo explícito con historia parcial; no certifica aptitud del modelo")
+    features.add_argument("--export-csv", action="store_true", help="Exportar matriz a artifacts/features (opcional)")
     return result
 
 
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.command == "features":
+            plan = load_plan(args.plan)
+            root = args.root.resolve()
+            output = root / "artifacts" / "features" / plan.sha256 / f"{args.month}.csv" if args.export_csv else None
+            with FileLock(root / "state" / "operation.lock").hold():
+                summary = FeatureReader(root / "state" / "registry.sqlite3").calculate(
+                    args.month, plan, output=output, allow_missing_history=args.allow_missing_history)
+                summary["code_version"] = code_identity()
+                report_path = root / "reports" / "features" / f"{args.month}_{plan.sha256}.json"
+                write_report(report_path, summary)
+            summary["report_path"] = str(report_path)
+            print(json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False))
+            return 0
         metadata = None
         if args.metadata:
             try:
@@ -146,6 +166,8 @@ def main(argv=None):
         code, status, message = 5, "RECONCILIATION_REQUIRED", str(error)
     except ValidationRejected as error:
         code, status, message = 6, "INVALID", str(error)
+    except HistoryMissing as error:
+        code, status, message = 7, "HISTORY_MISSING", str(error)
     except (OSError, sqlite3.Error, ValueError, SourceChanged) as error:
         code, status, message = 1, "FAILED", str(error)
     except KeyboardInterrupt:

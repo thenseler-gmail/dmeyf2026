@@ -102,3 +102,14 @@ Ver [contrato de ingesta](docs/NODO_03_INGESTA.md) y [decisiones](docs/decisione
 ## Instalación en nube
 
 [Guía progresiva de instalación en Google Cloud](docs/INSTALACION_NUBE.md): VM, versión del código, entorno, creación explícita de SQLite, pruebas, carga, respaldo y restauración pendiente. Es un procedimiento preparado, todavía no ejecutado en nube. Se actualizará con cada nodo.
+
+## Features B0 — primera parte del nodo 04
+
+```powershell
+$env:PYTHONPATH = "$PWD/src"
+python -m churn_pipeline features 202001 --root .
+```
+
+Calcula 634 features B0 desde SQLite, sin modificar datos ni publicar el mes. Para enero requiere cargar previamente 201911 y 201912 sin target. --export-csv materializa la matriz en artifacts/features; sin esa opción solo guarda resumen agregado. Ver [contrato y bootstrap](docs/NODO_04_FEATURES.md) y [decisiones](docs/decisiones/04-features.md).
+
+Paridad exacta con resultado sintético congelado de la función original de Clara. No equivale a aceptación de todos los meses, modelos ni familia PAQ. Verificación local actual: 109 unitarios y 12 tests de integración aprobados. Producción y suites obligatorias continúan sin dependencias externas.

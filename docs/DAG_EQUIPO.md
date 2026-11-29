@@ -1,6 +1,6 @@
 # DAG del equipo — construcción paso a paso
 
-Fecha: 2026-11-29. Estado: nodos 01–03 implementados y probados por CLI; resto del DAG pendiente. Los puntos propuestos todavía requieren revisión con Tomás. La referencia de Clara se conserva intacta en referencias/clara_v1/.
+Fecha: 2026-11-29. Estado: nodos 01–03 y primera parte B0 del nodo 04 implementados y probados; resto pendiente. Los puntos propuestos todavía requieren revisión con Tomás. La referencia de Clara se conserva intacta en referencias/clara_v1/.
 
 ## Avance actual
 
@@ -9,6 +9,7 @@ flowchart LR
     A[Archivo mensual] --> B[01 Recepción y registro]
     B --> C[02 Validación de datos]
     C --> D[03 Ingesta en BD]
+    D --> E[04 Features B0 e historia calendario]
 ```
 
 Nodos 01 y 02 detallados en sus contratos y registros de decisiones. Motor de BD final, modelos e infraestructura pendientes. La política vigente excluye un cupo fijo de envíos.
@@ -93,3 +94,7 @@ Integración parcial 01+02: implementada en src/churn_pipeline/pipeline.py y pro
 ## Nodo 03 — Ingesta en BD
 
 Implementado con SQLite como adaptador inicial compartido con el registro operativo. Contrato en NODO_03_INGESTA.md y decisiones 03-01 a 03-12 en decisiones/03-ingesta.md. CLI cargar coordina 01–03; estado INGESTED diferente de PUBLISHED. Pruebas locales: 93 unitarias y 10 de integración. Siguiente nodo a definir: historia y features, incluyendo bootstrap de 2019 y paridad con las variables de entrenamiento.
+
+## Nodo 04 — Features B0
+
+Consulta SQL con 634 columnas, lags/deltas exactos por calendario y precisión float32 compatible con la referencia sintética de Clara. Contrato NODO_04_FEATURES.md; decisiones 04-01 a 04-12 en decisiones/04-features.md. Bootstrap B0 documentado con 201911–201912 sin target. PAQ y otras familias pendientes. Siguiente decisión: recetas definitivas y validación de matrices por modelo, antes de cargar modelos.

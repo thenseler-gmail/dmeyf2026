@@ -65,7 +65,8 @@ def write_report(path, report):
     temporary = path.with_name("." + path.name + "." + uuid.uuid4().hex + ".tmp")
     try:
         with temporary.open("x", encoding="utf-8", newline="\n") as output:
-            json.dump(report.to_dict(), output, ensure_ascii=False, allow_nan=False, indent=2)
+            payload = report if isinstance(report, dict) else report.to_dict()
+            json.dump(payload, output, ensure_ascii=False, allow_nan=False, indent=2)
             output.write("\n")
             output.flush()
             os.fsync(output.fileno())

@@ -56,3 +56,7 @@ INT-01 a INT-04: [composición y pruebas reales](INTEGRACION_01_02.md). Registro
 ## Guía progresiva de instalación — DEP-08
 
 Pedido de Tomás: mantener una guía de instalación en nube a medida que se construye el pipeline. Documento INSTALACION_NUBE.md con pasos actuales y evidencia de destino pendiente. Ubuntu 24.04/Python 3.12 se presentan como entorno candidato de ensayo, no versión final aceptada. Creación de base explícita, código y operación separados, backup base+archivos bajo lock y restauración con rutas originales. Validación de equipo/docentes y ejecución real pendientes.
+
+## Nodo 04 — Historia y features B0
+
+[Decisiones 04-01 a 04-12](decisiones/04-features.md): receta B0 de 634 columnas, joins SQL por calendario, cuantización float32 antes de deltas, máscaras conocidas en plan y bootstrap sin target. Paridad sintética verificada, pero recetas definitivas y aptitud de modelos pendientes de validación del equipo/docentes.

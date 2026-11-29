@@ -163,3 +163,15 @@ Tomás pidió generar guía progresiva. Se creó docs/INSTALACION_NUBE.md y se e
 Incluye consulta read-only de la base, backup SQLite mediante API más originales/reportes bajo lock y copia fuera de VM. Advierte que restaurar operativamente requiere mismo root absoluto y versión porque registro guarda rutas y configuración. Restauración completa, entorno fijado y aceptación de nube pendientes. Toda evidencia de destino marcada pendiente; no se crearon recursos, no se instalaron paquetes ni se ejecutaron comandos cloud. Decisión DEP-08 registrada.
 
 Verificación documental: 3 fragmentos Python de la guía parseados con AST y 11 bloques shell comprobados con bash -n. No se ejecutaron sus operaciones de instalación/backup/cloud ni se certificó su funcionamiento en VM. Bloque de preparación usa set -euo pipefail para detenerse ante errores.
+
+## Nodo 04 — Primera parte B0 (2026-11-29)
+
+Tomás indicó seguir tras la guía. Se implementó features/plan.py, sql.py y reader.py: 634 features BASE_EQ/B0 de Clara consultadas desde SQLite, nombres/orden originales, lags exactos por calendario, actuales/deltas/rango W6 opcional y nulos por ausencia. No se adaptó PAQ ni se adoptaron modelos. Se detectó que el flujo de Clara redondea historia a float32 antes de deltas; SQL aplica UDF struct-float32 antes y después donde corresponde, manteniendo raw64 en BD.
+
+Plan config/features_b0.json derivado del spec original, incluidas máscaras conocidas abril/mayo2019 aplicadas solo a features. Nada de saneamiento dinámico ni cambios raw. Falta de meses completos bloquea por defecto (código 7); --allow-missing-history permite ensayo explícito, no aprueba matriz para modelos. Noviembre/diciembre2019 sin target son bootstrap mínimo B0 para enero2020; se reutiliza cargar y no se importaron datos reales/privados.
+
+CLI features MES --root, --plan y --export-csv opcional. Snapshot SQLite read-only bajo lock; resumen con linaje y plan/código en reports/features. CSV opcional en artifacts/features/plan_sha/MES.csv; sin export no se guarda toda la matriz. No cambia estado del mes ni produce campaña. Validación de matrices, PAQ y modelos pendientes.
+
+Golden tests/fixtures/features_b0_golden.json generado ejecutando preparacion_catalogo.matrix original sobre datos sintéticos convertidos a float32, con NumPy2.5.5/Pandas3.1.1 del entorno local. 634 columnas x 3 clientes comparadas exactamente, incluidos nulos, en pruebas obligatorias sin NumPy. Se verifica hash contra referencia y PROCEDENCIA. Generador explícito tools/generate_features_golden.py para desarrollo; no ejecutar para esconder fallos.
+
+Verificación local final: 109 unitarios y 12 de integración aprobados en Windows Python3.14.6, incluidos recorrido real cargar historia/cargar mes/features y paridad de CSV. Contrato docs/NODO_04_FEATURES.md y decisiones 04-01 a 04-12 pendientes de validación externa. No hubo entrenamiento, instalación de dependencias, extracción privada, benchmark de meses reales ni cloud. Guía nube se actualizará para esta versión antes de publicar.
