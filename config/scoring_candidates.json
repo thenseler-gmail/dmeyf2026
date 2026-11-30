@@ -106,7 +106,7 @@
         "MVH",
         "R"
       ],
-      "artifact_status": "NO_EXPORTED_MODEL_FOUND_IN_LOCAL_TREE",
+      "artifact_status": "TRAINING_CLOUD_IN_PROGRESS_NOT_ACTIVE",
       "target": {
         "positive_labels": [
           "BAJA+1",
@@ -122,11 +122,21 @@
         "bagging_fraction": 0.7560705071238571,
         "rounds": 451
       },
-      "final_training_months": null,
-      "seed_count": null,
+      "final_training_months": [
+        201903,
+        201904,
+        201905,
+        201906,
+        201907,
+        201908,
+        201909,
+        201910
+      ],
+      "seed_count": 20,
       "send_policy": null,
       "feature_plan": "config/features_paq_main.json",
-      "source_production_seed_count": 20
+      "source_production_seed_count": 20,
+      "release_id": "main-opt27-2019-20261130-v1"
     }
   ],
   "selected_strategies": [

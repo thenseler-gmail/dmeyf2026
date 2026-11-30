@@ -335,3 +335,11 @@ Migración 007_quality.sql agrega historial de ejecuciones/hallazgos y vistas pa
 ## Actualización 2026-11-30 — PAQ MAIN
 
 Migración008_features_paq_main.sql agrega macro PAQ, sin tablas nuevas. Catálogo8 migraciones, paquete27 SQL. Actualizar paquete e inicializar-bd antes de usar --plan config/features_paq_main.json con --engine duckdb. Para enero2020 cargar abril–diciembre2019 sin target. B0 mantiene noviembre/diciembre como mínimo. Ver [adaptación MAIN+BASE_EQ](PAQ_MAIN_ADAPTACION.md). No inicia entrenamiento ni scoring; aceptación real/cloud pendiente.
+
+## Entrenamiento offline en nube — 2026-11-30
+
+Primera operación cloud autorizada: entrenamiento/exportación MAIN27 sobre 2019 en una VM existente de experimentos, dentro de un directorio nuevo. No es todavía despliegue del DAG mensual ni instalación de su base DuckDB en nube. [Tutorial de entrenamiento y releases](MODELOS_DEPLOY.md): dependencias opcionales `[duckdb,training]`, preflight, supervisor, recuperación Spot, respaldo y apagado.
+
+Preflight ejecutado: 1.037.551 filas de entrenamiento, ocho bloques con huellas originales correctas y 1.653 columnas en orden exacto; etiquetas verificadas contra reconstrucción SQL usando exclusivamente 2019. Entorno de entrenamiento existente sin modificar: Python3.14.4 / LightGBM4.7.0 / NumPy2.4.3 / DuckDB1.5.5. No confundir con runtime mensual DuckDB1.5.6. Corrida iniciada, finalización y prueba de instalación con pesos finales pendientes al registrar este avance.
+
+El primer supervisor usa directorio aislado y respalda cada30s en el prefijo privado que Tomás autorizó explícitamente. Programa apagado +3min al terminar y cuenta con timer de seguridad4h. Validar respaldo final/manifest antes de dar por completa la exportación; si hay interrupción, conservar disco y reanudar mismos checkpoints/entorno. Herramienta parametrizable versionada: `tools/cloud_train_main.py`; instalación sin activar: `tools/model_release.py`. No requiere migraciones SQL nuevas ni activa estrategias. Ensayo enero–junio, dashboard y SLA productivo siguen pendientes.

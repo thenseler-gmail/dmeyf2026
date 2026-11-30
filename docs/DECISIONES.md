@@ -92,3 +92,7 @@ Detalle de OBS-01 a OBS-04: [decisiones de observabilidad de nodos 02/05](decisi
 ## Adaptación MAIN + BASE_EQ — 04-19/22 y 06-05
 
 Tomás autorizó adaptar MAIN de Experimentos junto a un modelo de Clara. Pareja MAIN27+BASE_EQ, recetas PAQ/B0 separadas; [decisiones](decisiones/04-paq-main.md) y [implementación/paridad](PAQ_MAIN_ADAPTACION.md). PAQ nativo SQL y fuente de funciones congelada para oráculo sintético. Modelos no activos; entrenamiento, parámetros finales del release y política económica pendientes.
+
+## Entrenamiento offline MAIN en nube — 06-06/10
+
+Tomás autorizó entrenar una vez y luego indicó hacerlo en nube. [Decisiones y estado](decisiones/06-scoring.md) y [tutorial de releases](MODELOS_DEPLOY.md). Entrenamiento separado del procesamiento mensual, checkpoints por semilla, respaldo privado autorizado, instalación inmutable sin activar envíos. Aceptación externa y ensayo integral pendientes.
