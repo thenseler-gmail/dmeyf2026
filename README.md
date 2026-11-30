@@ -72,11 +72,11 @@ Errores y warnings de `cargar/features --engine duckdb` se guardan en `ops.valid
 
 ## Adaptación MAIN + BASE_EQ
 
-Receta PAQ del último MAIN disponible en SQL con --plan config/features_paq_main.json; B0 se mantiene para BASE_EQ de Clara. [Semántica, paridad y comandos](docs/PAQ_MAIN_ADAPTACION.md). tools/smoke_main_baseeq.py ensaya ambas recetas con datos sintéticos. La selección está en fase de adaptación: falta obtener/exportar pesos de MAIN y completar los contratos/reglas de envío antes de scoring.
+Receta PAQ del último MAIN disponible en SQL con --plan config/features_paq_main.json; B0 se mantiene para BASE_EQ de Clara. [Semántica, paridad y comandos](docs/PAQ_MAIN_ADAPTACION.md). tools/smoke_main_baseeq.py ensaya ambas recetas con datos sintéticos. La selección está en fase de adaptación: pesos MAIN ya exportados/verificados; faltan BASE_EQ y contratos/reglas de envío para la operación completa.
 
 ## Entrenamiento offline y releases
 
-[Tutorial de entrenamiento y despliegue de pesos](docs/MODELOS_DEPLOY.md). MAIN27 se entrena una vez con 2019, separado del pipeline mensual. `tools/train_main_2019.py` verifica fuentes y exporta 20 modelos nativos; `tools/model_release.py` verifica/instala releases inmutables. Entrenamiento cloud iniciado el 2026-11-30, finalización pendiente de verificar. La instalación no activa estrategias ni resuelve todavía reglas de envío/scoring mensual.
+[Tutorial de entrenamiento y despliegue de pesos](docs/MODELOS_DEPLOY.md). MAIN27 se entrena una vez con 2019, separado del pipeline mensual. `tools/train_main_2019.py` verifica fuentes y exporta 20 modelos nativos; `tools/model_release.py` verifica/instala releases inmutables. Entrenamiento cloud completado el 2026-11-30:20modelos exportados y verificados, sin activación comercial. La instalación no activa estrategias ni resuelve todavía reglas de envío/scoring mensual.
 
 ## Inferencia de release explícito
 

@@ -357,3 +357,9 @@ Reinstalar paquete y correr inicializar-bd para009_scores.sql (9migraciones,28SQ
 Tomás confirmó operación final desatendida: detectar CSV completo en input/ y ejecutar todo hasta campaña y dashboards. Falta implementar ese servicio/composición; los comandos de nodos son diagnóstico, no el procedimiento manual final. Mantener un único operation.lock al componer funciones.
 
 Incidente de entrenamiento: se detectó ausencia del supervisor/hijo sin manifest final ni cloud_result; cuatro checkpoints intactos. No se comprobó causa del fin del proceso. Se reanudó mismo job/checkpoints como servicio systemd tp3-main-training-20261130, conservando timer y respaldo autorizados. No modificar el entorno/firma al reanudar ni usar nohup como garantía suficiente de supervisión.
+
+## Cierre técnico del entrenamiento MAIN
+
+2026-11-30:20/20modelos terminados, returncode0. Se descargó respaldo final autorizado, se verificaron todos los hashes y se instaló release local ignorado por Git. Prueba de carga/inferencia del ensemble real sobre dos filas sintéticas aprobada. No confundir con procesamiento mensual completo en nube; esa aceptación sigue pendiente. El apagado automático de la VM se verifica por estado del proveedor antes de declarar cierre operativo.
+
+Apagado automático comprobado en GCP:TERMINATED el2026-11-30 a18:43:44ART, disco conservado. Cierre operativo de esta corrida completado; aceptación del pipeline mensual sigue pendiente.

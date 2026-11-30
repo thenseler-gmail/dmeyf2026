@@ -330,3 +330,15 @@ Incidente cloud: al consultar último respaldo seguía4/20; SSH mostró VMencend
 Reanudación comprobada:verificó fuentes y4checkpoints, entrenó431077 en240.319s con roundtrip_exact=true;5/20guardados y330679 entrenando al primer control posterior, servicioactive yBACKUP0. Falta verificar final20/20/manifest, backupfinal y apagado. No reiniciar entrenamiento desde cero ni modificar firma/entorno. Pendientes producto: BASE_EQ, reglasenvío/calibración, publicación/dashboard, ejecutor desatendido y ensayo real/SLA/cloud.
 
 Control posterior:6/20modelos guardados;330679 terminó en242.716s conroundtrip_exact=true. Semilla511579 en entrenamiento, servicioactive yBACKUP0. Estado final del entrenamiento aún pendiente.
+
+## Entrenamiento MAIN completado — 2026-11-30, verificado cerca18:42ART
+
+Usuario decidió esperar hasta terminar. Se observó19/20 y luego se descargó respaldo final completo. cloud_result.json returncode0; training.log COMPLETE20models, segundos3893 en la última invocación reanudada. Los20modelos suman4826.012s de entrenamiento efectivo por semilla (más preflight, incidente/reanudación y backups). Última994321=239.819s, roundtrip_exact=true;20roundtrips verdaderos. No interpretar tiempos del entrenamiento offline como SLA mensual.
+
+Respaldo final en prefijo privado autorizado gs://tomas_henseler_buckito2026/tp3/models/main-opt27-2019-20261130-v1. Primera sincronización mientras el job estaba activo tuvo404 de una generación de state.json reemplazada por un checkpoint nuevo; sincronización posterior completa terminó0 y se verificaron20pesos/manifest. Descarga local artifacts/models/downloads/main-opt27-2019-20261130-v1 con logs/state/training/cloud_result y local_verification.json. Instalación inmutable mediante release.install en artifacts/models/releases/main-opt27-2019-20261130-v1. Ambos ignorados por Git; no subir pesos.
+
+Release manifestSHA256325184af7e6260294731f9549ddf66080d9fb0fdcbbf10b013be9c88b3a8bcc1;20pesos=118.629.319bytes. ModelReleaseverify pasó. NativeEnsemble cargó los20pesos y predijo sobre2filas sintéticas de1653features (todoNULL y ceros), valores finitos0..1; prueba de funcionamiento, no calidad/calibración ni paridadSQL real. Entrenamiento201903–201910 con1.037.551filas, esquema/plan1653, versiones cloud originales preservadas. config candidato actualizadoTRAINED_VERIFIED_NOT_ACTIVATED, enabledfalse; no campaña ni BASE_EQ incorporado todavía.
+
+Se confirmó también CI a30e42e run46509542820 concluido success. Repara fallo anterior55ec01d de normalización Windows; verificar nuevas corridas por separado. Próximo paso: ensayo MAIN real con featuresSQL, BASE_EQ/contrato, reglasenvío/calibración y ejecutor desatendido completo. Al escribir este registro VM seguíaRUNNING durante espera del apagado+3min; registrar estadoTERMINATED cuando se compruebe, sin reiniciarla.
+
+Cierre operativo confirmado por GCP:VM TERMINATED, lastStopTimestamp2026-11-30T21:43:44.876UTC (18:43:44ART). No se emitió stop manual ni se reinició; apagado automático completado. Entrenamiento/backup/verificación/instalación técnica finalizados. Disco y artefactos preservados.

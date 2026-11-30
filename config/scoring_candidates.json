@@ -106,7 +106,7 @@
         "MVH",
         "R"
       ],
-      "artifact_status": "TRAINING_CLOUD_IN_PROGRESS_NOT_ACTIVE",
+      "artifact_status": "TRAINED_VERIFIED_NOT_ACTIVATED",
       "target": {
         "positive_labels": [
           "BAJA+1",
@@ -136,7 +136,9 @@
       "send_policy": null,
       "feature_plan": "config/features_paq_main.json",
       "source_production_seed_count": 20,
-      "release_id": "main-opt27-2019-20261130-v1"
+      "release_id": "main-opt27-2019-20261130-v1",
+      "verified_model_count": 20,
+      "manifest_sha256": "325184af7e6260294731f9549ddf66080d9fb0fdcbbf10b013be9c88b3a8bcc1"
     }
   ],
   "selected_strategies": [

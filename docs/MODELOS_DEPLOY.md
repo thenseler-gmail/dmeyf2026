@@ -110,3 +110,9 @@ El instalador entrega `VERIFIED_NOT_ACTIVATED`. El consumidor inicial del nodo06
 Antes de activar una estrategia tendremos que resolver su política de `enviar`, semántica/calibración de `probabilidad`, comparación entre estrategias. La persistencia de scores ya se encadena automáticamente con puntuar; instalar009 antes de usarlo. Después corresponde el ensayo integrado enero–junio y medir los 15 minutos con volumen real. Tener pesos entrenados, hacer roundtrip o instalar archivos no acredita esos pasos ni la aceptación del TP.
 
 El comando puntuar ya registra por mes ID del release, plan/hash, tiempos y errores para el dashboard de DS; ver NODO_06_SCORING.md para comandos y límites. No reentrenar al instalar ni al procesar un archivo mensual.
+
+## Resultado de la primera corrida — 2026-11-30
+
+Release MAIN completado:20/20pesos nativos,1.037.551filas201903–201910,1.653features,451árboles por modelo. Proceso cloud returncode0,20roundtrips exactos. Respaldo final descargado y verificado por SHA256; pesos118.629.319bytes. Manifest SHA256:325184af7e6260294731f9549ddf66080d9fb0fdcbbf10b013be9c88b3a8bcc1.
+
+Instalado localmente en artifacts/models/releases/main-opt27-2019-20261130-v1, fuera de Git. NativeEnsemble cargó los20modelos reales y completó inferencia sobre dos filas sintéticas (NULL/ceros); no es evaluación de calidad ni ensayo mensual con datos reales. Sin activación de campañas ni cambio de políticas de envío. Respaldo en prefijo privado previamente autorizado; pesos y logs permanecen fuera del repositorio.

@@ -35,3 +35,7 @@ Procedimiento: [entrenamiento e instalación](../MODELOS_DEPLOY.md). El contrato
 | 06-14 | Registrar dictámenes/errores/warnings en QualityStore con nodo06 y contrato plan+manifest, sin otra migración | Crear un sistema de logs independiente | Reutiliza observabilidad para dashboard; prueba DuckDB aprobada |
 
 Los modelos sintéticos de pruebas se definen manualmente; no son entrenamiento ni evidencia de calidad del modelo. No utilizar un checkpoint parcial como ensemble productivo. No se ejecuta entrenamiento ni se modifica el job cloud desde el scorer.
+
+## Evidencia de entrenamiento/exportación completados
+
+2026-11-30:MAIN27 terminó20/20, returncode0 yroundtrip_exact en cada modelo. Release final y respaldo íntegros; instalado/verificado localmente sin activación. Adaptador NativeEnsemble cargó los20pesos e infirió dos filas sintéticas. Completa la ejecución técnica de06-06/08, no la evaluación de calidad, comparación conBASE_EQ ni aceptación del TP. Ver tutorial para fingerprint y límites.
