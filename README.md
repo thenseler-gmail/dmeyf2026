@@ -65,3 +65,7 @@ Abrir `tp3.code-workspace` en VS Code. Proyecto independiente de `Tp_experimento
 ## Calidad para el dashboard
 
 Errores y warnings de `cargar/features --engine duckdb` se guardan en `ops.validation_runs`/`ops.validation_issues`, con snapshot del reporte. Las vistas `marts.validation_runs_latest` y `marts.validation_issues_latest` muestran resultados actuales sin duplicar reintentos. Ver [contrato, consultas y límites](docs/OBSERVABILIDAD_CALIDAD.md). Aplicar la nueva migración con inicializar-bd antes de operar una base anterior.
+
+## Próximo nodo: scoring
+
+[Comparación Clara y último MAIN/Optuna27](docs/REVISION_CANDIDATOS_SCORING.md) y [contrato del nodo06](docs/NODO_06_SCORING.md). config/scoring_candidates.json es un inventario inactivo de diseño; no configura modelos en ejecución ni contiene pesos. Aún no hay comando de scoring.

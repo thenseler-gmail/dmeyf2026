@@ -84,3 +84,7 @@ Pedido de Tomás: instalar DuckDB en este ambiente y probar el recorrido constru
 Origen: pedido explícito de Tomás. Persistir ejecuciones y hallazgos de validación raw/matriz en DuckDB, con códigos/severidad/columna/ocurrencias, mes/nodo/contrato/código/intento y snapshot inmutable. Vistas de último resultado por mes+nodo+contrato para no duplicar reintentos. Alternativa de leer únicamente JSON del mes descartada porque se sobrescribe y pierde historia; almacenar solo fallos descartado porque no permite distinguir ausencia de problemas de falta de ejecución. JSON por ejecución sigue disponible, BD guarda evidencia canónica. Implementado para DuckDB; frontend, backfill, nube y validación de equipo/docentes pendientes. [Contrato](OBSERVABILIDAD_CALIDAD.md).
 
 Detalle de OBS-01 a OBS-04: [decisiones de observabilidad de nodos 02/05](decisiones/observabilidad.md).
+
+## Nodo06 — revisión de candidatos Clara/último MAIN
+
+[Decisiones06-01 a06-04](decisiones/06-scoring.md), [revisión](REVISION_CANDIDATOS_SCORING.md) y [contrato propuesto](NODO_06_SCORING.md). Último main remoto confirmado4c661f5 y trial27. Nueve pesos de Clara verificados sin extraer ni ejecutar; BASE_EQ coincide con B0, PAQ/RED requieren recetas. MAIN local no exporta modelos en notebooks inspeccionados. Configuración de candidatos inactiva; elección, reglas de envío y preparación offline pendientes.

@@ -1,0 +1,128 @@
+{
+  "status": "REVIEW_ONLY_NOT_RUNTIME_CONFIG",
+  "reviewed_on": "2026-11-30",
+  "active_strategies": [],
+  "official_strategy": null,
+  "candidates": [
+    {
+      "id": "clara_base_eq",
+      "enabled": false,
+      "source": "clara_v1",
+      "feature_count": 634,
+      "max_lag": 2,
+      "recipe_status": "IMPLEMENTED_B0",
+      "artifact_status": "PRIVATE_WEIGHTS_INSPECTED_NOT_IMPORTED",
+      "verified_model_count": 3,
+      "model_columns_match_b0": true,
+      "training_months_declared": [
+        201903,
+        201904,
+        201905,
+        201906,
+        201907,
+        201908,
+        201909,
+        201910
+      ],
+      "model_params_observed": {
+        "num_leaves": 52,
+        "rounds": 297
+      },
+      "target_and_weights_provenance": "PENDING_COMPLETE_CONTRACT",
+      "send_policy": null
+    },
+    {
+      "id": "clara_red",
+      "enabled": false,
+      "source": "clara_v1",
+      "feature_count": 108,
+      "max_lag": 0,
+      "recipe_status": "PENDING",
+      "artifact_status": "PRIVATE_WEIGHTS_INSPECTED_NOT_IMPORTED",
+      "verified_model_count": 3,
+      "model_columns_match_b0": false,
+      "training_months_declared": [
+        201903,
+        201904,
+        201905,
+        201906,
+        201907,
+        201908,
+        201909,
+        201910
+      ],
+      "model_params_observed": {
+        "num_leaves": 52,
+        "rounds": 297
+      },
+      "target_and_weights_provenance": "PENDING_COMPLETE_CONTRACT",
+      "send_policy": null
+    },
+    {
+      "id": "clara_paq",
+      "enabled": false,
+      "source": "clara_v1",
+      "feature_count": 1653,
+      "max_lag": 9,
+      "recipe_status": "PENDING",
+      "artifact_status": "PRIVATE_WEIGHTS_INSPECTED_NOT_IMPORTED",
+      "verified_model_count": 3,
+      "model_columns_match_b0": false,
+      "training_months_declared": [
+        201903,
+        201904,
+        201905,
+        201906,
+        201907,
+        201908,
+        201909,
+        201910
+      ],
+      "model_params_observed": {
+        "num_leaves": 52,
+        "rounds": 297
+      },
+      "target_and_weights_provenance": "PENDING_COMPLETE_CONTRACT",
+      "send_policy": null
+    },
+    {
+      "id": "tp_main_optuna27",
+      "enabled": false,
+      "source_commit": "4c661f51ddc0acecb428204cc7f26effea8f9d88",
+      "params_sha256": "f523e39c6e7cfac4d884935635c7e0698e9caed469e40dad7968c8e47dff6860",
+      "features_code_sha256": "c34caa2b82e7beea29487300bfcfe0c7a0fdaaef5fe532ffdb457d6f98775abf",
+      "feature_count": 1653,
+      "max_lag": 9,
+      "recipe_status": "PENDING_PAQ_PARITY",
+      "blocks": [
+        "AC",
+        "CURADA",
+        "ACH_V",
+        "ACH_Q",
+        "ACH_T",
+        "ACH_Z",
+        "MVH",
+        "R"
+      ],
+      "artifact_status": "NO_EXPORTED_MODEL_FOUND_IN_LOCAL_TREE",
+      "target": {
+        "positive_labels": [
+          "BAJA+1",
+          "BAJA+2"
+        ],
+        "baja2_weight": 3
+      },
+      "model_params": {
+        "num_leaves": 113,
+        "min_data_in_leaf": 1852,
+        "learning_rate": 0.01391671442151648,
+        "feature_fraction": 0.29874911813255606,
+        "bagging_fraction": 0.7560705071238571,
+        "rounds": 451
+      },
+      "final_training_months": null,
+      "seed_count": null,
+      "send_policy": null
+    }
+  ]
+}

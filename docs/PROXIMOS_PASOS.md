@@ -19,3 +19,7 @@ Actualizado: 2026-11-30.
 5. Ensayar volumen real, tiempo completo, instalación cloud y restauración antes de aceptación de la secuencia 202001–202006.
 
 No hay modelos activos ni campañas. `INGESTED`, features calculadas y validación estructural aprobada no equivalen a modelo compatible ni `PUBLISHED`.
+
+## Revisión de scoring completada
+
+Ver [candidatos](REVISION_CANDIDATOS_SCORING.md): BASE_EQ+RED permite reutilizar pesos de Clara; MAIN27+control incorpora el último trabajo del grupo pero necesita PAQ y modelos exportados. No hay estrategia activada. Resolver la combinación y su contrato antes de entrenar o usar modelos.
