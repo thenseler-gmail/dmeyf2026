@@ -16,9 +16,12 @@ class DuckDBFeatureReader(FeatureReader):
         import duckdb
 
         previous_month(month, 0)
-        macro = read_duckdb_sql('004_features_b0_v1.sql')
+        paq = getattr(plan, 'recipe', None) == 'PAQ_MAIN'
+        macro_file = '008_features_paq_main.sql' if paq else '004_features_b0_v1.sql'
+        call_file = 'features_paq_call.sql' if paq else 'features_b0_call.sql'
+        macro = read_duckdb_sql(macro_file)
         if not macro.startswith(f'-- plan_sha256: {plan.sha256}\n'):
-            raise SchemaError('DuckDB solo tiene instalada la receta B0 versionada; instalar otra receta explícitamente')
+            raise SchemaError('El plan no coincide con la receta SQL instalada; instalar otra receta explícitamente')
         db = duckdb.connect(str(self.path), read_only=True)
         try:
             db.execute('BEGIN TRANSACTION')
@@ -42,7 +45,7 @@ class DuckDBFeatureReader(FeatureReader):
                 while batch := db.fetchmany(2048):
                     yield from batch
             expected_clients = client_digest(source_clients())
-            db.execute(read_duckdb_sql('features_b0_call.sql'), [month])
+            db.execute(read_duckdb_sql(call_file), [month])
             if [column[0] for column in db.description] != ['numero_de_cliente', *plan.columns]:
                 raise SchemaError('La macro instalada no devuelve las columnas esperadas')
 

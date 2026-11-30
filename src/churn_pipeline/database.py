@@ -7,7 +7,7 @@ from pathlib import Path
 
 MIGRATIONS = (
     '001_schemas.sql', '002_clientes_mes.sql', '003_helpers.sql',
-    '004_features_b0_v1.sql', '005_reception.sql', '006_ingestion.sql', '007_quality.sql',
+    '004_features_b0_v1.sql', '005_reception.sql', '006_ingestion.sql', '007_quality.sql', '008_features_paq_main.sql',
 )
 
 

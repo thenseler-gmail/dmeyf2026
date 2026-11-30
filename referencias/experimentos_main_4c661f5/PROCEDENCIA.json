@@ -1,0 +1,33 @@
+{
+  "source_commit": "4c661f51ddc0acecb428204cc7f26effea8f9d88",
+  "source_path": "pipeline/funciones.py",
+  "source_sha256": "c34caa2b82e7beea29487300bfcfe0c7a0fdaaef5fe532ffdb457d6f98775abf",
+  "reference_sha256": "98d5755bf1d3f3fb0f9bbbdc098aa23de9eb36dadd432dff6202c36c0e93d7af",
+  "extracted_names": [
+    "BANDERAS",
+    "Datos",
+    "EDADES",
+    "ESTADOS",
+    "FECHAS",
+    "MV_COCIENTES",
+    "MV_MAXIMOS",
+    "MV_MINIMOS",
+    "MV_SUMAS",
+    "_historia",
+    "_posiciones",
+    "bloque_ac",
+    "bloque_curada",
+    "bloque_mvh",
+    "bloque_r",
+    "bloques_ach4",
+    "cero_fijo",
+    "combinaciones",
+    "relativo"
+  ],
+  "purpose": "Synthetic parity oracle only; no training or runtime dependency",
+  "source_files": {
+    "pipeline/parametros.py": "f523e39c6e7cfac4d884935635c7e0698e9caed469e40dad7968c8e47dff6860",
+    "resultados/08_variables.csv": "a37656076499d62d5488dbac54b0b3f67047b586eb9a4e202a79f4af743e85c2",
+    "resultados/pipeline/meses_rotos.csv": "08cbbc50578c0152cc19012d261f514e3735c3f9e43cd7d30c9b55ebaa35c2f0"
+  }
+}

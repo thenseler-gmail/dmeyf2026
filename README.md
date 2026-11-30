@@ -4,7 +4,7 @@ Proyecto DMEyF 2026. Procesamiento mensual con scores para marketing y seguimien
 
 ## Estado actual
 
-Disponibles recepción, validación, ingesta transaccional y 634 features históricas B0, con DuckDB o el prototipo SQLite. La matriz se valida estructuralmente antes de exportar. **Todavía faltan contratos por modelo, modelos, scores, campaña y dashboards.** Los ensayos sintéticos no certifican calidad ni rendimiento con datos reales. No hay despliegue en nube.
+Disponibles recepción, validación, ingesta transaccional y features históricas B0 (634) y PAQ MAIN (1.653), con DuckDB o el prototipo SQLite. La matriz se valida estructuralmente antes de exportar. **Todavía faltan contratos por modelo, modelos, scores, campaña y dashboards.** Los ensayos sintéticos no certifican calidad ni rendimiento con datos reales. No hay despliegue en nube.
 
 El código original revisado de Clara se conserva en `referencias/clara_v1/`; la receta B0 reutiliza su contrato y tiene comparación exacta contra una referencia sintética congelada.
 
@@ -69,3 +69,7 @@ Errores y warnings de `cargar/features --engine duckdb` se guardan en `ops.valid
 ## Próximo nodo: scoring
 
 [Comparación Clara y último MAIN/Optuna27](docs/REVISION_CANDIDATOS_SCORING.md) y [contrato del nodo06](docs/NODO_06_SCORING.md). config/scoring_candidates.json es un inventario inactivo de diseño; no configura modelos en ejecución ni contiene pesos. Aún no hay comando de scoring.
+
+## Adaptación MAIN + BASE_EQ
+
+Receta PAQ del último MAIN disponible en SQL con --plan config/features_paq_main.json; B0 se mantiene para BASE_EQ de Clara. [Semántica, paridad y comandos](docs/PAQ_MAIN_ADAPTACION.md). tools/smoke_main_baseeq.py ensaya ambas recetas con datos sintéticos. La selección está en fase de adaptación: falta obtener/exportar pesos de MAIN y completar los contratos/reglas de envío antes de scoring.

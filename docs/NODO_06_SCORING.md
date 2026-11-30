@@ -1,6 +1,6 @@
 # Nodo06 — Scoring, contrato propuesto
 
-Estado: diseño y revisión de candidatos. No hay modelos activos ni comando scoring implementado todavía. La elección de estrategias queda abierta. Origen: siguiente nodo solicitado por Tomás, incluyendo último MAIN de TP_Experimentos como alternativa.
+Estado: diseño y revisión de candidatos. No hay modelos activos ni comando scoring implementado todavía. La combinación autorizada para adaptar es MAIN/Optuna27 + BASE_EQ de Clara; artefactos y reglas de envío aún pendientes. Origen: siguiente nodo solicitado por Tomás, incluyendo último MAIN de TP_Experimentos como alternativa.
 
 ## Entrada
 
@@ -33,3 +33,7 @@ Los fallos de scoring y controles de scores deberán alimentar el historial de o
 3. Recuperar/exportar o preparar offline modelos con sus manifiestos, sin alterar los experimentos originales. Cualquier entrenamiento se acuerda explícitamente.
 4. Implementar validador de manifiesto y adaptador de inferencia, pruebas sintéticas y prueba real contra predicciones de referencia autorizadas.
 5. Definir enviar, persistencia y publicación; ensayar la secuencia completa con recursos de nube y volumen real.
+
+## Avance de recetas
+
+PAQ MAIN y B0 disponibles en DuckDB, con planes separados, paridad sintética y validación/observabilidad compartidas. Ver [adaptación](PAQ_MAIN_ADAPTACION.md). Esto no activa modelos ni transforma un score ponderado en probabilidad calibrada. Próximo paso: manifiestos, pesos y política de enviar para el release offline.

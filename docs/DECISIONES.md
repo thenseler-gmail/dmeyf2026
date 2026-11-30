@@ -88,3 +88,7 @@ Detalle de OBS-01 a OBS-04: [decisiones de observabilidad de nodos 02/05](decisi
 ## Nodo06 — revisión de candidatos Clara/último MAIN
 
 [Decisiones06-01 a06-04](decisiones/06-scoring.md), [revisión](REVISION_CANDIDATOS_SCORING.md) y [contrato propuesto](NODO_06_SCORING.md). Último main remoto confirmado4c661f5 y trial27. Nueve pesos de Clara verificados sin extraer ni ejecutar; BASE_EQ coincide con B0, PAQ/RED requieren recetas. MAIN local no exporta modelos en notebooks inspeccionados. Configuración de candidatos inactiva; elección, reglas de envío y preparación offline pendientes.
+
+## Adaptación MAIN + BASE_EQ — 04-19/22 y 06-05
+
+Tomás autorizó adaptar MAIN de Experimentos junto a un modelo de Clara. Pareja MAIN27+BASE_EQ, recetas PAQ/B0 separadas; [decisiones](decisiones/04-paq-main.md) y [implementación/paridad](PAQ_MAIN_ADAPTACION.md). PAQ nativo SQL y fuente de funciones congelada para oráculo sintético. Modelos no activos; entrenamiento, parámetros finales del release y política económica pendientes.

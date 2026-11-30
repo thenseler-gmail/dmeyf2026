@@ -96,6 +96,9 @@ def load_plan(path):
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         if not isinstance(data, dict):
             raise SchemaError("El plan debe ser un objeto JSON")
+        if data.get("recipe") == "PAQ_MAIN":
+            from .paq import paq_plan
+            return paq_plan(data)
         for key in ("raw_columns", "history_sources", "columns"):
             if not isinstance(data.get(key), list):
                 raise SchemaError(key + " debe ser una lista")

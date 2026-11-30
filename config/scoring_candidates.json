@@ -1,5 +1,5 @@
 {
-  "status": "REVIEW_ONLY_NOT_RUNTIME_CONFIG",
+  "status": "SELECTED_FOR_ADAPTATION_NOT_ACTIVE_RELEASE",
   "reviewed_on": "2026-11-30",
   "active_strategies": [],
   "official_strategy": null,
@@ -29,7 +29,9 @@
         "rounds": 297
       },
       "target_and_weights_provenance": "PENDING_COMPLETE_CONTRACT",
-      "send_policy": null
+      "send_policy": null,
+      "feature_plan": "config/features_b0.json",
+      "role": "comparison_candidate"
     },
     {
       "id": "clara_red",
@@ -93,7 +95,7 @@
       "features_code_sha256": "c34caa2b82e7beea29487300bfcfe0c7a0fdaaef5fe532ffdb457d6f98775abf",
       "feature_count": 1653,
       "max_lag": 9,
-      "recipe_status": "PENDING_PAQ_PARITY",
+      "recipe_status": "PAQ_SQL_IMPLEMENTED_SYNTHETIC_PARITY",
       "blocks": [
         "AC",
         "CURADA",
@@ -122,7 +124,14 @@
       },
       "final_training_months": null,
       "seed_count": null,
-      "send_policy": null
+      "send_policy": null,
+      "feature_plan": "config/features_paq_main.json",
+      "source_production_seed_count": 20
     }
-  ]
+  ],
+  "selected_strategies": [
+    "tp_main_optuna27",
+    "clara_base_eq"
+  ],
+  "proposed_official_strategy": "tp_main_optuna27"
 }

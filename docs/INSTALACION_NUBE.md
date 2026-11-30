@@ -331,3 +331,7 @@ El comando features también ejecuta el nodo 05 estructural, sin dependencias ni
 ## Actualización 2026-11-30 — Calidad acumulativa
 
 Migración 007_quality.sql agrega historial de ejecuciones/hallazgos y vistas para DS dashboard. Paquete ahora contiene 25 SQL. Reinstalar y ejecutar inicializar-bd para actualizar catálogos previos; no editar hashes ni sobreescribir migraciones. cargar/features con --engine duckdb registran reportes válidos y rechazados. Ver [observabilidad de calidad](OBSERVABILIDAD_CALIDAD.md). Sin frontend, backfill automático ni despliegue cloud.
+
+## Actualización 2026-11-30 — PAQ MAIN
+
+Migración008_features_paq_main.sql agrega macro PAQ, sin tablas nuevas. Catálogo8 migraciones, paquete27 SQL. Actualizar paquete e inicializar-bd antes de usar --plan config/features_paq_main.json con --engine duckdb. Para enero2020 cargar abril–diciembre2019 sin target. B0 mantiene noviembre/diciembre como mínimo. Ver [adaptación MAIN+BASE_EQ](PAQ_MAIN_ADAPTACION.md). No inicia entrenamiento ni scoring; aceptación real/cloud pendiente.

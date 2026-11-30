@@ -25,6 +25,8 @@ class FeatureReader:
 
     @contextmanager
     def rows(self, month, plan, *, allow_missing_history=False):
+        if getattr(plan, "recipe", None) == "PAQ_MAIN":
+            raise SchemaError("PAQ MAIN requiere --engine duckdb")
         db = sqlite3.connect(self.path.as_uri() + "?mode=ro", uri=True)
         try:
             db.execute("BEGIN")  # Mismo snapshot para cobertura y consulta de features.
