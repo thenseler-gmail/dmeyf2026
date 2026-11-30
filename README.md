@@ -68,7 +68,7 @@ Errores y warnings de `cargar/features --engine duckdb` se guardan en `ops.valid
 
 ## Próximo nodo: scoring
 
-[Comparación Clara y último MAIN/Optuna27](docs/REVISION_CANDIDATOS_SCORING.md) y [contrato del nodo06](docs/NODO_06_SCORING.md). config/scoring_candidates.json es un inventario inactivo de diseño; no configura modelos en ejecución ni contiene pesos. Aún no hay comando de scoring.
+[Comparación Clara y último MAIN/Optuna27](docs/REVISION_CANDIDATOS_SCORING.md) y [contrato del nodo06](docs/NODO_06_SCORING.md). config/scoring_candidates.json es un inventario inactivo de diseño; no configura modelos en ejecución ni contiene pesos. Disponible puntuar para un release explícito; scoring de dos estrategias y campaña todavía pendientes.
 
 ## Adaptación MAIN + BASE_EQ
 
@@ -77,3 +77,7 @@ Receta PAQ del último MAIN disponible en SQL con --plan config/features_paq_mai
 ## Entrenamiento offline y releases
 
 [Tutorial de entrenamiento y despliegue de pesos](docs/MODELOS_DEPLOY.md). MAIN27 se entrena una vez con 2019, separado del pipeline mensual. `tools/train_main_2019.py` verifica fuentes y exporta 20 modelos nativos; `tools/model_release.py` verifica/instala releases inmutables. Entrenamiento cloud iniciado el 2026-11-30, finalización pendiente de verificar. La instalación no activa estrategias ni resuelve todavía reglas de envío/scoring mensual.
+
+## Inferencia de release explícito
+
+`python -m churn_pipeline puntuar <mes> --root <runtime> --release <release-completo> --plan config/features_paq_main.json` calcula scores por lotes desde DuckDB y registra calidad para DS. Instalar extra `[duckdb,models]`. [Comandos, validaciones y pendientes](docs/NODO_06_SCORING.md). Todavía no genera enviar ni campaña; espera el release MAIN completo y luego la adaptación del contrato de BASE_EQ.

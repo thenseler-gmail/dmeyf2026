@@ -16,7 +16,8 @@ except ImportError:
 
 DATABASE_ERRORS = (sqlite3.Error, duckdb.Error) if duckdb else (sqlite3.Error,)
 
-from .quality import QualityStore
+from .quality import QualityStore, SCORE_NODE
+from .scoring import NativeEnsemble, score_month
 from .database import install_catalog
 from .reception import FileLock, FileStore, Reception, SQLiteRegistry, DuckDBRegistry
 from .reception.domain import (
@@ -76,7 +77,7 @@ def build_ingestor(root, schema, *, engine="sqlite"):
 def parser():
     result = argparse.ArgumentParser(
         prog="churn-pipeline",
-        description="Pipeline mensual de churn. Disponibles: recibir, validar, cargar y features; todavía no genera campañas.",
+        description="Pipeline mensual de churn. Disponibles: recibir, validar, cargar, features y puntuar; todavía no genera campañas.",
     )
     commands = result.add_subparsers(dest="command", required=True)
     receive = commands.add_parser("recibir", help="Recibir y registrar un archivo mensual")
@@ -102,6 +103,14 @@ def parser():
     features.add_argument("--plan", type=Path, default=Path("config/features_b0.json"))
     features.add_argument("--allow-missing-history", action="store_true", help="Ensayo explícito con historia parcial; no certifica aptitud del modelo")
     features.add_argument("--export-csv", action="store_true", help="Exportar matriz a artifacts/features (opcional)")
+    score = commands.add_parser("puntuar", help="Scores de un release explícito; no decide envíos ni publica campaña")
+    score.add_argument("month", type=int)
+    score.add_argument("--root", type=Path, default=Path.cwd())
+    score.add_argument("--release", type=Path, required=True)
+    score.add_argument("--plan", type=Path, required=True)
+    score.add_argument("--batch-size", type=int, default=4096)
+    score.add_argument("--threads", type=int, default=8)
+    score.set_defaults(engine="duckdb")
     initialize = commands.add_parser("inicializar-bd", help="Instalar o actualizar el catálogo DuckDB explícitamente")
     initialize.add_argument("--root", type=Path, default=Path.cwd())
     for command in (receive, load, features):
@@ -122,6 +131,39 @@ def main(argv=None):
                               "applied": applied, "campaign_generated": False}))
             return 0
         engine_options = {"engine": args.engine} if getattr(args, "engine", "sqlite") != "sqlite" else {}
+        if args.command == "puntuar":
+            parse_month(f'{args.month}.csv')
+            plan = load_plan(args.plan)
+            root = args.root.resolve()
+            with FileLock(root / "state" / "operation.lock").hold():
+                quality = QualityStore(database_path(root, "duckdb"), code_version=code_identity())
+                event_id = uuid.uuid4().hex
+                # Failures before manifest validation still get a stable attempt contract.
+                contract = metadata_hash({"plan": plan.sha256, "release_path": str(args.release.resolve())})
+                report_path = root / "reports" / "scoring" / f"{args.month}_{event_id}.json"
+                try:
+                    predictor = NativeEnsemble(args.release, args.plan, threads=args.threads)
+                    contract = metadata_hash({"plan": plan.sha256, "manifest": predictor.manifest_sha256})
+                    output = root / "artifacts" / "scores" / predictor.manifest['release_id'] / str(args.month) / f"{event_id}.csv"
+                    summary = score_month(DuckDBFeatureReader(database_path(root, "duckdb")),
+                        args.month, plan, predictor, output, batch_size=args.batch_size)
+                except (OSError, ValueError, *DATABASE_ERRORS) as error:
+                    issues = error.report['validation']['issues'] if isinstance(error, MatrixValidationError) else [
+                        {"code": "SCORING_EXECUTION_ERROR", "severity": "ERROR", "count": 1}]
+                    failure = dict(month=args.month, status="ERROR", passed=False,
+                        issues=issues, error_type=type(error).__name__, campaign_generated=False,
+                        plan_sha256=plan.sha256, validation_run_id=event_id, output=None)
+                    write_report(report_path, failure)
+                    quality.record(month=args.month, node=SCORE_NODE, contract_sha256=contract,
+                                   report=failure, report_path=report_path, run_id=event_id)
+                    raise
+                summary.update(code_version=code_identity(), engine="duckdb", validation_run_id=event_id)
+                write_report(report_path, summary)
+                quality.record(month=args.month, node=SCORE_NODE, contract_sha256=contract,
+                               report=summary, report_path=report_path, run_id=event_id)
+            summary['report_path'] = str(report_path)
+            print(json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False))
+            return 0
         if args.command == "features":
             plan = load_plan(args.plan)
             root = args.root.resolve()

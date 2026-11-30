@@ -102,8 +102,8 @@ Guardar releases anteriores permite volver a seleccionar sus pesos cuando exista
 
 ## 5. Activación y ensayo: siguiente paso del DAG
 
-El instalador entrega `VERIFIED_NOT_ACTIVATED`. Todavía falta conectar el consumidor mensual del nodo 06, verificar nuevamente el contrato de matriz y obtener scores de MAIN y BASE_EQ. El `enabled=false` de los candidatos se conserva. No existe todavía un comando de activación del pipeline completo; no cambiar ese flag manualmente como sustituto.
+El instalador entrega `VERIFIED_NOT_ACTIVATED`. El consumidor inicial del nodo06 ya permite puntuar un release explícito desde DuckDB; valida nuevamente matriz y contrato. Falta probarlo con MAIN real completo y adaptar BASE_EQ. El `enabled=false` de los candidatos se conserva. No existe todavía un comando de activación del pipeline completo; no cambiar ese flag manualmente como sustituto.
 
 Antes de activar una estrategia tendremos que resolver su política de `enviar`, semántica/calibración de `probabilidad`, comparación entre estrategias y persistencia de scores. Después corresponde el ensayo integrado enero–junio y medir los 15 minutos con volumen real. Tener pesos entrenados, hacer roundtrip o instalar archivos no acredita esos pasos ni la aceptación del TP.
 
-La incorporación inicial del nodo 06 también deberá registrar por mes el ID del release, plan/hash, tiempos y errores para el dashboard de DS. No reentrenar al instalar ni al procesar un archivo mensual.
+El comando puntuar ya registra por mes ID del release, plan/hash, tiempos y errores para el dashboard de DS; ver NODO_06_SCORING.md para comandos y límites. No reentrenar al instalar ni al procesar un archivo mensual.

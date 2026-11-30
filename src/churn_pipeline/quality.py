@@ -13,6 +13,7 @@ from .reception.domain import parse_month
 
 RAW_NODE = '02_VALIDACION_RAW'
 MATRIX_NODE = '05_VALIDACION_FEATURES'
+SCORE_NODE = '06_SCORING'
 
 
 class QualityStore:
@@ -67,7 +68,7 @@ class QualityStore:
     def record(self, *, month, node, contract_sha256, report, run_id=None,
                attempt_id=None, report_path=None):
         parse_month(f'{month}.csv')
-        if node not in (RAW_NODE, MATRIX_NODE) or not contract_sha256:
+        if node not in (RAW_NODE, MATRIX_NODE, SCORE_NODE) or not contract_sha256:
             raise ValueError('Identificar nodo y contrato de validación')
         run_id = run_id or uuid.uuid4().hex
         detail = report.get('validation', report)

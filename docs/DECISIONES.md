@@ -96,3 +96,7 @@ Tomás autorizó adaptar MAIN de Experimentos junto a un modelo de Clara. Pareja
 ## Entrenamiento offline MAIN en nube — 06-06/10
 
 Tomás autorizó entrenar una vez y luego indicó hacerlo en nube. [Decisiones y estado](decisiones/06-scoring.md) y [tutorial de releases](MODELOS_DEPLOY.md). Entrenamiento separado del procesamiento mensual, checkpoints por semilla, respaldo privado autorizado, instalación inmutable sin activar envíos. Aceptación externa y ensayo integral pendientes.
+
+## Consumidor de scoring — 06-11/14
+
+`puntuar` recibe un release explícito y obtiene scores por lotes con validación en el mismo snapshot. Artefactos por intento y eventos de calidad sin publicación comercial. [Contrato y comandos](NODO_06_SCORING.md), [decisiones](decisiones/06-scoring.md). Pendientes: release real completo, BASE_EQ, políticas y persistencia de scores.

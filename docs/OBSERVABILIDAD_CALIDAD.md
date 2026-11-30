@@ -62,3 +62,7 @@ Un escritor, mismo operation.lock. Los dashboards deberán leer artefactos publi
 Pruebas con DuckDB real: persistencia/reapertura, idempotencia, rechazo de modificación, rollback si un hallazgo falla, vista actual sin doble conteo y contratos separados. Integración CLI verifica raw inválido/corregido, fallo por historia y registro de matrices. El ensayo sintético completo comprueba 15 ejecuciones históricas frente a 14 resultados actuales (reintento de junio incluido).
 
 Rendimiento de volumen real, backfill, frontend, instalación cloud y validación del equipo/docentes pendientes.
+
+## Nodo06: scoring
+
+`puntuar` registra eventos con node=`06_SCORING`; contrato válido=hash(plan+manifest), intentos de release inválido=hash(plan+ruta). Las mismas vistas latest conservan versiones/releases separados. Reporte con perfil agregado, identidad y hash del artefacto; fallos sin texto libre de excepción en la BD. Warnings `UNCALIBRATED_WEIGHTED_SCORE` y `CONSTANT_SCORE`. No confundir un dictamen válido con publicación de campaña. Ver [contrato](NODO_06_SCORING.md).

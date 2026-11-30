@@ -1,6 +1,6 @@
 # Nodo06 — Scoring, contrato propuesto
 
-Estado: diseño y revisión de candidatos. No hay modelos activos ni comando scoring implementado todavía. La combinación autorizada para adaptar es MAIN/Optuna27 + BASE_EQ de Clara; artefactos y reglas de envío aún pendientes. Origen: siguiente nodo solicitado por Tomás, incluyendo último MAIN de TP_Experimentos como alternativa.
+Estado: implementación parcial de inferencia por release explícito mediante puntuar, sin estrategias activas ni campaña. La combinación autorizada para adaptar es MAIN/Optuna27 + BASE_EQ de Clara; artefactos y reglas de envío aún pendientes. Origen: siguiente nodo solicitado por Tomás, incluyendo último MAIN de TP_Experimentos como alternativa.
 
 ## Entrada
 
@@ -37,3 +37,22 @@ Los fallos de scoring y controles de scores deberán alimentar el historial de o
 ## Avance de recetas
 
 PAQ MAIN y B0 disponibles en DuckDB, con planes separados, paridad sintética y validación/observabilidad compartidas. Ver [adaptación](PAQ_MAIN_ADAPTACION.md). Esto no activa modelos ni transforma un score ponderado en probabilidad calibrada. Próximo paso: manifiestos, pesos y política de enviar para el release offline.
+
+## Implementación parcial: inferencia de release explícito
+
+Disponible `puntuar` (DuckDB) y `src/churn_pipeline/scoring.py`. Recibe un release completo ya verificado, sin buscar el último ni activar candidatos automáticamente. `releases.py` concentra verificación/instalación reutilizada por tools/model_release.py. El adaptador inicial acepta el target binario ponderado de MAIN; no inventa el contrato aún faltante de BASE_EQ.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install ".[duckdb,models]"
+.\.venv\Scripts\python.exe -m churn_pipeline puntuar 202001 --root runs/mi_pipeline --release artifacts/models/releases/main-opt27-2019-20261130-v1 --plan config/features_paq_main.json --batch-size 4096 --threads 8
+```
+
+Requiere BD inicializada y todos los meses de historia cargados. No ejecutar con la carpeta de entrenamiento mientras aún falte manifest final. El código vuelve a validar hash/versión nativa, columnas, árboles, receta y target. Conserva FLOAT32 y NULL como NaN; promedio aritmético en float64 de todos los modelos, verificando rango/forma/finitud de cada integrante antes de promediar. Lee por lotes de4096 (configurable) y usa8hilos (configurable). La matriz y su población esperada se leen en un único snapshot, con validación estructural/población exacta y sin permitir historia parcial.
+
+Salida intermedia inmutable por intento: `artifacts/scores/<release-id>/<yyyymm>/<run-id>.csv`, columnas `numero_de_cliente,score`. CSV temporal y rename solo tras validar cobertura completa; un error elimina el temporal. No se trata de `output/churn_<mes>.csv`: no hay probabilidad calibrada ni enviar definidos. No cambia el estado mensual a publicado ni vuelve a ingerir datos. Un reintento crea otro intento de scoring para diagnóstico; la futura composición mensual decidirá cuándo omitir meses ya publicados.
+
+Reporte agregado en `reports/scoring/<mes>_<run-id>.json`: release/manifest/plan, fuentes de ingesta, número de modelos, cobertura, perfil de score, hash de CSV, tiempo de lectura/inferencia y validación. Ese tiempo excluye carga del ensemble/lock/registro, por lo que no certifica el SLA integral. El dictamen de matriz cambia a model_contract_status=VERIFIED solo después de inferencia completa con el adaptador compatible.
+
+QualityStore reutiliza tablas/vistas existentes con nodo `06_SCORING` y contrato hash(plan+manifest), sin migración nueva. Registra errores sanitizados y warnings de score constante/score ponderado no calibrado; mantiene historia e intentos separados por release. Si el release no puede validarse, el intento usa hash(plan+ruta de release) para poder registrar el rechazo. Un fallo de BD impide garantizar su registro en esa misma BD. Una caída entre archivo y registro puede dejar un artefacto huérfano; no equivale a publicación comercial y requerirá reconciliación en la composición final.
+
+Probado localmente con dependencias de inferencia: matriz por lotes, cobertura/orden, errores tardíos conservan artefactos previos, scores inválidos y semántica. Prueba LightGBM real con árboles sintéticos de una hoja definidos manualmente verifica NULL/float32 y promedio de dos modelos; no hubo entrenamiento local ni se usaron pesos parciales cloud. Release MAIN real y ensayo integrado con datos reales pendientes. BASE_EQ, selección de dos estrategias, enviar/calibración, inserción de scores y publicación aún pendientes.

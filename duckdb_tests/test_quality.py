@@ -7,7 +7,7 @@ import unittest
 import duckdb
 
 from churn_pipeline.database import install_catalog
-from churn_pipeline.quality import QualityStore, MATRIX_NODE
+from churn_pipeline.quality import QualityStore, MATRIX_NODE, SCORE_NODE
 from churn_pipeline.features import HistoryMissing
 
 
@@ -28,6 +28,14 @@ class QualityTests(unittest.TestCase):
                 'validation': {'status': status, 'passed': status != 'INVALID',
                                'issues': issues if issues is not None else [
                                    {'code': 'ALL_MISSING_COLUMN', 'severity': 'WARNING', 'column': 'm', 'count': 1}]}}
+
+    def test_scoring_events_are_separate_and_visible_without_new_migration(self):
+        self.store.record_matrix(self.report(), 'matrix.json', run_id='matrix')
+        self.store.record(month=202001, node=SCORE_NODE, contract_sha256='release-contract',
+                          report=self.report(), report_path='scores.json', run_id='score')
+        self.assertEqual(self.query('SELECT node,count(*) FROM marts.validation_runs_latest GROUP BY node ORDER BY node'),
+                         [(MATRIX_NODE, 1), (SCORE_NODE, 1)])
+        self.assertEqual(self.query("SELECT count(*) FROM marts.validation_issues_latest WHERE node='06_SCORING'"), [(1,)])
 
     def test_report_and_normalized_issues_survive_reopening(self):
         report = self.report()

@@ -24,3 +24,14 @@ La prohibición de adelantar entrenamiento/cloud del estado inicial queda sustit
 | 06-10 | Instalar releases inmutables, verificados y sin activación automática. Mantener score ponderado separado de probabilidad calibrada y política enviar | Habilitar modelos al copiarlos o heredar cupo fijo | Herramienta/tutorial implementados; consumidor mensual y políticas pendientes |
 
 Procedimiento: [entrenamiento e instalación](../MODELOS_DEPLOY.md). El contrato de BASE_EQ no se modifica. No se publica campaña ni se declara cumplido el SLA del TP con esta corrida.
+
+## Consumidor de inferencia — 2026-11-30
+
+| ID | Decisión y motivo | Alternativa | Origen/estado |
+| --- | --- | --- | --- |
+| 06-11 | Release y plan explícitos por CLI; verificar contrato y librería antes de inferir | Cargar automáticamente último directorio o pesos incompletos | Tomás pidió avanzar mientras entrena; implementado, validación externa pendiente |
+| 06-12 | Inferencia por lotes y validación de matriz/población dentro del mismo snapshot; promedio float64 de scores individuales válidos con features float32 | Materializar toda historia o reutilizar ciegamente un reporte anterior | Implementado y probado con fixtures; volumen real pendiente |
+| 06-13 | Artefacto intermedio numero_de_cliente,score por intento; sin enviar ni publicación hasta definir políticas | Llamar probabilidad a un score ponderado o heredar cupos | Mantiene pedido de Tomás; adaptador inicial MAIN, BASE_EQ pendiente de contrato |
+| 06-14 | Registrar dictámenes/errores/warnings en QualityStore con nodo06 y contrato plan+manifest, sin otra migración | Crear un sistema de logs independiente | Reutiliza observabilidad para dashboard; prueba DuckDB aprobada |
+
+Los modelos sintéticos de pruebas se definen manualmente; no son entrenamiento ni evidencia de calidad del modelo. No utilizar un checkpoint parcial como ensemble productivo. No se ejecuta entrenamiento ni se modifica el job cloud desde el scorer.
