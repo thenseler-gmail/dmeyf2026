@@ -76,10 +76,15 @@ def main():
         ingestions = db.execute('SELECT COUNT(*) FROM ops.ingestions').fetchone()[0]
         publications = db.execute('SELECT COUNT(*) FROM ops.publications').fetchone()[0]
         total_rows = db.execute('SELECT COUNT(*) FROM core.clientes_mes').fetchone()[0]
+        quality_runs = db.execute('SELECT COUNT(*) FROM ops.validation_runs').fetchone()[0]
+        assert quality_runs == 15  # 8 bootstrap/month raw reports + 6 matrices + raw replay
+        latest_runs = db.execute('SELECT COUNT(*) FROM marts.validation_runs_latest').fetchone()[0]
+        assert latest_runs == 14
     assert ingestions == 8 and publications == 0
     evidence = {'dataset': 'SYNTHETIC; no quality or production SLA assessment',
                 'fixture_sha256': hashlib.sha256(fixture_path.read_bytes()).hexdigest(),
                 'python': sys.version, 'duckdb': duckdb.__version__, 'package': str(package),
+                'quality_runs': quality_runs, 'latest_validation_runs': latest_runs,
                 'database': initialized['database'], 'ingestions': ingestions, 'total_rows': total_rows,
                 'months': months, 'january_exact_golden_match': True,
                 'replay': replay['ingestion']['status'], 'campaign_generated': False}

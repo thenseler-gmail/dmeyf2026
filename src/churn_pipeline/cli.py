@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import sqlite3
 import sys
+import uuid
 
 try:
     import duckdb
@@ -15,6 +16,7 @@ except ImportError:
 
 DATABASE_ERRORS = (sqlite3.Error, duckdb.Error) if duckdb else (sqlite3.Error,)
 
+from .quality import QualityStore
 from .database import install_catalog
 from .reception import FileLock, FileStore, Reception, SQLiteRegistry, DuckDBRegistry
 from .reception.domain import (
@@ -125,18 +127,32 @@ def main(argv=None):
             root = args.root.resolve()
             output = root / "artifacts" / "features" / plan.sha256 / f"{args.month}.csv" if args.export_csv else None
             with FileLock(root / "state" / "operation.lock").hold():
+                quality = QualityStore(database_path(root, args.engine), code_version=code_identity()) if args.engine == "duckdb" else None
+                event_id = uuid.uuid4().hex
                 report_path = root / "reports" / "features" / f"{args.month}_{plan.sha256}.json"
                 try:
                     summary = (DuckDBFeatureReader if args.engine == "duckdb" else FeatureReader)(database_path(root, args.engine)).calculate(
                         args.month, plan, output=output, allow_missing_history=args.allow_missing_history)
                 except MatrixValidationError as error:
                     error.report.update(code_version=code_identity(), engine=args.engine)
+                    if quality is not None:
+                        error.report['validation_run_id'] = event_id
                     write_report(report_path, error.report)
+                    if quality is not None:
+                        quality.record_matrix(error.report, report_path, run_id=event_id)
                     error.args = (str(error) + f"; report={report_path}",)
+                    raise
+                except (HistoryMissing, SchemaError, OSError, *DATABASE_ERRORS, ValueError) as error:
+                    if quality is not None:
+                        quality.record_failure(args.month, plan.sha256, error, run_id=event_id)
                     raise
                 summary["code_version"] = code_identity()
                 summary["engine"] = args.engine
+                if quality is not None:
+                    summary['validation_run_id'] = event_id
                 write_report(report_path, summary)
+                if quality is not None:
+                    quality.record_matrix(summary, report_path, run_id=event_id)
             summary["report_path"] = str(report_path)
             print(json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False))
             return 0
@@ -154,8 +170,9 @@ def main(argv=None):
             previous = read_reference(args.reference)
             reception = build_reception(args.root, schema=schema, **engine_options)
             ingestor = build_ingestor(args.root, schema, **engine_options)
+            quality_options = {"quality_store": QualityStore(database_path(args.root, args.engine), code_version=code_identity())} if args.engine == "duckdb" else {}
             result = receive_validate_and_ingest(reception, ingestor, args.archivo, schema,
-                                                metadata=metadata, previous=previous)
+                                                metadata=metadata, previous=previous, **quality_options)
             payload = asdict(result)
             payload.update(stage="ingestion", campaign_generated=False,
                            message="Carga parcial: faltan features, modelos y publicación del mes.")

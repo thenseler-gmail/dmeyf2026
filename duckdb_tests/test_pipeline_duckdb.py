@@ -79,6 +79,9 @@ class DuckDBPipelineTests(unittest.TestCase):
             self.assertEqual(db.execute('SELECT COUNT(*) FROM ops.ingestions').fetchone()[0], 3)
             self.assertEqual(db.execute('SELECT COUNT(*) FROM ops.publications').fetchone()[0], 0)
             self.assertEqual(db.execute('SELECT DISTINCT status FROM ops.attempts').fetchall(), [('INGESTED',)])
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM ops.validation_runs WHERE node='02_VALIDACION_RAW'").fetchone()[0], 4)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM ops.validation_runs WHERE node='05_VALIDACION_FEATURES'").fetchone()[0], 1)
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM marts.validation_runs_latest').fetchone()[0], 4)
         self.assertFalse((self.root / 'state/registry.sqlite3').exists())
         self.assertFalse(summary['campaign_generated'])
 
@@ -86,6 +89,8 @@ class DuckDBPipelineTests(unittest.TestCase):
         self.assertEqual(self.load_month(202001)[0], 0)
         code, missing = self.features()
         self.assertEqual((code, missing['status']), (7, 'HISTORY_MISSING'))
+        with duckdb.connect(str(self.path), read_only=True) as db:
+            self.assertEqual(db.execute("SELECT code FROM marts.validation_issues_latest WHERE node='05_VALIDACION_FEATURES'").fetchall(), [('HISTORY_MISSING',)])
         code, partial = self.features('--allow-missing-history')
         self.assertEqual(code, 0, partial)
         self.assertEqual(partial['missing_history_months'], [201912, 201911])
@@ -131,6 +136,10 @@ class DuckDBPipelineTests(unittest.TestCase):
         self.assertEqual(current['previous_attempt_id'], previous['attempt_id'])
         self.assertNotEqual(current['original_path'], previous['original_path'])
         self.assertTrue(Path(previous['original_path']).is_file())
+        with duckdb.connect(str(self.path), read_only=True) as db:
+            self.assertEqual(db.execute("SELECT status FROM ops.validation_runs WHERE node='02_VALIDACION_RAW' ORDER BY run_order").fetchall(),
+                             [('INVALID',), ('VALID_WITH_WARNINGS',)])
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM marts.validation_issues_latest WHERE code='DUPLICATE_CLIENT'").fetchone()[0], 0)
 
     def test_mixed_engine_root_is_rejected(self):
         code, result = self.command(['cargar', str(self.write_month(202001)), '--schema', str(self.schema)])

@@ -61,3 +61,7 @@ Para probar fuentes sin reinstalar: `$env:PYTHONPATH = "$PWD/src"`. Para verific
 - Código productivo: `src/churn_pipeline/`; contratos: `config/`; SQL: `src/churn_pipeline/sql/duckdb/`; pruebas: `tests/`, `integration_tests/` y `duckdb_tests/`.
 
 Abrir `tp3.code-workspace` en VS Code. Proyecto independiente de `Tp_experimentos`. Remoto `thenseler-gmail/dmeyf2026`, rama `tp3-pipeline`; `main` conserva los otros trabajos. Entornos, datos, bases, resultados y `runs/` están excluidos de Git.
+
+## Calidad para el dashboard
+
+Errores y warnings de `cargar/features --engine duckdb` se guardan en `ops.validation_runs`/`ops.validation_issues`, con snapshot del reporte. Las vistas `marts.validation_runs_latest` y `marts.validation_issues_latest` muestran resultados actuales sin duplicar reintentos. Ver [contrato, consultas y límites](docs/OBSERVABILIDAD_CALIDAD.md). Aplicar la nueva migración con inicializar-bd antes de operar una base anterior.

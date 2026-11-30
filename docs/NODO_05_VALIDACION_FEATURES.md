@@ -40,3 +40,7 @@ Un CSV anterior puede seguir existiendo después de un rechazo: no consumirlo so
 Pruebas unitarias de perfiles, nulos, valores no numéricos/no finitos/overflow, IDs, población, ancho y columnas. Prueba de exportación rechazada preservando el archivo anterior y reporte CLI. Integración DuckDB con consulta deliberadamente alterada que devuelve otros clientes con el mismo conteo: el nodo detecta el error y conserva el export previo. La paridad B0 de Clara no cambia.
 
 Validación con meses reales, volumen, contratos por modelo y aceptación del equipo/docentes pendientes. Ver [decisiones](decisiones/05-validacion-features.md).
+
+## Evidencia para dashboard
+
+Con DuckDB, cada cálculo registra su dictamen y hallazgos en el [historial de calidad](OBSERVABILIDAD_CALIDAD.md). Incluye rechazos de matriz y errores anteriores a completarla. Los JSON incluyen validation_run_id para enlazar con BD. Vistas actuales por mes/nodo/contrato evitan sumar otra vez hallazgos de recálculos. No autoriza una campaña ni valida compatibilidad por modelo.

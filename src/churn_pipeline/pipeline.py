@@ -30,7 +30,7 @@ class IngestionOutcome:
     ingestion: IngestionResult | None
 
 
-def validate_received(receipt, schema, *, metadata=None, previous=None):
+def validate_received(receipt, schema, *, metadata=None, previous=None, quality_store=None):
     """Invocar dentro de Reception.session para mantener lock y registrar errores."""
     if receipt.status != Status.RECEIVED:
         raise InvalidInput("Validar solo una recepción nueva; no una campaña ya publicada")
@@ -42,12 +42,14 @@ def validate_received(receipt, schema, *, metadata=None, previous=None):
         raise SourceChanged("El original ya no coincide con el hash de recepción")
     report_path = receipt.original.path.parent / "validation.json"
     write_report(report_path, report)
+    if quality_store is not None:
+        quality_store.record_raw(receipt, report, report_path)
     if not report.passed:
         raise ValidationRejected(report, report_path)
     return ValidationOutcome(receipt, report, report_path)
 
 
-def receive_and_validate(reception, source, schema, *, metadata=None, previous=None):
+def receive_and_validate(reception, source, schema, *, metadata=None, previous=None, quality_store=None):
     """Ejecuta nodos 01 y 02 bajo el mismo lock y conserva su evidencia.
 
     Una validación aprobada deja el intento RECEIVED, sin publicar el mes.
@@ -57,14 +59,14 @@ def receive_and_validate(reception, source, schema, *, metadata=None, previous=N
     with reception.session(source, metadata) as receipt:
         if receipt.status == Status.ALREADY_PUBLISHED:
             return ValidationOutcome(receipt, None, None)
-        return validate_received(receipt, schema, metadata=metadata, previous=previous)
+        return validate_received(receipt, schema, metadata=metadata, previous=previous, quality_store=quality_store)
 
 
-def receive_validate_and_ingest(reception, ingestor, source, schema, *, metadata=None, previous=None):
+def receive_validate_and_ingest(reception, ingestor, source, schema, *, metadata=None, previous=None, quality_store=None):
     """Composición parcial 01–03. No ejecuta features, modelos ni publicación."""
     with reception.session(source, metadata) as receipt:
         if receipt.status == Status.ALREADY_PUBLISHED:
             return IngestionOutcome(ValidationOutcome(receipt, None, None), None)
-        validated = validate_received(receipt, schema, metadata=metadata, previous=previous)
+        validated = validate_received(receipt, schema, metadata=metadata, previous=previous, quality_store=quality_store)
         result = ingestor.load(receipt, validated.report)
         return IngestionOutcome(validated, result)

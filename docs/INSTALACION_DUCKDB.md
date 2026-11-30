@@ -49,6 +49,7 @@ Orden obligatorio, desde `src/churn_pipeline/sql/duckdb/` o los recursos del paq
 4. `004_features_b0_v1.sql`: macro de tabla `features.b0_v1`; depende de los objetos anteriores.
 5. `005_reception.sql`: secuencia de orden, intentos y publicaciones del nodo 01.
 6. `006_ingestion.sql`: registro mensual de ingestas con identidad y linaje.
+7. `007_quality.sql`: historial de calidad y vistas de último resultado para dashboard.
 
 Los archivos 002/004 se generan con `python tools/render_duckdb_sql.py` desde el contrato B0 y la proyección revisada. El generador es una herramienta de desarrollo: en despliegue se instalan los SQL versionados, no se regeneran.
 
@@ -94,7 +95,7 @@ with duckdb.connect('/srv/churn/ensayo/state/churn.duckdb', read_only=True) as c
 PY
 ```
 
-Esperado: seis versiones, macros persistentes `f32_v1`/`b0_v1`, resultado `(1000000000.0, None)` y cero clientes en una base recién creada. Una consulta vacía solo valida instalación: no aprueba datos ni matriz para scoring.
+Esperado: siete versiones, macros persistentes `f32_v1`/`b0_v1`, resultado `(1000000000.0, None)` y cero clientes en una base recién creada. Una consulta vacía solo valida instalación: no aprueba datos ni matriz para scoring.
 
 Con la CLI DuckDB disponible: cargar noviembre/diciembre 2019 sin target como bootstrap mínimo B0 y enero 2020, validar meses requeridos y ejecutar `SELECT * FROM features.b0_v1(?)` con parámetro `202001`. La macro calcula la receta, pero NO comprueba por sí sola que haya historia completa, valida el archivo ni registra el mes como procesado. Esos controles siguen en el ejecutor. Los joins no consultan meses futuros; ausencia de cliente histórico produce NULL. La validación posterior de matriz sigue pendiente.
 
@@ -133,3 +134,7 @@ Pendientes: validación posterior de matriz, al menos dos estrategias, modelos, 
 ## Actualización 2026-11-30 — Validación de features
 
 El comando features también ejecuta el nodo 05 estructural, sin dependencias ni tablas nuevas. Reinstalar paquete al actualizar fuentes; paquete contiene 24 SQL. Validación/perfiles en reports/features; error 8 conserva el CSV anterior y guarda dictamen INVALID. Historia parcial solo diagnóstico. Ver [contrato](NODO_05_VALIDACION_FEATURES.md). Nuevos ensayos sintéticos deben usar otro root para conservar las versiones anteriores; no editar hashes en BD. Despliegue y aceptación cloud pendientes.
+
+## Actualización 2026-11-30 — Calidad acumulativa
+
+Migración 007_quality.sql agrega historial de ejecuciones/hallazgos y vistas para DS dashboard. Paquete ahora contiene 25 SQL. Reinstalar y ejecutar inicializar-bd para actualizar catálogos previos; no editar hashes ni sobreescribir migraciones. cargar/features con --engine duckdb registran reportes válidos y rechazados. Ver [observabilidad de calidad](OBSERVABILIDAD_CALIDAD.md). Sin frontend, backfill automático ni despliegue cloud.

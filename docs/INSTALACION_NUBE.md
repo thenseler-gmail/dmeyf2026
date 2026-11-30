@@ -327,3 +327,7 @@ La migración de nodos 01–04 B0 ya permite `inicializar-bd` y `--engine duckdb
 ## Actualización 2026-11-30 — Validación de features
 
 El comando features también ejecuta el nodo 05 estructural, sin dependencias ni tablas nuevas. Reinstalar paquete al actualizar fuentes; paquete contiene 24 SQL. Validación/perfiles en reports/features; error 8 conserva el CSV anterior y guarda dictamen INVALID. Historia parcial solo diagnóstico. Ver [contrato](NODO_05_VALIDACION_FEATURES.md). Nuevos ensayos sintéticos deben usar otro root para conservar las versiones anteriores; no editar hashes en BD. Despliegue y aceptación cloud pendientes.
+
+## Actualización 2026-11-30 — Calidad acumulativa
+
+Migración 007_quality.sql agrega historial de ejecuciones/hallazgos y vistas para DS dashboard. Paquete ahora contiene 25 SQL. Reinstalar y ejecutar inicializar-bd para actualizar catálogos previos; no editar hashes ni sobreescribir migraciones. cargar/features con --engine duckdb registran reportes válidos y rechazados. Ver [observabilidad de calidad](OBSERVABILIDAD_CALIDAD.md). Sin frontend, backfill automático ni despliegue cloud.

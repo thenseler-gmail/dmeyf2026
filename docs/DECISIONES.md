@@ -78,3 +78,9 @@ Pedido de Tomás: instalar DuckDB en este ambiente y probar el recorrido constru
 ## Nodo 05 — Validación de matriz
 
 [Decisiones 05-01 a 05-05](decisiones/05-validacion-features.md). Validación estructural streaming y cobertura por población del snapshot, perfiles de nulos/ceros/extremos, separación de elegibilidad y contrato de modelo, preservación del export ante rechazo. Implementado en ambos motores; validación externa pendiente.
+
+## OBS-01 — Historial de calidad para dashboard (2026-11-30)
+
+Origen: pedido explícito de Tomás. Persistir ejecuciones y hallazgos de validación raw/matriz en DuckDB, con códigos/severidad/columna/ocurrencias, mes/nodo/contrato/código/intento y snapshot inmutable. Vistas de último resultado por mes+nodo+contrato para no duplicar reintentos. Alternativa de leer únicamente JSON del mes descartada porque se sobrescribe y pierde historia; almacenar solo fallos descartado porque no permite distinguir ausencia de problemas de falta de ejecución. JSON por ejecución sigue disponible, BD guarda evidencia canónica. Implementado para DuckDB; frontend, backfill, nube y validación de equipo/docentes pendientes. [Contrato](OBSERVABILIDAD_CALIDAD.md).
+
+Detalle de OBS-01 a OBS-04: [decisiones de observabilidad de nodos 02/05](decisiones/observabilidad.md).
