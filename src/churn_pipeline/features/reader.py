@@ -10,6 +10,7 @@ import sqlite3
 import uuid
 
 from ..validation import SchemaError
+from .validation import MatrixValidator, MatrixValidationError, client_digest
 from .plan import previous_month
 from .sql import build_query, float32, read_sql
 
@@ -41,10 +42,12 @@ class FeatureReader:
             count = db.execute(read_sql("count.sql"), {"month": month}).fetchone()[0]
             if count < 1 or count != months[month]:
                 raise ValueError("Conteo del mes no coincide con la ingesta")
+            expected_clients = client_digest(db.execute(read_sql("client_ids.sql"), {"month": month}))
             db.create_function("churn_f32", 1, float32, deterministic=True)
             sql, parameters = build_query(plan, month)
             cursor = db.execute(sql, parameters)
-            yield cursor, {"rows": count, "required_months": required,
+            yield cursor, {"matrix_columns": [c[0] for c in cursor.description],
+                           "expected_client_sha256": expected_clients, "rows": count, "required_months": required,
                            "missing_history_months": missing,
                            "partial_history_allowed": allow_missing_history,
                            "source_ingestions": [dict(zip(("month", "rows", "input_sha256", "schema_sha256"), row))
@@ -66,14 +69,22 @@ class FeatureReader:
                     handle = temporary.open("x", encoding="utf-8", newline="")
                     writer = csv.writer(handle)
                     writer.writerow(["numero_de_cliente", *plan.columns])
+                validator = MatrixValidator(summary["matrix_columns"], plan.columns,
+                                            summary["rows"], summary["expected_client_sha256"],
+                                            missing_history=summary["missing_history_months"])
                 count, missing_values = 0, 0
                 for row in cursor:
+                    validator.add(row)
                     count += 1
                     missing_values += sum(value is None for value in row[1:])
                     if writer:
                         writer.writerow(row)
-                if count != summary["rows"]:
-                    raise ValueError("Cobertura de features inconsistente")
+                validation = validator.finish()
+                if not validation["passed"]:
+                    raise MatrixValidationError({**summary, "month": month,
+                                                 "plan_sha256": plan.sha256, "plan_version": plan.version,
+                                                 "validation": validation, "output": None,
+                                                 "campaign_generated": False})
                 if handle:
                     handle.flush()
                     os.fsync(handle.fileno())
@@ -81,7 +92,7 @@ class FeatureReader:
                     handle = None
                     os.replace(temporary, output)
                 result = {**summary, "month": month, "feature_count": len(plan.columns),
-                          "missing_values": missing_values, "plan_sha256": plan.sha256,
+                          "missing_values": missing_values, "validation": validation, "plan_sha256": plan.sha256,
                           "plan_version": plan.version, "dtype": "float32", "output": str(output) if output else None,
                           "campaign_generated": False}
                 if output:

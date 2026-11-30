@@ -53,3 +53,7 @@ Pendientes: prueba con historia real y volumen, tiempos, recuperación, adaptaci
 ## Consultas versionadas
 
 Las fórmulas y consultas ahora viven en src/churn_pipeline/sql/sqlite/. B0 ejecuta features_b0.sql directamente, con :month y churn_f32 registrada por conexión. Ver SQL_FEATURES.md para ejecución, plantillas y empaquetado. La semántica y la paridad permanecen iguales.
+
+## Actualización 2026-11-30 — DuckDB y validación de matriz
+
+DuckDB ya soportado mediante --engine duckdb, con macros persistentes en SQL y carga transaccional; las instrucciones SQLite anteriores documentan el adaptador inicial. `features` ahora ejecuta la [validación estructural del nodo 05](NODO_05_VALIDACION_FEATURES.md) antes de reemplazar un CSV. Perfiles y dictamen en validation dentro del reporte. Error 8 si la matriz falla; no implica compatibilidad aprobada con ningún modelo.

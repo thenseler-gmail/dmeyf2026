@@ -26,7 +26,7 @@ from .validation import SchemaError, load_schema, validate_csv
 from .validation.report import write_report
 from .ingestion import IngestionConflict, SQLiteIngestor, DuckDBIngestor
 from .pipeline import ValidationRejected, receive_validate_and_ingest
-from .features import FeatureReader, HistoryMissing, load_plan, DuckDBFeatureReader
+from .features import FeatureReader, HistoryMissing, load_plan, DuckDBFeatureReader, MatrixValidationError
 
 
 def code_identity():
@@ -125,11 +125,17 @@ def main(argv=None):
             root = args.root.resolve()
             output = root / "artifacts" / "features" / plan.sha256 / f"{args.month}.csv" if args.export_csv else None
             with FileLock(root / "state" / "operation.lock").hold():
-                summary = (DuckDBFeatureReader if args.engine == "duckdb" else FeatureReader)(database_path(root, args.engine)).calculate(
-                    args.month, plan, output=output, allow_missing_history=args.allow_missing_history)
+                report_path = root / "reports" / "features" / f"{args.month}_{plan.sha256}.json"
+                try:
+                    summary = (DuckDBFeatureReader if args.engine == "duckdb" else FeatureReader)(database_path(root, args.engine)).calculate(
+                        args.month, plan, output=output, allow_missing_history=args.allow_missing_history)
+                except MatrixValidationError as error:
+                    error.report.update(code_version=code_identity(), engine=args.engine)
+                    write_report(report_path, error.report)
+                    error.args = (str(error) + f"; report={report_path}",)
+                    raise
                 summary["code_version"] = code_identity()
                 summary["engine"] = args.engine
-                report_path = root / "reports" / "features" / f"{args.month}_{plan.sha256}.json"
                 write_report(report_path, summary)
             summary["report_path"] = str(report_path)
             print(json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False))
@@ -199,6 +205,8 @@ def main(argv=None):
         code, status, message = 5, "RECONCILIATION_REQUIRED", str(error)
     except ValidationRejected as error:
         code, status, message = 6, "INVALID", str(error)
+    except MatrixValidationError as error:
+        code, status, message = 8, "INVALID_FEATURES", str(error)
     except HistoryMissing as error:
         code, status, message = 7, "HISTORY_MISSING", str(error)
     except (OSError, *DATABASE_ERRORS, ValueError, SourceChanged) as error:

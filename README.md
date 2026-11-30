@@ -4,7 +4,7 @@ Proyecto DMEyF 2026. Procesamiento mensual con scores para marketing y seguimien
 
 ## Estado actual
 
-Disponibles recepción, validación, ingesta transaccional y 634 features históricas B0, con DuckDB o el prototipo SQLite. **Todavía faltan validación de matriz, modelos, scores, campaña y dashboards.** Los ensayos sintéticos no certifican calidad ni rendimiento con datos reales. No hay despliegue en nube.
+Disponibles recepción, validación, ingesta transaccional y 634 features históricas B0, con DuckDB o el prototipo SQLite. La matriz se valida estructuralmente antes de exportar. **Todavía faltan contratos por modelo, modelos, scores, campaña y dashboards.** Los ensayos sintéticos no certifican calidad ni rendimiento con datos reales. No hay despliegue en nube.
 
 El código original revisado de Clara se conserva en `referencias/clara_v1/`; la receta B0 reutiliza su contrato y tiene comparación exacta contra una referencia sintética congelada.
 
@@ -30,7 +30,7 @@ Para una operación nueva, con archivos mensuales completos en `inbox/`:
 .\.venv\Scripts\python.exe -m churn_pipeline features 202001 --root runs\mi_ensayo --engine duckdb --export-csv
 ```
 
-Los archivos deben estar sin target, también el bootstrap histórico. `cargar` ejecuta nodos 01–03 bajo lock; `features` ejecuta la parte B0 del nodo 04. Se generan originales, evidencia de validación, datos en `state/churn.duckdb`, resumen de features y CSV opcional. `INGESTED` no significa campaña publicada.
+Los archivos deben estar sin target, también el bootstrap histórico. `cargar` ejecuta nodos 01–03 bajo lock; `features` ejecuta la parte B0 del nodo 04. Se generan originales, evidencia de validación, datos en `state/churn.duckdb`, resumen de features con perfiles/validación y CSV opcional. Una matriz inválida devuelve código 8 y no reemplaza el CSV previo. Ver [contrato del nodo 05](docs/NODO_05_VALIDACION_FEATURES.md). `INGESTED` no significa campaña publicada.
 
 La selección DuckDB es explícita: `--engine duckdb` en `recibir`, `cargar` y `features`. El valor predeterminado sigue siendo `sqlite` por compatibilidad con el prototipo. Se rechaza mezclar motores en el mismo root. Una base SQLite no se convierte cambiando su extensión.
 

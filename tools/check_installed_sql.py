@@ -9,13 +9,13 @@ from churn_pipeline.features.sql import read_sql
 
 if not Path(churn_pipeline.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()):
     raise SystemExit("Se importó el checkout, no el paquete instalado")
-for name in ("features_b0.sql", "schema.sql", "history.sql", "count.sql",
+for name in ("client_ids.sql", "features_b0.sql", "schema.sql", "history.sql", "count.sql",
              "templates/features.sql", "templates/raw.sql", "templates/current.sql",
              "templates/lag.sql", "templates/delta.sql", "templates/range.sql", "templates/join.sql"):
     if not read_sql(name).strip():
         raise SystemExit("SQL instalado vacío: " + name)
 for name in ("001_schemas.sql", "002_clientes_mes.sql", "003_helpers.sql", "004_features_b0_v1.sql", "005_reception.sql", "006_ingestion.sql", "ingest_csv.sql",
-             "raw_schema.sql", "feature_history.sql", "feature_count.sql", "features_b0_call.sql"):
+             "raw_schema.sql", "feature_history.sql", "feature_count.sql", "features_b0_call.sql", "client_ids.sql"):
     if not files("churn_pipeline").joinpath("sql", "duckdb", name).read_text(encoding="utf-8").strip():
         raise SystemExit("SQL DuckDB instalado vacío: " + name)
-print("Los 22 archivos SQL están disponibles en el paquete instalado")
+print("Los 24 archivos SQL están disponibles en el paquete instalado")

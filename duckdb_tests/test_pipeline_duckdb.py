@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import duckdb
 
@@ -15,6 +16,7 @@ from churn_pipeline.cli import main
 from churn_pipeline.features import DuckDBFeatureReader, load_plan
 from churn_pipeline.reception import DuckDBRegistry, FileLock
 from churn_pipeline.validation import SchemaError
+from churn_pipeline.ingestion.duckdb import read_duckdb_sql
 
 
 class DuckDBPipelineTests(unittest.TestCase):
@@ -61,6 +63,9 @@ class DuckDBPipelineTests(unittest.TestCase):
         code, summary = self.features('--export-csv')
         self.assertEqual(code, 0, summary)
         self.assertEqual((summary['rows'], summary['feature_count'], summary['engine']), (3, 634, 'duckdb'))
+        self.assertTrue(summary['validation']['passed'])
+        self.assertTrue(summary['validation']['eligible_for_model_validation'])
+        self.assertEqual(summary['validation']['model_contract_status'], 'PENDING')
         with Path(summary['output']).open(newline='', encoding='utf-8') as source:
             rows = list(csv.reader(source))
         self.assertEqual(rows[0], ['numero_de_cliente', *self.fixture['columns']])
@@ -85,6 +90,31 @@ class DuckDBPipelineTests(unittest.TestCase):
         self.assertEqual(code, 0, partial)
         self.assertEqual(partial['missing_history_months'], [201912, 201911])
         self.assertTrue(partial['partial_history_allowed'])
+        self.assertFalse(partial['validation']['eligible_for_model_validation'])
+
+    def test_wrong_clients_with_same_count_write_invalid_report_and_preserve_export(self):
+        for month in (201911, 201912, 202001):
+            self.assertEqual(self.load_month(month)[0], 0)
+        code, original = self.features('--export-csv')
+        self.assertEqual(code, 0, original)
+        export = Path(original['output'])
+        contents = export.read_bytes()
+
+        def broken_query(name):
+            sql = read_duckdb_sql(name)
+            if name == 'features_b0_call.sql':
+                sql = sql.replace('SELECT *', 'SELECT * REPLACE (numero_de_cliente + 99 AS numero_de_cliente)')
+            return sql
+
+        with patch('churn_pipeline.features.duckdb.read_duckdb_sql', side_effect=broken_query):
+            code, result = self.features('--export-csv')
+        self.assertEqual((code, result['status']), (8, 'INVALID_FEATURES'))
+        saved = json.loads(Path(original['report_path']).read_text(encoding='utf-8'))
+        self.assertFalse(saved['validation']['passed'])
+        self.assertIn('CLIENT_COVERAGE', {issue['code'] for issue in saved['validation']['issues']})
+        self.assertIsNone(saved['output'])
+        self.assertEqual(export.read_bytes(), contents)
+        self.assertEqual(list(export.parent.glob('.*.tmp')), [])
 
     def test_invalid_data_then_correction_preserves_originals_and_first_arrival(self):
         path = self.write_month(202001, duplicate=True)

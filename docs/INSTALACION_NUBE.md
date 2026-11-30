@@ -323,3 +323,7 @@ Disponible `churn_pipeline.database.install_catalog` para instalación/upgrade b
 ## DuckDB disponible por CLI — actualización local
 
 La migración de nodos 01–04 B0 ya permite `inicializar-bd` y `--engine duckdb` en recibir/cargar/features. Guía vigente de base y ejecución: [INSTALACION_DUCKDB](INSTALACION_DUCKDB.md). [Instalación y ensayo local](ENSAYO_LOCAL_DUCKDB.md) ejecutados con datos sintéticos; paquete instalado y 22 SQL verificados. La preparación de VM de este documento continúa como propuesta; sus comandos SQLite son referencia del prototipo. No hay instalación ni aceptación en nube.
+
+## Actualización 2026-11-30 — Validación de features
+
+El comando features también ejecuta el nodo 05 estructural, sin dependencias ni tablas nuevas. Reinstalar paquete al actualizar fuentes; paquete contiene 24 SQL. Validación/perfiles en reports/features; error 8 conserva el CSV anterior y guarda dictamen INVALID. Historia parcial solo diagnóstico. Ver [contrato](NODO_05_VALIDACION_FEATURES.md). Nuevos ensayos sintéticos deben usar otro root para conservar las versiones anteriores; no editar hashes en BD. Despliegue y aceptación cloud pendientes.

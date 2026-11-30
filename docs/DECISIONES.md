@@ -74,3 +74,7 @@ Origen: pedido explícito de Tomás. DuckDB sustituye SQLite como motor objetivo
 ## DuckDB local operativo — 03-14, 03-15 y 04-18
 
 Pedido de Tomás: instalar DuckDB en este ambiente y probar el recorrido construido. Entorno propio, ingesta transaccional masiva, lector B0 y CLI con selección explícita; roots separados durante transición SQLite/DuckDB. [Ensayo local](ENSAYO_LOCAL_DUCKDB.md), [ingesta](decisiones/03-ingesta.md) y [features](decisiones/04-features.md). Sin entrenamiento ni uso de datos privados. Validación externa, rendimiento real y nube pendientes.
+
+## Nodo 05 — Validación de matriz
+
+[Decisiones 05-01 a 05-05](decisiones/05-validacion-features.md). Validación estructural streaming y cobertura por población del snapshot, perfiles de nulos/ceros/extremos, separación de elegibilidad y contrato de modelo, preservación del export ante rechazo. Implementado en ambos motores; validación externa pendiente.

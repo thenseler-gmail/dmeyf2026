@@ -1,6 +1,6 @@
 # DAG del equipo — construcción paso a paso
 
-Fecha: 2026-11-29. Estado: nodos 01–03 y primera parte B0 del nodo 04 implementados y probados; resto pendiente. Los puntos propuestos todavía requieren revisión con Tomás. La referencia de Clara se conserva intacta en referencias/clara_v1/.
+Actualización: 2026-11-30. Estado: nodos 01–03, primera parte B0 del nodo 04 y validación estructural 05 implementados y probados; resto pendiente. Los puntos propuestos todavía requieren revisión con Tomás. La referencia de Clara se conserva intacta en referencias/clara_v1/.
 
 ## Avance actual
 
@@ -10,9 +10,11 @@ flowchart LR
     B --> C[02 Validación de datos]
     C --> D[03 Ingesta en BD]
     D --> E[04 Features B0 e historia calendario]
+    E --> F[05 Validación estructural de matriz]
+    F -. pendiente .-> G[Contrato por modelo y scoring]
 ```
 
-Nodos 01 y 02 detallados en sus contratos y registros de decisiones. Motor de BD final, modelos e infraestructura pendientes. La política vigente excluye un cupo fijo de envíos.
+Nodos 01 y 02 detallados en sus contratos y registros de decisiones. DuckDB elegido; modelos, contratos específicos e infraestructura pendientes. La política vigente excluye un cupo fijo de envíos.
 
 ## Nodo 01 — Recepción y registro
 
@@ -101,4 +103,8 @@ Consulta SQL con 634 columnas, lags/deltas exactos por calendario y precisión f
 
 ## Estado implementado en DuckDB local
 
-`inicializar-bd` prepara catálogo; `cargar --engine duckdb` ejecuta recepción → validación → ingesta, con estado INGESTED; `features --engine duckdb` calcula B0 desde historia. Hay ensayo sintético 202001–202006 con bootstrap 201911–201912. Faltan validación de matriz, modelos/estrategias, persistencia de scores/decisiones, publicación y dos dashboards. Ver [evidencia local](ENSAYO_LOCAL_DUCKDB.md).
+`inicializar-bd` prepara catálogo; `cargar --engine duckdb` ejecuta recepción → validación → ingesta, con estado INGESTED; `features --engine duckdb` calcula B0 desde historia. Hay ensayo sintético 202001–202006 con bootstrap 201911–201912. Validación estructural de matriz disponible; faltan contratos por modelo, modelos/estrategias, persistencia de scores/decisiones, publicación y dos dashboards. Ver [evidencia local](ENSAYO_LOCAL_DUCKDB.md).
+
+## Nodo 05 — Validación estructural de features
+
+[Contrato](NODO_05_VALIDACION_FEATURES.md) y [decisiones 05-01 a 05-05](decisiones/05-validacion-features.md). Se integra al comando features, compara población con la foto raw, valida estructura/valores y reporta perfiles. Nulos/constantes informativos; no decide imputación por modelo. Rechazo con código 8 antes del reemplazo del CSV. Modelos y validación específica siguen pendientes.

@@ -129,3 +129,7 @@ El lector valida catálogo, receta y cobertura temporal, consulta la macro B0 y 
 Pruebas locales: 111 unitarias, 12 integraciones SQLite y 44 pruebas DuckDB. Las últimas incluyen rollback de carga masiva, NULL/cero/precisión/ID, catálogo, integración CLI 01–04 y paridad exacta de 634 features. Paquete instalado verificado con sus 22 SQL. Ensayo sintético con bootstrap 201911–201912 y secuencia 202001–202006 documentado en [ENSAYO_LOCAL_DUCKDB](ENSAYO_LOCAL_DUCKDB.md).
 
 Pendientes: validación posterior de matriz, al menos dos estrategias, modelos, scores/decisiones, salida comercial y dos dashboards; después instalación/restauración en VM y secuencia con meses reales autorizados. Medir 15 minutos incluyendo todos los nodos; la evidencia sintética de volumen mínimo no acredita ese límite. Instalación cloud, backup/restauración operativa y aceptación del equipo/docentes siguen pendientes.
+
+## Actualización 2026-11-30 — Validación de features
+
+El comando features también ejecuta el nodo 05 estructural, sin dependencias ni tablas nuevas. Reinstalar paquete al actualizar fuentes; paquete contiene 24 SQL. Validación/perfiles en reports/features; error 8 conserva el CSV anterior y guarda dictamen INVALID. Historia parcial solo diagnóstico. Ver [contrato](NODO_05_VALIDACION_FEATURES.md). Nuevos ensayos sintéticos deben usar otro root para conservar las versiones anteriores; no editar hashes en BD. Despliegue y aceptación cloud pendientes.

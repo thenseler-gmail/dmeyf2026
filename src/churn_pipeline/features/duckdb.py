@@ -7,6 +7,7 @@ from ..ingestion.duckdb import read_duckdb_sql
 from ..validation import SchemaError
 from .plan import previous_month
 from .reader import FeatureReader, HistoryMissing
+from .validation import client_digest
 
 
 class DuckDBFeatureReader(FeatureReader):
@@ -36,15 +37,21 @@ class DuckDBFeatureReader(FeatureReader):
             count = db.execute(read_duckdb_sql('feature_count.sql'), [month]).fetchone()[0]
             if count < 1 or count != months[month]:
                 raise ValueError('Conteo del mes no coincide con la ingesta')
+            db.execute(read_duckdb_sql('client_ids.sql'), [month])
+            def source_clients():
+                while batch := db.fetchmany(2048):
+                    yield from batch
+            expected_clients = client_digest(source_clients())
             db.execute(read_duckdb_sql('features_b0_call.sql'), [month])
             if [column[0] for column in db.description] != ['numero_de_cliente', *plan.columns]:
                 raise SchemaError('La macro instalada no devuelve las columnas esperadas')
 
+            columns = [column[0] for column in db.description]
             def rows():
                 while batch := db.fetchmany(2048):
                     yield from batch
 
-            yield rows(), {'rows': count, 'required_months': required,
+            yield rows(), {'matrix_columns': columns, 'expected_client_sha256': expected_clients, 'rows': count, 'required_months': required,
                            'missing_history_months': missing,
                            'partial_history_allowed': allow_missing_history,
                            'source_ingestions': [dict(zip(('month', 'rows', 'input_sha256', 'schema_sha256'), row))

@@ -58,6 +58,8 @@ def main():
         if month < 202001:
             continue
         features = command(['features', str(month), '--plan', str(plan), '--engine', 'duckdb', '--export-csv'])
+        assert features['validation']['passed']
+        assert features['validation']['eligible_for_model_validation']
         if month == 202001:
             with Path(features['output']).open(encoding='utf-8', newline='') as source:
                 matrix = list(csv.reader(source))
@@ -66,6 +68,7 @@ def main():
             assert [[None if value == '' else float(value) for value in row[1:]] for row in matrix[1:]] == fixture['expected']
         months.append({'month': month, 'rows': features['rows'], 'features': features['feature_count'],
                        'seconds': round(time.perf_counter() - started, 3),
+                       'matrix_validation': features['validation']['status'],
                        'status': ingested['ingestion']['status'], 'code_version': features['code_version']})
     replay = command(['cargar', str(root / 'inbox/202006.csv'), '--schema', str(schema), '--engine', 'duckdb'])
     assert replay['ingestion']['status'] == 'ALREADY_INGESTED'

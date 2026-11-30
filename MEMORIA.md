@@ -225,3 +225,13 @@ Ensayo instalado completado: runs/duckdb_smoke/state/churn.duckdb contiene 8 ing
 Verificación contra paquete instalado (PYTHONPATH vacío): 111 unitarias, 12 integraciones SQLite y 44 DuckDB aprobadas. Ayuda CLI y consulta read-only de las ocho ingestas verificadas después del ensayo. Ninguna campaña publicada.
 
 CI del commit e0984ff verificado: run 46310165916, cuatro jobs Windows/Linux Python 3.11/3.14 success. Incluye instalación del paquete, 22 SQL assets, suites y ensayo sintético completo 202001–202006 por CLI instalada. La base de ensayo local permanece disponible; no hubo despliegue cloud.
+
+## Nodo 05 — Validación estructural de matriz (2026-11-30)
+
+Tomás indicó seguir con pipeline tras instalar/probar DuckDB. Se implementa siguiente nodo: validación de matriz, sin entrenamiento/modelos. Contrato docs/NODO_05_VALIDACION_FEATURES.md y decisiones 05-01/05-05; validación externa pendiente. Se reutilizan receta B0 de Clara y cálculo/exportación existentes, sin cambiar fórmulas ni resultados golden.
+
+Nuevo features/validation.py: conteo/ancho/columnas/IDs ordenados únicos int64 y población igual al snapshot mediante digest de IDs, valores numéricos finitos dentro de rango float32. Perfiles streaming por columna: observados, NULL, ceros, mínimos/máximos; constantes/all-missing advierten y no imputan. Historia parcial no elegible; model_contract_status=PENDING aun con estructura válida. Integrado en calculate de ambos motores, no en rows de bajo nivel.
+
+SQL client_ids.sql por motor (24 assets en paquete). CSV solo se reemplaza después de aprobar validación. Rechazo MatrixValidationError persiste reporte INVALID con output null, devuelve código CLI8 y preserva export previo. Fallos SQL/esquema/historia previos conservan semántica de error; no se consideran aprobación por un reporte viejo. Nueva suite de unidad y prueba DuckDB que sustituye clientes manteniendo cantidad; verifica rechazo y conservación del artefacto. CLI features y smoke incluyen dictamen estructural. Pendientes: contrato concreto de al menos dos estrategias/modelos, integración scoring y reglas propias de enviar, luego persistencia/publicación/dashboards y aceptación real/cloud.
+
+Verificación final nodo05: 121 pruebas unitarias + 12 integraciones SQLite + 45 DuckDB aprobadas localmente (178 total). Paquete reinstalado con 24 SQL, ensayo CLI instalado en runs/duckdb_matrix_20261130 sobre bootstrap y enero–junio sintéticos; seis matrices VALID_WITH_WARNINGS, elegibles para validación de modelo pero modelo PENDING, enero exacto contra golden y replay sin duplicación. Ensayo previo preservado. Sin datos reales, modelos ni nube.
