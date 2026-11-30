@@ -16,7 +16,8 @@ except ImportError:
 
 DATABASE_ERRORS = (sqlite3.Error, duckdb.Error) if duckdb else (sqlite3.Error,)
 
-from .quality import QualityStore, SCORE_NODE
+from .quality import QualityStore, SCORE_NODE, PERSIST_NODE
+from .score_store import ScoreStore
 from .scoring import NativeEnsemble, score_month
 from .database import install_catalog
 from .reception import FileLock, FileStore, Reception, SQLiteRegistry, DuckDBRegistry
@@ -111,6 +112,10 @@ def parser():
     score.add_argument("--batch-size", type=int, default=4096)
     score.add_argument("--threads", type=int, default=8)
     score.set_defaults(engine="duckdb")
+    persist = commands.add_parser("persistir-scores", help="Reintentar persistencia sin recalcular modelos")
+    persist.add_argument("--report", type=Path, required=True)
+    persist.add_argument("--root", type=Path, default=Path.cwd())
+    persist.set_defaults(engine="duckdb")
     initialize = commands.add_parser("inicializar-bd", help="Instalar o actualizar el catálogo DuckDB explícitamente")
     initialize.add_argument("--root", type=Path, default=Path.cwd())
     for command in (receive, load, features):
@@ -131,6 +136,14 @@ def main(argv=None):
                               "applied": applied, "campaign_generated": False}))
             return 0
         engine_options = {"engine": args.engine} if getattr(args, "engine", "sqlite") != "sqlite" else {}
+        if args.command == "persistir-scores":
+            summary = read_reference(args.report)
+            root = args.root.resolve()
+            with FileLock(root / "state" / "operation.lock").hold():
+                quality = QualityStore(database_path(root, "duckdb"), code_version=code_identity())
+                result = persist_scoring_result(root, summary, quality)
+            print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+            return 0
         if args.command == "puntuar":
             parse_month(f'{args.month}.csv')
             plan = load_plan(args.plan)
@@ -161,6 +174,7 @@ def main(argv=None):
                 write_report(report_path, summary)
                 quality.record(month=args.month, node=SCORE_NODE, contract_sha256=contract,
                                report=summary, report_path=report_path, run_id=event_id)
+                summary['persistence'] = persist_scoring_result(root, summary, quality)
             summary['report_path'] = str(report_path)
             print(json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False))
             return 0
@@ -287,3 +301,31 @@ def read_reference(path):
     if not isinstance(result, dict):
         raise InvalidInput("La referencia debe ser un objeto JSON")
     return result
+
+
+def persist_scoring_result(root, summary, quality):
+    """Separate immutable persistence report, recoverable without inference."""
+    month = summary.get('month')
+    if type(month) is not int:
+        raise ValueError('El reporte debe identificar un mes válido')
+    parse_month(f'{month}.csv')
+    event_id = uuid.uuid4().hex
+    contract = metadata_hash({k: summary.get(k) for k in
+        ('plan_sha256', 'manifest_sha256', 'release_id', 'strategy')})
+    report_path = root / 'reports' / 'persistence' / f'{month}_{event_id}.json'
+    try:
+        result = ScoreStore(database_path(root, 'duckdb')).persist(summary)
+    except (OSError, ValueError, *DATABASE_ERRORS) as error:
+        failure = dict(month=month, status='ERROR', passed=False, error_type=type(error).__name__,
+            issues=[dict(code='SCORE_PERSISTENCE_ERROR', severity='ERROR', count=1)],
+            validation_run_id=event_id, campaign_generated=False)
+        write_report(report_path, failure)
+        quality.record(month=month, node=PERSIST_NODE, contract_sha256=contract,
+                       report=failure, report_path=report_path, run_id=event_id)
+        raise
+    report = dict(result, status='VALID', storage_status=result['status'], passed=True,
+                  issues=[], validation_run_id=event_id)
+    write_report(report_path, report)
+    quality.record(month=month, node=PERSIST_NODE, contract_sha256=contract,
+                   report=report, report_path=report_path, run_id=event_id)
+    return dict(result, report_path=str(report_path), validation_run_id=event_id)

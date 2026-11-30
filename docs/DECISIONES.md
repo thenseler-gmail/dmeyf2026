@@ -100,3 +100,7 @@ Tomás autorizó entrenar una vez y luego indicó hacerlo en nube. [Decisiones y
 ## Consumidor de scoring — 06-11/14
 
 `puntuar` recibe un release explícito y obtiene scores por lotes con validación en el mismo snapshot. Artefactos por intento y eventos de calidad sin publicación comercial. [Contrato y comandos](NODO_06_SCORING.md), [decisiones](decisiones/06-scoring.md). Pendientes: release real completo, BASE_EQ, políticas y persistencia de scores.
+
+## Nodo07 — Persistencia de scores
+
+[Contrato, tablas y recuperación](NODO_07_PERSISTENCIA_SCORES.md), [decisiones](decisiones/07-persistencia-scores.md). puntuar ahora conecta automáticamente inferencia y guardado transaccional; replay idéntico no duplica y conflicto no reemplaza. Confirmado requisito del ejecutor desatendido: CSV completo en input/ dispara todo el DAG; servicio de detección/composición final pendiente.

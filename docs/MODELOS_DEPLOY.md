@@ -51,18 +51,21 @@ Para una ejecución interactiva, usar el comando anterior sin `--validate-only`.
 export BACKUP_URI='gs://TU_BUCKET_PRIVADO/tp3/models/main-opt27-2019-20261130-v1'
 sudo -n systemd-run --unit=tp3-main-safety-stop \
   --on-active=4h /sbin/shutdown -h now
-nohup .venv/bin/python tools/cloud_train_main.py \
+sudo -n systemd-run --unit=tp3-main-training --uid="$(id -un)" \
+  --property=WorkingDirectory="$PWD" \
+  --setenv=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin \
+  "$PWD/.venv/bin/python" "$PWD/tools/cloud_train_main.py" \
   --source "$SOURCE" --plan config/features_paq_main.json \
   --output "$JOB/release" --release-id "$RELEASE_ID" \
-  --backup-uri "$BACKUP_URI" \
-  > "$JOB/supervisor.log" 2>&1 < /dev/null &
+  --backup-uri "$BACKUP_URI"
+
 ```
 
-El supervisor copia checkpoints cada 30 segundos y hace respaldo final del log. Solicita apagado a los tres minutos de finalizar, también ante fallos. El timer de cuatro horas limita una ejecución bloqueada; no equivale a respaldo garantizado. Si un respaldo falla, recuperar desde el disco persistente. No borrar la VM ni el disco. Nunca usar un prefijo de otro experimento ni hacer públicos los archivos.
+El servicio systemd mantiene la supervisión fuera de la sesión SSH. No usar dos unidades simultáneas para el mismo release. El supervisor copia checkpoints cada 30 segundos y hace respaldo final del log. Solicita apagado a los tres minutos de finalizar, también ante fallos. El timer de cuatro horas limita una ejecución bloqueada; no equivale a respaldo garantizado. Si un respaldo falla, recuperar desde el disco persistente. No borrar la VM ni el disco. Nunca usar un prefijo de otro experimento ni hacer públicos los archivos.
 
 ```bash
 tail -n 10 "$JOB/training.log"
-tail -n 5 "$JOB/supervisor.log"
+sudo -n journalctl -u tp3-main-training -n 10 --no-pager
 cat "$JOB/release/state.json"
 ```
 
@@ -104,6 +107,6 @@ Guardar releases anteriores permite volver a seleccionar sus pesos cuando exista
 
 El instalador entrega `VERIFIED_NOT_ACTIVATED`. El consumidor inicial del nodo06 ya permite puntuar un release explícito desde DuckDB; valida nuevamente matriz y contrato. Falta probarlo con MAIN real completo y adaptar BASE_EQ. El `enabled=false` de los candidatos se conserva. No existe todavía un comando de activación del pipeline completo; no cambiar ese flag manualmente como sustituto.
 
-Antes de activar una estrategia tendremos que resolver su política de `enviar`, semántica/calibración de `probabilidad`, comparación entre estrategias y persistencia de scores. Después corresponde el ensayo integrado enero–junio y medir los 15 minutos con volumen real. Tener pesos entrenados, hacer roundtrip o instalar archivos no acredita esos pasos ni la aceptación del TP.
+Antes de activar una estrategia tendremos que resolver su política de `enviar`, semántica/calibración de `probabilidad`, comparación entre estrategias. La persistencia de scores ya se encadena automáticamente con puntuar; instalar009 antes de usarlo. Después corresponde el ensayo integrado enero–junio y medir los 15 minutos con volumen real. Tener pesos entrenados, hacer roundtrip o instalar archivos no acredita esos pasos ni la aceptación del TP.
 
 El comando puntuar ya registra por mes ID del release, plan/hash, tiempos y errores para el dashboard de DS; ver NODO_06_SCORING.md para comandos y límites. No reentrenar al instalar ni al procesar un archivo mensual.

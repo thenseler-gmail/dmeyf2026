@@ -81,3 +81,7 @@ Receta PAQ del último MAIN disponible en SQL con --plan config/features_paq_mai
 ## Inferencia de release explícito
 
 `python -m churn_pipeline puntuar <mes> --root <runtime> --release <release-completo> --plan config/features_paq_main.json` calcula scores por lotes desde DuckDB y registra calidad para DS. Instalar extra `[duckdb,models]`. [Comandos, validaciones y pendientes](docs/NODO_06_SCORING.md). Todavía no genera enviar ni campaña; espera el release MAIN completo y luego la adaptación del contrato de BASE_EQ.
+
+## Scores en DuckDB
+
+puntuar guarda resultados automáticamente, por cliente/mes/estrategia/release y sin duplicar reintentos. Aplicar migración009 mediante inicializar-bd. Recuperación sin recalcular: `python -m churn_pipeline persistir-scores --root <runtime> --report <reporte-scoring>`. [Contrato y consultas](docs/NODO_07_PERSISTENCIA_SCORES.md). El servicio final desatendido y las políticas de envío siguen pendientes.

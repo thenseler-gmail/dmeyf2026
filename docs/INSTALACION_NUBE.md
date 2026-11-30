@@ -349,3 +349,11 @@ El primer supervisor usa directorio aislado y respalda cada30s en el prefijo pri
 Reinstalar paquete con `python -m pip install ".[duckdb,models]"` en el entorno del pipeline. Extra models instala LightGBM4.7.0 y dependencias numéricas; no hace falta pandas para inferir. Ejecutar `python -m churn_pipeline puntuar <mes> --root <runtime> --release <release-completo> --plan config/features_paq_main.json`. [Contrato operativo](NODO_06_SCORING.md).
 
 No hay migración nueva: ops.validation_runs/issues admite nodo06_SCORING y las vistas existentes exponen sus eventos. Misma exclusión por operation.lock. Requiere release final y bootstrap de historia, no reentrena ni consume checkpoints incompletos. Copiar respaldos de releases/planes/reportes junto con la base al preparar recuperación. Scoring conserva score intermedio; no produce campaña, no inserta aún scores cliente a la BD ni instala dashboards. Implementación/pruebas locales; no se ejecutó consumidor mensual en nube ni se certificó SLA.
+
+## Nodo07: persistencia automática de scores
+
+Reinstalar paquete y correr inicializar-bd para009_scores.sql (9migraciones,28SQL). puntuar conecta scoring y guardado transaccional, sin intervención adicional. Persistencia recuperable con persistir-scores --report <reporte-scoring> --root <runtime>. Respaldar BD, reportes y artefactos intermedios; solo BD no conserva el material de recuperación de un lote aún no confirmado. [Tablas, vistas y límites](NODO_07_PERSISTENCIA_SCORES.md). Pruebas locales sintéticas, no despliegue/aceptación cloud.
+
+Tomás confirmó operación final desatendida: detectar CSV completo en input/ y ejecutar todo hasta campaña y dashboards. Falta implementar ese servicio/composición; los comandos de nodos son diagnóstico, no el procedimiento manual final. Mantener un único operation.lock al componer funciones.
+
+Incidente de entrenamiento: se detectó ausencia del supervisor/hijo sin manifest final ni cloud_result; cuatro checkpoints intactos. No se comprobó causa del fin del proceso. Se reanudó mismo job/checkpoints como servicio systemd tp3-main-training-20261130, conservando timer y respaldo autorizados. No modificar el entorno/firma al reanudar ni usar nohup como garantía suficiente de supervisión.

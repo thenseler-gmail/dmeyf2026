@@ -56,3 +56,7 @@ Reporte agregado en `reports/scoring/<mes>_<run-id>.json`: release/manifest/plan
 QualityStore reutiliza tablas/vistas existentes con nodo `06_SCORING` y contrato hash(plan+manifest), sin migración nueva. Registra errores sanitizados y warnings de score constante/score ponderado no calibrado; mantiene historia e intentos separados por release. Si el release no puede validarse, el intento usa hash(plan+ruta de release) para poder registrar el rechazo. Un fallo de BD impide garantizar su registro en esa misma BD. Una caída entre archivo y registro puede dejar un artefacto huérfano; no equivale a publicación comercial y requerirá reconciliación en la composición final.
 
 Probado localmente con dependencias de inferencia: matriz por lotes, cobertura/orden, errores tardíos conservan artefactos previos, scores inválidos y semántica. Prueba LightGBM real con árboles sintéticos de una hoja definidos manualmente verifica NULL/float32 y promedio de dos modelos; no hubo entrenamiento local ni se usaron pesos parciales cloud. Release MAIN real y ensayo integrado con datos reales pendientes. BASE_EQ, selección de dos estrategias, enviar/calibración, inserción de scores y publicación aún pendientes.
+
+## Encadenamiento con nodo07
+
+puntuar ahora persiste automáticamente el CSV aprobado en DuckDB y devuelve persistence con STORED/ALREADY_STORED e ID de lote. Requiere catálogo009. El reporte06 sigue inmutable; evento/reporte07 separado permite recuperar si falla después. [Contrato](NODO_07_PERSISTENCIA_SCORES.md). No publica campaña ni decide enviar.

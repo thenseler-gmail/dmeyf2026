@@ -66,3 +66,7 @@ Rendimiento de volumen real, backfill, frontend, instalación cloud y validació
 ## Nodo06: scoring
 
 `puntuar` registra eventos con node=`06_SCORING`; contrato válido=hash(plan+manifest), intentos de release inválido=hash(plan+ruta). Las mismas vistas latest conservan versiones/releases separados. Reporte con perfil agregado, identidad y hash del artefacto; fallos sin texto libre de excepción en la BD. Warnings `UNCALIBRATED_WEIGHTED_SCORE` y `CONSTANT_SCORE`. No confundir un dictamen válido con publicación de campaña. Ver [contrato](NODO_06_SCORING.md).
+
+## Nodo07
+
+QualityStore también registra07_PERSISTENCIA_SCORES, usando hash(plan+manifest+release+estrategia). Separar éxito06 de éxito07: un CSV calculado todavía puede no estar en BD. Reportes07 tienen storage_status y score_batch_id; fallos sanitizadosSCORE_PERSISTENCE_ERROR. Las vistas existentes muestran los intentos, mientras marts.score_summary resume scores persistidos. No implica campaña publicada.

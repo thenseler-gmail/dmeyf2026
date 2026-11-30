@@ -82,7 +82,7 @@ def score_month(reader, month, plan, predictor, output, *, batch_size=4096):
     if predictor.plan_sha256 != plan.sha256:
         raise ValueError('Plan incompatible con el release')
     output = Path(output).resolve()
-    if output == reader.path:
+    if output == Path(reader.path).resolve():
         raise ValueError('La salida no puede reemplazar la base')
     started = time.monotonic()
     temporary = output.with_name('.' + output.name + '.' + uuid.uuid4().hex + '.tmp')

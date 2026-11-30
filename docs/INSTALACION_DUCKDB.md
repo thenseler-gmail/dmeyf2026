@@ -143,3 +143,7 @@ Migración 007_quality.sql agrega historial de ejecuciones/hallazgos y vistas pa
 ## Actualización 2026-11-30 — PAQ MAIN
 
 Migración008_features_paq_main.sql agrega macro PAQ, sin tablas nuevas. Catálogo8 migraciones, paquete27 SQL. Actualizar paquete e inicializar-bd antes de usar --plan config/features_paq_main.json con --engine duckdb. Para enero2020 cargar abril–diciembre2019 sin target. B0 mantiene noviembre/diciembre como mínimo. Ver [adaptación MAIN+BASE_EQ](PAQ_MAIN_ADAPTACION.md). No inicia entrenamiento ni scoring; aceptación real/cloud pendiente.
+
+## Nodo07: resultados de modelos
+
+Aplicar migración009_scores.sql con inicializar-bd después de reinstalar el paquete. Catálogo9 migraciones,28SQL empaquetados. Agrega core.model_releases/score_batches/scores y vistas marts.scores/score_summary. Conserva datos e historial previos. [Contrato y consultas](NODO_07_PERSISTENCIA_SCORES.md). puntuar persiste al terminar; persistir-scores reintenta desde reporte existente sin inferir. No hacer INSERT/UPDATE manual de scores ni editar el ledger/checksums.

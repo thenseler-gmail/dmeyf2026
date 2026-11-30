@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from churn_pipeline.cli import main
-from churn_pipeline.quality import SCORE_NODE
+from churn_pipeline.quality import SCORE_NODE, PERSIST_NODE
 
 
 class ScoringCLITests(unittest.TestCase):
@@ -22,6 +22,8 @@ class ScoringCLITests(unittest.TestCase):
         self.predictor.return_value.manifest_sha256='a'*64
         self.score=patch('churn_pipeline.cli.score_month').start()
         self.score.return_value={'month':202001,'campaign_generated':False}
+        self.store=patch('churn_pipeline.cli.ScoreStore').start()
+        self.store.return_value.persist.return_value=dict(status='STORED',month=202001,rows=2)
         self.writer=patch('churn_pipeline.cli.write_report').start()
         self.receive=patch('churn_pipeline.cli.build_reception').start()
         self.addCleanup(patch.stopall)
@@ -38,7 +40,7 @@ class ScoringCLITests(unittest.TestCase):
         self.assertEqual(self.score.call_args.kwargs,{'batch_size':7})
         output=self.score.call_args.args[4]
         self.assertTrue(output.is_relative_to(Path('runtime').resolve()/'artifacts/scores/test-v1/202001'))
-        self.assertEqual(self.quality.return_value.record.call_args.kwargs['node'],SCORE_NODE)
+        self.assertEqual([call.kwargs['node'] for call in self.quality.return_value.record.call_args_list], [SCORE_NODE,PERSIST_NODE])
         self.assertFalse(json.loads(self.out.getvalue())['campaign_generated'])
 
     def test_bad_release_is_recorded_as_sanitized_error(self):
@@ -50,6 +52,13 @@ class ScoringCLITests(unittest.TestCase):
         self.assertIsNone(report['output'])
         self.assertNotIn('potentially private detail',json.dumps(report))
         self.assertEqual(self.quality.return_value.record.call_args.kwargs['node'],SCORE_NODE)
+
+    def test_persistence_failure_is_observable_and_does_not_claim_success(self):
+        self.store.return_value.persist.side_effect=ValueError('storage failure')
+        self.assertEqual(self.invoke(),1)
+        report=self.writer.call_args.args[1]
+        self.assertEqual(report['status'],'ERROR')
+        self.assertEqual(self.quality.return_value.record.call_args.kwargs['node'],PERSIST_NODE)
 
     def test_runtime_failure_is_recorded_without_success(self):
         self.score.side_effect=ValueError('invalid score')
