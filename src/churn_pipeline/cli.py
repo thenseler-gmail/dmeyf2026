@@ -78,7 +78,7 @@ def build_ingestor(root, schema, *, engine="sqlite"):
 def parser():
     result = argparse.ArgumentParser(
         prog="churn-pipeline",
-        description="Pipeline mensual de churn. Disponibles: recibir, validar, cargar, features y puntuar; todavía no genera campañas.",
+        description="Pipeline mensual de churn: datos, modelos, marketing y dashboards.",
     )
     commands = result.add_subparsers(dest="command", required=True)
     receive = commands.add_parser("recibir", help="Recibir y registrar un archivo mensual")
@@ -125,6 +125,13 @@ def parser():
     watch.add_argument("--config",type=Path,default=Path("config/e2e_trial.json"))
     watch.add_argument("--once",action="store_true",help="Salir tras procesar un mes")
     watch.add_argument("--wait-seconds",type=int,default=300)
+    feedback = commands.add_parser("evaluar", help="Ganancia y AUC con etiquetas observadas y rezago t+2")
+    feedback.add_argument("--root",type=Path,default=Path.cwd())
+    feedback.add_argument("--labels",type=Path,required=True)
+    feedback.add_argument("--source",type=Path,required=True)
+    feedback.add_argument("--economics",type=Path,default=Path("config/evaluation_main.json"))
+    feedback.add_argument("--receipt",type=Path,help="Recibo local si la BD fue copiada desde otra VM")
+    feedback.add_argument("--official-strategy",default="tp_main_optuna27")
     initialize = commands.add_parser("inicializar-bd", help="Instalar o actualizar el catálogo DuckDB explícitamente")
     initialize.add_argument("--root", type=Path, default=Path.cwd())
     for command in (receive, load, features):
@@ -136,6 +143,25 @@ def parser():
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.command=="evaluar":
+            from .evaluation import evaluate,register_delivery
+            from .dashboards import render
+            root=args.root.resolve()
+            source=json.loads(args.source.read_text(encoding="utf-8"))
+            economics=json.loads(args.economics.read_text(encoding="utf-8"))
+            with FileLock(root/"state/operation.lock").hold():
+                dbpath=database_path(root,"duckdb")
+                with duckdb.connect(str(dbpath),read_only=True) as db:
+                    references=db.execute('SELECT reference FROM ops.publications p WHERE NOT EXISTS (SELECT 1 FROM core.delivery_campaigns d WHERE d.month=p.month)').fetchall()
+                if args.receipt: references=[(str(args.receipt),)]
+                for (reference,) in references:
+                    receipt=json.loads(Path(reference).read_text(encoding="utf-8"))
+                    register_delivery(dbpath,receipt['campaigns'],receipt['official_strategy'])
+                result=evaluate(dbpath,args.labels,source,economics)
+                result['dashboards']=render(dbpath,root/'dashboards',month=source['month'],official_strategy=args.official_strategy)
+                write_report(root/'reports/evaluation'/f"{source['month']}_{result['feedback_id']}.json",result)
+            print(json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False))
+            return 0
         if args.command in ("procesar","vigilar"):
             from .workflow import process_month,watch_once
             if args.command=="procesar":

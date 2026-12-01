@@ -20,5 +20,6 @@
       "comparison_only": true
     }
   ],
-  "first_production_month": 202001
+  "first_production_month": 202001,
+  "economics": "evaluation_main.json"
 }

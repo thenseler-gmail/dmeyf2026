@@ -45,6 +45,7 @@ class CampaignStore:
             raise ValueError('Inicializar BD y usar salida separada')
         temporary=output.with_name('.'+output.name+'.'+uuid.uuid4().hex+'.tmp')
         db=duckdb.connect(str(self.path))
+        db.execute('SET enable_progress_bar=false')
         try:
             db.execute('BEGIN TRANSACTION'); require_catalog(db)
             batch=db.execute('SELECT b.month,b.strategy,b.release_id,b.rows,r.score_semantics FROM core.score_batches b JOIN core.model_releases r USING(release_id) WHERE score_batch_id=?',[score_batch_id]).fetchone()

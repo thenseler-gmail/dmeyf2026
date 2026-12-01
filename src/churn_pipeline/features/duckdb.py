@@ -31,6 +31,7 @@ class DuckDBFeatureReader(FeatureReader):
         if not macro.startswith(f'-- plan_sha256: {plan.sha256}\n'):
             raise SchemaError('El plan no coincide con la receta SQL instalada; instalar otra receta explícitamente')
         db = duckdb.connect(str(self.path), read_only=True)
+        db.execute('SET enable_progress_bar=false')
         try:
             if self.threads is not None: db.execute(f'SET threads={self.threads}')
             if self.memory_limit_gb is not None: db.execute(f"SET memory_limit='{self.memory_limit_gb}GB'")

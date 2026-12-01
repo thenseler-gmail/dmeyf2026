@@ -75,6 +75,7 @@ class ScoreStore:
             if next(csv.reader(handle),None)!=['numero_de_cliente','score']:
                 raise ValueError('Cabecera de scores inválida')
         db=duckdb.connect(str(self.path))
+        db.execute('SET enable_progress_bar=false')
         try:
             db.execute('BEGIN TRANSACTION')
             require_catalog(db)

@@ -1,0 +1,9 @@
+{
+  "evaluation_id": "main-economics-baja2-v1",
+  "positive_label": "BAJA+2",
+  "profit_contact_baja2": 1072500,
+  "profit_other_contact": -27500,
+  "currency": "ARS",
+  "source": "TP_Experimentos/pipeline/parametros.py:GANANCIA_ACIERTO,COSTO_ESTIMULO",
+  "source_commit": "4c661f51ddc0acecb428204cc7f26effea8f9d88"
+}

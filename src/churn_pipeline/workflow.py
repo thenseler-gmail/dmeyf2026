@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .campaign import CampaignStore,load_policy,policy_hash
 from .dashboards import render
+from .evaluation import register_delivery,evaluate_matured
 from .features import DuckDBFeatureReader,load_plan
 from .ingestion import DuckDBIngestor
 from .pipeline import validate_received
@@ -51,6 +52,7 @@ def load_workflow(path):
     for field in ('schema','policy'): cfg[field]=str((path.parent/cfg[field]).resolve())
     cfg.setdefault('first_production_month',202001)
     parse_month(f"{cfg['first_production_month']}.csv")
+    cfg['economics']=str((path.parent/cfg.get('economics','evaluation_main.json')).resolve())
     load_policy(cfg['policy']); load_schema(cfg['schema'])
     return cfg
 
@@ -135,6 +137,9 @@ def process_month(source,root,config,*,arrival_at=None):
                 record(SEND_NODE,campaign['policy_sha256'],dict(campaign,status='VALID_WITH_WARNINGS',passed=True,
                     issues=[dict(code='PROVISIONAL_MAIN_TOP_K_POLICY',severity='WARNING',count=1)]),sid+'_send')
             official=next(c for c in campaigns if c['strategy']==cfg['official_strategy'])
+            register_delivery(db,campaigns,cfg['official_strategy'])
+            economics_path=Path(cfg['economics'])
+            matured=evaluate_matured(db,root/'feedback',json.loads(economics_path.read_text())) if economics_path.exists() else []
             bundle=root/'artifacts/publications'/run_id; bundle.mkdir(parents=True)
             marketing=bundle/f'churn_{month}.csv'; shutil.copyfile(official['output'],marketing)
             dashboards=render(db,bundle,month=month,official_strategy=cfg['official_strategy'],elapsed_seconds=time.monotonic()-started)
@@ -145,7 +150,7 @@ def process_month(source,root,config,*,arrival_at=None):
             first=datetime.fromisoformat(receipt.first_arrival_at)
             summary=dict(status='TRIAL_COMPLETED',month=month,attempt_id=run_id,
                 official_strategy=cfg['official_strategy'],strategies=[r['strategy'] for r in scored],
-                campaigns=campaigns,artifacts=artifacts,missing_policy=missing,
+                campaigns=campaigns,artifacts=artifacts,missing_policy=missing,matured_evaluations=matured,
                 ingestion_seconds=ingestion_seconds,seconds=time.monotonic()-started,
                 arrival_to_artifacts_seconds=(finished-first).total_seconds(),
                 budget_seconds=cfg['timeout_seconds'],
