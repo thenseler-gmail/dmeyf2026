@@ -27,7 +27,7 @@ La regla de MAIN sobre fotos completas es:
 
 Por ejemplo, noviembre requiere diciembre y enero; enero requiere febrero y marzo. Debe validarse que las fotos son completas, únicas y corresponden a la población correcta. Una extracción parcial no es evidencia de una baja. Feedback se guarda separado de features/scores; nunca se utiliza para cambiar el modelo ni los envíos de una campaña ya publicada. La evaluación debe mostrar hasta qué mes se observaron etiquetas.
 
-El código incluye evaluación de campañas maduras cuando ingresa t+2, y CLI `evaluar` para feedback explícito. La evaluación de enero con fotos completas fue ejecutada; el encadenamiento automático de varios meses todavía requiere el ensayo real enero–junio. Es un pendiente de aceptación, no una prueba ya realizada.
+El código incluye evaluación de campañas maduras cuando ingresa t+2, y CLI `evaluar` para feedback explícito. La evaluación de enero con fotos completas fue ejecutada; el encadenamiento automático se verificó después al completar enero–junio, evaluando enero–abril. Ver RESULTADO_SEIS_MESES_20261201.md.
 
 Si hay un archivo oficial de etiquetas usar el contrato de `evaluation.py` y su metadata de fuente; no declarar oficial una etiqueta reconstruida. La interfaz no inventa ganancias o AUC cuando faltan etiquetas. El reporte muestra `Pendiente`, no cero.
 

@@ -6,9 +6,9 @@ Pipeline DMEyF 2026 en Python + DuckDB. Reutiliza la receta B0 y BASE_EQ de Clar
 
 ## Estado
 
-Ensayo real de enero de 2020 completado en nube:142.929 clientes, MAIN (20 pesos) y BASE_EQ (3 pesos) en paralelo, persistencia, envíos, CSV y dashboards. Workflow: 328,66 s; cota externa conservadora: 333,35 s (<15 min). Evaluación posterior con fotos completas hasta marzo: MAIN ganancia del TP $264.550.000 / AUC 0,944231; BASE_EQ $256.850.000 / AUC 0,939809. [Evidencia y límites](docs/RESULTADO_ENSAYO_20261201.md).
+**Enero–junio de 2020 completado en nube**, con ambos modelos, seis CSV para marketing y dashboards acumulativos. Febrero–junio tardaron 347–358 s por mes; enero tuvo cota conservadora de 333,35 s. Ganancia evaluada enero–abril: MAIN $651.200.000, BASE_EQ $609.400.000. Mayo/junio esperan etiquetas t+2. [Resultado, métricas y evidencia](docs/RESULTADO_SEIS_MESES_20261201.md).
 
-Pendientes: secuencia real enero–junio, instalación independiente, imputación definitiva, política final de envíos sin cupo fijo y recuperación general ante cortes. Los 4.500 envíos actuales son provisionales; BASE_EQ es solo comparación por procedencia incompleta de su target. `probabilidad` contiene score nativo, aún sin calibración BAJA+2. No se declara aceptación productiva.
+236 pruebas locales aprobadas y CI exitoso del código ensayado. Pendientes: instalación independiente, imputación definitiva, política final de envíos sin cupo fijo, procedencia BASE_EQ, recuperación ante cortes y warning de limpieza de procesos observado en febrero. Los 4.500 envíos son provisionales; `probabilidad` contiene score nativo sin calibración BAJA+2. No se declara aceptación productiva.
 
 ## Instalar y ejecutar
 

@@ -1,5 +1,7 @@
 # DAG vigente y decisiones pendientes
 
+> **Actualización:** completada y verificada la secuencia real enero–junio. Ver [resultado completo](RESULTADO_SEIS_MESES_20261201.md); las referencias a una secuencia pendiente que siguen describen el estado anterior.
+
 Estado al 1 de diciembre de 2026. Complementa el [DAG inicial](DAG_EQUIPO.md); este documento es el mapa de operación actual.
 
 ```mermaid

@@ -1,5 +1,7 @@
 # Ensayo punta a punta — MAIN + BASE_EQ
 
+> **Actualización:** completada y verificada la secuencia real enero–junio. Ver [resultado completo](RESULTADO_SEIS_MESES_20261201.md); las referencias a una secuencia pendiente que siguen describen el estado anterior.
+
 > **Estado vigente — 1/12/2026:** El ensayo de enero ya finalizó. Consultar [resultado y métricas](RESULTADO_ENSAYO_20261201.md), [operación](MANUAL_OPERACION.md) y [dashboards](DASHBOARDS_Y_METRICAS.md). Las secciones de ejecución en progreso que siguen registran la cronología previa.
 
 2026-12-01. Implementación de ensayo, no aceptación productiva. Configuración: config/e2e_trial.json.

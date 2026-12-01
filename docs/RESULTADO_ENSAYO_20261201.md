@@ -1,5 +1,7 @@
 # Resultado del ensayo real — 1 de diciembre de 2026
 
+> **Actualización:** completada y verificada la secuencia real enero–junio. Ver [resultado completo](RESULTADO_SEIS_MESES_20261201.md); las referencias a una secuencia pendiente que siguen describen el estado anterior.
+
 ## Alcance efectivamente ejecutado
 
 Enero de 2020: 142.929 clientes, CSV sin target, historia abril–diciembre de 2019, ambos modelos reales en paralelo, validación, features SQL, scores persistidos, estrategias de envío, archivo oficial marketing, ambos dashboards y publicación con recibo/hash. No se reentrenó con 2020.

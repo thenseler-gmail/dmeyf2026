@@ -1,0 +1,276 @@
+{
+  "status": "PASSED_REAL_JANUARY_TO_JUNE_TRIAL",
+  "source_commit": "c656e79",
+  "date": "2026-12-01",
+  "january_preserved": true,
+  "production_approved": false,
+  "models": [
+    "main-opt27-2019-20261130-v1",
+    "clara-base-eq-2019-import-v1"
+  ],
+  "imputation": "PRESERVE_MISSING_PENDING_GROUP",
+  "send_policy": "PROVISIONAL_MAIN_TOP4500",
+  "months": [
+    {
+      "month": 202001,
+      "external_copy_to_completion_upper_bound_seconds": 333.35,
+      "workflow_seconds": 328.663913529,
+      "within_900_seconds": true,
+      "measurement": "CONSERVATIVE_BOUND_FROM_PRIOR_JANUARY_TRIAL"
+    },
+    {
+      "month": 202002,
+      "external_copy_to_completion_seconds": 347.07875764700003,
+      "workflow_seconds": 346.172054529,
+      "within_900_seconds": true,
+      "marketing": {
+        "rows": 146184,
+        "sends": 4500,
+        "sha256": "c219accc99c70c079e96f634977ce47bea16f712b05199d5293332fc9cbabca9"
+      },
+      "replay": "ALREADY_PUBLISHED",
+      "matured_months": []
+    },
+    {
+      "month": 202003,
+      "external_copy_to_completion_seconds": 349.07994714899996,
+      "workflow_seconds": 347.887669758,
+      "within_900_seconds": true,
+      "marketing": {
+        "rows": 148313,
+        "sends": 4500,
+        "sha256": "747f4ebf1f36558f04f03bd3b574f23ca0166dfa3ac81ca932c63188a15bd65b"
+      },
+      "replay": "ALREADY_PUBLISHED",
+      "matured_months": [
+        202001
+      ]
+    },
+    {
+      "month": 202004,
+      "external_copy_to_completion_seconds": 351.08241462399997,
+      "workflow_seconds": 349.5503057970002,
+      "within_900_seconds": true,
+      "marketing": {
+        "rows": 148831,
+        "sends": 4500,
+        "sha256": "447c780adc70bf8c06451c4ed3e74e482920c2e89d23bd2c51b8a722d20bb448"
+      },
+      "replay": "ALREADY_PUBLISHED",
+      "matured_months": [
+        202001,
+        202002
+      ]
+    },
+    {
+      "month": 202005,
+      "external_copy_to_completion_seconds": 357.0813666670001,
+      "workflow_seconds": 354.8742507269999,
+      "within_900_seconds": true,
+      "marketing": {
+        "rows": 150267,
+        "sends": 4500,
+        "sha256": "88e3905f1bf685730d34f77d3df33bec7ef713c19f3d0c053751f4248fe79d81"
+      },
+      "replay": "ALREADY_PUBLISHED",
+      "matured_months": [
+        202001,
+        202002,
+        202003
+      ]
+    },
+    {
+      "month": 202006,
+      "external_copy_to_completion_seconds": 358.0795491870001,
+      "workflow_seconds": 355.966402861,
+      "within_900_seconds": true,
+      "marketing": {
+        "rows": 152712,
+        "sends": 4500,
+        "sha256": "f48341680cbb2a6d1b4ca4903d1a2930317b5182d59fddef29871af465e2c793"
+      },
+      "replay": "ALREADY_PUBLISHED",
+      "matured_months": [
+        202001,
+        202002,
+        202003,
+        202004
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "month": 202001,
+      "strategy": "clara_base_eq",
+      "clients": 142929,
+      "sends": 4500,
+      "month_gain": 256850000,
+      "auc": 0.9398088280532882,
+      "label_as_of": 202003,
+      "evaluation_status": "AVAILABLE",
+      "cumulative_gain": 256850000
+    },
+    {
+      "month": 202001,
+      "strategy": "tp_main_optuna27",
+      "clients": 142929,
+      "sends": 4500,
+      "month_gain": 264550000,
+      "auc": 0.9442311329314567,
+      "label_as_of": 202003,
+      "evaluation_status": "AVAILABLE",
+      "cumulative_gain": 264550000
+    },
+    {
+      "month": 202002,
+      "strategy": "clara_base_eq",
+      "clients": 146184,
+      "sends": 4500,
+      "month_gain": 23650000,
+      "auc": 0.9514077704610631,
+      "label_as_of": 202004,
+      "evaluation_status": "AVAILABLE",
+      "cumulative_gain": 280500000
+    },
+    {
+      "month": 202002,
+      "strategy": "tp_main_optuna27",
+      "clients": 146184,
+      "sends": 4500,
+      "month_gain": 34650000,
+      "auc": 0.9538997761565798,
+      "label_as_of": 202004,
+      "evaluation_status": "AVAILABLE",
+      "cumulative_gain": 299200000
+    },
+    {
+      "month": 202003,
+      "strategy": "clara_base_eq",
+      "clients": 148313,
+      "sends": 4500,
+      "month_gain": 150150000,
+      "auc": 0.9441949122959896,
+      "label_as_of": 202005,
+      "evaluation_status": "AVAILABLE",
+      "cumulative_gain": 430650000
+    },
+    {
+      "month": 202003,
+      "strategy": "tp_main_optuna27",
+      "clients": 148313,
+      "sends": 4500,
+      "month_gain": 160050000,
+      "auc": 0.9469676408272645,
+      "label_as_of": 202005,
+      "evaluation_status": "AVAILABLE",
+      "cumulative_gain": 459250000
+    },
+    {
+      "month": 202004,
+      "strategy": "clara_base_eq",
+      "clients": 148831,
+      "sends": 4500,
+      "month_gain": 178750000,
+      "auc": 0.9326291625217075,
+      "label_as_of": 202006,
+      "evaluation_status": "AVAILABLE",
+      "cumulative_gain": 609400000
+    },
+    {
+      "month": 202004,
+      "strategy": "tp_main_optuna27",
+      "clients": 148831,
+      "sends": 4500,
+      "month_gain": 191950000,
+      "auc": 0.9343554146013502,
+      "label_as_of": 202006,
+      "evaluation_status": "AVAILABLE",
+      "cumulative_gain": 651200000
+    },
+    {
+      "month": 202005,
+      "strategy": "clara_base_eq",
+      "clients": 150267,
+      "sends": 4500,
+      "month_gain": null,
+      "auc": null,
+      "label_as_of": null,
+      "evaluation_status": "PENDING_TARGET_T_PLUS_2",
+      "cumulative_gain": 609400000
+    },
+    {
+      "month": 202005,
+      "strategy": "tp_main_optuna27",
+      "clients": 150267,
+      "sends": 4500,
+      "month_gain": null,
+      "auc": null,
+      "label_as_of": null,
+      "evaluation_status": "PENDING_TARGET_T_PLUS_2",
+      "cumulative_gain": 651200000
+    },
+    {
+      "month": 202006,
+      "strategy": "clara_base_eq",
+      "clients": 152712,
+      "sends": 4500,
+      "month_gain": null,
+      "auc": null,
+      "label_as_of": null,
+      "evaluation_status": "PENDING_TARGET_T_PLUS_2",
+      "cumulative_gain": 609400000
+    },
+    {
+      "month": 202006,
+      "strategy": "tp_main_optuna27",
+      "clients": 152712,
+      "sends": 4500,
+      "month_gain": null,
+      "auc": null,
+      "label_as_of": null,
+      "evaluation_status": "PENDING_TARGET_T_PLUS_2",
+      "cumulative_gain": 651200000
+    }
+  ],
+  "local_database_counts": {
+    "ops.publications": 6,
+    "core.delivery_campaigns": 12,
+    "core.score_batches": 12,
+    "core.campaign_batches": 12,
+    "core.campaign_decisions": 1778472
+  },
+  "independent_gain_auc_checks": 8,
+  "local_tests": {
+    "unit": 144,
+    "integration": 12,
+    "duckdb": 80,
+    "total": 236
+  },
+  "ci": {
+    "conclusion": "success",
+    "url": "https://github.com/thenseler-gmail/dmeyf2026/actions/runs/46693881610"
+  },
+  "runtime_stderr_warnings": {
+    "202002": {
+      "semaphore_cleanup_filenotfound": 6,
+      "bytes": 3859
+    },
+    "202003": {
+      "semaphore_cleanup_filenotfound": 0,
+      "bytes": 0
+    },
+    "202004": {
+      "semaphore_cleanup_filenotfound": 0,
+      "bytes": 0
+    },
+    "202005": {
+      "semaphore_cleanup_filenotfound": 0,
+      "bytes": 0
+    },
+    "202006": {
+      "semaphore_cleanup_filenotfound": 0,
+      "bytes": 0
+    }
+  },
+  "feedback_coverage": "January-April evaluated with t+2; May-June pending"
+}

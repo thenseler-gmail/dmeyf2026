@@ -6,7 +6,7 @@ Construimos sobre el trabajo de Clara: conservamos su referencia en `referencias
 
 ## Qué leer y en qué orden
 
-1. [Estado y resultados del ensayo](RESULTADO_ENSAYO_20261201.md): qué está verificado y qué falta.
+1. [Estado y resultados de enero–junio](RESULTADO_SEIS_MESES_20261201.md): qué está verificado y qué falta.
 2. [Tutorial de instalación en una VM propia](GUIA_INSTALACION_VM.md): código, dependencias, datos privados, DuckDB, modelos y ejecución desatendida.
 3. [Acceso a la VM compartida](ACCESO_VM_EQUIPO.md): alternativa a instalar una VM propia.
 4. [Manual de operación](MANUAL_OPERACION.md): carga mensual, archivos para marketing, fallos, backup y apagado.
@@ -29,6 +29,6 @@ El respaldo autorizado del MAIN existe en un bucket privado. No hay todavía un 
 
 ## Estado resumido
 
-Enero real atravesó ambos modelos, decisión de envío, persistencia, CSV de marketing y dos dashboards en la nube. Tiempo interno: 328,66 segundos; cota conservadora desde antes de copiar hasta cierre: 333,35 segundos. La evaluación posterior de enero utilizó febrero y marzo exclusivamente como feedback. La VM del ensayo quedó apagada.
+La secuencia real enero–junio terminó con dos modelos, seis CSV oficiales y dashboards completos. Febrero–junio: 347–358 segundos por mes; enero: cota conservadora de 333,35 s. Ganancia/AUC disponibles hasta abril por el rezago t+2. Se verificaron hashes, replay, persistencia y cálculo independiente de métricas. 236 pruebas locales y CI del código ensayado aprobados; VM apagada.
 
-Esto no acredita todavía enero–junio completos ni una instalación independiente. La imputación y la política final de envíos siguen pendientes del grupo. Los 4.500 envíos de la prueba son provisionales. No aprobar producción hasta completar el checklist.
+Todavía falta una instalación independiente, definir imputación y política final de envíos, resolver procedencia BASE_EQ y recuperación ante cortes. Febrero dejó un warning de limpieza de procesos documentado. Los 4.500 envíos son provisionales. No aprobar producción hasta completar el checklist.

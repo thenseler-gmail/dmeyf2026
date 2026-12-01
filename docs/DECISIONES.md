@@ -112,3 +112,7 @@ Tomás autorizó entrenar una vez y luego indicó hacerlo en nube. [Decisiones y
 ## Reportes, evaluación y operación — 1/12/2026
 
 [Decisiones REP/EVA/OPS/MOD](decisiones/09-reportes-evaluacion-operacion.md): selectores, ganancia/AUC con t+2, activación por configuración, tutorial de VM y acceso individual. [DAG vigente](DAG_VIGENTE.md). Implementación técnica separada de aceptación externa; ver estado de cada punto.
+
+## Verificación real enero–junio — 1/12/2026
+
+[Resultado y evidencia](RESULTADO_SEIS_MESES_20261201.md): seis meses y dos estrategias, todos bajo900s; feedback maduro enero–abril y replay sin duplicación. Cálculo independiente de ganancias/AUC coincide con SQL. La evidencia acredita este ensayo, no instalación independiente ni aceptación productiva. Se agrega pendiente OPS-04: capturar warnings de runtime/finalizadores de multiprocessing en DS; seis advertencias ignoradas en febrero, sin fallo de artefactos, no repetidas marzo–junio.
