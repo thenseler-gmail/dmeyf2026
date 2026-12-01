@@ -13,3 +13,7 @@
 | WF-04 | Watcher de CSV completos, .part→rename y mes inicial de producción | Ejecución desatendida y separación de bootstrap; systemd supervisa errores/reinicios |
 
 El ensayo no valida rentabilidad/calibración ni imputa datos. El estado producción de la política y del recorrido completo permanece no aprobado. Los costos y umbrales finales no se eligen con2020.
+
+## WF-05 — Presupuesto mensual y ejecución SQL
+
+El presupuesto900s incluye todos los pasos y debe dejar margen para futuras imputaciones. Tras detectar alto consumo de ventanas sobre filas anchas, se versionó optimización012:rankings estrechos y joins porcliente. No cambia estrategias/features/modelos. Se validó paridad exacta antes de probarla con volumen real. Los dos primeros intentos se detuvieron por guardia de recursos y no acreditan SLA. Más VM/disco queda como alternativa si la medición completa no alcanza; no se escaló hardware automáticamente.

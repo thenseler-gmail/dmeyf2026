@@ -17,7 +17,7 @@ python3 -m venv .venv
 .venv/bin/python -m pip install '.[duckdb,training]'
 ```
 
-Para reproducir o reanudar una corrida existente conservar exactamente sus versiones: quedan registradas en `training.json`. La primera corrida cloud utilizó Python 3.14.4, LightGBM 4.7.0, NumPy 2.4.3 y DuckDB 1.5.5 del entorno de experimentos existente, leído sin modificarlo. El runtime mensual del proyecto usa DuckDB 1.5.6; esto no constituye un ensayo de ese runtime en nube.
+Para reproducir o reanudar una corrida existente conservar exactamente sus versiones: quedan registradas en `training.json`. La primera corrida cloud utilizó Python 3.14.4, LightGBM 4.7.0, NumPy 2.4.3 y DuckDB 1.5.5 del entorno de experimentos existente, leído sin modificarlo. El runtime mensual usa DuckDB 1.5.6 y completó después el ensayo real de enero; ver RESULTADO_ENSAYO_20261201.md.
 
 El exportador inicial recibe un `SOURCE` con:
 
@@ -103,13 +103,59 @@ Destino: `$PIPE_ROOT/artifacts/models/releases/<release-id>/`. Copia únicamente
 
 Guardar releases anteriores permite volver a seleccionar sus pesos cuando exista activación del scorer. Para cambiar features, primero incorporar una migración SQL nueva y su plan, pruebas de paridad y datos de historia necesarios; **no editar una migración ya aplicada**. Para cambiar parámetros/semillas/target, entrenar y registrar un ID nuevo con su contrato completo.
 
-## 5. Activación y ensayo: siguiente paso del DAG
+## 5. Activar un release en el workflow
 
-El instalador entrega `VERIFIED_NOT_ACTIVATED`. El consumidor inicial del nodo06 ya permite puntuar un release explícito desde DuckDB; valida nuevamente matriz y contrato. Falta probarlo con MAIN real completo y adaptar BASE_EQ. El `enabled=false` de los candidatos se conserva. No existe todavía un comando de activación del pipeline completo; no cambiar ese flag manualmente como sustituto.
+Actualización al 1/12/2026: MAIN y BASE_EQ ya atravesaron el ensayo real de enero. El consumidor del pipeline completo usa el archivo JSON pasado a `--config`. Instalar un release entrega `VERIFIED_NOT_ACTIVATED`; **la activación es seleccionar su ruta en esa configuración**. No cambiar `enabled` de `scoring_candidates.json`.
 
-Antes de activar una estrategia tendremos que resolver su política de `enviar`, semántica/calibración de `probabilidad`, comparación entre estrategias. La persistencia de scores ya se encadena automáticamente con puntuar; instalar009 antes de usarlo. Después corresponde el ensayo integrado enero–junio y medir los 15 minutos con volumen real. Tener pesos entrenados, hacer roundtrip o instalar archivos no acredita esos pasos ni la aceptación del TP.
+Ejemplo para reemplazar MAIN por otra versión compatible, con `$CODE` y `$PIPE_ROOT` según la [guía de instalación](GUIA_INSTALACION_VM.md):
 
-El comando puntuar ya registra por mes ID del release, plan/hash, tiempos y errores para el dashboard de DS; ver NODO_06_SCORING.md para comandos y límites. No reentrenar al instalar ni al procesar un archivo mensual.
+1. Entrenar offline solo con 2019; crear un ID nuevo, manifest completo y pesos nativos. El exportador `train_main_2019.py` reproduce la receta MAIN congelada; no es un exportador genérico de cualquier experimento.
+2. Verificar e instalar el release nuevo con los comandos de las secciones3–4 y el plan correcto. Nunca modificar un release existente ni fabricar metadata de procedencia faltante.
+3. Detener el servicio y confirmar que no haya un mes activo. Copiar la configuración vigente como rollback.
+4. Crear una configuración candidata con otra ruta de release, manteniendo el ID de estrategia si es una nueva versión de MAIN. El manifiesto debe declarar ese mismo ID. Conservar la otra estrategia y los contratos/política.
+5. Probar la candidata en **otro runtime**, con historia y un mes de ensayo completo. No reutilizar una campaña publicada para probar otro release: el replay devuelve el resultado original.
+6. Revisar integridad, ambas estrategias, scores/envíos, reportes, semántica, calidad y tiempo total. Registrar ID, manifestSHA, commit, config y responsable.
+7. Activar la candidata para el próximo mes aún no publicado y arrancar el servicio. No cambiar configuración a mitad de una corrida.
+
+Preparar candidata sin sobreescribir la activa:
+
+```bash
+export NEW_RELEASE="$PIPE_ROOT/artifacts/models/releases/TU_RELEASE_NUEVO"
+sudo systemctl stop tp3-pipeline
+cp "$PIPE_ROOT/workflow.json" "$PIPE_ROOT/workflow.before-model-change.json"
+"$CODE/.venv/bin/python" - <<'PY'
+import json,os
+from pathlib import Path
+root=Path(os.environ['PIPE_ROOT'])
+cfg=json.loads((root/'workflow.json').read_text())
+main=next(s for s in cfg['strategies'] if s['id']=='tp_main_optuna27')
+main['release']=str(Path(os.environ['NEW_RELEASE']).resolve())
+(root/'workflow.candidate.json').write_text(json.dumps(cfg,indent=2)+'\n')
+PY
+```
+
+Tras el ensayo en runtime separado y la revisión del equipo, publicar la configuración con rename en el mismo directorio:
+
+```bash
+cp "$PIPE_ROOT/workflow.candidate.json" "$PIPE_ROOT/workflow.next.json"
+mv "$PIPE_ROOT/workflow.next.json" "$PIPE_ROOT/workflow.json"
+sudo systemctl start tp3-pipeline
+```
+
+El modo actual sigue siendo `END_TO_END_TRIAL`; seleccionar un release no significa que se haya aprobado producción. No existe un comando CLI `activar` ni un mecanismo que evalúe automáticamente si el nuevo modelo es mejor.
+
+### Qué cambios son compatibles
+
+- Nuevos pesos/semillas/parámetros con las mismas features, target y semántica admitida: release nuevo, pruebas y cambio de ruta.
+- Features distintas: plan nuevo, SQL/migración nueva, historia necesaria, pruebas de paridad y compatibilidad del scorer antes de activación.
+- Target/pesos/calibración distintos: revisar adaptador/contrato de scoring, estrategia de envío y métricas. El consumidor oficial actual no admite cualquier semántica arbitraria.
+- BASE_EQ: target/pesos incompletos, solo alternativa con `comparison_only=true`; cambiar de modelo oficial requiere resolver esa procedencia. No saltar el control editando el manifiesto.
+
+La cantidad de envíos pertenece al nodo08, no al archivo de pesos. Por ahora usa regla provisional de 4.500; cualquier cambio requiere una política versionada, definida con 2019 y validada por el grupo. Imputar requiere revisar que el entrenamiento y el preprocesamiento sean compatibles.
+
+### Rollback
+
+Detener el servicio, verificar que no haya corrida activa, restaurar la configuración anterior mediante archivo temporal+rename y arrancar. Conservar todos los releases y recibos. Rollback cambia futuros meses; no borra ni recalcula campañas publicadas. Si hubo fallo parcial del mes, reconciliar antes de reintentar; no cambiar de modelo para eludir el estado del intento. Ver [operación](MANUAL_OPERACION.md).
 
 ## Resultado de la primera corrida — 2026-11-30
 

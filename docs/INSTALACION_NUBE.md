@@ -1,5 +1,7 @@
 # Guía de instalación en Google Cloud
 
+> **Estado vigente — 1/12/2026:** Guía vigente de instalación completa: [VM propia](GUIA_INSTALACION_VM.md). Este archivo conserva el desarrollo por etapas, incluidos comandos del prototipo SQLite; para instalar hoy seguir el recorrido nuevo sin mezclar motores.
+
 > Actualización 2026-11-29: DuckDB es el motor elegido por Tomás y ya está disponible en la CLI con `--engine duckdb`. Ver [instalación DuckDB y rutinas SQL](INSTALACION_DUCKDB.md). Las instrucciones SQLite de este documento describen el prototipo anterior; no se aplican a DuckDB. Instalación en nube pendiente.
 
 Versión inicial: 2026-11-29. **Procedimiento preparado, aún no ejecutado ni aceptado en Google Cloud.** Se mantendrá actualizado al agregar cada nodo.

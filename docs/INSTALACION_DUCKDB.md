@@ -1,8 +1,35 @@
 # Instalación de DuckDB y rutinas SQL
 
+> **Estado vigente — 1/12/2026:** Actualización1/12/2026: catálogo13, con scores009, campañas010, optimizaciónPAQ011/012 y evaluación013; modelos, CSV y dashboards ya ensayados en nube para enero. Seguir [guía vigente](GUIA_INSTALACION_VM.md) y [resultado](RESULTADO_ENSAYO_20261201.md). Las descripciones de etapas iniciales de este archivo son antecedentes.
+
 Fecha: 2026-11-29. Motor elegido por Tomás: DuckDB. Ejecutor: un proceso Python en una VM con disco persistente. Validación del equipo/docentes y ensayo en nube pendientes.
 
 **Estado real:** DuckDB instalado localmente en el entorno propio del proyecto. Recepción, ingesta y features B0 disponibles por CLI con `--engine duckdb`. Probados con datos sintéticos, incluyendo paquete instalado. No hay despliegue productivo en nube ni modelos/campañas/dashboards implementados. Ver [ensayo local](ENSAYO_LOCAL_DUCKDB.md).
+
+## Catálogo actual y verificación
+
+Además de001–008, el instalador aplica009 (scores/releases),010 (campañas/decisiones),011/012 (ejecución PAQ optimizada) y013 (feedback/evaluación). Son 13 migraciones y 33 recursos SQL totales en el paquete, incluyendo plantillas y consultas. `inicializar-bd` aplica versiones faltantes transaccionalmente y comprueba las huellas previas; no vuelve a cargar datos ni entrena.
+
+Las rutinas persistentes de features son macros SQL de tabla (`features.b0_v1` y la macro PAQ definida en el SQL versionado). El instalador las crea directamente en el archivo DuckDB. No hay que instalar un servidor ni copiar stored procedures mediante una consola externa. Python invoca las macros y coordina ingesta/estados/modelos; no es una implementación de procedimientos almacenados de PostgreSQL.
+
+```bash
+.venv/bin/python tools/check_installed_sql.py
+.venv/bin/python -m churn_pipeline inicializar-bd --root "$PIPE_ROOT"
+```
+
+Consultar con el servicio detenido para evitar conflicto entre procesos de DuckDB:
+
+```bash
+.venv/bin/python - <<'PY'
+import os, duckdb
+from pathlib import Path
+with duckdb.connect(str(Path(os.environ['PIPE_ROOT'])/'state/churn.duckdb'), read_only=True) as db:
+    print(db.execute('SELECT version,sha256 FROM ops.schema_migrations ORDER BY version').fetchall())
+    print(db.execute('SELECT month,strategy,clients,sends,month_gain,auc,evaluation_status FROM marts.campaign_performance ORDER BY month,strategy').fetchall())
+PY
+```
+
+No editar SQL ya registrado. Ante una huella incompatible detenerse y revisar versión/origen; no borrar el ledger para forzar aplicación. La propuesta anterior por etapas que sigue conserva el razonamiento de diseño; usar el catálogo actual y el tutorial enlazado al inicio para instalar.
 
 ## 1. Entender qué vamos a instalar
 
@@ -151,3 +178,7 @@ Aplicar migración009_scores.sql con inicializar-bd después de reinstalar el pa
 ## Estrategia de envío
 
 010_campaigns.sql agrega decisiones/versiones de políticas y vista de resumen. apply_send_policy.sql ejecuta ranking/envíos por lote. Actualizar catálogo explícitamente con inicializar-bd.10migraciones/30SQL. [Contrato y provisionalidad](NODO_08_ESTRATEGIA_ENVIO.md).
+
+## Rendimiento de PAQ con población real
+
+Migraciones011_materialized_paq.sql y012_narrow_rank_paq.sql mantienen nombres/orden/fórmulas/float32 y el hash del plan; cambian la ejecución física. La012 calcula90rankings en subconsultas estrechas(cliente,valor) materializadas y une resultados, evitando arrastrar miles de columnas por cada ventana. No editar008 ni reentrenar para este cambio. Aplicar inicializar-bd tras actualizar paquete:12migraciones,32SQL. Paridad exacta con referencia deenero/junio comprobada en los6testsPAQ.

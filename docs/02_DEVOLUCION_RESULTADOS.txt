@@ -1,0 +1,34 @@
+DEVOLUCIÓN — VALIDACIÓN PIPELINE TP3
+Fecha / integrante:
+Commit / rama:
+Proyecto / VM / zona:
+Sistema operativo / Python / DuckDB / LightGBM:
+CPU / RAM / disco / espacio libre inicial y final:
+Origen y huellas de los datos (no adjuntar clientes aquí):
+Release MAIN / manifest SHA:
+Release BASE_EQ / manifest SHA:
+Config efectiva / hash:
+Bootstrap completado:
+Resultado suites / rutas de logs:
+
+POR MES (202001 a 202006)
+Mes | clientes | envíos MAIN | envíos BASE_EQ | inicio copia | CSV+reportes listos | segundos | estado | recibo/hash
+
+FEEDBACK
+Mes evaluado / fotos usadas / etiqueta disponible hasta:
+Ganancia MAIN / AUC MAIN:
+Ganancia BASE_EQ / AUC BASE_EQ:
+Comprobación independiente / diferencias:
+
+OPERACIÓN
+Selectores mes/modelo y acumulado:
+Replay sin duplicación:
+Prueba input inválido / no publicación:
+Persistencia tras reinicio:
+Backup / restauración y referencias:
+Acceso segundo integrante:
+Warnings y errores (código, mes, nodo, diagnóstico):
+Archivos de evidencia enviados por canal privado:
+Pendientes / bloqueos / decisiones propuestas:
+Estado final servicio / VM y hora de comprobación:
+Aceptado por / fecha (no completar sin revisión):

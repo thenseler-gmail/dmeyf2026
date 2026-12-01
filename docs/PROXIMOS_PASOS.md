@@ -1,5 +1,7 @@
 # Próximos pasos
 
+> **Estado vigente — 1/12/2026:** Pendientes actuales: [DAG vigente](DAG_VIGENTE.md) y [checklist](01_CHECKLIST_VALIDACION.md). Este listado anterior queda como antecedente.
+
 Actualizado: 2026-11-30.
 
 ## Estado actual

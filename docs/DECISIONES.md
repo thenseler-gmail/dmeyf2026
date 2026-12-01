@@ -108,3 +108,7 @@ Tomás autorizó entrenar una vez y luego indicó hacerlo en nube. [Decisiones y
 ## Envíos, imputación y ensayo desatendido —2026-12-01
 
 [Nodo08](NODO_08_ESTRATEGIA_ENVIO.md), [ejecutor punta a punta](ENSAYO_PUNTA_A_PUNTA.md) y [decisiones08/IMP/WF](decisiones/08-envios-y-workflow.md). Tomás pidió marketing y dosdashboards, ambos modelos y ejecución idealmente paralela. Regla provisionalMAIN4500 para el ensayo; decisión final de política e imputación pendiente.
+
+## Reportes, evaluación y operación — 1/12/2026
+
+[Decisiones REP/EVA/OPS/MOD](decisiones/09-reportes-evaluacion-operacion.md): selectores, ganancia/AUC con t+2, activación por configuración, tutorial de VM y acceso individual. [DAG vigente](DAG_VIGENTE.md). Implementación técnica separada de aceptación externa; ver estado de cada punto.

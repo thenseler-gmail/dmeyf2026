@@ -1,5 +1,7 @@
 # DAG del equipo — construcción paso a paso
 
+> **Estado vigente — 1/12/2026:** Mapa operativo actualizado: [DAG vigente](DAG_VIGENTE.md). Este documento conserva el diseño y análisis inicial por etapas.
+
 Actualización: 2026-11-30. Estado: nodos01–05 implementados (features B0 y PAQ); nodo06 parcial con inferencia de release explícito, probado con modelos sintéticos. MAIN entrenado/verificado; BASE_EQ importado para comparación; nodo07 persistencia disponible; dos estrategias, política de envíos, publicación y dashboards pendientes. Los puntos propuestos todavía requieren revisión con Tomás. La referencia de Clara se conserva intacta en referencias/clara_v1/.
 
 ## Avance actual

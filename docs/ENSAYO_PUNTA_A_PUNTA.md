@@ -1,5 +1,7 @@
 # Ensayo punta a punta — MAIN + BASE_EQ
 
+> **Estado vigente — 1/12/2026:** El ensayo de enero ya finalizó. Consultar [resultado y métricas](RESULTADO_ENSAYO_20261201.md), [operación](MANUAL_OPERACION.md) y [dashboards](DASHBOARDS_Y_METRICAS.md). Las secciones de ejecución en progreso que siguen registran la cronología previa.
+
 2026-12-01. Implementación de ensayo, no aceptación productiva. Configuración: config/e2e_trial.json.
 
 ## Flujo
@@ -42,3 +44,11 @@ El coordinador verifica todos los artefactos antes de registrar publicación. El
 Directorio aislado ~/tp3_e2e_20261201, entorno propio, datos fuente existentes sin modificar. CSV enero2020 exportado de competencia02 crudo excluyendo targets;142.929clientes. Historia2019 desde parquet del experimento (float32), exportada sin clase y cargada por nodos reales. Bootstrap separado de la medición mensual. MAIN y BASE_EQ reales, sin entrenamiento ni selección con2020.
 
 El ensayo inicia watcher, copia enero como.part→.csv, mide desde antes de copiar hasta cierre completo, consulta resultados y repite el CSV para comprobar replay. Evidencia en E2E_RESULT.json o fallo en E2E_FAILURE.json; no declarar éxito/900s hasta verificar. Supervisión systemd, timer de seguridad3h y apagado programado+10min para recuperar resultados.
+
+## Hallazgo de la prueba real y ajuste de SQL
+
+Primer intento con008 y segundo con011 se detuvieron sin publicar:MAIN acercaba90GBdeRAM y generaba~18GBde temporales, dejando~5–6GBlibres. BASE_EQ completó en ambos; conservaron sus CSV intermedios y bases para diagnóstico. No se afirma éxito ni SLA para esos intentos.
+
+Materializar CTEs no alcanzó. La012 separa90features de ranking/percentiles para ordenar solo cliente+valor, y luego une sus resultados al resto de lasfeatures. Conserva expresiones, población del mes, empates, signo,ceros,NULL yFloat32; tests de1653columnas/valores exactos y máscaras deenero/junio aprobados, sin alterar modelo ni contrato de receta.
+
+Tercer intento:runtime_final,clona solo bootstrap201904–201912 ysu trazabilidad desde el primer runtime. No reutilizaenero, scores ni decisiones: elCSV202001 atraviesa otra vez elDAG completo. Solo se limpiaron directorios temporales propios deDuckDB de procesos ya detenidos; se conservaron datos originales, pesos y evidencia. Al registrar el ajuste,MAIN ya escribía scores con~8GBRAM observados y disco estable; resultado/SLA final se registra por separado.
