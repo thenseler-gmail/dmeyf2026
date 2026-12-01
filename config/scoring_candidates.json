@@ -11,7 +11,7 @@
       "feature_count": 634,
       "max_lag": 2,
       "recipe_status": "IMPLEMENTED_B0",
-      "artifact_status": "PRIVATE_WEIGHTS_INSPECTED_NOT_IMPORTED",
+      "artifact_status": "IMPORTED_VERIFIED_COMPARISON_ONLY",
       "verified_model_count": 3,
       "model_columns_match_b0": true,
       "training_months_declared": [
@@ -31,7 +31,8 @@
       "target_and_weights_provenance": "PENDING_COMPLETE_CONTRACT",
       "send_policy": null,
       "feature_plan": "config/features_b0.json",
-      "role": "comparison_candidate"
+      "role": "comparison_candidate",
+      "release_id": "clara-base-eq-2019-import-v1"
     },
     {
       "id": "clara_red",

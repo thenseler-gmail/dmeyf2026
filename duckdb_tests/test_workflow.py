@@ -1,0 +1,77 @@
+from contextlib import redirect_stdout,redirect_stderr
+import csv,hashlib,importlib.util,io,json
+from pathlib import Path
+import tempfile,unittest
+from unittest.mock import patch
+
+import duckdb
+from churn_pipeline.cli import main
+from churn_pipeline.features import load_plan
+from churn_pipeline.releases import canonical,digest
+from churn_pipeline.workflow import process_month,load_workflow,verify_publication
+
+
+@unittest.skipUnless(importlib.util.find_spec('lightgbm') and importlib.util.find_spec('numpy'),'Requires native inference extra')
+class WorkflowTests(unittest.TestCase):
+    def command(self,args):
+        out,err=io.StringIO(),io.StringIO()
+        with redirect_stdout(out),redirect_stderr(err): code=main(args)
+        self.assertEqual(code,0,err.getvalue())
+        return json.loads(out.getvalue())
+
+    def model(self,root,plan_path,strategy,comparison):
+        data=json.loads(plan_path.read_text(encoding='utf-8')); folder=root/strategy;folder.mkdir()
+        tree='Tree=0\nnum_leaves=1\nnum_cat=0\nsplit_feature=\nsplit_gain=\nthreshold=\ndecision_type=\nleft_child=\nright_child=\nleaf_value=0\nleaf_weight=0\nleaf_count=1\ninternal_value=\ninternal_weight=\ninternal_count=\nis_linear=0\nshrinkage=1\n\n'
+        names=data['columns']; model=folder/'model_17.txt'
+        model.write_text('tree\nversion=v4\nnum_class=1\nnum_tree_per_iteration=1\nlabel_index=0\nmax_feature_idx='+str(len(names)-1)+'\nobjective=binary sigmoid:1\nfeature_names='+' '.join(names)+'\nfeature_infos='+' '.join('none' for _ in names)+'\ntree_sizes='+str(len(tree))+'\n\n'+tree+'end of trees\n',newline='\n')
+        target=dict(positive=['BAJA+1','BAJA+2'],weight_baja2=3,score_semantics='weighted_binary_score_not_calibrated_baja2_probability')
+        if comparison: target=dict(positive=None,weight_baja2=None,score_semantics='opaque_binary_score_target_unverified')
+        p=dict(schema_version=1,release_id=strategy.replace('_','-'),strategy=strategy,
+            training_months=[201903],source_months=[201903],feature_plan=data,
+            feature_plan_sha256=hashlib.sha256(canonical(data).encode()).hexdigest(),
+            seeds=[17],num_boost_round=1,aggregation='arithmetic_mean',campaign_policy=None,
+            target=target,comparison_only=comparison,environment=dict(lightgbm='4.7.0'))
+        m=dict(p,status='TRAINED_NOT_ACTIVATED',training_signature=hashlib.sha256(canonical(p).encode()).hexdigest(),
+            models=[dict(seed=17,file=model.name,sha256=digest(model),roundtrip_exact=True)])
+        (folder/'manifest.json').write_text(json.dumps(m))
+        return str(folder)
+
+    def test_two_models_to_marketing_and_both_dashboards_then_replay(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); project=Path(__file__).resolve().parents[1]
+            plan=project/'config/features_b0.json'; schema=project/'config/validation.json'
+            policy=project/'config/send_main_legacy_trial.json'
+            cfg=dict(mode='END_TO_END_TRIAL',official_strategy='test_main',schema=str(schema),policy=str(policy),
+                     parallel=False,worker_threads=1,timeout_seconds=900,strategies=[])
+            for sid,comparison in [('test_main',False),('test_base',True)]:
+                cfg['strategies'].append(dict(id=sid,comparison_only=comparison,plan=str(plan),release=self.model(root,plan,sid,comparison)))
+            config=root/'workflow.json';config.write_text(json.dumps(cfg))
+            self.command(['inicializar-bd','--root',str(root)])
+            fixture=json.loads((project/'tests/fixtures/features_b0_golden.json').read_text(encoding='utf-8'))
+            inbox=root/'inbox';inbox.mkdir()
+            for month in (201911,201912,202001):
+                rows=[r for r in fixture['input_rows'] if r['foto_mes']==month]
+                file=inbox/f'{month}.csv'
+                with file.open('w',newline='') as f:
+                    w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+                if month<202001: self.command(['cargar',str(file),'--root',str(root),'--engine','duckdb','--schema',str(schema)])
+            result=process_month(file,root,config)
+            self.assertEqual(result['status'],'TRIAL_COMPLETED')
+            self.assertEqual(len(result['campaigns']),2)
+            self.assertTrue((root/'output/churn_202001.csv').exists())
+            self.assertTrue((root/'output/churn_202001.ready.json').exists())
+            for name in ('negocio','data_science'):
+                text=(root/'dashboards'/f'{name}.html').read_text(encoding='utf-8')
+                self.assertIn('test_main',text); self.assertIn('test_base',text)
+            verify_publication(result['receipt_path'])
+            with patch('churn_pipeline.workflow.score_worker',side_effect=AssertionError('No recalculation')):
+                replay=process_month(file,root,config)
+            self.assertEqual(replay['status'],'ALREADY_PUBLISHED')
+            with duckdb.connect(str(root/'state/churn.duckdb'),read_only=True) as db:
+                self.assertEqual(db.execute('SELECT count(*) FROM core.score_batches').fetchone()[0],2)
+                self.assertEqual(db.execute('SELECT count(*) FROM core.campaign_decisions').fetchone()[0],6)
+                self.assertEqual(db.execute('SELECT count(*) FROM ops.publications').fetchone()[0],1)
+            cfg['strategies'][0]['comparison_only']=True;config.write_text(json.dumps(cfg))
+            with self.assertRaises(ValueError): load_workflow(config)
+
+if __name__=='__main__': unittest.main()

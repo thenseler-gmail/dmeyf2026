@@ -1,6 +1,6 @@
 # DAG del equipo — construcción paso a paso
 
-Actualización: 2026-11-30. Estado: nodos01–05 implementados (features B0 y PAQ); nodo06 parcial con inferencia de release explícito, probado con modelos sintéticos. MAIN entrenándose en nube; nodo07 persistencia disponible; dos estrategias, política de envíos, publicación y dashboards pendientes. Los puntos propuestos todavía requieren revisión con Tomás. La referencia de Clara se conserva intacta en referencias/clara_v1/.
+Actualización: 2026-11-30. Estado: nodos01–05 implementados (features B0 y PAQ); nodo06 parcial con inferencia de release explícito, probado con modelos sintéticos. MAIN entrenado/verificado; BASE_EQ importado para comparación; nodo07 persistencia disponible; dos estrategias, política de envíos, publicación y dashboards pendientes. Los puntos propuestos todavía requieren revisión con Tomás. La referencia de Clara se conserva intacta en referencias/clara_v1/.
 
 ## Avance actual
 
@@ -9,12 +9,14 @@ flowchart LR
     A[Archivo mensual] --> B[01 Recepción y registro]
     B --> C[02 Validación de datos]
     C --> D[03 Ingesta en BD]
-    D --> E[04 Features B0 y PAQ en SQL]
+    D --> M[03B Imputación pendiente: conservar faltantes]
+    M --> E[04 Features B0 y PAQ en SQL]
     E --> F[05 Validación estructural de matriz]
     F --> G[06 Scoring por release explícito]
     G --> I[07 Persistencia scores]
-    I -. pendiente .-> H[Dos estrategias y reglas de enviar]
-    H -. pendiente .-> J[Publicación y dashboards]
+    I --> H[08 Estrategia de envío por modelo]
+    H --> J[CSV marketing y dashboards negocio/DS]
+    J --> K[Recibo y publicación del ensayo]
 ```
 
 Nodos 01 y 02 detallados en sus contratos y registros de decisiones. DuckDB elegido; modelos, contratos específicos e infraestructura pendientes. La política vigente excluye un cupo fijo de envíos.

@@ -1,0 +1,24 @@
+{
+  "mode": "END_TO_END_TRIAL",
+  "official_strategy": "tp_main_optuna27",
+  "policy": "send_main_legacy_trial.json",
+  "schema": "validation.json",
+  "parallel": true,
+  "worker_threads": 4,
+  "timeout_seconds": 900,
+  "strategies": [
+    {
+      "id": "tp_main_optuna27",
+      "plan": "features_paq_main.json",
+      "release": "../artifacts/models/releases/main-opt27-2019-20261130-v1",
+      "comparison_only": false
+    },
+    {
+      "id": "clara_base_eq",
+      "plan": "features_b0.json",
+      "release": "../artifacts/models/releases/clara-base-eq-2019-import-v1",
+      "comparison_only": true
+    }
+  ],
+  "first_production_month": 202001
+}

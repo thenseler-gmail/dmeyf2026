@@ -14,7 +14,7 @@ from .releases import digest, verify
 
 
 class NativeEnsemble:
-    def __init__(self, release, plan_path, *, threads=8):
+    def __init__(self, release, plan_path, *, threads=8, allow_unverified_comparison=False):
         if type(threads) is not int or not 1 <= threads <= 64:
             raise ValueError('threads debe estar entre 1 y 64')
         self.release = Path(release)
@@ -24,7 +24,9 @@ class NativeEnsemble:
         except (KeyError, TypeError, UnicodeError) as error:
             raise ValueError('Manifest de modelo incompleto o inválido') from error
         target = self.manifest.get('target', {})
-        if (not isinstance(target, dict) or target.get('positive') != ['BAJA+1', 'BAJA+2']
+        comparison = (allow_unverified_comparison is True and self.manifest.get('comparison_only') is True
+                      and isinstance(target, dict) and target.get('score_semantics')=='opaque_binary_score_target_unverified')
+        if not comparison and (not isinstance(target, dict) or target.get('positive') != ['BAJA+1', 'BAJA+2']
                 or target.get('weight_baja2') != 3
                 or target.get('score_semantics') != 'weighted_binary_score_not_calibrated_baja2_probability'):
             raise ValueError('Semántica de score no soportada en este adaptador')
@@ -129,8 +131,9 @@ def score_month(reader, month, plan, predictor, output, *, batch_size=4096):
                 if not validation['eligible_for_model_validation'] or count != source['rows']:
                     raise MatrixValidationError(dict(month=month, plan_sha256=plan.sha256,
                         validation=validation, output=None, campaign_generated=False))
-                validation['model_contract_status'] = 'VERIFIED'
-                validation['issues'].append(dict(code='UNCALIBRATED_WEIGHTED_SCORE',
+                comparison = predictor.manifest.get('comparison_only') is True
+                validation['model_contract_status'] = 'VERIFIED_ARTIFACTS_COMPARISON_ONLY' if comparison else 'VERIFIED'
+                validation['issues'].append(dict(code='TARGET_PROVENANCE_UNKNOWN' if comparison else 'UNCALIBRATED_WEIGHTED_SCORE',
                     severity='WARNING', column=None, count=1))
                 if minimum == maximum:
                     validation['issues'].append(dict(code='CONSTANT_SCORE', severity='WARNING',

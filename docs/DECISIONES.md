@@ -104,3 +104,7 @@ Tomás autorizó entrenar una vez y luego indicó hacerlo en nube. [Decisiones y
 ## Nodo07 — Persistencia de scores
 
 [Contrato, tablas y recuperación](NODO_07_PERSISTENCIA_SCORES.md), [decisiones](decisiones/07-persistencia-scores.md). puntuar ahora conecta automáticamente inferencia y guardado transaccional; replay idéntico no duplica y conflicto no reemplaza. Confirmado requisito del ejecutor desatendido: CSV completo en input/ dispara todo el DAG; servicio de detección/composición final pendiente.
+
+## Envíos, imputación y ensayo desatendido —2026-12-01
+
+[Nodo08](NODO_08_ESTRATEGIA_ENVIO.md), [ejecutor punta a punta](ENSAYO_PUNTA_A_PUNTA.md) y [decisiones08/IMP/WF](decisiones/08-envios-y-workflow.md). Tomás pidió marketing y dosdashboards, ambos modelos y ejecución idealmente paralela. Regla provisionalMAIN4500 para el ensayo; decisión final de política e imputación pendiente.

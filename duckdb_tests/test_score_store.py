@@ -46,12 +46,12 @@ class ScoreStoreTests(unittest.TestCase):
 
     def test_upgrade_preserves_existing_history(self):
         legacy=self.root/'legacy.duckdb'
-        with patch('churn_pipeline.database.MIGRATIONS',MIGRATIONS[:-1]):
+        with patch('churn_pipeline.database.MIGRATIONS',MIGRATIONS[:8]):
             install_catalog(legacy,code_revision='old')
         with duckdb.connect(str(legacy)) as db:
             db.execute('INSERT INTO core.clientes_mes(foto_mes,numero_de_cliente) VALUES(201912,7)')
         applied=install_catalog(legacy,code_revision='new')
-        self.assertEqual(applied,['009_scores.sql'])
+        self.assertEqual(applied,list(MIGRATIONS[8:]))
         with duckdb.connect(str(legacy),read_only=True) as db:
             self.assertEqual(db.execute('SELECT numero_de_cliente FROM core.clientes_mes').fetchall(),[(7,)])
             self.assertEqual(db.execute('SELECT count(*) FROM core.scores').fetchone()[0],0)

@@ -11,6 +11,14 @@ from .validation import client_digest
 
 
 class DuckDBFeatureReader(FeatureReader):
+    def __init__(self,path,*,threads=None,memory_limit_gb=None):
+        super().__init__(path)
+        if threads is not None and (type(threads) is not int or not 1<=threads<=64):
+            raise ValueError('threads inválido')
+        if memory_limit_gb is not None and (type(memory_limit_gb) is not int or not 1<=memory_limit_gb<=256):
+            raise ValueError('memory_limit_gb inválido')
+        self.threads,self.memory_limit_gb=threads,memory_limit_gb
+
     @contextmanager
     def rows(self, month, plan, *, allow_missing_history=False):
         import duckdb
@@ -24,6 +32,8 @@ class DuckDBFeatureReader(FeatureReader):
             raise SchemaError('El plan no coincide con la receta SQL instalada; instalar otra receta explícitamente')
         db = duckdb.connect(str(self.path), read_only=True)
         try:
+            if self.threads is not None: db.execute(f'SET threads={self.threads}')
+            if self.memory_limit_gb is not None: db.execute(f"SET memory_limit='{self.memory_limit_gb}GB'")
             db.execute('BEGIN TRANSACTION')
             require_catalog(db)
             physical = db.execute(read_duckdb_sql('raw_schema.sql')).fetchall()

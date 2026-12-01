@@ -116,6 +116,15 @@ def parser():
     persist.add_argument("--report", type=Path, required=True)
     persist.add_argument("--root", type=Path, default=Path.cwd())
     persist.set_defaults(engine="duckdb")
+    full = commands.add_parser("procesar", help="Ensayo completo: CSV, dos modelos, envíos y dashboards")
+    full.add_argument("archivo",type=Path)
+    full.add_argument("--root",type=Path,default=Path.cwd())
+    full.add_argument("--config",type=Path,default=Path("config/e2e_trial.json"))
+    watch = commands.add_parser("vigilar", help="Esperar CSV completo en input/ y ejecutar el DAG")
+    watch.add_argument("--root",type=Path,default=Path.cwd())
+    watch.add_argument("--config",type=Path,default=Path("config/e2e_trial.json"))
+    watch.add_argument("--once",action="store_true",help="Salir tras procesar un mes")
+    watch.add_argument("--wait-seconds",type=int,default=300)
     initialize = commands.add_parser("inicializar-bd", help="Instalar o actualizar el catálogo DuckDB explícitamente")
     initialize.add_argument("--root", type=Path, default=Path.cwd())
     for command in (receive, load, features):
@@ -127,6 +136,20 @@ def parser():
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.command in ("procesar","vigilar"):
+            from .workflow import process_month,watch_once
+            if args.command=="procesar":
+                summary=process_month(args.archivo,args.root,args.config)
+                print(json.dumps(summary,ensure_ascii=False,indent=2,allow_nan=False))
+                return 0
+            while True:
+                try:
+                    summary=watch_once(args.root,args.config,wait_seconds=args.wait_seconds)
+                except TimeoutError:
+                    if args.once: raise
+                    continue
+                print(json.dumps(summary,ensure_ascii=False,indent=2,allow_nan=False),flush=True)
+                if args.once: return 0
         if args.command == "inicializar-bd":
             root = args.root.resolve()
             with FileLock(root / "state" / "operation.lock").hold():
@@ -282,7 +305,7 @@ def main(argv=None):
         code, status, message = 8, "INVALID_FEATURES", str(error)
     except HistoryMissing as error:
         code, status, message = 7, "HISTORY_MISSING", str(error)
-    except (OSError, *DATABASE_ERRORS, ValueError, SourceChanged) as error:
+    except (OSError, *DATABASE_ERRORS, ValueError, SourceChanged, TimeoutError) as error:
         code, status, message = 1, "FAILED", str(error)
     except KeyboardInterrupt:
         print(json.dumps({"status": "INTERRUPTED", "error": "Revisar el intento antes de reintentar."}), file=sys.stderr)

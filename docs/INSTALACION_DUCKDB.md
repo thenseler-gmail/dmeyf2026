@@ -147,3 +147,7 @@ Migración008_features_paq_main.sql agrega macro PAQ, sin tablas nuevas. Catálo
 ## Nodo07: resultados de modelos
 
 Aplicar migración009_scores.sql con inicializar-bd después de reinstalar el paquete. Catálogo9 migraciones,28SQL empaquetados. Agrega core.model_releases/score_batches/scores y vistas marts.scores/score_summary. Conserva datos e historial previos. [Contrato y consultas](NODO_07_PERSISTENCIA_SCORES.md). puntuar persiste al terminar; persistir-scores reintenta desde reporte existente sin inferir. No hacer INSERT/UPDATE manual de scores ni editar el ledger/checksums.
+
+## Estrategia de envío
+
+010_campaigns.sql agrega decisiones/versiones de políticas y vista de resumen. apply_send_policy.sql ejecuta ranking/envíos por lote. Actualizar catálogo explícitamente con inicializar-bd.10migraciones/30SQL. [Contrato y provisionalidad](NODO_08_ESTRATEGIA_ENVIO.md).

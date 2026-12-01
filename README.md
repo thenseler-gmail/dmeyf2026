@@ -85,3 +85,7 @@ Receta PAQ del último MAIN disponible en SQL con --plan config/features_paq_mai
 ## Scores en DuckDB
 
 puntuar guarda resultados automáticamente, por cliente/mes/estrategia/release y sin duplicar reintentos. Aplicar migración009 mediante inicializar-bd. Recuperación sin recalcular: `python -m churn_pipeline persistir-scores --root <runtime> --report <reporte-scoring>`. [Contrato y consultas](docs/NODO_07_PERSISTENCIA_SCORES.md). El servicio final desatendido y las políticas de envío siguen pendientes.
+
+## Ensayo desatendido hasta marketing y dashboards
+
+`python -m churn_pipeline vigilar --root <runtime> --config config/e2e_trial.json` procesa CSVcompletos de input/ hasta output/churn_<mes>.csv y dashboards/negocio.html + data_science.html. MAIN20modelos yBASE_EQ3modelos, scoring paralelo y escrituras coordinadas. Política provisionalMAIN4500; imputación pendiente preserva faltantes. [Configuración, instalación, límites y prueba](docs/ENSAYO_PUNTA_A_PUNTA.md). No supone aceptación productiva ni rentabilidad/calibración.

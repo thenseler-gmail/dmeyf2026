@@ -1,0 +1,10 @@
+{
+  "policy_id": "main-legacy-top4500-trial-v1",
+  "kind": "top_k",
+  "contact_limit": 4500,
+  "tie_break": "numero_de_cliente_asc",
+  "status": "PROVISIONAL_FOR_END_TO_END_TRIAL",
+  "source": "TP_Experimentos/pipeline/parametros.py:ENVIOS_PRODUCCION",
+  "source_commit": "4c661f51ddc0acecb428204cc7f26effea8f9d88",
+  "final_group_decision": "PENDING_NO_FIXED_QUOTA_REQUIREMENT"
+}

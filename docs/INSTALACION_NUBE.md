@@ -363,3 +363,9 @@ Incidente de entrenamiento: se detectó ausencia del supervisor/hijo sin manifes
 2026-11-30:20/20modelos terminados, returncode0. Se descargó respaldo final autorizado, se verificaron todos los hashes y se instaló release local ignorado por Git. Prueba de carga/inferencia del ensemble real sobre dos filas sintéticas aprobada. No confundir con procesamiento mensual completo en nube; esa aceptación sigue pendiente. El apagado automático de la VM se verifica por estado del proveedor antes de declarar cierre operativo.
 
 Apagado automático comprobado en GCP:TERMINATED el2026-11-30 a18:43:44ART, disco conservado. Cierre operativo de esta corrida completado; aceptación del pipeline mensual sigue pendiente.
+
+## Ejecutor de dos estrategias y entregables
+
+Actualizar paquete con[duckdb,models] e inicializar-bd para010_campaigns.sql:10migraciones/30SQL. Confige2e_trial declara paths de ambos releases,4hilos porworker y política provisional. Vigilar bajo systemd; CSV completo mediante.part→rename, --once para prueba. El coordinador serializa escrituras y mantiene un único lock. Ver [procedimiento, salida y límites](ENSAYO_PUNTA_A_PUNTA.md). No instalar fuentes privadas ni pesos en GitHub.
+
+Preparación y ensayo actual en ~/tp3_e2e_20261201: venv independiente, historiaabril–diciembre2019 sin target yenero2020 real142.929clientes. El ensayo incluye archivo marketing y ambosHTML, sin entrenar ni evaluar decisiones con2020. Estado real/evidencia se registra al terminar; no atribuir aceptación cloud al test sintético local.

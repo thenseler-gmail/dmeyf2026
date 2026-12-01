@@ -1,0 +1,190 @@
+"""Single-lock trial workflow: CSV to two scorers, decisions and HTML dashboards."""
+from concurrent.futures import TimeoutError
+from datetime import datetime,timezone
+import hashlib,json,multiprocessing,os,re,shutil,time,uuid
+from pathlib import Path
+
+from .campaign import CampaignStore,load_policy,policy_hash
+from .dashboards import render
+from .features import DuckDBFeatureReader,load_plan
+from .ingestion import DuckDBIngestor
+from .pipeline import validate_received
+from .preprocessing import preserve_missing
+from .quality import QualityStore,MATRIX_NODE,SCORE_NODE,PERSIST_NODE
+from .reception.domain import Status,parse_month,metadata_hash
+from .reception.files import FileStore,stable_copy
+from .releases import canonical,digest
+from .score_store import ScoreStore
+from .scoring import NativeEnsemble,score_month
+from .validation import load_schema
+from .validation.report import write_report
+
+MISSING_NODE='03B_IMPUTACION'
+SEND_NODE='08_ESTRATEGIA_ENVIO'
+DASHBOARD_NODE='09_DASHBOARDS'
+
+
+class DirectInputStore(FileStore):
+    def archive(self,source,attempt_id):
+        source=Path(source).resolve()
+        if source.parent!=self.input_dir:
+            return super().archive(source,attempt_id)
+        parse_month(source.name)
+        return stable_copy(source,self.root/'raw'/attempt_id/'original.csv')
+
+
+def load_workflow(path):
+    path=Path(path).resolve(); cfg=json.loads(path.read_text(encoding='utf-8'))
+    strategies=cfg.get('strategies',[])
+    ids=[s.get('id') for s in strategies]
+    if (cfg.get('mode')!='END_TO_END_TRIAL' or len(ids)!=2 or len(set(ids))!=2 or
+            cfg.get('official_strategy') not in ids or type(cfg.get('parallel')) is not bool or
+            type(cfg.get('worker_threads')) is not int or not 1<=cfg['worker_threads']<=8 or
+            type(cfg.get('timeout_seconds')) is not int or not 1<=cfg['timeout_seconds']<=900):
+        raise ValueError('Configuración del ensayo inválida')
+    for s in strategies:
+        if not re.fullmatch(r'[a-z0-9_\-]+',s['id']) or type(s.get('comparison_only')) is not bool:
+            raise ValueError('Estrategia inválida')
+        if s['id']==cfg['official_strategy'] and s['comparison_only']:
+            raise ValueError('La estrategia oficial exige contrato completo')
+        for field in ('plan','release'): s[field]=str((path.parent/s[field]).resolve())
+    for field in ('schema','policy'): cfg[field]=str((path.parent/cfg[field]).resolve())
+    cfg.setdefault('first_production_month',202001)
+    parse_month(f"{cfg['first_production_month']}.csv")
+    load_policy(cfg['policy']); load_schema(cfg['schema'])
+    return cfg
+
+
+def score_worker(args):
+    db,root,month,strategy,threads,run_id,code_version=args
+    plan=load_plan(strategy['plan'])
+    model=NativeEnsemble(strategy['release'],strategy['plan'],threads=threads,
+                         allow_unverified_comparison=strategy['comparison_only'])
+    if model.manifest['strategy']!=strategy['id']:
+        raise ValueError('ID de estrategia y release diferentes')
+    reader=DuckDBFeatureReader(db,threads=threads,memory_limit_gb=96)
+    output=Path(root)/'artifacts/scores'/model.manifest['release_id']/str(month)/(run_id+'.csv')
+    result=score_month(reader,month,plan,model,output)
+    result.update(code_version=code_version,engine='duckdb',comparison_only=strategy['comparison_only'])
+    return result
+
+
+def verify_publication(path):
+    receipt=json.loads(Path(path).read_text(encoding='utf-8'))
+    for entry in receipt['artifacts'].values():
+        if digest(entry['path'])!=entry['sha256']: raise ValueError('Artefacto publicado alterado')
+    return receipt
+
+
+def process_month(source,root,config,*,arrival_at=None):
+    from .cli import build_reception,code_identity,database_path
+    root=Path(root).resolve(); cfg=load_workflow(config); source=Path(source).resolve()
+    if parse_month(source.name)<cfg['first_production_month']:
+        raise ValueError('El bootstrap histórico no genera campañas')
+    schema=load_schema(cfg['schema']); policy=load_policy(cfg['policy'])
+    db=database_path(root,'duckdb'); code=code_identity()
+    reception=build_reception(root,schema=schema,engine='duckdb')
+    reception.files=DirectInputStore(root)
+    reception.config_version=metadata_hash(cfg)
+    if arrival_at is not None:
+        original_clock=reception.clock; first=[True]
+        def clock():
+            if first[0]: first[0]=False; return arrival_at
+            return original_clock()
+        reception.clock=clock
+    started=time.monotonic()
+    with reception.session(source) as receipt:
+        if receipt.status==Status.ALREADY_PUBLISHED:
+            previous=verify_publication(receipt.publication.reference)
+            return dict(previous,status='ALREADY_PUBLISHED',recomputed=False)
+        run_id=receipt.attempt_id; month=receipt.month
+        report_dir=root/'reports/workflow'/run_id; report_dir.mkdir(parents=True)
+        quality=QualityStore(db,code_version=code)
+        def record(node,contract,report,suffix):
+            p=report_dir/(suffix+'.json'); write_report(p,report)
+            quality.record(month=month,node=node,contract_sha256=contract,report=report,
+                           run_id=run_id+'_'+suffix,report_path=p)
+            return p
+        try:
+            t=time.monotonic()
+            validated=validate_received(receipt,schema,quality_store=quality)
+            ingested=DuckDBIngestor(db,schema).load(receipt,validated.report)
+            ingestion_seconds=time.monotonic()-t
+            missing=preserve_missing(); missing.update(month=month,seconds=0.0)
+            record(MISSING_NODE,missing['policy_sha256'],missing,'missing')
+            args=[(str(db),str(root),month,s,cfg['worker_threads'],run_id+'_'+s['id'],code) for s in cfg['strategies']]
+            left=cfg['timeout_seconds']-(time.monotonic()-started)
+            if left<=0: raise TimeoutError('Presupuesto mensual agotado antes de modelos')
+            if cfg['parallel']:
+                with multiprocessing.get_context('spawn').Pool(processes=2) as pool:
+                    try:
+                        scored=pool.map_async(score_worker,args).get(timeout=left)
+                    except multiprocessing.TimeoutError as error:
+                        raise TimeoutError('Presupuesto de scoring agotado') from error
+            else:
+                scored=[score_worker(a) for a in args]
+            campaigns=[]
+            for result in scored:
+                sid=result['strategy']; contract=metadata_hash(dict(plan=result['plan_sha256'],manifest=result['manifest_sha256']))
+                record(MATRIX_NODE,result['plan_sha256'],result,sid+'_matrix')
+                record(SCORE_NODE,contract,result,sid+'_scores')
+                stored=ScoreStore(db).persist(result)
+                record(PERSIST_NODE,contract,dict(stored,status='VALID',storage_status=stored['status'],issues=[],passed=True),sid+'_stored')
+                campaign=CampaignStore(db).apply(stored['score_batch_id'],policy,root/'artifacts/campaigns'/run_id/(sid+'.csv'))
+                campaigns.append(campaign)
+                record(SEND_NODE,campaign['policy_sha256'],dict(campaign,status='VALID_WITH_WARNINGS',passed=True,
+                    issues=[dict(code='PROVISIONAL_MAIN_TOP_K_POLICY',severity='WARNING',count=1)]),sid+'_send')
+            official=next(c for c in campaigns if c['strategy']==cfg['official_strategy'])
+            bundle=root/'artifacts/publications'/run_id; bundle.mkdir(parents=True)
+            marketing=bundle/f'churn_{month}.csv'; shutil.copyfile(official['output'],marketing)
+            dashboards=render(db,bundle,month=month,official_strategy=cfg['official_strategy'],elapsed_seconds=time.monotonic()-started)
+            record(DASHBOARD_NODE,metadata_hash(dict(month=month,config=reception.config_version)),
+                   dict(status='VALID',passed=True,issues=[],month=month,artifacts=dashboards),'dashboards')
+            artifacts=dict(marketing=dict(path=str(marketing),sha256=digest(marketing)),**dashboards)
+            finished=datetime.now(timezone.utc)
+            first=datetime.fromisoformat(receipt.first_arrival_at)
+            summary=dict(status='TRIAL_COMPLETED',month=month,attempt_id=run_id,
+                official_strategy=cfg['official_strategy'],strategies=[r['strategy'] for r in scored],
+                campaigns=campaigns,artifacts=artifacts,missing_policy=missing,
+                ingestion_seconds=ingestion_seconds,seconds=time.monotonic()-started,
+                arrival_to_artifacts_seconds=(finished-first).total_seconds(),
+                budget_seconds=cfg['timeout_seconds'],
+                within_budget=(finished-first).total_seconds()<=cfg['timeout_seconds'],
+                first_arrival_at=receipt.first_arrival_at,code_version=code,
+                campaign_generated=True,production_approved=False,
+                pending=['final_send_policy','BASE_EQ_target_provenance','imputation_definition','real_quality_evaluation'])
+            manifest=bundle/'receipt.json'; write_report(manifest,summary)
+            verify_publication(manifest)
+            # Expose conventional paths only after all immutable bundle files verify.
+            targets={marketing:root/'output'/marketing.name,
+                     Path(dashboards['negocio']['path']):root/'dashboards/negocio.html',
+                     Path(dashboards['data_science']['path']):root/'dashboards/data_science.html'}
+            for original,target in targets.items():
+                target.parent.mkdir(parents=True,exist_ok=True)
+                tmp=target.with_name('.'+target.name+'.'+run_id)
+                shutil.copyfile(original,tmp); os.replace(tmp,target)
+            reception.registry.record_publication(receipt,published_at=finished.isoformat(),reference=str(manifest))
+            write_report(root/'output'/f'churn_{month}.ready.json',dict(receipt=str(manifest),sha256=digest(manifest)))
+            summary['receipt_path']=str(manifest)
+            return summary
+        except Exception as error:
+            failure=dict(month=month,status='ERROR',passed=False,error_type=type(error).__name__,
+                campaign_generated=False,issues=[dict(code='WORKFLOW_FAILED',severity='ERROR',count=1)])
+            record(DASHBOARD_NODE,metadata_hash(cfg),failure,'failure')
+            raise
+
+
+def watch_once(root,config,*,poll_seconds=1,wait_seconds=300):
+    from .cli import database_path
+    from .reception import DuckDBRegistry
+    root=Path(root).resolve(); directory=root/'input'; directory.mkdir(parents=True,exist_ok=True)
+    if type(wait_seconds) is not int or wait_seconds<1: raise ValueError('wait_seconds inválido')
+    first_month=load_workflow(config)['first_production_month']
+    registry=DuckDBRegistry(database_path(root,'duckdb')); deadline=time.monotonic()+wait_seconds
+    while time.monotonic()<deadline:
+        for path in sorted(directory.glob('*.csv')):
+            month=parse_month(path.name)
+            if month>=first_month and registry.publication(month) is None:
+                return process_month(path,root,config,arrival_at=datetime.now(timezone.utc).isoformat())
+        time.sleep(poll_seconds)
+    raise TimeoutError('No llegó un CSV completo dentro del plazo')

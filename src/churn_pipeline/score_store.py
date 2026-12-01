@@ -27,8 +27,11 @@ def identity(summary):
         if not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}',summary[name]):
             raise ValueError('Identificador de scoring inválido')
     validation=summary['validation']
+    verified = (validation.get('model_contract_status')=='VERIFIED' or
+                (summary.get('comparison_only') is True and validation.get('model_contract_status')=='VERIFIED_ARTIFACTS_COMPARISON_ONLY'
+                 and summary.get('score_semantics')=='opaque_binary_score_target_unverified'))
     if (validation.get('passed') is not True or validation.get('history_complete') is not True
-            or validation.get('model_contract_status')!='VERIFIED'
+            or not verified
             or validation.get('client_sha256')!=validation.get('expected_client_sha256')
             or type(summary['rows']) is not int or summary['rows']<1
             or validation.get('rows')!=summary['rows']
