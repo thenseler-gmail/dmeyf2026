@@ -116,3 +116,11 @@ Tomás autorizó entrenar una vez y luego indicó hacerlo en nube. [Decisiones y
 ## Verificación real enero–junio — 1/12/2026
 
 [Resultado y evidencia](RESULTADO_SEIS_MESES_20261201.md): seis meses y dos estrategias, todos bajo900s; feedback maduro enero–abril y replay sin duplicación. Cálculo independiente de ganancias/AUC coincide con SQL. La evidencia acredita este ensayo, no instalación independiente ni aceptación productiva. Se agrega pendiente OPS-04: capturar warnings de runtime/finalizadores de multiprocessing en DS; seis advertencias ignoradas en febrero, sin fallo de artefactos, no repetidas marzo–junio.
+
+## MAIN: imputación y 30 semillas — 1/12/2026
+
+[Protocolo de pruebas](PRUEBAS_MEJORA_MAIN.md). Origen: Tomás. Dos cambios separados frente a MAIN20: imputación (por definir por Tomás) y ensamble30 que contiene las mismas20semillas más10nuevas. Baseline temporal2019 equivalente por verificar/reproducir; no reutilizar pesos de producción sobre meses de entrenamiento como validación. Ningún entrenamiento iniciado ni cambio de pipeline. Aceptación externa pendiente.
+
+## Investigación BayesianRidge e indicadores — 1/12/2026
+
+Tomás compartió el experimento E5 externo y pidió revisión/preguntas. [Revisión trazable](REVISION_IMPUTACION_BAYESIAN_RIDGE.md) y [mensaje para Zulip](PREGUNTAS_ZULIP_IMPUTACION.md). Propuso indicadores de valores imputados y consultó orden antes de lags: es válido, distinguiendo dato faltante de fila ausente y conservando calendario exacto. Ajuste offline por partición2019; transform congelado al puntuar. Añadir flags implica evaluar un cambio de features, no asumir efecto aislado de imputación. Candidato de diseño; sin implementar ni entrenar; aprobación final del grupo pendiente.
