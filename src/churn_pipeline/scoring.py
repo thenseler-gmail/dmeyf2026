@@ -148,6 +148,7 @@ def score_month(reader, month, plan, predictor, output, *, batch_size=4096):
             score_semantics=predictor.manifest['target']['score_semantics'],
             score_profile=dict(minimum=minimum, maximum=maximum, mean=total/count),
             validation=validation, source_ingestions=source['source_ingestions'],
+            input_treatment=source.get('input_treatment',{'mode':'native_missing'}),
             seconds=round(time.monotonic()-started, 6), output=str(output),
             output_sha256=digest(output), campaign_generated=False)
     finally:

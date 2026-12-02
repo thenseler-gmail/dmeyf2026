@@ -11,13 +11,14 @@ from .validation import client_digest
 
 
 class DuckDBFeatureReader(FeatureReader):
-    def __init__(self,path,*,threads=None,memory_limit_gb=None):
+    def __init__(self,path,*,threads=None,memory_limit_gb=None,imputation_cache=None):
         super().__init__(path)
         if threads is not None and (type(threads) is not int or not 1<=threads<=64):
             raise ValueError('threads inválido')
         if memory_limit_gb is not None and (type(memory_limit_gb) is not int or not 1<=memory_limit_gb<=256):
             raise ValueError('memory_limit_gb inválido')
         self.threads,self.memory_limit_gb=threads,memory_limit_gb
+        self.imputation_cache=imputation_cache
 
     @contextmanager
     def rows(self, month, plan, *, allow_missing_history=False):
@@ -56,7 +57,21 @@ class DuckDBFeatureReader(FeatureReader):
                 while batch := db.fetchmany(2048):
                     yield from batch
             expected_clients = client_digest(source_clients())
-            db.execute(read_duckdb_sql(call_file), [month])
+            if self.imputation_cache is not None:
+                cache=self.imputation_cache
+                if not paq or cache['base_plan_sha256']!=plan.sha256:
+                    raise SchemaError('Imputation plan mismatch')
+                cache_path=str(cache['path']).replace("'","''")
+                db.execute("ATTACH '"+cache_path+"' AS ridge_cache (READ_ONLY)")
+                cached={r[0]:r[1:] for r in db.execute('SELECT month,rows,input_sha256 FROM ridge_cache.batches').fetchall()}
+                for m,n,sha,schema in records:
+                    if m in required and cached.get(m)!=(n,sha):
+                        raise SchemaError('Imputation cache coverage/source mismatch')
+                db.execute('CREATE TEMP VIEW _ridge_values AS SELECT * FROM ridge_cache.imputed_values')
+                db.execute(read_duckdb_sql('features_paq_main_imputed.sql'))
+                db.execute('SELECT * FROM paq_main_ridge_v1(?)',[month])
+            else:
+                db.execute(read_duckdb_sql(call_file), [month])
             if [column[0] for column in db.description] != ['numero_de_cliente', *plan.columns]:
                 raise SchemaError('La macro instalada no devuelve las columnas esperadas')
 
@@ -68,6 +83,7 @@ class DuckDBFeatureReader(FeatureReader):
             yield rows(), {'matrix_columns': columns, 'expected_client_sha256': expected_clients, 'rows': count, 'required_months': required,
                            'missing_history_months': missing,
                            'partial_history_allowed': allow_missing_history,
+                           'input_treatment': ({'mode':'ridge','artifact_sha256':self.imputation_cache['artifact_sha256']} if self.imputation_cache else {'mode':'native_missing'}),
                            'source_ingestions': [dict(zip(('month', 'rows', 'input_sha256', 'schema_sha256'), row))
                                                  for row in records if row[0] in required]}
         finally:

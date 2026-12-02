@@ -8,7 +8,7 @@ Fecha: 2026-11-29. Motor elegido por Tomás: DuckDB. Ejecutor: un proceso Python
 
 ## Catálogo actual y verificación
 
-Además de001–008, el instalador aplica009 (scores/releases),010 (campañas/decisiones),011/012 (ejecución PAQ optimizada) y013 (feedback/evaluación). Son 13 migraciones y 33 recursos SQL totales en el paquete, incluyendo plantillas y consultas. `inicializar-bd` aplica versiones faltantes transaccionalmente y comprueba las huellas previas; no vuelve a cargar datos ni entrena.
+Además de001–008, el instalador aplica009 (scores/releases),010 (campañas/decisiones),011/012 (ejecución PAQ optimizada) y013 (feedback/evaluación). Son 13 migraciones y 34 recursos SQL totales en el paquete, incluyendo plantillas y consultas. `inicializar-bd` aplica versiones faltantes transaccionalmente y comprueba las huellas previas; no vuelve a cargar datos ni entrena.
 
 Las rutinas persistentes de features son macros SQL de tabla (`features.b0_v1` y la macro PAQ definida en el SQL versionado). El instalador las crea directamente en el archivo DuckDB. No hay que instalar un servidor ni copiar stored procedures mediante una consola externa. Python invoca las macros y coordina ingesta/estados/modelos; no es una implementación de procedimientos almacenados de PostgreSQL.
 

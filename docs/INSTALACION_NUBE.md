@@ -371,3 +371,7 @@ Apagado automático comprobado en GCP:TERMINATED el2026-11-30 a18:43:44ART, disc
 Actualizar paquete con[duckdb,models] e inicializar-bd para010_campaigns.sql:10migraciones/30SQL. Confige2e_trial declara paths de ambos releases,4hilos porworker y política provisional. Vigilar bajo systemd; CSV completo mediante.part→rename, --once para prueba. El coordinador serializa escrituras y mantiene un único lock. Ver [procedimiento, salida y límites](ENSAYO_PUNTA_A_PUNTA.md). No instalar fuentes privadas ni pesos en GitHub.
 
 Preparación y ensayo actual en ~/tp3_e2e_20261201: venv independiente, historiaabril–diciembre2019 sin target yenero2020 real142.929clientes. El ensayo incluye archivo marketing y ambosHTML, sin entrenar ni evaluar decisiones con2020. Estado real/evidencia se registra al terminar; no atribuir aceptación cloud al test sintético local.
+
+## Nodo Ridge opcional — implementación 1/12/2026
+
+[Ensayo y comandos](ENSAYO_RIDGE_2019.md). Extra `imputation` agrega sklearn1.9.1/joblib1.5.2/pandas para fit/transform; usar entorno propio del experimento. El workflow puede fijar artefacto y manifestSHA por estrategia, con cacheDuckDB separado y fallback WARNING al mismo MAIN. Macro temporal adicional:34SQL/13migraciones, sin editar el catálogo aplicado. Reportes separan fit offline de transform mensual y exponen aplicación/fallback en DS. La configuración del ensayo enero–junio no se activó con imputación. Validación real de Ridge pendiente al registrar este procedimiento.

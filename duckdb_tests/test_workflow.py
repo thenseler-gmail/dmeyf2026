@@ -37,6 +37,12 @@ class WorkflowTests(unittest.TestCase):
         return str(folder)
 
     def test_two_models_to_marketing_and_both_dashboards_then_replay(self):
+        self.exercise_workflow()
+
+    def test_missing_imputer_warns_and_publishes_with_the_same_models(self):
+        self.exercise_workflow(missing_imputer=True)
+
+    def exercise_workflow(self,missing_imputer=False):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); project=Path(__file__).resolve().parents[1]
             plan=project/'config/features_b0.json'; schema=project/'config/validation.json'
@@ -45,6 +51,8 @@ class WorkflowTests(unittest.TestCase):
                      parallel=False,worker_threads=1,timeout_seconds=900,strategies=[])
             for sid,comparison in [('test_main',False),('test_base',True)]:
                 cfg['strategies'].append(dict(id=sid,comparison_only=comparison,plan=str(plan),release=self.model(root,plan,sid,comparison)))
+            if missing_imputer:
+                cfg['imputation']=dict(strategy='test_main',artifact=str(root/'missing-imputer'),manifest_sha256='0'*64)
             config=root/'workflow.json';config.write_text(json.dumps(cfg))
             self.command(['inicializar-bd','--root',str(root)])
             fixture=json.loads((project/'tests/fixtures/features_b0_golden.json').read_text(encoding='utf-8'))
@@ -57,6 +65,10 @@ class WorkflowTests(unittest.TestCase):
                 if month<202001: self.command(['cargar',str(file),'--root',str(root),'--engine','duckdb','--schema',str(schema)])
             result=process_month(file,root,config)
             self.assertEqual(result['status'],'TRIAL_COMPLETED')
+            if missing_imputer:
+                self.assertTrue(result['missing_policy']['fallback_used'])
+                self.assertFalse(result['missing_policy']['imputation_applied'])
+                self.assertEqual(result['missing_policy']['issues'][0]['severity'],'WARNING')
             self.assertEqual(len(result['campaigns']),2)
             self.assertTrue((root/'output/churn_202001.csv').exists())
             self.assertTrue((root/'output/churn_202001.ready.json').exists())

@@ -124,3 +124,15 @@ Tomás autorizó entrenar una vez y luego indicó hacerlo en nube. [Decisiones y
 ## Investigación BayesianRidge e indicadores — 1/12/2026
 
 Tomás compartió el experimento E5 externo y pidió revisión/preguntas. [Revisión trazable](REVISION_IMPUTACION_BAYESIAN_RIDGE.md) y [mensaje para Zulip](PREGUNTAS_ZULIP_IMPUTACION.md). Propuso indicadores de valores imputados y consultó orden antes de lags: es válido, distinguiendo dato faltante de fila ausente y conservando calendario exacto. Ajuste offline por partición2019; transform congelado al puntuar. Añadir flags implica evaluar un cambio de features, no asumir efecto aislado de imputación. Candidato de diseño; sin implementar ni entrenar; aprobación final del grupo pendiente.
+
+## IMP-Continuidad — 1/12/2026
+
+Tomás corrigió explícitamente: si falla imputación, completar el pipeline sin imputar y mostrar warning. [Contrato03B](NODO_03B_IMPUTACION.md). Ruta de éxito usa nuevo MAIN imputado; fallback usa baseline actual con su propia receta/pesos, descarta staging parcial y registra modelo efectivo. Sustituye propuesta del asistente de fallo bloqueante por artefacto/transform de imputación. Requisito registrado, implementación y pruebas pendientes; sin entrenamiento ni cambios al pipeline vigente.
+
+## IMP-Continuidad: mismo MAIN — aclaración posterior del 1/12/2026
+
+Tomás indicó que con y sin imputación debe poder ejecutarse el mismo MAIN. Se corrige la interpretación anterior del asistente que exigía cambiar al baseline: fallback conserva release/pesos/esquema y solo cambia si se completaron los datos. Mismos indicadores y orden de columnas; flags originales y de reemplazo efectivo tienen significados distintos. LightGBM soporta NaN, pero hay que evaluar el candidato sin imputación sobre2019 antes de activarlo. El baseline es control experimental/reversión, no cambio automático del nodo. [Contrato actualizado](NODO_03B_IMPUTACION.md). Diseño, implementación pendiente.
+
+## IMP-Ensayo mismos pesos2019 — 1/12/2026
+
+Tomás confirmó comparación de mismos pesos con/sin Ridge y aceptó evaluar2019. [Implementación y protocolo](ENSAYO_RIDGE_2019.md). Dos particiones sep/oct, train hasta t−2,20semillas originales por partición y40modelos temporales en total, con pesos congelados entre tratamientos. Flags diagnósticos fuera del esquema1653; no se reentrena un modelo imputado adicional. NuméricaRidgeFloat64/salidaFloat32 por overflow observado en fixture extremo. Exigir paridad real SQL/cache antes de entrenar. Curvas de ganancia/banda/AUC y tiempo transform independiente de fit; no usar2020 para seleccionar ni promover automáticamente.

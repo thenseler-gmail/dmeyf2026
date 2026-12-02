@@ -53,6 +53,13 @@ def load_workflow(path):
     cfg.setdefault('first_production_month',202001)
     parse_month(f"{cfg['first_production_month']}.csv")
     cfg['economics']=str((path.parent/cfg.get('economics','evaluation_main.json')).resolve())
+    if cfg.get('imputation'):
+        im=cfg['imputation']
+        if im.get('strategy') not in ids or not isinstance(im.get('artifact'),str):
+            raise ValueError('Invalid imputation configuration')
+        im['artifact']=str((path.parent/im['artifact']).resolve())
+        if not re.fullmatch('[0-9a-f]{64}',im.get('manifest_sha256','')):
+            raise ValueError('Pin the imputer manifest SHA256')
     load_policy(cfg['policy']); load_schema(cfg['schema'])
     return cfg
 
@@ -64,9 +71,17 @@ def score_worker(args):
                          allow_unverified_comparison=strategy['comparison_only'])
     if model.manifest['strategy']!=strategy['id']:
         raise ValueError('ID de estrategia y release diferentes')
-    reader=DuckDBFeatureReader(db,threads=threads,memory_limit_gb=96)
+    reader=DuckDBFeatureReader(db,threads=threads,memory_limit_gb=96,imputation_cache=strategy.get('imputation_cache'))
     output=Path(root)/'artifacts/scores'/model.manifest['release_id']/str(month)/(run_id+'.csv')
-    result=score_month(reader,month,plan,model,output)
+    try:
+        result=score_month(reader,month,plan,model,output)
+    except Exception as error:
+        if strategy.get('imputation_cache') is None: raise
+        reader=DuckDBFeatureReader(db,threads=threads,memory_limit_gb=96)
+        result=score_month(reader,month,plan,model,output)
+        result['imputation_runtime_fallback']=dict(error_type=type(error).__name__,
+            status='VALID_WITH_WARNINGS',passed=True,imputation_applied=False,fallback_used=True,
+            issues=[dict(code='IMPUTATION_SKIPPED_FALLBACK_NATIVE',severity='WARNING',count=1)])
     result.update(code_version=code_version,engine='duckdb',comparison_only=strategy['comparison_only'])
     return result
 
@@ -112,7 +127,15 @@ def process_month(source,root,config,*,arrival_at=None):
             validated=validate_received(receipt,schema,quality_store=quality)
             ingested=DuckDBIngestor(db,schema).load(receipt,validated.report)
             ingestion_seconds=time.monotonic()-t
-            missing=preserve_missing(); missing.update(month=month,seconds=0.0)
+            if cfg.get('imputation'):
+                from .ridge import prepare_imputation
+                im=cfg['imputation'];strategy=next(s for s in cfg['strategies'] if s['id']==im['strategy'])
+                missing=prepare_imputation(db,month,load_plan(strategy['plan']),im['artifact'],
+                    root/'state/imputation',expected_sha=im['manifest_sha256'])
+                strategy['imputation_cache']=missing['cache']
+                missing['strategy']=strategy['id'];missing['seconds']=missing['node_seconds']
+            else:
+                missing=preserve_missing(); missing.update(month=month,seconds=0.0)
             record(MISSING_NODE,missing['policy_sha256'],missing,'missing')
             args=[(str(db),str(root),month,s,cfg['worker_threads'],run_id+'_'+s['id'],code) for s in cfg['strategies']]
             left=cfg['timeout_seconds']-(time.monotonic()-started)
@@ -127,7 +150,12 @@ def process_month(source,root,config,*,arrival_at=None):
                 scored=[score_worker(a) for a in args]
             campaigns=[]
             for result in scored:
-                sid=result['strategy']; contract=metadata_hash(dict(plan=result['plan_sha256'],manifest=result['manifest_sha256']))
+                sid=result['strategy']
+                if result.get('imputation_runtime_fallback'):
+                    missing.update(result['imputation_runtime_fallback'])
+                    missing['cache']=None;missing['strategy']=sid
+                    record(MISSING_NODE,missing['policy_sha256'],missing,sid+'_missing_runtime_fallback')
+                contract=metadata_hash(dict(plan=result['plan_sha256'],manifest=result['manifest_sha256']))
                 record(MATRIX_NODE,result['plan_sha256'],result,sid+'_matrix')
                 record(SCORE_NODE,contract,result,sid+'_scores')
                 stored=ScoreStore(db).persist(result)

@@ -62,3 +62,7 @@ El release candidato debe fijar lista/orden de columnas, tipos, semilla, muestra
 Ver [mensaje preparado para Zulip](PREGUNTAS_ZULIP_IMPUTACION.md). Confirmar versión del benchmark, costo de transform, estabilidad temporal/muestreo y decisiones de dominio. No preguntar como ambiguo lo que el código ya aclara: muestra sin target, scaler con train, orden antes de features y reutilización del imputador.
 
 Estado: candidato estudiado y preguntas preparadas. Sin implementación en src, entrenamiento nuevo ni activación. La estrategia final y el conjunto de flags quedan pendientes de definición del grupo.
+
+## Continuidad acordada después de la revisión
+
+Tomás definió que un fallo de imputación genera warning y el pipeline termina por la ruta sin imputar. Se conserva el MAIN baseline completo para esa ruta. Ver [contrato del nodo03B](NODO_03B_IMPUTACION.md). No activar fallback mezclando artefactos del candidato con su baseline.
