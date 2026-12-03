@@ -60,6 +60,19 @@ class RidgeDuckTests(unittest.TestCase):
         fallback,_=self.matrix(report['cache']);self.assertEqual(native,fallback)
         self.assertEqual(report['issues'][0]['code'],'IMPUTATION_SKIPPED_FALLBACK_NATIVE')
 
+    def test_identity_treatment_preserves_all_native_features_exactly(self):
+        import numpy as np
+        def identity(instance, values):
+            missing=np.isnan(values)
+            return values.copy(),missing,np.zeros_like(missing)
+        with patch.object(RidgeArtifact,'transform',autospec=True,side_effect=identity):
+            report=prepare_imputation(self.db,202001,self.plan,self.artifact,self.root/'cache_identity')
+        self.assertFalse(report['fallback_used'],report)
+        native,native_meta=self.matrix()
+        treated,treated_meta=self.matrix(report['cache'])
+        self.assertEqual(native_meta['matrix_columns'],treated_meta['matrix_columns'])
+        self.assertEqual(native,treated)
+
     def test_fit_only_uses_requested_2019_months(self):
         self.assertEqual(self.fit['training_months'],[201904,201905,201906,201907,201908,201909,201910])
         with self.assertRaises(ValueError):fit_from_database(self.db,self.plan,[202001],self.root/'invalid')

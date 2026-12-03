@@ -66,3 +66,15 @@ La VM del ensayo utiliza un directorio y entorno propios; originales y pipeline 
 La configuración vigente permanece sin imputación. Para habilitarla en un runtime de ensayo nuevo, agregar un objeto opcional `imputation` con `strategy`, ruta `artifact` y SHA256 de su `manifest.json`. El nodo actúa solo sobre esa estrategia; BASE_EQ conserva su ruta. Hay 13 migraciones como antes y 34 archivos SQL empaquetados: se agregó una macro temporal opcional, no una migración del catálogo.
 
 Estado inicial: código implementado y validación en curso. No existe aún un resultado real de comparación Ridge ni se promovió un candidato.
+
+
+## Precisi?n num?rica y revisi?n del 3/12/2026
+
+La limpieza original de MAIN devuelve valores redondeados a Float32 dentro de columnas SQL DOUBLE. El cache de imputaci?n almacena FLOAT. La macro opcional ahora convierte expl?citamente cada base del cache a DOUBLE antes de calcular combinaciones y cambios, reproduciendo la precisi?n intermedia de MAIN. No se modifican las migraciones originales, el esquema de 1.653 features ni los pesos. La estimaci?n BayesianRidge ya utiliza Float64 internamente; la matriz final conserva el contrato Float32 del release.
+
+La prueba de tratamiento identidad conserva valores y faltantes, recorre el cache y exige igualdad exacta de las 1.653 features frente al lector nativo. Pas? el 3/12 (266,759 s). Los resultados originales de nube se conservan como primera ejecuci?n; su reevaluaci?n reutiliza los mismos modelos, imputadores y cache sin entrenamiento adicional y registra identidades de c?digo separadas. Los n?meros definitivos se publican solo despu?s de esa revisi?n.
+
+Tambi?n se corrigi? la observabilidad del fallback posterior al c?lculo: si falla el lector imputado, los valores efectivos imputados son cero; los intentados se guardan por separado. Se vuelve a puntuar con los mismos pesos y se mantiene el warning.
+
+
+Resultado concluido: ver [comparaci?n final](RESULTADO_RIDGE_2019.md). La reevaluaci?n Float64 conserva la conclusi?n: no activar imputaci?n con los pesos actuales.

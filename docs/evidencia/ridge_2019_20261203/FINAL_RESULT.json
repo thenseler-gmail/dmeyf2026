@@ -1,0 +1,186 @@
+{
+  "status": "COMPLETED_PAIRED_2019_EXPLORATORY",
+  "methodology": "SAME_WEIGHTS_NATIVE_VS_RIDGE_INPUTS; all 2019 previously explored",
+  "production_activated": false,
+  "flags_used_by_model": false,
+  "results": [
+    {
+      "month": 201909,
+      "training_months": [
+        201903,
+        201904,
+        201905,
+        201906,
+        201907
+      ],
+      "seeds": [
+        294103,
+        342929,
+        161093,
+        677561,
+        431077,
+        330679,
+        511579,
+        312773,
+        118147,
+        567529,
+        859783,
+        505619,
+        909541,
+        646669,
+        902723,
+        138629,
+        865801,
+        316957,
+        254447,
+        994321
+      ],
+      "same_weights": true,
+      "model_manifest_sha256": "6819860923057bd75b4054ceb48b2e7b1ac2139c74eba863dfbf2ae2ef68bd4f",
+      "imputer_manifest_sha256": "d54a314956beabfcb7f7de83175585373acd9efa4bd4206ec83a654f285fae7b",
+      "fit_seconds": 58.75514199300005,
+      "imputer_iterations": 10,
+      "transform_seconds": 6.3914536360002785,
+      "imputation_node_seconds": 13.857729651999762,
+      "native_features_scoring_seconds": 99.590773462,
+      "imputed_features_scoring_seconds": 89.942488701,
+      "flags_recorded": true,
+      "flags_used_by_model": false,
+      "fallback_warning_verified": true,
+      "fallback_identical_scores": true,
+      "native": {
+        "auc_baja2": 0.9204448734647279,
+        "gain_at_4500": 268950000,
+        "mean_gain_band_3000_6000": 264223775.40819725,
+        "clients": 133419,
+        "positives": 615,
+        "contacted_baja2_at_4500": 357
+      },
+      "imputed": {
+        "auc_baja2": 0.9156399319934286,
+        "gain_at_4500": 268950000,
+        "mean_gain_band_3000_6000": 262787654.1152949,
+        "clients": 133419,
+        "positives": 615,
+        "contacted_baja2_at_4500": 357
+      },
+      "delta_gain_at_4500": 0,
+      "delta_gain_band": -1436121.2929023504,
+      "delta_auc": -0.004804941471299284,
+      "imputation_warnings": [
+        {
+          "code": "IMPUTER_LOAD_WARNING",
+          "severity": "WARNING",
+          "count": 1
+        },
+        {
+          "code": "IMPUTER_FIT_WARNING",
+          "severity": "WARNING",
+          "count": 1
+        }
+      ],
+      "original_imputed_metrics": {
+        "auc_baja2": 0.9156358793189449,
+        "gain_at_4500": 268950000,
+        "mean_gain_band_3000_6000": 262898350.54981673,
+        "clients": 133419,
+        "positives": 615,
+        "contacted_baja2_at_4500": 357
+      },
+      "scores_changed_after_precision_fix": 62965
+    },
+    {
+      "month": 201910,
+      "training_months": [
+        201903,
+        201904,
+        201905,
+        201906,
+        201907,
+        201908
+      ],
+      "seeds": [
+        294103,
+        342929,
+        161093,
+        677561,
+        431077,
+        330679,
+        511579,
+        312773,
+        118147,
+        567529,
+        859783,
+        505619,
+        909541,
+        646669,
+        902723,
+        138629,
+        865801,
+        316957,
+        254447,
+        994321
+      ],
+      "same_weights": true,
+      "model_manifest_sha256": "7d60377d89b7350c588f52782f36ddb8eb5b3de390798b7023d7133e4e8bb747",
+      "imputer_manifest_sha256": "4ef2bdde92115a7620022989465308d9bd3f524a867b8d33e682024db081c5fa",
+      "fit_seconds": 64.0818224730001,
+      "imputer_iterations": 10,
+      "transform_seconds": 8.78970710899921,
+      "imputation_node_seconds": 16.90382532900003,
+      "native_features_scoring_seconds": 94.73361281399997,
+      "imputed_features_scoring_seconds": 91.64456633100002,
+      "flags_recorded": true,
+      "flags_used_by_model": false,
+      "fallback_warning_verified": true,
+      "fallback_identical_scores": true,
+      "native": {
+        "auc_baja2": 0.9290351131013657,
+        "gain_at_4500": 300850000,
+        "mean_gain_band_3000_6000": 297530206.59780073,
+        "clients": 135633,
+        "positives": 632,
+        "contacted_baja2_at_4500": 386
+      },
+      "imputed": {
+        "auc_baja2": 0.923860104552437,
+        "gain_at_4500": 292050000,
+        "mean_gain_band_3000_6000": 289540636.45451516,
+        "clients": 135633,
+        "positives": 632,
+        "contacted_baja2_at_4500": 378
+      },
+      "delta_gain_at_4500": -8800000,
+      "delta_gain_band": -7989570.1432855725,
+      "delta_auc": -0.005175008548928717,
+      "imputation_warnings": [
+        {
+          "code": "IMPUTER_LOAD_WARNING",
+          "severity": "WARNING",
+          "count": 1
+        },
+        {
+          "code": "IMPUTER_FIT_WARNING",
+          "severity": "WARNING",
+          "count": 1
+        }
+      ],
+      "original_imputed_metrics": {
+        "auc_baja2": 0.9238664687809627,
+        "gain_at_4500": 292050000,
+        "mean_gain_band_3000_6000": 289612112.6291236,
+        "clients": 135633,
+        "positives": 632,
+        "contacted_baja2_at_4500": 378
+      },
+      "scores_changed_after_precision_fix": 78493
+    }
+  ],
+  "native_total": 569800000,
+  "imputed_total": 561000000,
+  "original_source_code_version": "source-sha256:cbc85e9af85f6c8e09553b1599fafda90f1bbd8aa151ad9895892a3860a07fcf",
+  "evaluation_revision": "DOUBLE clean projection; frozen weights, imputer and raw cache unchanged",
+  "source_code_version": "source-sha256:540443fb6ff29c9ec63e64be4241b4b0ee51e3ebc346e4d449e4429337c2bbd4",
+  "original_result_sha256": "c0f848e25275b3c1f5a54c70e2e6bc03fa967b5fb3d11f09d739a1f3f9ef84bb",
+  "independent_metrics_verified": true
+}

@@ -434,3 +434,15 @@ Consulta adicional delusuario sobre postdelTPExperimentos: releído video/guion_
 ## Reanudacion 2/12/2026 ? Ridge
 
 Host de herramientas interrumpido al verificar curva; no se habia iniciado entrenamiento cloud. Recuperado codigo completo y test matematico de ganancia/AUC empatados (OK). 149 unitarias,12integracion,3RidgeDuck (379.560s),2workflow (37.656s) aprobados con Float64 interno. SuiteDuck completa anterior quedo en curso; proceso54288 identificado por ruta/comando propio y detenido para no duplicar con nueva suite iniciada el2/12, log runs/ridge_duckdb_regression_20261202.log. No declarar full84pass hasta ver cierre. Paquete34SQL verificado. VMencendida para preflight/validacion autorizados, timer tp3-ridge-safety-20261202 a4h, sin crear VMnueva ni cambiar entorno original. Faltan ejecucion real y curvas finales.
+
+
+## Retomada 3/12/2026 ? resultado y precisi?n
+
+Corrida original COMPLETED_PAIRED_2019_EXPLORATORY recuperada del bucket privado; VM apagada autom?ticamente el2/12 17:57ART. Ambos folds20semillas completados. Primera ejecuci?n: septiembre native/Ridge268950000/268950000, AUC.920444873/.915635879; octubre300850000/292050000, AUC.929035113/.923866469. Aplicaci?n6.391/8.790s, nodo13.858/16.904s, fit58.755/64.082s. No declarar estos n?meros definitivos hasta revisi?n precisi?n.
+
+Tom?s autoriz? float64 si necesario. Identificada diferencia: clean original util.f32 es DOUBLE redondeadoFloat32, cacheFLOAT produc?a c?lculos intermediosFLOAT. Generador/macroridge ahora CASTDOUBLE por base; originalsinmodificar, matriz finalFloat32seg?nrelease. Nueva pruebaidentidad(all1653featuresconynulls)exacta pas?266.759s. Suite84original termin?OK1048.239s. Correcci?ncontadorfallback efectivo0/intentadoseparado y prueba3workflow enverificaci?n.
+
+EncendidaVMsolo para reevaluaci?nsinentrenar, timer40min tp3-ridge-eval-safety-20261203, unit tp3-ridge-eval-20261203. Copiaaisladasrc evaluation_src y output evaluation_float64_20261203; originalproject/resultinmutables. ReutilizamodelSHA/imputer/cache, verifica prediccionesnativeid?nticas y AUC/gananciaindependientes SciPy/payoff. Pendiente cierre y descarga, actualizarresultados y apagarVM. HTMLoriginaldescargado enruns/ridge_2019_20261202(nopublicarcomodefinitivo). Pesos/datosfueraGit, produccionsigue nativa.
+
+
+Cierre3/12: reevaluaci?nFloat64COMPLETED, sinreentrenar40pesosniRidge. Prediccionesnativeexactamenteiguales; AUC/gananciaindependientesOK. Septiembre AUCnative.920444873/Ridge.915639932, ganancias268950000/268950000; octubre.929035113/.923860105,300850000/292050000. Acumulado569800000vs561000000(-8.8M). Bandagain delta-1.436M/-7.990M. Recomendaci?nmantenerMAINnativo,noactivado. Dosmeses2019explorados; no demuestraefecto de reentrenarMAINconimputaci?n. Reporte/curvasagregadosversionables docs/evidencia/ridge_2019_20261203, resultado docs/RESULTADO_RIDGE_2019.md. Modelos/scoresprivados. Workflow3/3OK63.489s, identidad1/1OK266.759s; full84previaOK1048.239s. VMTERMINATED APIlastStop2026-12-03T04:46:48.923-08:00(09:46ART). Descarga finalcompleta. Pendiente30semillaspruebaseparada; no iniciada.

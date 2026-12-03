@@ -42,7 +42,10 @@ class WorkflowTests(unittest.TestCase):
     def test_missing_imputer_warns_and_publishes_with_the_same_models(self):
         self.exercise_workflow(missing_imputer=True)
 
-    def exercise_workflow(self,missing_imputer=False):
+    def test_failed_imputed_reader_reports_zero_effective_values_and_same_models(self):
+        self.exercise_workflow(missing_imputer=True,failed_reader=True)
+
+    def exercise_workflow(self,missing_imputer=False,failed_reader=False):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); project=Path(__file__).resolve().parents[1]
             plan=project/'config/features_b0.json'; schema=project/'config/validation.json'
@@ -63,12 +66,21 @@ class WorkflowTests(unittest.TestCase):
                 with file.open('w',newline='') as f:
                     w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
                 if month<202001: self.command(['cargar',str(file),'--root',str(root),'--engine','duckdb','--schema',str(schema)])
-            result=process_month(file,root,config)
+            if failed_reader:
+                success=dict(status='VALID',passed=True,issues=[],month=202001,policy_sha256='a'*64,
+                    imputation_applied=True,fallback_used=False,changed_values=123,node_seconds=.01,
+                    cache=dict(path=str(root/'missing-cache'),base_plan_sha256=load_plan(plan).sha256,artifact_sha256='b'*64))
+                with patch('churn_pipeline.ridge.prepare_imputation',return_value=success):
+                    result=process_month(file,root,config)
+            else:
+                result=process_month(file,root,config)
             self.assertEqual(result['status'],'TRIAL_COMPLETED')
             if missing_imputer:
                 self.assertTrue(result['missing_policy']['fallback_used'])
                 self.assertFalse(result['missing_policy']['imputation_applied'])
                 self.assertEqual(result['missing_policy']['issues'][0]['severity'],'WARNING')
+                self.assertEqual(result['missing_policy']['changed_values'],0)
+                if failed_reader:self.assertEqual(result['missing_policy']['attempted_changed_values'],123)
             self.assertEqual(len(result['campaigns']),2)
             self.assertTrue((root/'output/churn_202001.csv').exists())
             self.assertTrue((root/'output/churn_202001.ready.json').exists())

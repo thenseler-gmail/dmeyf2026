@@ -8,7 +8,7 @@ def generate(root):
     head,rest=original.split('clean AS MATERIALIZED (\n',1)
     clean,tail=rest.split('\n),\nmv_base AS MATERIALIZED (',1)
     condition=clean.split('\nFROM core.clientes_mes WHERE ',1)[1]
-    projection='SELECT foto_mes,numero_de_cliente,'+','.join('"'+c+'"' for c in plan['raw_columns'])
+    projection='SELECT foto_mes,numero_de_cliente,'+','.join('CAST("'+c+'" AS DOUBLE) AS "'+c+'"' for c in plan['raw_columns'])
     head=head.replace('CREATE OR REPLACE MACRO features.paq_main_v1','CREATE OR REPLACE TEMP MACRO paq_main_ridge_v1')
     sql=head+'clean AS MATERIALIZED (\n'+projection+'\nFROM _ridge_values WHERE '+condition+'\n),\nmv_base AS MATERIALIZED ('+tail
     return sql

@@ -375,3 +375,6 @@ Preparación y ensayo actual en ~/tp3_e2e_20261201: venv independiente, historia
 ## Nodo Ridge opcional — implementación 1/12/2026
 
 [Ensayo y comandos](ENSAYO_RIDGE_2019.md). Extra `imputation` agrega sklearn1.9.1/joblib1.5.2/pandas para fit/transform; usar entorno propio del experimento. El workflow puede fijar artefacto y manifestSHA por estrategia, con cacheDuckDB separado y fallback WARNING al mismo MAIN. Macro temporal adicional:34SQL/13migraciones, sin editar el catálogo aplicado. Reportes separan fit offline de transform mensual y exponen aplicación/fallback en DS. La configuración del ensayo enero–junio no se activó con imputación. Validación real de Ridge pendiente al registrar este procedimiento.
+
+
+Actualizaci?n 3/12/2026: [ensayo Ridge finalizado](RESULTADO_RIDGE_2019.md). La macro opcional usa DOUBLE en c?lculos intermedios, conservando el contrato final del release. Instalar la versi?n corregida del paquete antes de usar la ruta imputada. La configuraci?n productiva sigue sin imputaci?n: esta prueba con los mismos pesos no mostr? mejora. No hace falta reentrenar para instalar esta correcci?n.

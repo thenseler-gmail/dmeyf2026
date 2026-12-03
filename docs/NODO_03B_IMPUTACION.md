@@ -63,3 +63,6 @@ El MAIN actual permanece disponible como referencia. Entrenamiento nuevo, flags 
 ## Alcance confirmado del primer ensayo
 
 Tomás eligió comparar solo los mismos pesos con/sin imputación y aprobó validación2019. Los flags se guardan para diagnóstico, sin agregarlos al modelo actual de1653columnas. El fit de MAIN temporal se requiere únicamente para tener validación fuera de entrenamiento; no cambia entre tratamientos. [Protocolo y ejecución](ENSAYO_RIDGE_2019.md).
+
+
+Actualizaci?n 3/12/2026: [ensayo Ridge finalizado](RESULTADO_RIDGE_2019.md). La macro opcional usa DOUBLE en c?lculos intermedios, conservando el contrato final del release. Instalar la versi?n corregida del paquete antes de usar la ruta imputada. La configuraci?n productiva sigue sin imputaci?n: esta prueba con los mismos pesos no mostr? mejora. No hace falta reentrenar para instalar esta correcci?n.

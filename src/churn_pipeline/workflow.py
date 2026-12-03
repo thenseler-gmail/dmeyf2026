@@ -152,8 +152,9 @@ def process_month(source,root,config,*,arrival_at=None):
             for result in scored:
                 sid=result['strategy']
                 if result.get('imputation_runtime_fallback'):
+                    attempted=missing.get('changed_values',0)
                     missing.update(result['imputation_runtime_fallback'])
-                    missing['cache']=None;missing['strategy']=sid
+                    missing.update(cache=None,strategy=sid,changed_values=0,attempted_changed_values=attempted)
                     record(MISSING_NODE,missing['policy_sha256'],missing,sid+'_missing_runtime_fallback')
                 contract=metadata_hash(dict(plan=result['plan_sha256'],manifest=result['manifest_sha256']))
                 record(MATRIX_NODE,result['plan_sha256'],result,sid+'_matrix')
