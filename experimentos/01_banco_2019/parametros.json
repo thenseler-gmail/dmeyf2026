@@ -1,0 +1,16 @@
+{
+  "_rutas": "Relativas a esta carpeta. Cada integrante las ajusta a su máquina; runs/ está ignorada por git.",
+  "dataset": "../../../../dataset/competencia_02_crudo.csv",
+  "fuente_bloques": "../../../../experimentos_colaborativos/feature_historico",
+  "csv": "../../runs/banco_2019_csv",
+  "releases": "../../runs/banco_2019_releases",
+  "runtime": "../../runs/banco_2019",
+
+  "meses_historia": [201901, 201902, 201903, 201904, 201905, 201906, 201907],
+  "meses_nuevos": [201908, 201909, 201910],
+  "meses_entrenamiento_estatico": [201903, 201904, 201905, 201906],
+  "ultimo_mes_con_clase": 201910,
+
+  "semillas": 20,
+  "hilos": 8
+}
