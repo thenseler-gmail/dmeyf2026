@@ -1,0 +1,205 @@
+{
+  "maquina": "c2d-highmem-8",
+  "prueba": false,
+  "arboles": 451,
+  "columnas": 1653,
+  "python": "3.14.10",
+  "numpy": "2.5.5",
+  "lightgbm": "4.7.0",
+  "sistema": "Linux",
+  "arquitectura": "x86_64",
+  "parametros": {
+    "_rutas": "Relativas a esta carpeta. Cada integrante las ajusta a su máquina.",
+    "_ventanas": "Meses de entrenamiento para predecir 202009 en el examen: la clase madura llega hasta 202007 (t-2).",
+    "ultimo_mes_con_clase_en_el_examen": 202007,
+    "ventanas_meses": [
+      4,
+      8,
+      12,
+      17
+    ],
+    "hilos": 8,
+    "hilos_repeticion": 4,
+    "ventanas_con_repeticion": [
+      4,
+      8
+    ],
+    "semillas_por_ventana": 2,
+    "_presupuesto": "Tiempo libre del mes = limite - mes sin reentrenar - margen (decisión 3 de la etapa 02). Provisorio hasta el ensayo completo.",
+    "limite_segundos": 900,
+    "segundos_mes_sin_reentrenar": 358,
+    "margen_segundos": 120
+  },
+  "corridas": [
+    {
+      "ventana": "control 201903-06",
+      "filas": 506871,
+      "hilos": 8,
+      "semillas": [
+        294103
+      ],
+      "segundos_por_semilla": [
+        112.713
+      ],
+      "mediana_segundos_por_semilla": 112.713,
+      "segundos_matriz": 0.65,
+      "segundos_dataset": 12.27,
+      "hilos_dataset": 8,
+      "memoria_maxima_gb": 9.73,
+      "segundos_libres_del_mes": 422,
+      "semillas_que_entran": 3,
+      "control": true
+    },
+    {
+      "ventana": "4 meses",
+      "filas": 606582,
+      "hilos": 8,
+      "semillas": [
+        294103,
+        342929
+      ],
+      "segundos_por_semilla": [
+        128.45,
+        126.16
+      ],
+      "mediana_segundos_por_semilla": 127.305,
+      "segundos_matriz": 0.599,
+      "segundos_dataset": 13.543,
+      "hilos_dataset": 8,
+      "memoria_maxima_gb": 11.21,
+      "segundos_libres_del_mes": 422,
+      "semillas_que_entran": 3,
+      "meses": [
+        202004,
+        202007
+      ],
+      "control": false
+    },
+    {
+      "ventana": "4 meses",
+      "filas": 606582,
+      "hilos": 4,
+      "semillas": [
+        294103,
+        342929
+      ],
+      "segundos_por_semilla": [
+        169.752,
+        169.033
+      ],
+      "mediana_segundos_por_semilla": 169.392,
+      "segundos_matriz": 0.599,
+      "segundos_dataset": 13.543,
+      "hilos_dataset": 8,
+      "memoria_maxima_gb": 11.21,
+      "segundos_libres_del_mes": 422,
+      "semillas_que_entran": 2,
+      "meses": [
+        202004,
+        202007
+      ],
+      "control": false
+    },
+    {
+      "ventana": "8 meses",
+      "filas": 1183563,
+      "hilos": 8,
+      "semillas": [
+        294103,
+        342929
+      ],
+      "segundos_por_semilla": [
+        258.55,
+        257.922
+      ],
+      "mediana_segundos_por_semilla": 258.236,
+      "segundos_matriz": 1.244,
+      "segundos_dataset": 20.811,
+      "hilos_dataset": 8,
+      "memoria_maxima_gb": 18.47,
+      "segundos_libres_del_mes": 422,
+      "semillas_que_entran": 1,
+      "meses": [
+        201912,
+        202007
+      ],
+      "control": false
+    },
+    {
+      "ventana": "8 meses",
+      "filas": 1183563,
+      "hilos": 4,
+      "semillas": [
+        294103,
+        342929
+      ],
+      "segundos_por_semilla": [
+        342.086,
+        343.736
+      ],
+      "mediana_segundos_por_semilla": 342.911,
+      "segundos_matriz": 1.244,
+      "segundos_dataset": 20.811,
+      "hilos_dataset": 8,
+      "memoria_maxima_gb": 18.47,
+      "segundos_libres_del_mes": 422,
+      "semillas_que_entran": 1,
+      "meses": [
+        201912,
+        202007
+      ],
+      "control": false
+    },
+    {
+      "ventana": "12 meses",
+      "filas": 1721913,
+      "hilos": 8,
+      "semillas": [
+        294103,
+        342929
+      ],
+      "segundos_por_semilla": [
+        340.882,
+        338.519
+      ],
+      "mediana_segundos_por_semilla": 339.701,
+      "segundos_matriz": 1.587,
+      "segundos_dataset": 28.286,
+      "hilos_dataset": 8,
+      "memoria_maxima_gb": 22.83,
+      "segundos_libres_del_mes": 422,
+      "semillas_que_entran": 1,
+      "meses": [
+        201908,
+        202007
+      ],
+      "control": false
+    },
+    {
+      "ventana": "17 meses",
+      "filas": 2358637,
+      "hilos": 8,
+      "semillas": [
+        294103,
+        342929
+      ],
+      "segundos_por_semilla": [
+        479.233,
+        478.806
+      ],
+      "mediana_segundos_por_semilla": 479.019,
+      "segundos_matriz": 2.191,
+      "segundos_dataset": 36.302,
+      "hilos_dataset": 8,
+      "memoria_maxima_gb": 27.9,
+      "segundos_libres_del_mes": 422,
+      "semillas_que_entran": 0,
+      "meses": [
+        201903,
+        202007
+      ],
+      "control": false
+    }
+  ],
+  "total_segundos": 3665.5
+}
