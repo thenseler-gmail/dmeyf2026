@@ -192,7 +192,8 @@ def process_month(source,root,config,*,arrival_at=None):
             # Expose conventional paths only after all immutable bundle files verify.
             targets={marketing:root/'output'/marketing.name,
                      Path(dashboards['negocio']['path']):root/'dashboards/negocio.html',
-                     Path(dashboards['data_science']['path']):root/'dashboards/data_science.html'}
+                     Path(dashboards['data_science']['path']):root/'dashboards/data_science.html',
+                     Path(dashboards['warnings']['path']):root/'dashboards/warnings.html'}
             for original,target in targets.items():
                 target.parent.mkdir(parents=True,exist_ok=True)
                 tmp=target.with_name('.'+target.name+'.'+run_id)

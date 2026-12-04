@@ -1,0 +1,5 @@
+---
+title: "Warnings y errores"
+---
+
+{{< include _generated/warnings.md >}}

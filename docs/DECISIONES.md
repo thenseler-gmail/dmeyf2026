@@ -136,3 +136,8 @@ Tomás indicó que con y sin imputación debe poder ejecutarse el mismo MAIN. Se
 ## IMP-Ensayo mismos pesos2019 — 1/12/2026
 
 Tomás confirmó comparación de mismos pesos con/sin Ridge y aceptó evaluar2019. [Implementación y protocolo](ENSAYO_RIDGE_2019.md). Dos particiones sep/oct, train hasta t−2,20semillas originales por partición y40modelos temporales en total, con pesos congelados entre tratamientos. Flags diagnósticos fuera del esquema1653; no se reentrena un modelo imputado adicional. NuméricaRidgeFloat64/salidaFloat32 por overflow observado en fixture extremo. Exigir paridad real SQL/cache antes de entrenar. Curvas de ganancia/banda/AUC y tiempo transform independiente de fit; no usar2020 para seleccionar ni promover automáticamente.
+
+
+## Dashboards comparativos y Quarto — 4/12/2026
+
+[REP-03/04](decisiones/09-reportes-evaluacion-operacion.md): gráficos mensual/acumulado de ambos modelos, alertas únicas con detalle, tercera página en publicación y plantilla Quarto opcional elegida por Tomás. Implementado/probado localmente; presentación y activación cloud pendientes de validación.

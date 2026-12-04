@@ -1,0 +1,14 @@
+project:
+  type: default
+  output-dir: _site
+  render:
+    - negocio.qmd
+    - data_science.qmd
+    - warnings.qmd
+format:
+  dashboard:
+    theme: custom.scss
+    embed-resources: true
+    scrolling: true
+execute:
+  enabled: false

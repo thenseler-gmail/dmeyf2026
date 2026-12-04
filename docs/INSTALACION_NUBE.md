@@ -378,3 +378,8 @@ Preparación y ensayo actual en ~/tp3_e2e_20261201: venv independiente, historia
 
 
 Actualizaci?n 3/12/2026: [ensayo Ridge finalizado](RESULTADO_RIDGE_2019.md). La macro opcional usa DOUBLE en c?lculos intermedios, conservando el contrato final del release. Instalar la versi?n corregida del paquete antes de usar la ruta imputada. La configuraci?n productiva sigue sin imputaci?n: esta prueba con los mismos pesos no mostr? mejora. No hace falta reentrenar para instalar esta correcci?n.
+
+
+## Dashboards y Quarto — 4/12/2026
+
+El generador actualizado agrega `dashboards/warnings.html` al recibo y la publicación. No cambia tablas ni agrega dependencias Python. Para copiar/respaldar reportes, incluir los tres HTML juntos. La plantilla opcional de Quarto tiene [guía de instalación y uso](DASHBOARDS_QUARTO.md): requiere Quarto CLI adicional si se activa; no se instaló ni se midió en la VM. El render local no sustituye la prueba cloud del SLA.

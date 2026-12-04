@@ -84,7 +84,7 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual(len(result['campaigns']),2)
             self.assertTrue((root/'output/churn_202001.csv').exists())
             self.assertTrue((root/'output/churn_202001.ready.json').exists())
-            for name in ('negocio','data_science'):
+            for name in ('negocio','data_science','warnings'):
                 text=(root/'dashboards'/f'{name}.html').read_text(encoding='utf-8')
                 self.assertIn('test_main',text); self.assertIn('test_base',text)
             verify_publication(result['receipt_path'])

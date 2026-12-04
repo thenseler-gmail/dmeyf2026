@@ -1,0 +1,21 @@
+/*-- scss:defaults --*/
+$navbar-bg: #edf3f7;
+$navbar-fg: #233b50;
+$navbar-hl: #176b99;
+$font-family-sans-serif: system-ui, -apple-system, "Segoe UI", sans-serif;
+/*-- scss:rules --*/
+.card-header { background: #edf3f7; font-weight: 600; }
+.metric { font-size: clamp(1.1rem, 2vw, 1.9rem); color: #183b5b; }
+.controls { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+.controls label { display: flex; flex-direction: column; gap: 6px; }
+select, input { padding: 8px; border: 1px solid #bccbd7; border-radius: 6px; max-width: 100%; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+td, th { padding: 10px; border-bottom: 1px solid #dce5ed; text-align: left; overflow-wrap: anywhere; }
+th { background: #edf3f7; }
+svg { width: 100%; height: auto; }
+.legend { display: flex; gap: 20px; flex-wrap: wrap; padding: 8px; }
+.muted { font-size: .85rem; color: #526d85; }
+.alert-count { padding: 12px; background: #fff3cd; border-radius: 6px; }
+.note { border-left: 3px solid #d8a022; padding-left: 10px; }
+.sidebar nav { margin-bottom: 16px; }

@@ -62,3 +62,8 @@ Ejemplo de relectura del feedback ya generado, desde el checkout con las variabl
 Una repetición idéntica conserva la evaluación. Cambiar fuente/etiquetas genera otra evaluación trazable; revisar la precedencia de la vista antes de cargar revisiones. Si la BD se recuperó desde otra VM y los recibos originales apuntan a rutas inaccesibles, `--receipt /ruta/receipt.json` permite registrar las campañas desde una copia del recibo; verificar que corresponde a esa BD. No reemplaza la reconciliación general de paths de publicaciones.
 
 El comando regenera los dashboards convencionales. El servicio debe continuar detenido mientras se evalúa manualmente y reactivarse después de verificar el resultado. No poner el feedback en `input/` ni agregar clases a los archivos mensuales.
+
+
+## Gráficos, alertas y Quarto — 4/12/2026
+
+Ver [guía actualizada](DASHBOARDS_QUARTO.md): ganancia mensual/acumulada de ambos modelos, warnings únicos con detalle completo y plantilla Quarto elegida por Tomás. El workflow ya genera tres HTML; la presentación Quarto se probó localmente como capa opcional y aún no forma parte de la ejecución mensual cloud.
