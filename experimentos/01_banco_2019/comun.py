@@ -8,6 +8,17 @@ REPO = AQUI.parents[1]
 PLAN_MAIN = REPO / 'config' / 'features_paq_main.json'
 
 
+def restar_meses(yyyymm, k):
+    """Resta k meses a un yyyymm (202001 - 2 = 201911, no 201999)."""
+    n = (int(yyyymm) // 100) * 12 + int(yyyymm) % 100 - 1 - k
+    return (n // 12) * 100 + n % 12 + 1
+
+
+def ultimo_mes_entrenable(p):
+    """Último mes con clase madura para un modelo que puntúa el primer mes nuevo: t-2."""
+    return restar_meses(min(p['meses_nuevos']), 2)
+
+
 def parametros(path=None):
     """Lee parametros.json y resuelve las rutas relativas a esta carpeta."""
     path = Path(path) if path else AQUI / 'parametros.json'
@@ -19,7 +30,7 @@ def parametros(path=None):
     meses = p['meses_historia'] + p['meses_nuevos']
     if meses != sorted(set(meses)):
         raise ValueError('meses_historia y meses_nuevos tienen que ser consecutivos y sin repetir')
-    if max(p['meses_entrenamiento_estatico']) > min(p['meses_nuevos']) - 2:
+    if max(p['meses_entrenamiento_estatico']) > ultimo_mes_entrenable(p):
         raise ValueError('El estático solo puede usar clase madura: hasta dos meses antes del primer mes nuevo')
     if max(p['meses_nuevos']) > p['ultimo_mes_con_clase']:
         raise ValueError('No se evalúan meses sin clase dentro de 2019')

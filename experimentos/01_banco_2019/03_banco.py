@@ -35,7 +35,7 @@ import subprocess
 import sys
 import time
 
-from comun import PLAN_MAIN, REPO, escribir_json, parametros
+from comun import PLAN_MAIN, REPO, escribir_json, parametros, ultimo_mes_entrenable
 
 PRIMER_MES_DATASET = 201901
 CONFIG = REPO / 'config'
@@ -96,7 +96,7 @@ def preparar(a, p):
     if oficial['strategy'] == control['strategy']:
         raise SystemExit('Los dos paquetes tienen el mismo id de estrategia')
     for m in (oficial, control):
-        if max(m['training_months']) > min(p['meses_nuevos']) - 2:
+        if max(m['training_months']) > ultimo_mes_entrenable(p):
             raise SystemExit(f'{m["release_id"]} usa clase posterior a t-2 del primer mes nuevo')
     root.mkdir(parents=True, exist_ok=True)
     t0 = time.monotonic()

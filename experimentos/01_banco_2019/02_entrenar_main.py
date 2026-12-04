@@ -24,7 +24,7 @@ import platform
 import re
 import time
 
-from comun import PLAN_MAIN, escribir_json, parametros, sha256
+from comun import PLAN_MAIN, escribir_json, parametros, restar_meses, sha256
 
 BLOCKS = ['AC', 'CURADA', 'ACH_V', 'ACH_Q', 'ACH_T', 'ACH_Z', 'MVH', 'R']
 HASHES = ['955c386c90580edbe8934d8260da4903', '7a304da5333ade4dcb6a4391cf21f164',
@@ -72,6 +72,10 @@ def train(a):
     meses = a.meses or p['meses_entrenamiento_estatico']
     require(meses == sorted(set(meses)) and 201903 <= meses[0] and meses[-1] <= p['ultimo_mes_con_clase'],
             'Meses de entrenamiento fuera de 201903..último mes con clase')
+    puntua = a.puntua_desde or p['meses_nuevos'][0]
+    require(puntua in p['meses_nuevos'], f'--puntua-desde tiene que ser uno de {p["meses_nuevos"]}')
+    require(meses[-1] <= restar_meses(puntua, 2),
+            f'Un modelo que puntúa desde {puntua} solo puede usar clase hasta {restar_meses(puntua, 2)} (t-2)')
     require(re.fullmatch(r'[a-z0-9][a-z0-9-]{0,99}', a.release_id), 'release-id: minúsculas, números y guiones')
     require(a.arboles == ARBOLES or 'prueba' in a.release_id,
             'Con otra cantidad de árboles el release-id tiene que decir "prueba"')
@@ -217,6 +221,7 @@ if __name__ == '__main__':
     ap.add_argument('--release-id', required=True)
     ap.add_argument('--estrategia', default='tp_main_optuna27', help='Id de estrategia del pipeline')
     ap.add_argument('--meses', type=int, nargs='+', help='Por defecto: meses_entrenamiento_estatico')
+    ap.add_argument('--puntua-desde', type=int, help='Primer mes nuevo que va a puntuar el modelo; controla t-2 (por defecto, el primero de meses_nuevos)')
     ap.add_argument('--semillas', type=int, help='Cuántas semillas (por defecto, parametros.json)')
     ap.add_argument('--desde', type=int, default=0, help='Primera semilla de la lista de producción (0 a 19)')
     ap.add_argument('--hilos', type=int, help='Por defecto, parametros.json')

@@ -7,13 +7,18 @@ que son las columnas con las que se entrenan los modelos.
 
 Esperado: idénticas en 201908 y 201909. En 201910 difieren solo las columnas
 que dependen de las 14 variables que el banco deja sin máscara (los bloques se
-calcularon con la máscara de 201910).
+calcularon con la máscara de 201910). En un mes de historia de entrenamiento
+(por ejemplo 201906) tienen que ser idénticas: es la comparación directa entre
+las filas con las que se entrenó y lo que arma el pipeline. Usa unos 16 GB.
 
-Uso (desde dmeyf2026/):  .venv/bin/python experimentos/01_banco_2019/verificar_columnas.py 201908
+Uso (desde dmeyf2026/):
+  .venv/bin/python experimentos/01_banco_2019/verificar_columnas.py 201908
+  .venv/bin/python experimentos/01_banco_2019/verificar_columnas.py 201906 --runtime runs/vm_c2-banco/runs/banco_2019
 """
 import argparse
 import importlib.util
 import json
+from pathlib import Path
 
 from comun import AQUI, PLAN_MAIN, escribir_json, parametros
 
@@ -26,8 +31,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('mes', type=int)
     ap.add_argument('--parametros')
+    ap.add_argument('--runtime', help='Base del banco a revisar (por defecto, runtime de parametros.json)')
     a = ap.parse_args()
     p = parametros(a.parametros)
+    if a.runtime:
+        p['runtime'] = Path(a.runtime).resolve()
+    if not (p['runtime'] / 'state' / 'churn.duckdb').exists():
+        raise SystemExit(f'No hay una base del banco en {p["runtime"]}')
     spec = importlib.util.spec_from_file_location('banco', AQUI / '03_banco.py')
     banco = importlib.util.module_from_spec(spec); spec.loader.exec_module(banco)
     banco.parche_borde()
