@@ -1,0 +1,19 @@
+{
+  "_rutas": "Relativas a esta carpeta. Cada integrante las ajusta a su máquina.",
+  "dataset": "../../../../dataset/competencia_02_crudo.csv",
+  "fuente_bloques": "../../../../experimentos_colaborativos/feature_historico",
+
+  "_ventanas": "Meses de entrenamiento para predecir 202009 en el examen: la clase madura llega hasta 202007 (t-2).",
+  "ultimo_mes_con_clase_en_el_examen": 202007,
+  "ventanas_meses": [4, 8, 12, 17],
+
+  "hilos": 8,
+  "hilos_repeticion": 4,
+  "ventanas_con_repeticion": [4, 8],
+  "semillas_por_ventana": 2,
+
+  "_presupuesto": "Tiempo libre del mes = limite - mes sin reentrenar - margen (decisión 3 de la etapa 02). Provisorio hasta el ensayo completo.",
+  "limite_segundos": 900,
+  "segundos_mes_sin_reentrenar": 358,
+  "margen_segundos": 120
+}
