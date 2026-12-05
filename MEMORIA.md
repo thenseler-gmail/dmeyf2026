@@ -2,6 +2,8 @@
 
 ## Publicación autorizada — 4/12/2026
 
+El primer push encontró avance remoto 975dd32 (refresco mensual MAIN del equipo). Se integra por merge, conservando refresh/matrix_cache y presentación en el recibo. Conflicto limitado a campos del resumen de workflow resuelto preservando ambos. No se ejecuta refresco real ni se cambia la VM. Verificación posterior a integración: 157 unitarias OK y cuatro workflow sintéticos OK59.309s. Pendiente de diseño: reflejar el refresco nuevo del equipo en el DAG y tiempos visibles por nodo; no se implementan por esta publicación.
+
 Tomás autorizó explícitamente subir los cambios al repo. Se publica el diseño local de Negocio/Mantenimiento, DAG interactivo compacto, eliminación del histograma, pruebas y prototipo de integración Quarto/servidor privado. La autorización no incluye actualizar la VM: continúa apagada y el despliegue queda pendiente. Tiempos visibles en cada nodo conversados como mejora, todavía no implementados. Verificaciones previas: 157 unitarias, cuatro workflow sintéticos y ocho pruebas dashboard/publicación aprobadas; vista v9 renderizada y JS real OK. Se excluyen Churn_Cloud_Validacion/, debug.log, datos/modelos y salidas privadas. Confirmar SHA remoto después del push.
 
 ## Prioridad vigente: cerrar dashboards antes de publicar — 4/12/2026

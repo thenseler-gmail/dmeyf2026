@@ -16,6 +16,18 @@ Dos adaptaciones, solo en la base y el proceso del banco (src/ no cambia):
      Las de los meses de historia quedan (decisión 3 de la etapa 01).
 Cada adaptación queda registrada en la tabla banco.adaptaciones de la base.
 
+Paquete por mes (etapa 03, refresco): `procesar <mes> --paquete <estrategia>=<carpeta>`
+instala ese paquete y lo deja como el de la estrategia desde ese mes. Simula un
+modelo que se reentrena cada mes. En cada mes, y para todas las estrategias, se
+controla que el paquete use clase hasta t-2 de ese mes.
+
+Refresco dentro del pipeline (etapa 03, fase B): `preparar --refresco` agrega el
+bloque `refresh` a workflow.json (la oficial renueva su paquete cada mes, con su
+paquete como respaldo) y guarda las columnas de los meses de historia que entran
+en alguna ventana (carga inicial, con la adaptación del borde). `procesar <mes>
+--paralelo` puntúa las dos estrategias en paralelo con 4 hilos cada una, como
+producción; solo en meses que no piden historia anterior al dataset (201910).
+
 Ejemplos (desde dmeyf2026/):
   .venv/bin/python experimentos/01_banco_2019/03_banco.py preparar \\
       --oficial runs/banco_2019_releases/banco-prueba-oficial \\
@@ -35,7 +47,7 @@ import subprocess
 import sys
 import time
 
-from comun import PLAN_MAIN, REPO, escribir_json, parametros, ultimo_mes_entrenable
+from comun import PLAN_MAIN, REPO, escribir_json, parametros, restar_meses, ultimo_mes_entrenable
 
 PRIMER_MES_DATASET = 201901
 CONFIG = REPO / 'config'
@@ -140,6 +152,11 @@ def preparar(a, p):
             dict(id=oficial['strategy'], plan=str(PLAN_MAIN), release=str(instalados[oficial['strategy']]), comparison_only=False),
             dict(id=control['strategy'], plan=str(PLAN_MAIN), release=str(instalados[control['strategy']]), comparison_only=True)],
         first_production_month=p['meses_nuevos'][0], economics=str(CONFIG / 'evaluation_main.json'))
+    if a.refresco:
+        cfg['refresh'] = dict(strategy=oficial['strategy'], window_months=p['ventana_meses'],
+                              seeds=p['semillas_refresco'], num_boost_round=a.arboles_refresco or 451,
+                              threads=min(int(a.hilos or p['hilos']), 8), max_seconds=a.tope_refresco,
+                              prune_matrices=True)
     escribir_json(root / 'workflow.json', cfg)
     load_workflow(root / 'workflow.json')
 
@@ -149,7 +166,18 @@ def preparar(a, p):
         cli('cargar', p['csv'] / f'{m}.csv', '--root', root, '--engine', 'duckdb',
             '--schema', CONFIG / 'validation.json', salida=root / 'logs' / f'bootstrap-{m}.json')
         print(f'    {m} cargado en {time.monotonic() - t:.1f} s', flush=True)
+    guardadas = []
+    if a.refresco:
+        from churn_pipeline.refresh import save_history_matrix, window
+        necesarios = sorted({m for n in p['meses_nuevos'] for m in window(n, p['ventana_meses'])} - set(p['meses_nuevos']))
+        print(f'Refresco: columnas de la historia: {necesarios}', flush=True)
+        parche_borde()
+        for m in necesarios:
+            r = save_history_matrix(db_path, root, m, PLAN_MAIN, threads=min(int(a.hilos or p['hilos']), 8))
+            guardadas.append(r)
+            print(f'    {m}: {r["rows"]} filas en {r["seconds"]:.1f} s', flush=True)
     escribir_json(root / 'banco' / 'preparado.json', dict(
+        refresco=cfg.get('refresh'), columnas_guardadas=guardadas,
         oficial=oficial['release_id'], control=control['release_id'],
         meses_historia=p['meses_historia'], meses_nuevos=p['meses_nuevos'],
         columnas_sin_mascara=sorted(cambiadas), segundos=round(time.monotonic() - t0, 1)))
@@ -179,14 +207,65 @@ def parche_borde():
     return vistos
 
 
+def cambiar_paquetes(root, mes, pedidos):
+    """Instala el paquete pedido de cada estrategia y lo deja en workflow.json."""
+    import duckdb
+    from churn_pipeline.releases import install, verify
+    if (root / 'banco' / f'procesado_{mes}.json').exists():
+        raise SystemExit(f'{mes} ya se procesó: no se cambia el paquete de un mes publicado')
+    ruta_cfg = root / 'workflow.json'
+    cfg = json.loads(ruta_cfg.read_text(encoding='utf-8'))
+    ids = {s['id']: s for s in cfg['strategies']}
+    registro = []
+    for pedido in pedidos:
+        estrategia, _, carpeta = pedido.partition('=')
+        if estrategia not in ids or not carpeta:
+            raise SystemExit(f'--paquete {pedido}: se espera <estrategia>=<carpeta> con una de {sorted(ids)}')
+        m = verify(Path(carpeta), PLAN_MAIN)
+        if m['strategy'] != estrategia:
+            raise SystemExit(f'{m["release_id"]} es de la estrategia {m["strategy"]}, no de {estrategia}')
+        if max(m['training_months']) > restar_meses(mes, 2):
+            raise SystemExit(f'{m["release_id"]} usa clase posterior a t-2 de {mes}')
+        ids[estrategia]['release'] = str(install(Path(carpeta), root, PLAN_MAIN))
+        registro.append(dict(mes=mes, estrategia=estrategia, release_id=m['release_id'],
+                             training_months=m['training_months'], semillas=len(m['models'])))
+        print(f'    {estrategia}: desde {mes} usa {m["release_id"]} (entrenado con {m["training_months"]})', flush=True)
+    escribir_json(ruta_cfg, cfg)
+    db = duckdb.connect(str(root / 'state' / 'churn.duckdb'))
+    try:
+        for r in registro:
+            db.execute('INSERT INTO banco.adaptaciones (nombre, detalle) VALUES (?, ?)', ['paquete_por_mes', json.dumps(r)])
+    finally:
+        db.close()
+
+
+def controlar_t2(cfg, mes):
+    """Ninguna estrategia puntúa el mes con clase posterior a t-2."""
+    for s in cfg['strategies']:
+        m = json.loads((Path(s['release']) / 'manifest.json').read_text(encoding='utf-8'))
+        if max(m['training_months']) > restar_meses(mes, 2):
+            raise SystemExit(f'{s["id"]} ({m["release_id"]}) usa clase posterior a t-2 de {mes}')
+
+
 def procesar(a, p):
     from churn_pipeline.workflow import load_workflow, process_month
     root = p['runtime']
     mes = int(a.mes)
     if mes not in p['meses_nuevos']:
         raise SystemExit(f'{mes} no está en meses_nuevos {p["meses_nuevos"]}')
+    if a.paquete:
+        cambiar_paquetes(root, mes, a.paquete)
+    if a.paralelo:
+        from churn_pipeline.features import load_plan
+        if restar_meses(mes, load_plan(PLAN_MAIN).max_lag) < PRIMER_MES_DATASET:
+            raise SystemExit(f'{mes} pide historia anterior al dataset: la adaptación del borde no llega a los procesos en paralelo')
+        ruta_cfg = root / 'workflow.json'
+        crudo = json.loads(ruta_cfg.read_text(encoding='utf-8'))
+        crudo.update(parallel=True, worker_threads=4)
+        escribir_json(ruta_cfg, crudo)
     cfg = load_workflow(root / 'workflow.json')
-    if cfg['parallel']:
+    controlar_t2(cfg, mes)
+    if cfg['parallel'] and not a.paralelo:
         raise SystemExit('El banco necesita parallel=false: la adaptación del borde vive en este proceso')
     borde = parche_borde()
     entrada = root / 'input'
@@ -205,11 +284,13 @@ def procesar(a, p):
         return
     campañas = {c['strategy']: {k: c.get(k) for k in ('contacts', 'rows', 'policy_id', 'output') if k in c}
                 for c in resumen['campaigns']}
-    salida = dict(mes=mes, segundos_copia_a_salida=round(total, 3),
+    paquetes = {s['id']: Path(s['release']).name for s in cfg['strategies']}
+    salida = dict(mes=mes, paquetes=paquetes, segundos_copia_a_salida=round(total, 3),
                   segundos_llegada_a_artefactos=round(resumen['arrival_to_artifacts_seconds'], 3),
                   dentro_de_900=resumen['within_budget'], segundos_workflow=round(resumen['seconds'], 3),
                   segundos_ingesta=round(resumen['ingestion_seconds'], 3),
                   meses_antes_del_dataset=borde.get(mes, []), campañas=campañas,
+                  paralelo=cfg['parallel'], refresco=resumen.get('refresh'), columnas_guardadas=resumen.get('matrix_cache'),
                   evaluaciones_maduras=resumen.get('matured_evaluations'),
                   csv_marketing=str(root / 'output' / f'churn_{mes}.csv'), recibo=resumen.get('receipt_path'))
     escribir_json(root / 'banco' / f'procesado_{mes}.json', salida)
@@ -226,8 +307,14 @@ if __name__ == '__main__':
     pr.add_argument('--oficial', type=Path, required=True, help='Paquete de modelos de la estrategia oficial')
     pr.add_argument('--control', type=Path, required=True, help='Paquete de la estrategia de comparación')
     pr.add_argument('--hilos', type=int, help='Hilos del scoring (máximo 8); por defecto parametros.json')
+    pr.add_argument('--refresco', action='store_true', help='La oficial se reentrena cada mes dentro del pipeline (etapa 03, fase B)')
+    pr.add_argument('--arboles-refresco', type=int, help='Solo para pruebas; producción usa 451')
+    pr.add_argument('--tope-refresco', type=int, default=450, help='Segundos máximos del refresco antes del respaldo')
     pc = sub.add_parser('procesar')
     pc.add_argument('mes')
+    pc.add_argument('--paquete', action='append', metavar='ESTRATEGIA=CARPETA',
+                    help='Desde este mes, la estrategia usa este paquete (repetible)')
+    pc.add_argument('--paralelo', action='store_true', help='Las dos estrategias en paralelo, 4 hilos cada una (como producción)')
     a = ap.parse_args()
     p = parametros(a.parametros)
     (preparar if a.comando == 'preparar' else procesar)(a, p)

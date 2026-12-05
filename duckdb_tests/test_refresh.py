@@ -1,0 +1,216 @@
+"""Refresco mensual de MAIN (etapa 03): paquete, clase, columnas guardadas, respaldo."""
+import hashlib, importlib.util, json, shutil, tempfile, unittest
+from pathlib import Path
+
+import duckdb
+from churn_pipeline.features import load_plan
+from churn_pipeline.releases import canonical, digest, install, verify
+from churn_pipeline import refresh as rf
+
+PROJECT = Path(__file__).resolve().parents[1]
+PLAN = PROJECT / 'config/features_b0.json'
+NATIVE = importlib.util.find_spec('lightgbm') and importlib.util.find_spec('numpy')
+
+
+def fake_release(folder, plan_path, *, training, scores_month=None, strategy='test_main'):
+    data = json.loads(Path(plan_path).read_text(encoding='utf-8')); folder.mkdir(parents=True)
+    tree = 'Tree=0\nnum_leaves=1\nnum_cat=0\nsplit_feature=\nsplit_gain=\nthreshold=\ndecision_type=\nleft_child=\nright_child=\nleaf_value=0\nleaf_weight=0\nleaf_count=1\ninternal_value=\ninternal_weight=\ninternal_count=\nis_linear=0\nshrinkage=1\n\n'
+    names = data['columns']; model = folder / 'model_17.txt'
+    model.write_text('tree\nversion=v4\nnum_class=1\nnum_tree_per_iteration=1\nlabel_index=0\nmax_feature_idx=' + str(len(names) - 1) + '\nobjective=binary sigmoid:1\nfeature_names=' + ' '.join(names) + '\nfeature_infos=' + ' '.join('none' for _ in names) + '\ntree_sizes=' + str(len(tree)) + '\n\n' + tree + 'end of trees\n', newline='\n')
+    p = dict(schema_version=1, release_id=folder.name, strategy=strategy, training_months=training,
+             source_months=sorted(set(training) | ({scores_month} if scores_month else set())), feature_plan=data,
+             feature_plan_sha256=hashlib.sha256(canonical(data).encode()).hexdigest(), seeds=[17], num_boost_round=1,
+             aggregation='arithmetic_mean', campaign_policy=None, environment=dict(lightgbm='4.7.0'),
+             target=dict(positive=['BAJA+1', 'BAJA+2'], weight_baja2=3,
+                         score_semantics='weighted_binary_score_not_calibrated_baja2_probability'))
+    if scores_month: p['refresh'] = dict(scores_month=scores_month, window_months=len(training), label_rule=rf.LABEL_RULE)
+    m = dict(p, status='TRAINED_NOT_ACTIVATED', training_signature=hashlib.sha256(canonical(p).encode()).hexdigest(),
+             models=[dict(seed=17, file=model.name, sha256=digest(model), roundtrip_exact=True)])
+    (folder / 'manifest.json').write_text(json.dumps(m))
+    return folder
+
+
+class ReleaseRuleTests(unittest.TestCase):
+    def test_months_and_window(self):
+        self.assertEqual(rf.shift_month(202001, -2), 201911)
+        self.assertEqual(rf.shift_month(201912, 1), 202001)
+        self.assertEqual(rf.window(202007, 4), [202002, 202003, 202004, 202005])
+        self.assertEqual(rf.window(201908, 4), [201903, 201904, 201905, 201906])
+
+    def test_refresh_release_accepts_up_to_t_minus_2_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            ok = fake_release(tmp / 'refresco-202007-a', PLAN, training=[202002, 202003, 202004, 202005], scores_month=202007)
+            self.assertEqual(verify(ok, PLAN)['refresh']['scores_month'], 202007)
+            late = fake_release(tmp / 'refresco-202007-b', PLAN, training=[202003, 202004, 202005, 202006], scores_month=202007)
+            with self.assertRaises(ValueError): verify(late, PLAN)
+            static_2020 = fake_release(tmp / 'estatico-2020', PLAN, training=[202001])
+            with self.assertRaises(ValueError): verify(static_2020, PLAN)
+
+
+def synthetic_db(path, months, clients=4000, seed=7):
+    """Base mínima para la clase: core.clientes_mes y ops.ingestions, con bajas al azar."""
+    import numpy as np
+    rng = np.random.default_rng(seed); alive = set(range(1, clients + 1)); nxt = clients + 1
+    db = duckdb.connect(str(path))
+    db.execute('CREATE SCHEMA core; CREATE SCHEMA ops')
+    db.execute('CREATE TABLE core.clientes_mes (foto_mes INTEGER, numero_de_cliente BIGINT)')
+    db.execute('CREATE TABLE ops.ingestions (month INTEGER, rows BIGINT, input_sha256 VARCHAR, schema_sha256 VARCHAR)')
+    per_month = {}
+    for m in months:
+        ids = sorted(alive); per_month[m] = np.array(ids, dtype=np.int64)
+        db.executemany('INSERT INTO core.clientes_mes VALUES (?, ?)', [(m, i) for i in ids])
+        db.execute('INSERT INTO ops.ingestions VALUES (?, ?, ?, ?)', [m, len(ids), hashlib.sha256(str(m).encode()).hexdigest(), 's'])
+        alive -= {i for i in ids if rng.random() < 0.05}
+        alive |= set(range(nxt, nxt + 40)); nxt += 40
+    db.close()
+    return per_month
+
+
+@unittest.skipUnless(NATIVE, 'Requires native inference extra')
+class RefreshTrainingTests(unittest.TestCase):
+    def setUp(self):
+        import numpy as np
+        self.np = np
+        self.tmp = Path(tempfile.mkdtemp()); self.root = self.tmp / 'root'; (self.root / 'state').mkdir(parents=True)
+        self.db = self.root / 'state/churn.duckdb'
+        self.months = [202001, 202002, 202003, 202004, 202005, 202006]
+        self.ids = synthetic_db(self.db, self.months)
+        self.plan = load_plan(PLAN)
+        con = duckdb.connect(str(self.db), read_only=True)
+        self.ingestions = {m: rf._ingestions(con, m) for m in self.months}
+        con.close()
+        rng = np.random.default_rng(3)
+        for m in (202001, 202002, 202003):
+            ids = self.ids[m]
+            sink = rf.MatrixSink(self.root, m, self.plan, len(ids))
+            x = rng.normal(size=(len(ids), len(self.plan.columns))).astype(np.float32)
+            x[::7, 5] = np.nan
+            for start in range(0, len(ids), 300):
+                sink.add(ids[start:start + 300], x[start:start + 300])
+            sink.save(self.ingestions[m])
+        self.static = fake_release(self.tmp / 'estatico', PLAN, training=[201903], strategy='test_main')
+        self.cfg = dict(strategies=[dict(id='test_main', plan=str(PLAN), release=str(self.static), comparison_only=False)],
+                        refresh=rf.validate_config(dict(strategy='test_main', window_months=2, seeds=2, num_boost_round=3,
+                                                        threads=2, max_seconds=300), [dict(id='test_main', comparison_only=False)], 'test_main'))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_labels_follow_presence_in_next_two_months(self):
+        con = duckdb.connect(str(self.db), read_only=True)
+        y = rf.labels(con, 202002, self.ids[202002])
+        with self.assertRaises(ValueError): rf.labels(con, 202005, self.ids[202005])   # 202007 no está cargado
+        con.close()
+        nxt, nxt2 = set(self.ids[202003].tolist()), set(self.ids[202004].tolist())
+        expected = ['BAJA+1' if i not in nxt else 'BAJA+2' if i not in nxt2 else 'CONTINUA' for i in self.ids[202002].tolist()]
+        self.assertEqual(y.tolist(), expected)
+
+    def test_saved_columns_are_verified_against_the_database(self):
+        con = duckdb.connect(str(self.db))
+        ids, matrix, meta = rf.load_matrix(con, self.root, self.plan, 202002)
+        self.assertEqual(matrix.shape, (len(self.ids[202002]), len(self.plan.columns)))
+        con.execute("UPDATE ops.ingestions SET input_sha256='otro' WHERE month=202001")
+        with self.assertRaises(ValueError): rf.load_matrix(con, self.root, self.plan, 202002)
+        con.close()
+
+    def test_train_is_deterministic_and_installs_a_valid_t_minus_2_package(self):
+        a = rf.train_package(self.db, self.root, 202005, str(PLAN), self.cfg['refresh'], 'test_main', self.tmp / 'a')
+        b = rf.train_package(self.db, self.root, 202005, str(PLAN), self.cfg['refresh'], 'test_main', self.tmp / 'b')
+        self.assertEqual(a, b)
+        ma, mb = (json.loads((self.tmp / x / 'manifest.json').read_text()) for x in 'ab')
+        self.assertEqual([m['sha256'] for m in ma['models']], [m['sha256'] for m in mb['models']])
+        self.assertEqual(ma['training_months'], [202002, 202003])
+        self.assertEqual(ma['seeds'], rf.FIRST_SEEDS[:2])
+        installed = install(self.tmp / 'a', self.root, PLAN)
+        self.assertEqual(verify(installed, PLAN)['refresh']['scores_month'], 202005)
+
+    def test_run_refresh_installs_then_falls_back_to_previous_then_static(self):
+        report, error = rf.run_refresh(self.db, self.root, 202005, self.cfg)
+        self.assertIsNone(error, report)
+        self.assertEqual(report['source'], 'REFRESHED'); self.assertEqual(report['status'], 'VALID')
+        self.assertEqual(report['training_months'], [202002, 202003])
+        # 202006 necesita las columnas de 202004, que no están: usa el refresco anterior.
+        report, error = rf.run_refresh(self.db, self.root, 202006, self.cfg)
+        self.assertIsInstance(error, Exception)
+        self.assertEqual(report['source'], 'PREVIOUS_REFRESH')
+        self.assertTrue(report['release_id'].startswith('refresco-202005-'))
+        self.assertEqual(report['issues'][0]['code'], 'REFRESH_FAILED_FALLBACK_PREVIOUS_REFRESH')
+        # 202003 necesita 201912 (no guardado) y no hay refrescos anteriores: el estático.
+        report, _ = rf.run_refresh(self.db, self.root, 202003, self.cfg)
+        self.assertEqual(report['source'], 'STATIC'); self.assertEqual(report['release'], str(self.static))
+
+    def test_timeout_falls_back_and_leaves_no_partial_package(self):
+        cfg = dict(self.cfg, refresh=dict(self.cfg['refresh'], max_seconds=1, num_boost_round=5000))
+        report, error = rf.run_refresh(self.db, self.root, 202005, cfg)
+        self.assertIsInstance(error, TimeoutError)
+        self.assertEqual(report['source'], 'STATIC')
+        self.assertEqual(list((self.root / 'artifacts/models/refresh_work').iterdir()), [])
+        self.assertEqual(list((self.root / 'artifacts/models/releases').glob('refresco-*')) if (self.root / 'artifacts/models/releases').exists() else [], [])
+
+    def test_prune_keeps_only_months_that_still_enter_a_window(self):
+        ids = self.ids[202004]
+        sink = rf.MatrixSink(self.root, 202004, self.plan, len(ids), prune_before=202003)
+        sink.add(ids, self.np.zeros((len(ids), len(self.plan.columns)), dtype=self.np.float32))
+        self.assertEqual(sink.save(self.ingestions[202004])['pruned'], [202001, 202002])
+        self.assertEqual(sorted(int(p.stem) for p in rf.matrix_dir(self.root, self.plan.sha256).glob('*.json')), [202003, 202004])
+
+
+@unittest.skipUnless(NATIVE, 'Requires native inference extra')
+class RefreshWorkflowTests(unittest.TestCase):
+    def test_month_with_refresh_falls_back_publishes_and_saves_its_columns(self):
+        self.exercise(parallel=False)
+
+    def test_same_in_parallel_like_production(self):
+        self.exercise(parallel=True)
+
+    def exercise(self, parallel):
+        import csv, io
+        from contextlib import redirect_stdout, redirect_stderr
+        from churn_pipeline.cli import main
+        from churn_pipeline.workflow import process_month, verify_publication
+        def command(args):
+            out, err = io.StringIO(), io.StringIO()
+            with redirect_stdout(out), redirect_stderr(err): code = main(args)
+            self.assertEqual(code, 0, err.getvalue())
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cfg = dict(mode='END_TO_END_TRIAL', official_strategy='test_main', schema=str(PROJECT / 'config/validation.json'),
+                       policy=str(PROJECT / 'config/send_main_legacy_trial.json'), parallel=parallel, worker_threads=1,
+                       timeout_seconds=900, strategies=[
+                           dict(id='test_main', comparison_only=False, plan=str(PLAN),
+                                release=str(fake_release(root / 'estatico-main', PLAN, training=[201903], strategy='test_main'))),
+                           dict(id='test_base', comparison_only=True, plan=str(PLAN),
+                                release=str(fake_release(root / 'base', PLAN, training=[201903], strategy='test_base')))],
+                       refresh=dict(strategy='test_main', window_months=1, seeds=1, num_boost_round=2, threads=1, max_seconds=120))
+            config = root / 'workflow.json'; config.write_text(json.dumps(cfg))
+            command(['inicializar-bd', '--root', str(root)])
+            fixture = json.loads((PROJECT / 'tests/fixtures/features_b0_golden.json').read_text(encoding='utf-8'))
+            inbox = root / 'inbox'; inbox.mkdir()
+            for month in (201911, 201912, 202001):
+                rows = [r for r in fixture['input_rows'] if r['foto_mes'] == month]
+                file = inbox / f'{month}.csv'
+                with file.open('w', newline='') as f:
+                    w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+                if month < 202001:
+                    command(['cargar', str(file), '--root', str(root), '--engine', 'duckdb', '--schema', cfg['schema']])
+            result = process_month(file, root, config)
+            self.assertEqual(result['status'], 'TRIAL_COMPLETED')
+            # No hay columnas guardadas de 201911: el refresco cae al estático y el mes se publica igual.
+            self.assertEqual(result['refresh']['source'], 'STATIC')
+            self.assertEqual(result['refresh']['release_id'], 'estatico-main')
+            self.assertTrue((root / 'output/churn_202001.csv').exists())
+            verify_publication(result['receipt_path'])
+            # MAIN guardó las columnas de 202001 mientras lo puntuaba.
+            self.assertEqual(result['matrix_cache'][0]['strategy'], 'test_main')
+            self.assertTrue(result['matrix_cache'][0]['saved'])
+            con = duckdb.connect(str(root / 'state/churn.duckdb'), read_only=True)
+            ids, matrix, meta = rf.load_matrix(con, root, load_plan(PLAN), 202001)
+            nodes = [r[0] for r in con.execute("SELECT node FROM ops.validation_runs WHERE month=202001").fetchall()]
+            con.close()
+            self.assertEqual(ids.tolist(), sorted(r['numero_de_cliente'] for r in fixture['input_rows'] if r['foto_mes'] == 202001))
+            self.assertEqual(matrix.shape, (3, len(load_plan(PLAN).columns)))
+            self.assertIn(rf.REFRESH_NODE, nodes)
+
+
+if __name__ == '__main__': unittest.main()

@@ -1,0 +1,178 @@
+{
+  "paquetes": [
+    {
+      "id": "refresco-4m-201908",
+      "estrategia": "refresco_4m",
+      "meses": [
+        201903,
+        201904,
+        201905,
+        201906
+      ],
+      "puntua": 201908,
+      "semillas": 3,
+      "vaciar": null,
+      "uso": "refresco",
+      "segundos": 400.8,
+      "filas": 506871,
+      "segundos_por_semilla": [
+        125.276,
+        124.353,
+        124.169
+      ]
+    },
+    {
+      "id": "refresco-4m-201909",
+      "estrategia": "refresco_4m",
+      "meses": [
+        201904,
+        201905,
+        201906,
+        201907
+      ],
+      "puntua": 201909,
+      "semillas": 3,
+      "vaciar": null,
+      "uso": "refresco",
+      "segundos": 380.4,
+      "filas": 511102,
+      "segundos_por_semilla": [
+        120.815,
+        116.167,
+        116.844
+      ]
+    },
+    {
+      "id": "refresco-4m-201910",
+      "estrategia": "refresco_4m",
+      "meses": [
+        201905,
+        201906,
+        201907,
+        201908
+      ],
+      "puntua": 201910,
+      "semillas": 3,
+      "vaciar": null,
+      "uso": "refresco",
+      "segundos": 361.5,
+      "filas": 516761,
+      "segundos_por_semilla": [
+        114.771,
+        111.824,
+        107.888
+      ]
+    },
+    {
+      "id": "sin90-estatico",
+      "estrategia": "control_sin90",
+      "meses": [
+        201903,
+        201904,
+        201905,
+        201906
+      ],
+      "puntua": 201908,
+      "semillas": 3,
+      "vaciar": "ACH_T",
+      "uso": "control_90",
+      "segundos": 353.7,
+      "filas": 506871,
+      "segundos_por_semilla": [
+        111.285,
+        106.994,
+        109.142
+      ]
+    },
+    {
+      "id": "sin90-refresco-201909",
+      "estrategia": "control_sin90",
+      "meses": [
+        201904,
+        201905,
+        201906,
+        201907
+      ],
+      "puntua": 201909,
+      "semillas": 3,
+      "vaciar": "ACH_T",
+      "uso": "control_90",
+      "segundos": 339.2,
+      "filas": 511102,
+      "segundos_por_semilla": [
+        104.96,
+        101.979,
+        105.412
+      ]
+    },
+    {
+      "id": "sin90-refresco-201910",
+      "estrategia": "control_sin90",
+      "meses": [
+        201905,
+        201906,
+        201907,
+        201908
+      ],
+      "puntua": 201910,
+      "semillas": 3,
+      "vaciar": "ACH_T",
+      "uso": "control_90",
+      "segundos": 358.1,
+      "filas": 516761,
+      "segundos_por_semilla": [
+        111.023,
+        110.633,
+        109.769
+      ]
+    },
+    {
+      "id": "control-268-201903-07",
+      "estrategia": "control_268",
+      "meses": [
+        201903,
+        201904,
+        201905,
+        201906,
+        201907
+      ],
+      "puntua": 201909,
+      "semillas": 20,
+      "vaciar": null,
+      "uso": "control_268",
+      "segundos": 2703.8,
+      "filas": 636724,
+      "segundos_por_semilla": [
+        132.752,
+        132.67,
+        134.133,
+        133.891,
+        135.281,
+        134.405,
+        131.83,
+        130.725,
+        132.302,
+        134.991,
+        139.736,
+        132.526,
+        132.998,
+        133.616,
+        130.156,
+        134.441,
+        134.0,
+        138.353,
+        134.68,
+        131.391
+      ]
+    }
+  ],
+  "determinismo": {
+    "paquete": "refresco-4m-201908",
+    "contra": "banco-estatico-201903-06-v1",
+    "semillas_identicas": {
+      "294103": true,
+      "342929": true,
+      "161093": true
+    }
+  }
+}

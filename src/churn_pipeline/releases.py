@@ -31,11 +31,21 @@ def _verify(release, plan_path):
         raise ValueError('Invalid release identifier')
     if m['feature_plan']!=plan or m['feature_plan_sha256']!=hashlib.sha256(canonical(plan).encode()).hexdigest():
         raise ValueError('Feature plan mismatch')
+    refresh=m.get('refresh')
+    if refresh is None:
+        last_training,last_source=201911,201912
+    else:
+        # Refresco mensual: clase madura hasta t-2 del mes que puntúa (etapa 03).
+        scores=refresh['scores_month']
+        if type(scores) is not int or not 201901<=scores<=209912 or not 1<=scores%100<=12:
+            raise ValueError('Invalid refresh month')
+        year,index=divmod(scores//100*12+scores%100-1-2,12)
+        last_training,last_source=year*100+index+1,scores
     if (not m['training_months'] or len(set(m['training_months']))!=len(m['training_months'])
-            or any(type(x) is not int or not 201901<=x<=201911 for x in m['training_months'])
-            or not m['source_months'] or any(type(x) is not int or not 201901<=x<=201912 for x in m['source_months'])
+            or any(type(x) is not int or not 201901<=x<=last_training for x in m['training_months'])
+            or not m['source_months'] or any(type(x) is not int or not 201901<=x<=last_source for x in m['source_months'])
             or not set(m['training_months'])<=set(m['source_months'])):
-        raise ValueError('Training period outside allowed labeled 2019 data')
+        raise ValueError('Training period outside allowed labeled data')
     if (m['aggregation']!='arithmetic_mean' or m['campaign_policy'] is not None
             or m['environment']['lightgbm']!='4.7.0'):
         raise ValueError('Unsupported runtime or campaign policy')

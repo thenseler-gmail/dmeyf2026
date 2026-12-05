@@ -132,6 +132,11 @@ def parser():
     feedback.add_argument("--economics",type=Path,default=Path("config/evaluation_main.json"))
     feedback.add_argument("--receipt",type=Path,help="Recibo local si la BD fue copiada desde otra VM")
     feedback.add_argument("--official-strategy",default="tp_main_optuna27")
+    columns = commands.add_parser("guardar-columnas", help="Carga inicial del refresco: guardar las columnas de meses de historia ya cargados")
+    columns.add_argument("meses", type=int, nargs="+")
+    columns.add_argument("--root", type=Path, default=Path.cwd())
+    columns.add_argument("--config", type=Path, default=Path("config/e2e_trial.json"))
+    columns.add_argument("--threads", type=int, default=8)
     initialize = commands.add_parser("inicializar-bd", help="Instalar o actualizar el catálogo DuckDB explícitamente")
     initialize.add_argument("--root", type=Path, default=Path.cwd())
     for command in (receive, load, features):
@@ -176,6 +181,19 @@ def main(argv=None):
                     continue
                 print(json.dumps(summary,ensure_ascii=False,indent=2,allow_nan=False),flush=True)
                 if args.once: return 0
+        if args.command == "guardar-columnas":
+            from .refresh import save_history_matrix
+            from .workflow import load_workflow
+            cfg = load_workflow(args.config)
+            if not cfg.get("refresh"):
+                raise ValueError("La configuración no tiene refresco")
+            plan = next(s for s in cfg["strategies"] if s["id"] == cfg["refresh"]["strategy"])["plan"]
+            root = args.root.resolve()
+            with FileLock(root / "state/operation.lock").hold():
+                saved = [save_history_matrix(database_path(root, "duckdb"), root, m, plan, threads=args.threads)
+                         for m in args.meses]
+            print(json.dumps(dict(status="SAVED", months=saved), ensure_ascii=False, indent=2))
+            return 0
         if args.command == "inicializar-bd":
             root = args.root.resolve()
             with FileLock(root / "state" / "operation.lock").hold():
