@@ -1,0 +1,47 @@
+{
+  "_que_es": "Escenario E de la etapa 08, fijado antes de medir (2026-12-05). Igual al de confirmación de la etapa 06 (mismos meses, tipos e intensidad suave) con otra semilla. Nadie lo miró al definir la regla de márgenes según la estabilidad. No cambiar la semilla para elegir un escenario más cómodo.",
+  "semilla": 20261212,
+  "top": 30,
+  "excluir_mascaras_del_plan": true,
+  "intensidad": {
+    "media_columna_fraccion": 0.3,
+    "mezcla_fraccion": 0.5,
+    "ruido_sigma_desvios": 0.25,
+    "escala_factor": 1.2
+  },
+  "meses": {
+    "201907": [
+      "cero",
+      "cero",
+      "cero",
+      "cero",
+      "cero",
+      "cero",
+      "cero",
+      "cero",
+      "cero",
+      "cero"
+    ],
+    "201908": [
+      "cero",
+      "media_columna",
+      "mezcla",
+      "ruido",
+      "escala"
+    ],
+    "201909": [
+      "cero",
+      "media_columna",
+      "mezcla",
+      "ruido",
+      "escala"
+    ],
+    "201910": [
+      "cero",
+      "media_columna",
+      "mezcla",
+      "ruido",
+      "escala"
+    ]
+  }
+}

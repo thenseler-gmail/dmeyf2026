@@ -1,0 +1,40 @@
+{
+  "_rutas": "Copia de ../06_detector_columnas/parametros_confirmacion.json con los CSV del escenario E de la etapa 08 y una base propia (no se corre el banco con ellos). Relativas a esta carpeta; runs/ está ignorada por git.",
+  "dataset": "../../../../dataset/competencia_02_crudo.csv",
+  "fuente_bloques": "../../../../experimentos_colaborativos/feature_historico",
+  "csv": "../../runs/banco_2019_csv_roto_e",
+  "releases": "../../runs/refresco_2019_releases",
+  "runtime": "../../runs/banco_2019_roto_e",
+  "meses_historia": [
+    201901,
+    201902,
+    201903,
+    201904,
+    201905,
+    201906,
+    201907
+  ],
+  "meses_nuevos": [
+    201908,
+    201909,
+    201910
+  ],
+  "meses_entrenamiento_estatico": [
+    201903,
+    201904,
+    201905,
+    201906
+  ],
+  "ultimo_mes_con_clase": 201910,
+  "semillas": 20,
+  "hilos": 8,
+  "_refresco": "Fijado antes de medir (decisiones.md, etapa 03).",
+  "ventana_meses": 4,
+  "semillas_refresco": 3,
+  "estrategia_refresco": "refresco_4m",
+  "estrategia_estatico": "tp_main_optuna27",
+  "paquete_estatico": "../../runs/banco_2019_releases/banco-estatico-201903-06-v1",
+  "paquete_comparacion": "../../runs/refresco_2019_releases/sin90-estatico",
+  "_origen_csv": "Los CSV limpios de donde salen los rotos: los del banco de la etapa 01.",
+  "csv_limpio": "../../runs/banco_2019_csv"
+}

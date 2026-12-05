@@ -1,0 +1,89 @@
+mes,columna,verdad,alarmas,tipos,referencia,rango_main,importancia_pct,ceros,vacios,corr,iguales,cociente
+201907,Master_fultimo_cierre,real,ceros_sube,cero,201906,57,0.2758,0.6318,0.1291,0.9809,0.0,0.5833
+201907,Visa_Finiciomora,cero,ceros_sube,cero,201906,6,4.2738,1.0,0.0,nan,0.8524,
+201907,Visa_cconsumos,cero,ceros_sube iguales_baja,cero ruido,201906,29,1.0607,1.0,0.0,nan,0.0654,
+201907,Visa_fultimo_cierre,real,ceros_sube,cero,201906,61,0.2355,0.6597,0.0389,0.9117,0.0,0.5833
+201907,Visa_mfinanciacion_limite,cero,ceros_sube,cero,201906,24,1.2166,1.0,0.0,nan,0.0015,
+201907,Visa_mpagospesos,cero,ceros_sube,cero,201906,3,5.3601,1.0,0.0,nan,0.0257,
+201907,Visa_msaldopesos,cero,ceros_sube iguales_baja,cero ruido,201906,17,1.7826,1.0,0.0,nan,0.1003,
+201907,Visa_status,cero,ceros_sube,cero,201906,4,5.0026,1.0,0.0,nan,0.997,
+201907,cproductos,cero,ceros_sube iguales_baja,cero ruido,201906,21,1.5107,1.0,0.0,nan,0.0,
+201907,ctrx_quarter,cero,ceros_sube iguales_baja,cero ruido,201906,1,13.787,1.0,0.0,nan,0.0078,
+201907,mcaja_ahorro,cero,ceros_sube,cero,201906,2,12.4308,1.0,0.0,nan,0.0706,
+201907,mcuentas_saldo,cero,ceros_sube,cero,201906,9,3.8528,1.0,0.0,nan,0.0059,
+201908,Master_msaldopesos,media_columna,vacios_sube ceros_baja,media_columna ruido,201907,27,1.1239,0.2343,0.5629,0.8865,0.5924,1.0
+201908,Master_status,mezcla,corr_baja,mezcla,201907,5,4.8112,0.8692,0.1273,-0.003,0.9938,
+201908,Visa_mpagospesos,sana,cociente_fuera,escala,201906,3,5.3601,0.0205,0.1232,0.5783,0.0259,1.1624
+201908,ccajas_consultas,sana,iguales_baja ceros_baja,ruido,201907,92,0.0533,0.8628,0.0,0.4066,0.8071,0.5
+201908,ccajas_extracciones,sana,iguales_baja ceros_baja,ruido,201907,115,0.0192,0.7918,0.0,0.5606,0.734,0.5
+201908,ccajas_transacciones,sana,ceros_baja,ruido,201907,105,0.0284,0.6871,0.0,0.4059,0.7506,1.0
+201908,cinversion1,sana,corr_baja,mezcla,201907,120,0.0109,0.9648,0.0,0.8569,0.9796,1.0
+201908,mcaja_ahorro_dolares,sana,corr_baja cociente_fuera,escala mezcla,201907,53,0.3274,0.4354,0.0,0.9143,0.4262,1.3466
+201908,mcomisiones,cero,ceros_sube,cero,201907,26,1.1465,1.0,0.0,nan,0.026,
+201908,mcuenta_corriente,escala,cociente_fuera,escala,201907,8,4.0122,0.4645,0.0,0.8323,0.4014,1.6272
+201908,mcuentas_saldo,sana,cociente_fuera,escala,201906,9,3.8528,0.0048,0.0,0.7629,0.0072,0.8399
+201908,minversion1_pesos,sana,corr_baja cociente_fuera,escala mezcla,201907,97,0.0421,0.9695,0.0,0.7829,0.9564,0.4478
+201908,minversion2,sana,corr_baja,mezcla,201907,110,0.0234,0.9594,0.0,0.5808,0.9629,1.1276
+201908,mplazo_fijo_pesos,sana,cociente_fuera,escala,201907,151,0.0,0.9939,0.0,0.7722,0.9921,1.3467
+201908,mprestamos_personales,ruido,corr_baja iguales_baja ceros_baja,mezcla ruido,201907,7,4.2472,0.0,0.0,0.8721,0.0,0.9703
+201908,mprestamos_prendarios,sana,corr_baja,mezcla,201907,86,0.0783,0.9858,0.0,0.7094,0.9854,0.9755
+201908,mtransferencias_emitidas,sana,ceros_sube,cero,201907,62,0.2295,0.6331,0.0,0.7258,0.5491,0.95
+201909,Master_cconsumos,sana,iguales_baja,ruido,201908,55,0.2843,0.1111,0.5965,0.7931,0.3739,1.0
+201909,Master_mpagominimo,mezcla,ceros_sube corr_baja iguales_baja cociente_fuera,cero escala mezcla ruido,201908,28,1.103,0.5463,0.1254,-0.0025,0.375,1.1786
+201909,Master_msaldototal,sana,ceros_sube,cero,201908,30,0.9162,0.4683,0.1264,0.8571,0.5761,1.0
+201909,Visa_mpagominimo,escala,iguales_baja cociente_fuera,escala ruido,201908,16,2.1302,0.1398,0.0391,0.5956,0.113,1.5862
+201909,ccajas_consultas,sana,iguales_baja ceros_baja,ruido,201907,92,0.0533,0.8586,0.0,0.3858,0.8055,1.0
+201909,ccajas_extracciones,sana,corr_baja iguales_baja ceros_baja,mezcla ruido,201907,115,0.0192,0.7951,0.0,0.4991,0.7338,1.0
+201909,ccajas_transacciones,sana,ceros_baja,ruido,201907,105,0.0284,0.6893,0.0,0.3935,0.7459,1.0
+201909,ccomisiones_otras,sana,corr_baja iguales_baja,mezcla ruido,201908,59,0.2437,0.0318,0.0,0.8974,0.337,1.0
+201909,cdescubierto_preacordado,media_columna,vacios_sube,media_columna,201908,12,2.9538,0.0205,0.4998,0.9658,0.9973,1.0
+201909,cforex,sana,iguales_baja,ruido,201908,107,0.026,0.7866,0.0,0.5162,0.7421,1.0
+201909,cforex_buy,sana,corr_baja,mezcla,201908,121,0.0109,0.9421,0.0,0.5325,0.9031,1.0
+201909,cinversion1,sana,corr_baja cociente_fuera,escala mezcla,201907,120,0.0109,0.9673,0.0,0.7862,0.9618,1.5
+201909,cinversion2,sana,corr_baja,mezcla,201908,128,0.007,0.9576,0.0,0.9462,0.9865,1.0
+201909,ctarjeta_master_debitos_automaticos,sana,iguales_baja,ruido,201908,98,0.0406,0.8265,0.0,0.9248,0.9097,1.0
+201909,ctarjeta_visa_transacciones,cero,ceros_sube iguales_baja,cero ruido,201908,11,3.0426,1.0,0.0,nan,0.147,
+201909,mactivos_margen,ruido,iguales_baja ceros_baja,ruido,201908,23,1.404,0.0,0.0,0.5377,0.0,0.9175
+201909,mcaja_ahorro_dolares,sana,corr_baja,mezcla,201907,53,0.3274,0.4298,0.0,0.7162,0.413,1.312
+201909,mcuenta_debitos_automaticos,sana,iguales_baja,ruido,201908,35,0.7204,0.5135,0.0,0.8686,0.6656,1.0
+201909,mcuentas_saldo,sana,corr_baja cociente_fuera,escala mezcla,201906,9,3.8528,0.0043,0.0,0.5715,0.006,0.771
+201909,mforex_buy,sana,cociente_fuera,escala,201908,94,0.0458,0.9421,0.0,0.2001,0.8935,0.7258
+201909,minversion1_pesos,sana,corr_baja cociente_fuera,escala mezcla,201907,97,0.0421,0.9714,0.0,0.7999,0.9561,0.764
+201909,minversion2,sana,corr_baja,mezcla,201907,110,0.0234,0.9571,0.0,0.891,0.9582,1.0
+201909,mprestamos_prendarios,sana,corr_baja,mezcla,201907,86,0.0783,0.9863,0.0,0.6672,0.9853,0.9521
+201909,mttarjeta_master_debitos_automaticos,sana,cociente_fuera,escala,201908,90,0.0561,0.8265,0.0,0.913,0.8392,1.0536
+201910,Master_Finiciomora,cero,ceros_sube,cero,201909,13,2.9232,1.0,0.0,nan,0.0,
+201910,Master_Fvencimiento,sana,corr_baja,mezcla,201909,38,0.6359,0.0,0.1251,0.8167,0.0,0.9709
+201910,Master_cconsumos,sana,iguales_baja,ruido,201908,55,0.2843,0.0937,0.5886,0.7375,0.3719,1.0
+201910,Master_fultimo_cierre,sana,corr_baja,mezcla,201909,57,0.2758,0.0,0.1252,0.9453,0.0,0.2
+201910,Master_mpagominimo,sana,cociente_fuera,escala,201908,28,1.103,0.5128,0.1261,0.6863,0.5877,1.125
+201910,Master_mpagospesos,media_columna,vacios_sube,media_columna,201909,10,3.6299,0.0229,0.7965,0.4517,0.1121,1.0002
+201910,Master_msaldototal,mezcla,ceros_sube corr_baja iguales_baja cociente_fuera,cero escala mezcla ruido,201908,30,0.9162,0.465,0.1241,0.0034,0.282,0.6543
+201910,Visa_msaldototal,ruido,corr_baja iguales_baja ceros_baja,mezcla ruido,201909,19,1.587,0.0,0.0394,0.751,0.0,1.1456
+201910,active_quarter,sana,corr_baja,mezcla,201909,129,0.0054,0.0122,0.0,0.8175,0.9953,1.0
+201910,ccajas_consultas,sana,iguales_baja ceros_baja,ruido,201907,92,0.0533,0.8508,0.0,0.3792,0.7944,0.5
+201910,ccajas_extracciones,sana,corr_baja iguales_baja ceros_baja,mezcla ruido,201907,115,0.0192,0.7685,0.0,0.4583,0.7097,0.5
+201910,ccajas_transacciones,sana,ceros_baja,ruido,201907,105,0.0284,0.6675,0.0,0.3753,0.7317,1.0
+201910,ccomisiones_otras,real,ceros_sube iguales_baja,cero ruido,201908,59,0.2437,1.0,0.0,nan,0.0272,
+201910,cforex,sana,corr_baja iguales_baja ceros_baja,mezcla ruido,201908,107,0.026,0.7172,0.0,0.4341,0.6894,1.0
+201910,cforex_buy,sana,corr_baja,mezcla,201908,121,0.0109,0.9495,0.0,0.4231,0.9009,1.0
+201910,cforex_sell,sana,iguales_baja ceros_baja,ruido,201909,123,0.0096,0.7498,0.0,0.5062,0.743,1.0
+201910,chomebanking_transacciones,real,ceros_sube,cero,201909,56,0.2813,1.0,0.0,nan,0.4497,
+201910,cinversion1,sana,corr_baja cociente_fuera,escala mezcla,201907,120,0.0109,0.969,0.0,0.7633,0.9617,1.3333
+201910,cinversion2,sana,corr_baja,mezcla,201908,128,0.007,0.9591,0.0,0.9136,0.9818,1.0
+201910,ctarjeta_master_descuentos,real,ceros_sube,cero,201909,140,0.0007,1.0,0.0,nan,0.9807,
+201910,ctarjeta_visa_descuentos,real,ceros_sube,cero,201909,117,0.0149,1.0,0.0,nan,0.9315,
+201910,mactivos_margen,real,ceros_sube,cero,201908,23,1.404,1.0,0.0,nan,0.0438,
+201910,mcaja_ahorro_dolares,sana,corr_baja iguales_baja ceros_baja,mezcla ruido,201907,53,0.3274,0.4093,0.0,0.5443,0.3914,1.3615
+201910,mcomisiones,real,ceros_sube,cero,201909,26,1.1465,1.0,0.0,nan,0.0336,
+201910,mcomisiones_otras,real,ceros_sube,cero,201909,51,0.3689,1.0,0.0,nan,0.0336,
+201910,mcuentas_saldo,sana,corr_baja cociente_fuera,escala mezcla,201906,9,3.8528,0.0051,0.0,0.4866,0.0054,0.7327
+201910,mforex_buy,sana,cociente_fuera,escala,201908,94,0.0458,0.9495,0.0,0.1703,0.8937,0.6484
+201910,mforex_sell,sana,iguales_baja ceros_baja,ruido,201909,106,0.0276,0.7498,0.0,0.3666,0.7008,1.0
+201910,minversion1_pesos,sana,corr_baja cociente_fuera,escala mezcla,201907,97,0.0421,0.9729,0.0,0.7861,0.9558,0.7354
+201910,mpasivos_margen,real,ceros_sube,cero,201909,20,1.5356,1.0,0.0,nan,0.0103,
+201910,mprestamos_prendarios,sana,corr_baja,mezcla,201907,86,0.0783,0.9867,0.0,0.6488,0.9852,0.9327
+201910,mrentabilidad,real,ceros_sube,cero,201909,25,1.2138,1.0,0.0,nan,0.0028,
+201910,mrentabilidad_annual,real,ceros_sube,cero,201909,22,1.4299,1.0,0.0,nan,0.0025,
+201910,mtarjeta_visa_descuentos,real,ceros_sube,cero,201909,101,0.0348,1.0,0.0,nan,0.9519,
+201910,mtransferencias_emitidas,sana,corr_baja,mezcla,201909,62,0.2295,0.6161,0.0,0.1266,0.561,1.0136
