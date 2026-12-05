@@ -1,5 +1,11 @@
 # Guía de instalación en Google Cloud
 
+4/12, ajuste visual v8: regenerar Quarto para nodos compactos y color verde claro en estados sin registro (etiqueta y estado técnico conservados). Mismas dependencias/comandos/tablas. Render y JS locales aprobados, sin instalación cloud; revisión en 127.0.0.1:8773.
+
+4/12, REP-06: el builder Quarto incluye tools/quarto_maintenance.js; distribuirlo junto con tools/build_quarto_dashboards.py y templates/quarto. No agrega dependencias, comandos ni tablas. El DAG colorea únicamente evidencia del HTML agregado; pasos no instrumentados aparecen sin registro. Verificación local v7 con Quarto y pruebas JS; no se desplegó ni validó este cambio en VM. Snapshot servido en 127.0.0.1:8772.
+
+Actualización local 4/12: Quarto opcional genera Negocio y Mantenimiento (data_science.html), con filtros superiores. Mantenimiento incluye alertas sin gráficos; warnings.html es redirección compatible. Mismo comando de generación, sin dependencias nuevas. El pipeline Python sigue publicando sus tres archivos; no se instaló ni activó esta presentación en nube. Snapshot de revisión v6 servido localmente en 127.0.0.1:8771.
+
 > **Estado vigente — 1/12/2026:** Guía vigente de instalación completa: [VM propia](GUIA_INSTALACION_VM.md). Este archivo conserva el desarrollo por etapas, incluidos comandos del prototipo SQLite; para instalar hoy seguir el recorrido nuevo sin mezclar motores.
 
 > Actualización 2026-11-29: DuckDB es el motor elegido por Tomás y ya está disponible en la CLI con `--engine duckdb`. Ver [instalación DuckDB y rutinas SQL](INSTALACION_DUCKDB.md). Las instrucciones SQLite de este documento describen el prototipo anterior; no se aplican a DuckDB. Instalación en nube pendiente.
@@ -383,3 +389,6 @@ Actualizaci?n 3/12/2026: [ensayo Ridge finalizado](RESULTADO_RIDGE_2019.md). La 
 ## Dashboards y Quarto — 4/12/2026
 
 El generador actualizado agrega `dashboards/warnings.html` al recibo y la publicación. No cambia tablas ni agrega dependencias Python. Para copiar/respaldar reportes, incluir los tres HTML juntos. La plantilla opcional de Quarto tiene [guía de instalación y uso](DASHBOARDS_QUARTO.md): requiere Quarto CLI adicional si se activa; no se instaló ni se midió en la VM. El render local no sustituye la prueba cloud del SLA.
+
+
+Correcci?n local 4/12: plantilla Quarto inicializa filtros con DOMContentLoaded porque el sidebar puede quedar al final del HTML. Regenerar con tools/build_quarto_dashboards.py en nuevo directorio. Snapshot local v4, servidor de revisi?n 127.0.0.1:8769; sin nuevas dependencias ni instalaci?n/validaci?n cloud.

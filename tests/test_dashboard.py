@@ -47,6 +47,29 @@ class DashboardTests(unittest.TestCase):
 
 
 class QuartoTemplateTests(unittest.TestCase):
+    def test_dag_runtime_scopes_alerts_without_inventing_success(self):
+        import importlib.util
+        project=Path(__file__).resolve().parents[1]
+        spec=importlib.util.spec_from_file_location('build_quarto',project/'tools/build_quarto_dashboards.py')
+        tool=importlib.util.module_from_spec(spec);spec.loader.exec_module(tool)
+        node=shutil.which('node')
+        if not node:
+            candidate=Path(os.environ.get('LOCALAPPDATA',''))/'Programs/Microsoft VS Code/Code.exe'
+            if candidate.is_file():node=str(candidate)
+        if not node:self.skipTest('JavaScript runtime not installed')
+        data=payload()
+        for issue in data['issues']:issue['node']='05_VALIDACION_FEATURES / 06_SCORING'
+        data['issues'][-1]['node']='06_SCORING'
+        data['quality']=[dict(month=202003,strategy='main',node='07_PERSISTENCIA_SCORES',status='VALID',seconds=1),
+                         dict(month=202003,strategy='base',node='06_SCORING',status='VALID',seconds=1)]
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch('churn_pipeline.dashboard_interactive.load_data',return_value=data):
+                render('unused',tmp,month=202003,official_strategy='main')
+            target=Path(tmp)/'maintenance.md'
+            target.write_text(tool.native_page((Path(tmp)/'data_science.html').read_text(encoding='utf-8'),'data_science'),encoding='utf-8')
+            run=subprocess.run([node,str(project/'tests/quarto_dag_runtime.cjs'),str(target)],env=dict(os.environ,ELECTRON_RUN_AS_NODE='1'),capture_output=True,text=True,timeout=30)
+            self.assertEqual(run.returncode,0,run.stdout+'\n'+run.stderr)
+
     def test_prepare_native_dashboard_preserves_interactivity_and_refuses_overwrite(self):
         import importlib.util
         project=Path(__file__).resolve().parents[1]
@@ -58,13 +81,22 @@ class QuartoTemplateTests(unittest.TestCase):
                 render('unused',source,month=202003,official_strategy='main')
             result=tool.build(source,output,project/'templates/quarto')
             self.assertEqual(result['status'],'PREPARED')
-            self.assertEqual(set(result['input_sha256']),{'negocio','data_science','warnings'})
+            self.assertEqual(set(result['input_sha256']),{'negocio','data_science'})
             text=(output/'_generated/negocio.md').read_text(encoding='utf-8')
-            self.assertIn('## Filtros {.sidebar}',text)
+            self.assertIn('class="filterbar"',text)
+            self.assertIn('<details class="methodology">',text)
             self.assertIn('Ganancia acumulada',text)
             self.assertIn('::: {.valuebox',text)
             self.assertIn('::: {.card',text)
             self.assertIn('const DATA=',text)
+            self.assertIn("document.addEventListener('DOMContentLoaded', () => {",text)
             self.assertIn('cumulativechart',text)
             self.assertNotIn('{python}',text)
+            maintenance=(output/'_generated/data_science.md').read_text(encoding='utf-8')
+            self.assertIn('Mantenimiento',maintenance)
+            self.assertIn('id="warningDetails"',maintenance)
+            self.assertIn('id="quality"',maintenance)
+            self.assertNotIn('id="gainchart"',maintenance)
+            self.assertNotIn('id="distribution"',maintenance)
+            self.assertNotIn('id="gain"',maintenance)
             with self.assertRaises(ValueError):tool.build(source,output,project/'templates/quarto')

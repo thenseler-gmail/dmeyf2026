@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .campaign import CampaignStore,load_policy,policy_hash
 from .dashboards import render
+from .dashboard_publication import configure as configure_presentation,publish_web,render_presentation
 from .evaluation import register_delivery,evaluate_matured
 from .features import DuckDBFeatureReader,load_plan
 from .ingestion import DuckDBIngestor
@@ -53,6 +54,7 @@ def load_workflow(path):
     cfg.setdefault('first_production_month',202001)
     parse_month(f"{cfg['first_production_month']}.csv")
     cfg['economics']=str((path.parent/cfg.get('economics','evaluation_main.json')).resolve())
+    cfg['presentation']=configure_presentation(cfg.get('presentation'),path.parent)
     if cfg.get('imputation'):
         im=cfg['imputation']
         if im.get('strategy') not in ids or not isinstance(im.get('artifact'),str):
@@ -113,6 +115,7 @@ def process_month(source,root,config,*,arrival_at=None):
     with reception.session(source) as receipt:
         if receipt.status==Status.ALREADY_PUBLISHED:
             previous=verify_publication(receipt.publication.reference)
+            publish_web(root,receipt.publication.reference)
             return dict(previous,status='ALREADY_PUBLISHED',recomputed=False)
         run_id=receipt.attempt_id; month=receipt.month
         report_dir=root/'reports/workflow'/run_id; report_dir.mkdir(parents=True)
@@ -172,6 +175,14 @@ def process_month(source,root,config,*,arrival_at=None):
             bundle=root/'artifacts/publications'/run_id; bundle.mkdir(parents=True)
             marketing=bundle/f'churn_{month}.csv'; shutil.copyfile(official['output'],marketing)
             dashboards=render(db,bundle,month=month,official_strategy=cfg['official_strategy'],elapsed_seconds=time.monotonic()-started)
+            presentation=None
+            if cfg['presentation']:
+                first=datetime.fromisoformat(receipt.first_arrival_at)
+                remaining=min(cfg['timeout_seconds']-(time.monotonic()-started),
+                    cfg['timeout_seconds']-(datetime.now(timezone.utc)-first).total_seconds())
+                dashboards,presentation=render_presentation(bundle,bundle,cfg['presentation'],remaining)
+                if (datetime.now(timezone.utc)-first).total_seconds()>cfg['timeout_seconds']:
+                    raise TimeoutError('Presupuesto agotado al generar presentación')
             record(DASHBOARD_NODE,metadata_hash(dict(month=month,config=reception.config_version)),
                    dict(status='VALID',passed=True,issues=[],month=month,artifacts=dashboards),'dashboards')
             artifacts=dict(marketing=dict(path=str(marketing),sha256=digest(marketing)),**dashboards)
@@ -185,6 +196,7 @@ def process_month(source,root,config,*,arrival_at=None):
                 budget_seconds=cfg['timeout_seconds'],
                 within_budget=(finished-first).total_seconds()<=cfg['timeout_seconds'],
                 first_arrival_at=receipt.first_arrival_at,code_version=code,
+                presentation=presentation,
                 campaign_generated=True,production_approved=False,
                 pending=['final_send_policy','BASE_EQ_target_provenance','imputation_definition','real_quality_evaluation'])
             manifest=bundle/'receipt.json'; write_report(manifest,summary)
@@ -199,6 +211,7 @@ def process_month(source,root,config,*,arrival_at=None):
                 tmp=target.with_name('.'+target.name+'.'+run_id)
                 shutil.copyfile(original,tmp); os.replace(tmp,target)
             reception.registry.record_publication(receipt,published_at=finished.isoformat(),reference=str(manifest))
+            publish_web(root,manifest)
             write_report(root/'output'/f'churn_{month}.ready.json',dict(receipt=str(manifest),sha256=digest(manifest)))
             summary['receipt_path']=str(manifest)
             return summary

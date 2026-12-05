@@ -1,5 +1,9 @@
 # Registro de decisiones
 
+4/12/2026: [REP-06, DAG con alertas por nodo](decisiones/09-reportes-evaluacion-operacion.md), Mantenimiento Quarto interactivo con filtros y estados basados en evidencia persistida. Sin registro permanece gris; no infiere causa raíz de fallos globales.
+
+4/12/2026: [REP-05, Mantenimiento unificado](decisiones/09-reportes-evaluacion-operacion.md): dos pestañas Quarto, Negocio y Mantenimiento; alertas y controles técnicos juntos, sin gráficos en Mantenimiento. Implementación local, revisión visual pendiente.
+
 ## 2026-11-29 — Sin cupo fijo de envíos
 
 Instrucción de Tomás: no imponer un umbral de cantidad de envíos. Cada modelo o estrategia debe decidir cuántos hace y posteriormente se medirá su desempeño.

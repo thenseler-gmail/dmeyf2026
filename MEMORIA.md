@@ -1,5 +1,35 @@
 # Memoria del proyecto
 
+## Publicación autorizada — 4/12/2026
+
+Tomás autorizó explícitamente subir los cambios al repo. Se publica el diseño local de Negocio/Mantenimiento, DAG interactivo compacto, eliminación del histograma, pruebas y prototipo de integración Quarto/servidor privado. La autorización no incluye actualizar la VM: continúa apagada y el despliegue queda pendiente. Tiempos visibles en cada nodo conversados como mejora, todavía no implementados. Verificaciones previas: 157 unitarias, cuatro workflow sintéticos y ocho pruebas dashboard/publicación aprobadas; vista v9 renderizada y JS real OK. Se excluyen Churn_Cloud_Validacion/, debug.log, datos/modelos y salidas privadas. Confirmar SHA remoto después del push.
+
+## Prioridad vigente: cerrar dashboards antes de publicar — 4/12/2026
+
+Apagado final confirmado por API: VM TERMINATED. No se desplegaron cambios ni se subieron archivos.
+
+Tomás indicó explícitamente: terminar primero de definir dashboards; subir al repo solo cuando él lo diga; después actualizar la VM. No hacer commit/push ni despliegue hasta esa indicación. Pidió quitar el histograma de scores porque no aporta; eliminado de presentación Quarto y generador base. Vista local v9: runs/six_months_cloud_20261204_preview_v9/_site, http://127.0.0.1:8774/negocio.html y data_science.html. Render Quarto y JS de filtros/DAG reales OK; ocho pruebas dashboard/publicación OK.
+
+Antes de esa indicación se preparó localmente, sin publicar, un prototipo de integración Quarto en workflow, servidor privado con puntero atómico y herramientas de túnel/refresco. Config e2e_trial tiene presentation activada para futuras pruebas: revisar/adoptar recién después del diseño. Unitarias157 OK y cuatro workflow sintéticos OK70.165s; prueba real de refresco HTML sin modelos pasó tras usar staging corto para evitar rutas largas de Windows. No se ejecutaron modelos reales ni datos mensuales nuevos.
+
+Se encendió la VM existente para preparar instalación; solo se consultaron carpetas y se programó timer de apagado de seguridad a30min (tp3-dashboards-safety-20261204). Sin SCP, instalación, cambios de pipeline/modelos/datos ni servidor remoto. Al recibir la instrucción de posponer, se solicitó apagado inmediato; confirmar TERMINATED antes de cierre. Artefacto de código local runs/dashboard_update_20261204.tar.gz no subido. Cambios locales de integración quedan pendientes de revisión, no equivalen a despliegue aceptado.
+
+## DAG compacto y colores solicitados — 4/12/2026
+
+Tomás pidió nodos más chicos y verde para validados/sin registro. V8 reduce ancho máximo a 160px por nodo, padding y tipografía; DAG centrado hasta 960px. Validado: verde; sin registro: verde claro con borde discontinuo y etiqueta explícita. Cambia la presentación anterior gris, no la clasificación técnica unknown ni la evidencia. Warnings/errores conservan ámbar/rojo. Quarto dos páginas renderizadas, comprobación JS real de filtros/DAG aprobada. Snapshot quarto_churn_20261204_v8/_site, servidor local 127.0.0.1:8773. Sin inspección visual completa, nube ni cambios de modelos/datos.
+
+## DAG interactivo en Mantenimiento — 4/12/2026
+
+Tomás pidió DAG con errores por nodo. Quarto v7 incorpora recepción→validación raw→ingesta→imputación, ramas MAIN/BASE_EQ con features/validación/scoring y consolidación en persistencia/envíos/evaluación t+2/reportes/publicación. Topología cotejada con docs/DAG_VIGENTE.md y workflow.process_month. Cada botón muestra estado y contadores, permite filtrar alertas/controles por nodo y volver a todos. Mes/modelo filtran la evidencia. Se conserva una sola alerta compartida en el detalle aunque señale 05 y 06. Error prevalece sobre warning/validación; sin registro permanece gris. WORKFLOW_FAILED bajo 09 no identifica causa raíz; no se inventa evidencia de recepción, ingesta, features, evaluación ni publicación.
+
+Nuevo tools/quarto_maintenance.js incluido por el builder; sin dependencias ni cambios de BD/workflow. Cuatro pruebas dashboard OK (incluye runtime DAG con error sintético, ausencia de evidencia, alertas compartidas y filtros). HTML real v7 verificado por JS: seis meses/modelos, 148 warnings junio, severidad/búsqueda, 15 nodos con todos los modelos y selección/reset. Render Quarto de dos páginas completado. Servidor local 127.0.0.1:8772; snapshot runs/six_months_cloud_20261201/quarto_churn_20261204_v7/_site. Versiones previas preservadas. Sin inspección visual automatizada; revisión de Tomás pendiente. No nube/modelos/datos modificados.
+
+## Presentación compacta y Mantenimiento — 4/12/2026
+
+Tomás pidió menos texto y luego unificar Data Science y Alarmas como Mantenimiento, sin gráficos. Quarto ofrece dos pestañas: Negocio (indicadores y gráficos) y Mantenimiento (alertas filtrables, nodos, imputación y detalles técnicos desplegables). No duplica ganancias ni gráficos en Mantenimiento. Conserva data_science.html; warnings.html redirige con parámetros. El workflow base conserva sus tres entregables: el cambio corresponde a Quarto opcional.
+
+Snapshot v5 compacto conservado; v6 en runs/six_months_cloud_20261201/quarto_churn_20261204_v6/_site, servidor 127.0.0.1:8771 con HTTP 200. Quarto renderizó dos páginas. Tres pruebas dashboard OK; comprobación JS real verifica DOM diferido, seis meses, modelos, 148 warnings de junio, severidad y búsqueda. Sin inspección visual completa: navegador automatizado bloqueado por verificación de URL de Windows. Revisión de Tomás pendiente. Sin cambios de datos/modelos ni ejecución cloud.
+
 Última actualización: 2026-11-29 (America/Buenos_Aires).
 
 ## Objetivo
@@ -457,3 +487,7 @@ Workflow publica los3HTML con hashes/recibo y copia a runtime; replay no recalcu
 Tomás eligió https://jjallaire.github.io/customer-churn-dashboard/. Leído qmd/SCSS; adaptación propia sin copiar datos/logo/Python/fontremota. Template templates/quarto formato dashboard, cinco valueboxes y cards explícitos, temaSCSSsystemfont, recursosincorporados, sinJupyter/R/celdas ejecutables. tools/build_quarto_dashboards prepara fuente desdeHTML agregados, rechazaoutputexistente, render opcional conQuarto. Capa opcional aúnnoactivadaenworkflow/VM. Quarto1.11.9local v3render7.659s/total8.020s. PrimerawebCosmo descartada al elegirreferencia; v2dashboard tenía columnas sincards, usuario lo detectó, corregido a valueboxes/cardsnativos y verificadoestructuralmente. Browserhostindisponible,noseafirmainspecciónvisual. RevisiónvisualdeTomáspendiente.
 
 Final v3 runs/six_months_cloud_20261201/quarto_churn_20261204_v3/_site. Server8768PID32368 reemplaza solo previoPID62336verificadocomando; linksnegocio/data_science/warnings con?v=3 para caché. 42combinacionesJSrealesOKtambiénv3, metricsnative iguales. VMnoencendida, ningúnscore/modelocambiado. Guía docs/DASHBOARDS_QUARTO.md y decisionesnodo09/instalación/métricas actualizadas. Datos/pesosfueraGit, carpetaClaraintacta. Cierre de pruebas:152unitariasOK3.736s, suite espec?fica4/4OK8.174s, tresworkflowOK54.444s. Publicaci?nGit en este avance; solo c?digo/template/docs, no HTML privado generado.
+
+
+## Correcci?n combos Quarto ? 4/12/2026
+Tom?s report? combos vac?os. Causa: Quarto sit?a sidebar despu?s del script; el DOM a?n no contiene filtros al ejecutar. Generador espera DOMContentLoaded con alcance local. Snapshot v4 renderizado, tres pruebas dashboard OK con PYTHONPATH=src; comprobaci?n JS sobre los tres HTML reales exige DOM listo y verifica seis meses, modelos y cambios. Sin inspecci?n visual de navegador. Servidor local solicitado en 127.0.0.1:8769, ra?z quarto_churn_20261204_v4/_site. V3 preservada. Sin cambios de datos, modelos o nube.

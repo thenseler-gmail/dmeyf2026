@@ -1,0 +1,17 @@
+[Unit]
+Description=TP3 private dashboard server
+After=network.target
+
+[Service]
+Type=simple
+# Replace paths with the installed release and actual runtime. User service.
+WorkingDirectory=/srv/churn/app
+ExecStart=/srv/churn/app/.venv/bin/python -m churn_pipeline.dashboard_server --root /srv/churn/ensayo --port 8080
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

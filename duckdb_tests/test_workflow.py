@@ -37,7 +37,10 @@ class WorkflowTests(unittest.TestCase):
         return str(folder)
 
     def test_two_models_to_marketing_and_both_dashboards_then_replay(self):
-        self.exercise_workflow()
+        self.exercise_workflow(quarto=True)
+
+    def test_failed_presentation_does_not_publish_month_or_replace_web(self):
+        self.exercise_workflow(quarto=True,render_failure=True)
 
     def test_missing_imputer_warns_and_publishes_with_the_same_models(self):
         self.exercise_workflow(missing_imputer=True)
@@ -45,13 +48,16 @@ class WorkflowTests(unittest.TestCase):
     def test_failed_imputed_reader_reports_zero_effective_values_and_same_models(self):
         self.exercise_workflow(missing_imputer=True,failed_reader=True)
 
-    def exercise_workflow(self,missing_imputer=False,failed_reader=False):
+    def exercise_workflow(self,missing_imputer=False,failed_reader=False,quarto=False,render_failure=False):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); project=Path(__file__).resolve().parents[1]
             plan=project/'config/features_b0.json'; schema=project/'config/validation.json'
             policy=project/'config/send_main_legacy_trial.json'
             cfg=dict(mode='END_TO_END_TRIAL',official_strategy='test_main',schema=str(schema),policy=str(policy),
                      parallel=False,worker_threads=1,timeout_seconds=900,strategies=[])
+            if quarto:
+                cfg['presentation']=dict(format='quarto',builder=str(project/'tools/build_quarto_dashboards.py'),
+                    template=str(project/'templates/quarto'),executable='quarto')
             for sid,comparison in [('test_main',False),('test_base',True)]:
                 cfg['strategies'].append(dict(id=sid,comparison_only=comparison,plan=str(plan),release=self.model(root,plan,sid,comparison)))
             if missing_imputer:
@@ -73,7 +79,27 @@ class WorkflowTests(unittest.TestCase):
                 with patch('churn_pipeline.ridge.prepare_imputation',return_value=success):
                     result=process_month(file,root,config)
             else:
-                result=process_month(file,root,config)
+                def fake_quarto(source,bundle,settings,remaining):
+                    self.assertGreater(remaining,0)
+                    if render_failure:raise TimeoutError('Quarto timeout')
+                    folder=bundle/'presentation/_site';folder.mkdir(parents=True)
+                    artifacts={}
+                    for name in ('negocio','data_science','warnings'):
+                        target=folder/(name+'.html')
+                        target.write_bytes((source/(name+'.html')).read_bytes()+b'<!-- Quarto presentation -->')
+                        artifacts[name]=dict(path=str(target),sha256=digest(target))
+                    return artifacts,dict(status='RENDERED',seconds=.1)
+                with patch('churn_pipeline.workflow.render_presentation',side_effect=fake_quarto) as renderer:
+                    if render_failure:
+                        web=root/'web';web.mkdir();(web/'current.json').write_text('previous verified publication')
+                        with self.assertRaises(TimeoutError):process_month(file,root,config)
+                        self.assertEqual((web/'current.json').read_text(),'previous verified publication')
+                        self.assertFalse((root/'output/churn_202001.ready.json').exists())
+                        with duckdb.connect(str(root/'state/churn.duckdb'),read_only=True) as db:
+                            self.assertEqual(db.execute('SELECT count(*) FROM ops.publications').fetchone()[0],0)
+                        return
+                    result=process_month(file,root,config)
+                    self.assertEqual(renderer.call_count,int(quarto))
             self.assertEqual(result['status'],'TRIAL_COMPLETED')
             if missing_imputer:
                 self.assertTrue(result['missing_policy']['fallback_used'])
@@ -87,6 +113,8 @@ class WorkflowTests(unittest.TestCase):
             for name in ('negocio','data_science','warnings'):
                 text=(root/'dashboards'/f'{name}.html').read_text(encoding='utf-8')
                 self.assertIn('test_main',text); self.assertIn('test_base',text)
+                if quarto:self.assertIn('Quarto presentation',text)
+            self.assertTrue((root/'web/current.json').is_file())
             verify_publication(result['receipt_path'])
             with patch('churn_pipeline.workflow.score_worker',side_effect=AssertionError('No recalculation')):
                 replay=process_month(file,root,config)

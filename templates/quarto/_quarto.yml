@@ -4,7 +4,6 @@ project:
   render:
     - negocio.qmd
     - data_science.qmd
-    - warnings.qmd
 format:
   dashboard:
     theme: custom.scss

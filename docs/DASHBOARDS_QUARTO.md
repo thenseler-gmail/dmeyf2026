@@ -1,5 +1,11 @@
 # Dashboards y plantilla Quarto de churn
 
+V8, ajuste solicitado por Tomás: DAG compacto; verde para validado y verde claro con borde discontinuo/etiqueta “Sin registro” para ausencia de evidencia. Este último conserva estado técnico unknown. Sustituye la presentación gris de v7 descrita abajo. Vista local: http://localhost:8773/data_science.html.
+
+REP-06: Mantenimiento incluye DAG interactivo del flujo mensual con ramas por modelo. Elegir un nodo filtra alertas y registros de controles; “Ver todos los nodos” restablece el detalle. El color usa controles persistidos del mes/modelo, con prioridad error→warning→validado; gris significa falta de registro, no éxito. Alertas compartidas señalan ambos nodos pero aparecen una sola vez en el detalle. El fallo global registrado en 09 no acredita causa raíz en reportes. No representa ejecución en vivo. Implementación en tools/quarto_maintenance.js, incorporada al HTML sin librerías nuevas. Revisión vigente: http://localhost:8772/data_science.html.
+
+Presentación vigente (REP-05, 4/12): dos pestañas, **Negocio** y **Mantenimiento**, con filtros superiores. Mantenimiento unifica controles y alertas, sin gráficos ni indicadores comerciales duplicados. Histórico, contratos y explicaciones se despliegan a pedido. El builder consume negocio.html y data_science.html; conserva warnings.html como redirección compatible. La generación Python base de tres reportes descrita abajo permanece igual. Revisión local: http://localhost:8771/negocio.html.
+
 Actualización 4/12/2026. Origen: Tomás pidió gráficos mensuales/acumulados de ambos modelos, contador y detalle de warnings, y eligió como referencia [Customer Churn de J. J. Allaire](https://jjallaire.github.io/customer-churn-dashboard/). Usamos el formato dashboard y una composición propia con indicadores, filtros laterales y filas de tarjetas. No se importan datos, logo, código Python ni fuentes remotas del ejemplo.
 
 ## Qué muestran las vistas

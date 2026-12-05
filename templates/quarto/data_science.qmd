@@ -1,5 +1,5 @@
 ---
-title: "Mantenimiento de Data Science"
+title: "Mantenimiento"
 ---
 
 {{< include _generated/data_science.md >}}

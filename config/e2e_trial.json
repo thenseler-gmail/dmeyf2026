@@ -6,6 +6,13 @@
   "parallel": true,
   "worker_threads": 4,
   "timeout_seconds": 900,
+  "presentation": {
+    "format": "quarto",
+    "builder": "../tools/build_quarto_dashboards.py",
+    "template": "../templates/quarto",
+    "executable": "quarto",
+    "timeout_seconds": 60
+  },
   "strategies": [
     {
       "id": "tp_main_optuna27",
