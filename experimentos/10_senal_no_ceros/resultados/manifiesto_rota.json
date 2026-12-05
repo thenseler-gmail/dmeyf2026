@@ -1,0 +1,612 @@
+{
+  "escenario": "rota",
+  "csv_sin_reparar": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/banco_2019_csv_roto",
+  "detector": "etapa 07 (rangos por distancia; 201907 con rangos sin 201907) + señal nueva (distintos de cero < 0.5 x mínimo sano, si el mínimo es al menos 0.001)",
+  "rangos": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/experimentos/07_detector_cascada/resultados/rangos_por_distancia.csv",
+  "meses": {
+    "201901": {
+      "reparado": false,
+      "sha256_origen": "0db355bf35e7e982408f9bcb870486187b131a54ae4cba75eb4ebf4979fcacf7",
+      "sha256": "0db355bf35e7e982408f9bcb870486187b131a54ae4cba75eb4ebf4979fcacf7"
+    },
+    "201902": {
+      "reparado": false,
+      "sha256_origen": "dd940e2e509e8f7c12f505ea472791d0b927b47e4ac93d1739962368e83129c6",
+      "sha256": "dd940e2e509e8f7c12f505ea472791d0b927b47e4ac93d1739962368e83129c6"
+    },
+    "201903": {
+      "reparado": false,
+      "sha256_origen": "cb28f6ca7c3953c757bfaaa61874307bba7edb7b9db13e5daaeaf64bd4913cc7",
+      "sha256": "cb28f6ca7c3953c757bfaaa61874307bba7edb7b9db13e5daaeaf64bd4913cc7"
+    },
+    "201904": {
+      "reparado": false,
+      "sha256_origen": "71051c13df5082fe9341e69c50334e65daeaa35f2393b87da643a966c8b53843",
+      "sha256": "71051c13df5082fe9341e69c50334e65daeaa35f2393b87da643a966c8b53843"
+    },
+    "201905": {
+      "reparado": false,
+      "sha256_origen": "c98df3d7918c40bf837c3fb5e3f0ec9cbe8120c5f5410ff319a3b18e7ead74ee",
+      "sha256": "c98df3d7918c40bf837c3fb5e3f0ec9cbe8120c5f5410ff319a3b18e7ead74ee"
+    },
+    "201906": {
+      "reparado": false,
+      "sha256_origen": "c0098836af361c9767bc7944ebffc416cf71afac246493d20f471140c5548470",
+      "sha256": "c0098836af361c9767bc7944ebffc416cf71afac246493d20f471140c5548470"
+    },
+    "201907": {
+      "reparado": true,
+      "sha256_origen": "c7b99d691df962f8b3df13e49207764781eb3e5fe7fb498e3bc2774b0f28faed",
+      "sha256": "c66a7ef52d7b0abb82ae2a99d39784550154d32f4100a8bc6ee16db368fab75a"
+    },
+    "201908": {
+      "reparado": true,
+      "sha256_origen": "666b653635a7f0d2da0f3e8f9ee2f4c55b1d03a3573ccea13aa7e18717fb1483",
+      "sha256": "04ee8d1a67ba245afe71578c6df7db0959580736a8e8bbdfe299b9c657c1a411"
+    },
+    "201909": {
+      "reparado": true,
+      "sha256_origen": "b0542948bf8465b84d22af585af4daaaca45491ce37cbe988999575643491816",
+      "sha256": "6d53689ac34fee1d8bce488c759bec927e66208aef5c408ce4874474e92a1d5f"
+    },
+    "201910": {
+      "reparado": true,
+      "sha256_origen": "0bfc4f769e481b1a11a35f0baf224f07be9317cc53174e6efd8e1091d515f56b",
+      "sha256": "7e7a7de3bbfdfc863f150f6a094fb5e4fb0d9922e5561ded918e5aaaeea4719d"
+    }
+  },
+  "reparaciones": [
+    {
+      "mes": 201907,
+      "columna": "Master_fultimo_cierre",
+      "referencia": 201906,
+      "alarmas": [
+        "ceros_sube",
+        "nocero_baja"
+      ],
+      "filas": 129853,
+      "cambiadas": 113378,
+      "vacias": 18925
+    },
+    {
+      "mes": 201907,
+      "columna": "Visa_Finiciomora",
+      "referencia": 201906,
+      "alarmas": [
+        "ceros_sube",
+        "nocero_baja"
+      ],
+      "filas": 129853,
+      "cambiadas": 125394,
+      "vacias": 124622
+    },
+    {
+      "mes": 201907,
+      "columna": "Visa_cconsumos",
+      "referencia": 201906,
+      "alarmas": [
+        "ceros_sube",
+        "iguales_baja",
+        "nocero_baja"
+      ],
+      "filas": 129853,
+      "cambiadas": 122599,
+      "vacias": 19004
+    },
+    {
+      "mes": 201907,
+      "columna": "Visa_fultimo_cierre",
+      "referencia": 201906,
+      "alarmas": [
+        "ceros_sube",
+        "nocero_baja"
+      ],
+      "filas": 129853,
+      "cambiadas": 125129,
+      "vacias": 7241
+    },
+    {
+      "mes": 201907,
+      "columna": "Visa_mfinanciacion_limite",
+      "referencia": 201906,
+      "alarmas": [
+        "ceros_sube",
+        "iguales_baja",
+        "nocero_baja"
+      ],
+      "filas": 129853,
+      "cambiadas": 129670,
+      "vacias": 7166
+    },
+    {
+      "mes": 201907,
+      "columna": "Visa_mpagospesos",
+      "referencia": 201906,
+      "alarmas": [
+        "ceros_sube",
+        "nocero_baja"
+      ],
+      "filas": 129853,
+      "cambiadas": 127005,
+      "vacias": 19004
+    },
+    {
+      "mes": 201907,
+      "columna": "Visa_msaldopesos",
+      "referencia": 201906,
+      "alarmas": [
+        "ceros_sube",
+        "nocero_baja"
+      ],
+      "filas": 129853,
+      "cambiadas": 117544,
+      "vacias": 7166
+    },
+    {
+      "mes": 201907,
+      "columna": "Visa_status",
+      "referencia": 201906,
+      "alarmas": [
+        "nocero_baja"
+      ],
+      "filas": 129853,
+      "cambiadas": 7528,
+      "vacias": 7166
+    },
+    {
+      "mes": 201907,
+      "columna": "cmobile_app_trx",
+      "referencia": 201906,
+      "alarmas": [
+        "ceros_sube"
+      ],
+      "filas": 129853,
+      "cambiadas": 129853,
+      "vacias": 129853
+    },
+    {
+      "mes": 201907,
+      "columna": "cproductos",
+      "referencia": 201906,
+      "alarmas": [
+        "ceros_sube",
+        "iguales_baja",
+        "nocero_baja"
+      ],
+      "filas": 129853,
+      "cambiadas": 129853,
+      "vacias": 2148
+    },
+    {
+      "mes": 201907,
+      "columna": "ctrx_quarter",
+      "referencia": 201906,
+      "alarmas": [
+        "ceros_sube",
+        "iguales_baja",
+        "nocero_baja"
+      ],
+      "filas": 129853,
+      "cambiadas": 128860,
+      "vacias": 2148
+    },
+    {
+      "mes": 201907,
+      "columna": "mcaja_ahorro",
+      "referencia": 201906,
+      "alarmas": [
+        "ceros_sube",
+        "nocero_baja"
+      ],
+      "filas": 129853,
+      "cambiadas": 120843,
+      "vacias": 2148
+    },
+    {
+      "mes": 201907,
+      "columna": "mcuentas_saldo",
+      "referencia": 201906,
+      "alarmas": [
+        "ceros_sube",
+        "nocero_baja"
+      ],
+      "filas": 129853,
+      "cambiadas": 129094,
+      "vacias": 2148
+    },
+    {
+      "mes": 201907,
+      "columna": "tmobile_app",
+      "referencia": 201906,
+      "alarmas": [
+        "ceros_sube"
+      ],
+      "filas": 129853,
+      "cambiadas": 129853,
+      "vacias": 129853
+    },
+    {
+      "mes": 201908,
+      "columna": "mcomisiones",
+      "referencia": 201907,
+      "alarmas": [
+        "ceros_sube",
+        "nocero_baja"
+      ],
+      "filas": 131775,
+      "cambiadas": 128418,
+      "vacias": 2517
+    },
+    {
+      "mes": 201909,
+      "columna": "ctarjeta_visa_transacciones",
+      "referencia": 201908,
+      "alarmas": [
+        "ceros_sube",
+        "nocero_baja"
+      ],
+      "filas": 133419,
+      "cambiadas": 114143,
+      "vacias": 2303
+    },
+    {
+      "mes": 201910,
+      "columna": "Master_Finiciomora",
+      "referencia": 201909,
+      "alarmas": [
+        "ceros_sube",
+        "nocero_baja"
+      ],
+      "filas": 135633,
+      "cambiadas": 135633,
+      "vacias": 135154
+    },
+    {
+      "mes": 201910,
+      "columna": "ccajeros_propios_descuentos",
+      "referencia": 201909,
+      "alarmas": [
+        "nocero_baja"
+      ],
+      "filas": 135633,
+      "cambiadas": 8202,
+      "vacias": 2762
+    },
+    {
+      "mes": 201910,
+      "columna": "ccomisiones_otras",
+      "referencia": 201909,
+      "alarmas": [
+        "ceros_sube",
+        "iguales_baja",
+        "nocero_baja"
+      ],
+      "filas": 135633,
+      "cambiadas": 131174,
+      "vacias": 2762
+    },
+    {
+      "mes": 201910,
+      "columna": "chomebanking_transacciones",
+      "referencia": 201909,
+      "alarmas": [
+        "ceros_sube",
+        "nocero_baja"
+      ],
+      "filas": 135633,
+      "cambiadas": 75887,
+      "vacias": 2762
+    },
+    {
+      "mes": 201910,
+      "columna": "ctarjeta_master_descuentos",
+      "referencia": 201909,
+      "alarmas": [
+        "nocero_baja"
+      ],
+      "filas": 135633,
+      "cambiadas": 5322,
+      "vacias": 2762
+    },
+    {
+      "mes": 201910,
+      "columna": "ctarjeta_visa_descuentos",
+      "referencia": 201909,
+      "alarmas": [
+        "nocero_baja"
+      ],
+      "filas": 135633,
+      "cambiadas": 11867,
+      "vacias": 2762
+    },
+    {
+      "mes": 201910,
+      "columna": "mactivos_margen",
+      "referencia": 201908,
+      "alarmas": [
+        "ceros_sube",
+        "nocero_baja"
+      ],
+      "filas": 135633,
+      "cambiadas": 129913,
+      "vacias": 5048
+    },
+    {
+      "mes": 201910,
+      "columna": "mcajeros_propios_descuentos",
+      "referencia": 201909,
+      "alarmas": [
+        "nocero_baja"
+      ],
+      "filas": 135633,
+      "cambiadas": 7471,
+      "vacias": 2762
+    },
+    {
+      "mes": 201910,
+      "columna": "mcomisiones",
+      "referencia": 201909,
+      "alarmas": [
+        "ceros_sube",
+        "nocero_baja"
+      ],
+      "filas": 135633,
+      "cambiadas": 131169,
+      "vacias": 2762
+    },
+    {
+      "mes": 201910,
+      "columna": "mcomisiones_otras",
+      "referencia": 201909,
+      "alarmas": [
+        "ceros_sube",
+        "nocero_baja"
+      ],
+      "filas": 135633,
+      "cambiadas": 131169,
+      "vacias": 2762
+    },
+    {
+      "mes": 201910,
+      "columna": "mpasivos_margen",
+      "referencia": 201909,
+      "alarmas": [
+        "ceros_sube",
+        "nocero_baja"
+      ],
+      "filas": 135633,
+      "cambiadas": 134270,
+      "vacias": 2762
+    },
+    {
+      "mes": 201910,
+      "columna": "mrentabilidad",
+      "referencia": 201909,
+      "alarmas": [
+        "ceros_sube",
+        "nocero_baja"
+      ],
+      "filas": 135633,
+      "cambiadas": 135262,
+      "vacias": 2762
+    },
+    {
+      "mes": 201910,
+      "columna": "mrentabilidad_annual",
+      "referencia": 201909,
+      "alarmas": [
+        "ceros_sube",
+        "nocero_baja"
+      ],
+      "filas": 135633,
+      "cambiadas": 135304,
+      "vacias": 2762
+    },
+    {
+      "mes": 201910,
+      "columna": "mtarjeta_master_descuentos",
+      "referencia": 201909,
+      "alarmas": [
+        "nocero_baja"
+      ],
+      "filas": 135633,
+      "cambiadas": 5167,
+      "vacias": 3187
+    },
+    {
+      "mes": 201910,
+      "columna": "mtarjeta_visa_descuentos",
+      "referencia": 201909,
+      "alarmas": [
+        "nocero_baja"
+      ],
+      "filas": 135633,
+      "cambiadas": 11484,
+      "vacias": 5208
+    }
+  ],
+  "reparaciones_como_09": [
+    "201907 Master_fultimo_cierre 201906",
+    "201907 Visa_Finiciomora 201906",
+    "201907 Visa_cconsumos 201906",
+    "201907 Visa_fultimo_cierre 201906",
+    "201907 Visa_mfinanciacion_limite 201906",
+    "201907 Visa_mpagospesos 201906",
+    "201907 Visa_msaldopesos 201906",
+    "201907 cmobile_app_trx 201906",
+    "201907 cproductos 201906",
+    "201907 ctrx_quarter 201906",
+    "201907 mcaja_ahorro 201906",
+    "201907 mcuentas_saldo 201906",
+    "201907 tmobile_app 201906",
+    "201908 mcomisiones 201907",
+    "201909 ctarjeta_visa_transacciones 201908",
+    "201910 Master_Finiciomora 201909",
+    "201910 ccomisiones_otras 201909",
+    "201910 chomebanking_transacciones 201909",
+    "201910 mactivos_margen 201908",
+    "201910 mcomisiones 201909",
+    "201910 mcomisiones_otras 201909",
+    "201910 mpasivos_margen 201909",
+    "201910 mrentabilidad 201909",
+    "201910 mrentabilidad_annual 201909"
+  ],
+  "reparaciones_nuevas": [
+    "201907 Visa_status 201906",
+    "201910 ccajeros_propios_descuentos 201909",
+    "201910 ctarjeta_master_descuentos 201909",
+    "201910 ctarjeta_visa_descuentos 201909",
+    "201910 mcajeros_propios_descuentos 201909",
+    "201910 mtarjeta_master_descuentos 201909",
+    "201910 mtarjeta_visa_descuentos 201909"
+  ],
+  "senal_nueva": {
+    "201907": {
+      "cproductos": {
+        "no_ceros": 0.0,
+        "minimo_sano": 1.0
+      },
+      "mcaja_ahorro": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.922752
+      },
+      "mcuentas_saldo": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.992734
+      },
+      "ctrx_quarter": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.991743
+      },
+      "Master_fultimo_cierre": {
+        "no_ceros": 0.23696,
+        "minimo_sano": 0.867298
+      },
+      "Visa_status": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.004136
+      },
+      "Visa_mfinanciacion_limite": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.957256
+      },
+      "Visa_Finiciomora": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.006466
+      },
+      "Visa_msaldopesos": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.862024
+      },
+      "Visa_fultimo_cierre": {
+        "no_ceros": 0.299693,
+        "minimo_sano": 0.959009
+      },
+      "Visa_mpagospesos": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.842993
+      },
+      "Visa_cconsumos": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.808452
+      }
+    },
+    "201908": {
+      "mcomisiones": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.971037
+      },
+      "Master_msaldopesos": {
+        "no_ceros": 0.200311,
+        "minimo_sano": 0.412892
+      }
+    },
+    "201909": {
+      "cdescubierto_preacordado": {
+        "no_ceros": 0.479699,
+        "minimo_sano": 0.960132
+      },
+      "ctarjeta_visa_transacciones": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.849388
+      }
+    },
+    "201910": {
+      "mrentabilidad": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.997432
+      },
+      "mrentabilidad_annual": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.997744
+      },
+      "mcomisiones": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.971037
+      },
+      "mactivos_margen": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.955935
+      },
+      "mpasivos_margen": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.987554
+      },
+      "ccajeros_propios_descuentos": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.045415
+      },
+      "mcajeros_propios_descuentos": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.038179
+      },
+      "ctarjeta_visa_descuentos": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.073156
+      },
+      "mtarjeta_visa_descuentos": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.05464
+      },
+      "ctarjeta_master_descuentos": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.020821
+      },
+      "mtarjeta_master_descuentos": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.015866
+      },
+      "ccomisiones_otras": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.97106
+      },
+      "mcomisiones_otras": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.971037
+      },
+      "chomebanking_transacciones": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.51671
+      },
+      "Master_Finiciomora": {
+        "no_ceros": 0.0,
+        "minimo_sano": 0.00308
+      },
+      "Master_mpagospesos": {
+        "no_ceros": 0.17843,
+        "minimo_sano": 0.377234
+      }
+    }
+  },
+  "senal_nueva_con_media_columna": [
+    "201908 Master_msaldopesos",
+    "201909 cdescubierto_preacordado",
+    "201910 Master_mpagospesos"
+  ],
+  "segundos_detector": {
+    "201907": 1.41,
+    "201908": 1.36,
+    "201909": 1.34,
+    "201910": 1.39
+  }
+}
