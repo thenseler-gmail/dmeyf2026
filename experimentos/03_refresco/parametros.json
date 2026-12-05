@@ -1,0 +1,30 @@
+{
+  "_rutas": "Relativas a esta carpeta, igual que en 01_banco_2019. runs/ está ignorada por git.",
+  "dataset": "../../../../dataset/competencia_02_crudo.csv",
+  "fuente_bloques": "../../../../experimentos_colaborativos/feature_historico",
+  "csv": "../../runs/banco_2019_csv",
+  "releases": "../../runs/refresco_2019_releases",
+  "runtime": "../../runs/refresco_2019",
+
+  "_banco": "Mismo banco que la etapa 01: misma historia, mismos meses nuevos, mismo estático.",
+  "meses_historia": [201901, 201902, 201903, 201904, 201905, 201906, 201907],
+  "meses_nuevos": [201908, 201909, 201910],
+  "meses_entrenamiento_estatico": [201903, 201904, 201905, 201906],
+  "ultimo_mes_con_clase": 201910,
+  "semillas": 20,
+  "hilos": 8,
+
+  "_refresco": "Fijado antes de medir (decisiones.md, etapa 03).",
+  "ventana_meses": 4,
+  "semillas_refresco": 3,
+  "estrategia_refresco": "refresco_4m",
+  "estrategia_estatico": "tp_main_optuna27",
+  "paquete_estatico": "../../runs/banco_2019_releases/banco-estatico-201903-06-v1",
+
+  "_control_90": "Las 90 columnas de toda la historia (relmaxT, relmediaT, desdemaxT) son el bloque ACH_T.",
+  "bloque_toda_la_historia": "ACH_T",
+
+  "_control_268": "Ensayo de imputación: docs/RESULTADO_RIDGE_2019.md:7.",
+  "control_268": {"meses": [201903, 201904, 201905, 201906, 201907], "mes": 201909,
+                  "ganancia": 268950000, "auc": 0.920445, "tolerancia": 2000000}
+}

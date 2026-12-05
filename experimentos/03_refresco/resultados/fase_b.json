@@ -1,0 +1,72 @@
+{
+  "meses": [
+    {
+      "mes": 201908,
+      "refresco": "REFRESHED",
+      "paquete": "refresco-201908-1bc12fbe12",
+      "meses_entrenamiento": [
+        201903,
+        201904,
+        201905,
+        201906
+      ],
+      "modelos_identicos_fase_a": {
+        "294103": true,
+        "342929": true,
+        "161093": true
+      },
+      "ganancia": 215050000,
+      "esperada": 215050000,
+      "segundos_mes": 830.245,
+      "segundos_refresco": 383.893,
+      "paralelo": false,
+      "dentro_de_900": true
+    },
+    {
+      "mes": 201909,
+      "refresco": "REFRESHED",
+      "paquete": "refresco-201909-2c9a2f5b26",
+      "meses_entrenamiento": [
+        201904,
+        201905,
+        201906,
+        201907
+      ],
+      "modelos_identicos_fase_a": {
+        "294103": true,
+        "342929": true,
+        "161093": true
+      },
+      "ganancia": 268950000,
+      "esperada": 268950000,
+      "segundos_mes": 831.946,
+      "segundos_refresco": 382.466,
+      "paralelo": false,
+      "dentro_de_900": true
+    },
+    {
+      "mes": 201910,
+      "refresco": "REFRESHED",
+      "paquete": "refresco-201910-e02319e3b0",
+      "meses_entrenamiento": [
+        201905,
+        201906,
+        201907,
+        201908
+      ],
+      "modelos_identicos_fase_a": {
+        "294103": true,
+        "342929": true,
+        "161093": true
+      },
+      "ganancia": 300850000,
+      "esperada": 300850000,
+      "segundos_mes": 626.06,
+      "segundos_refresco": 369.405,
+      "paralelo": true,
+      "dentro_de_900": true
+    }
+  ],
+  "problemas": [],
+  "ok": true
+}

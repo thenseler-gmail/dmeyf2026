@@ -3,7 +3,11 @@
 Copia parametrizada de tools/train_main_2019.py (que queda intacto). Cambia solo:
   - los meses de entrenamiento (por defecto, los del estático del banco);
   - cuántas semillas y desde cuál de la lista de producción;
-  - el id de estrategia, los hilos y, para pruebas, la cantidad de árboles.
+  - el id de estrategia, los hilos y, para pruebas, la cantidad de árboles;
+  - opcional, --vaciar-bloque: las columnas de ese bloque quedan vacías (NaN)
+    al entrenar. El modelo conserva las 1.653 columnas (el pipeline lo puntúa)
+    pero no las usa. No es lo mismo que sacarlas: LightGBM sortea las columnas
+    de cada árbol entre todas, también las vacías (etapa 03).
 Mismas verificaciones de la fuente (huellas de los bloques, filas, clase
 reconstruida), mismos hiperparámetros, peso 3 para BAJA+2 y las mismas 20
 semillas de producción. El paquete que sale (manifest.json + model_<semilla>.txt)
@@ -141,6 +145,9 @@ def train(a):
             evidence.append(dict(block=name, blake2b16=expected, columns=len(names), verified=not a.sin_huellas))
             print('VERIFICADO' if not a.sin_huellas else 'SIN HUELLA', name, arr.shape, flush=True)
         require(columns == plan['columns'], 'Nombres u orden de columnas distintos del plan SQL')
+        vaciar = sorted(set(a.vaciar_bloque or []))
+        require(set(vaciar) <= set(BLOCKS), f'--vaciar-bloque tiene que ser uno de {BLOCKS}')
+        vacias = [c for name in vaciar for c in json.loads((blocks / (name + '.json')).read_text())]
         todas = semillas_produccion(np)
         seeds = todas[a.desde:a.desde + (a.semillas or p['semillas'])]
         require(len(seeds) >= 1, 'Ninguna semilla elegida')
@@ -158,6 +165,8 @@ def train(a):
                              duckdb=duckdb.__version__, lightgbm=lgb.__version__,
                              machine=platform.machine(), system=platform.system()),
             campaign_policy=None)
+        if vaciar:   # solo se agrega si se usa: los paquetes de siempre conservan su firma
+            provenance['emptied_blocks'] = dict(blocks=vaciar, columns=len(vacias), value='NaN')
         signature = hashlib.sha256(canonical(provenance).encode()).hexdigest()
         state_path = out / 'state.json'
         state = json.loads(state_path.read_text()) if state_path.exists() else dict(signature=signature, models=[])
@@ -177,8 +186,12 @@ def train(a):
             t = time.monotonic()
             X = np.empty((hi - lo, len(columns)), dtype=np.float32)
             offset = 0
-            for arr in arrays:
-                X[:, offset:offset + arr.shape[1]] = arr[lo:hi]; offset += arr.shape[1]
+            for name, arr in zip(BLOCKS, arrays):
+                if name in vaciar:
+                    X[:, offset:offset + arr.shape[1]] = np.nan
+                else:
+                    X[:, offset:offset + arr.shape[1]] = arr[lo:hi]
+                offset += arr.shape[1]
             sample = X[::max(1, len(X) // 256)][:256].copy()
             y = np.isin(classes, ['BAJA+1', 'BAJA+2']).astype(np.int8)
             weight = np.where(classes == 'BAJA+2', 3, 1).astype(np.float32)
@@ -201,6 +214,9 @@ def train(a):
                         ((pred >= 0) & (pred <= 1)).all(), 'Falló la vuelta del modelo guardado')
                 require(restored.feature_name() == columns and restored.current_iteration() == a.arboles,
                         'El modelo guardado no cumple el contrato')
+                if vaciar:
+                    imp = dict(zip(columns, restored.feature_importance()))
+                    require(all(imp[c] == 0 for c in vacias), 'El modelo usa columnas que tenían que estar vacías')
                 os.replace(tmp, out / filename)
                 entry = dict(seed=seed, file=filename, sha256=sha256(out / filename),
                              seconds=round(time.monotonic() - t, 3), roundtrip_exact=True)
@@ -229,5 +245,6 @@ if __name__ == '__main__':
     ap.add_argument('--salida', help='Carpeta del paquete (por defecto <releases>/<release-id>)')
     ap.add_argument('--parametros', help='Otro parametros.json')
     ap.add_argument('--sin-huellas', action='store_true', help='Solo para pruebas: no recalcular huellas de bloques')
+    ap.add_argument('--vaciar-bloque', action='append', help='Bloque cuyas columnas quedan vacías al entrenar (repetible)')
     ap.add_argument('--validate-only', action='store_true')
     train(ap.parse_args())

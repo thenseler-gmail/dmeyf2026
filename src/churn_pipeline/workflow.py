@@ -60,6 +60,11 @@ def load_workflow(path):
         im['artifact']=str((path.parent/im['artifact']).resolve())
         if not re.fullmatch('[0-9a-f]{64}',im.get('manifest_sha256','')):
             raise ValueError('Pin the imputer manifest SHA256')
+    if cfg.get('refresh') is not None:
+        from .refresh import validate_config
+        cfg['refresh']=validate_config(cfg['refresh'],strategies,cfg['official_strategy'])
+        if cfg.get('imputation') and cfg['imputation']['strategy']==cfg['refresh']['strategy']:
+            raise ValueError('Refresco e imputación en la misma estrategia: todavía no soportado')
     load_policy(cfg['policy']); load_schema(cfg['schema'])
     return cfg
 
@@ -73,15 +78,28 @@ def score_worker(args):
         raise ValueError('ID de estrategia y release diferentes')
     reader=DuckDBFeatureReader(db,threads=threads,memory_limit_gb=96,imputation_cache=strategy.get('imputation_cache'))
     output=Path(root)/'artifacts/scores'/model.manifest['release_id']/str(month)/(run_id+'.csv')
+    sinks=[]; factory=None
+    if strategy.get('matrix_cache'):
+        from .refresh import MatrixSink
+        def factory(rows):
+            sinks.append(MatrixSink(root,month,plan,rows,prune_before=strategy['matrix_cache']['prune_before']))
+            return sinks[-1]
     try:
-        result=score_month(reader,month,plan,model,output)
+        result=score_month(reader,month,plan,model,output,sink_factory=factory)
     except Exception as error:
         if strategy.get('imputation_cache') is None: raise
         reader=DuckDBFeatureReader(db,threads=threads,memory_limit_gb=96)
-        result=score_month(reader,month,plan,model,output)
+        result=score_month(reader,month,plan,model,output,sink_factory=factory)
         result['imputation_runtime_fallback']=dict(error_type=type(error).__name__,
             status='VALID_WITH_WARNINGS',passed=True,imputation_applied=False,fallback_used=True,
             issues=[dict(code='IMPUTATION_SKIPPED_FALLBACK_NATIVE',severity='WARNING',count=1)])
+    if sinks:
+        # Columnas del mes para los refrescos siguientes. Si fallan, el mes sigue: el refresco usará el respaldo.
+        try:
+            t=time.monotonic(); saved=sinks[-1].save(result['source_ingestions'])
+            result['matrix_cache']=dict(saved,saved=True,seconds=round(time.monotonic()-t,3))
+        except Exception as error:
+            result['matrix_cache']=dict(saved=False,error_type=type(error).__name__)
     result.update(code_version=code_version,engine='duckdb',comparison_only=strategy['comparison_only'])
     return result
 
@@ -137,6 +155,14 @@ def process_month(source,root,config,*,arrival_at=None):
             else:
                 missing=preserve_missing(); missing.update(month=month,seconds=0.0)
             record(MISSING_NODE,missing['policy_sha256'],missing,'missing')
+            refreshed=None
+            if cfg.get('refresh'):
+                from .refresh import REFRESH_NODE,run_refresh,shift_month
+                rc=cfg['refresh']; main=next(s for s in cfg['strategies'] if s['id']==rc['strategy'])
+                refreshed,_=run_refresh(db,root,month,cfg)
+                main['release']=refreshed['release']
+                main['matrix_cache']=dict(prune_before=shift_month(month,-rc['window_months']) if rc['prune_matrices'] else None)
+                record(REFRESH_NODE,refreshed['contract_sha256'],refreshed,'refresh')
             args=[(str(db),str(root),month,s,cfg['worker_threads'],run_id+'_'+s['id'],code) for s in cfg['strategies']]
             left=cfg['timeout_seconds']-(time.monotonic()-started)
             if left<=0: raise TimeoutError('Presupuesto mensual agotado antes de modelos')
@@ -185,6 +211,8 @@ def process_month(source,root,config,*,arrival_at=None):
                 budget_seconds=cfg['timeout_seconds'],
                 within_budget=(finished-first).total_seconds()<=cfg['timeout_seconds'],
                 first_arrival_at=receipt.first_arrival_at,code_version=code,
+                refresh=None if refreshed is None else {k:refreshed.get(k) for k in ('source','release_id','seconds','error_type','training_months')},
+                matrix_cache=[dict(strategy=r['strategy'],**r['matrix_cache']) for r in scored if r.get('matrix_cache')],
                 campaign_generated=True,production_approved=False,
                 pending=['final_send_policy','BASE_EQ_target_provenance','imputation_definition','real_quality_evaluation'])
             manifest=bundle/'receipt.json'; write_report(manifest,summary)
