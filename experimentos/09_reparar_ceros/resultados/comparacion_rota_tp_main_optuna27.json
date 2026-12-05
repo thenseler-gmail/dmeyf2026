@@ -1,0 +1,277 @@
+{
+  "base": {
+    "runtime": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/base_rota_etapa_05",
+    "por_mes": [
+      {
+        "clientes": 131775,
+        "baja2": 543,
+        "envios": 4500,
+        "baja2_estimulados": 271,
+        "ganancia": 174350000.0,
+        "auc": 0.8987137985255359,
+        "ganancia_max_curva": 176962500.0,
+        "envios_max_curva": 4605,
+        "ganancia_media_banda": 168645468.17727423,
+        "mes": 201908,
+        "estrategia": "control_sin90",
+        "oficial": false,
+        "release": "sin90-estatico"
+      },
+      {
+        "clientes": 131775,
+        "baja2": 543,
+        "envios": 4500,
+        "baja2_estimulados": 269,
+        "ganancia": 172150000.0,
+        "auc": 0.90085869322624,
+        "ganancia_max_curva": 177430000.0,
+        "envios_max_curva": 4268,
+        "ganancia_media_banda": 170313978.6737754,
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "oficial": true,
+        "release": "refresco-201908-1bc12fbe12"
+      },
+      {
+        "clientes": 133419,
+        "baja2": 615,
+        "envios": 4500,
+        "baja2_estimulados": 332,
+        "ganancia": 241450000.0,
+        "auc": 0.9064580041300548,
+        "ganancia_max_curva": 244970000.0,
+        "envios_max_curva": 5092,
+        "ganancia_media_banda": 237541169.61012995,
+        "mes": 201909,
+        "estrategia": "control_sin90",
+        "oficial": false,
+        "release": "sin90-estatico"
+      },
+      {
+        "clientes": 133419,
+        "baja2": 615,
+        "envios": 4500,
+        "baja2_estimulados": 328,
+        "ganancia": 237050000.0,
+        "auc": 0.9075534995884883,
+        "ganancia_max_curva": 243925000.0,
+        "envios_max_curva": 3930,
+        "ganancia_media_banda": 235695251.58280572,
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "oficial": true,
+        "release": "refresco-201909-76deff540b"
+      },
+      {
+        "clientes": 135633,
+        "baja2": 632,
+        "envios": 4500,
+        "baja2_estimulados": 345,
+        "ganancia": 255750000.0,
+        "auc": 0.9163706030682004,
+        "ganancia_max_curva": 260177500.0,
+        "envios_max_curva": 4059,
+        "ganancia_media_banda": 254338070.64311895,
+        "mes": 201910,
+        "estrategia": "control_sin90",
+        "oficial": false,
+        "release": "sin90-estatico"
+      },
+      {
+        "clientes": 135633,
+        "baja2": 632,
+        "envios": 4500,
+        "baja2_estimulados": 359,
+        "ganancia": 271150000.0,
+        "auc": 0.923055668410895,
+        "ganancia_max_curva": 272140000.0,
+        "envios_max_curva": 4424,
+        "ganancia_media_banda": 267156131.28957015,
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "oficial": true,
+        "release": "refresco-201910-648692bdc3"
+      }
+    ],
+    "por_semilla": [],
+    "controles": [
+      {
+        "mes": 201908,
+        "evaluacion_del_pipeline": [
+          174350000,
+          172150000
+        ]
+      }
+    ],
+    "segundos_por_mes": {
+      "201908": 805.571,
+      "201909": 786.331,
+      "201910": 625.649
+    },
+    "oficial": {
+      "201908": "tp_main_optuna27",
+      "201909": "tp_main_optuna27",
+      "201910": "tp_main_optuna27"
+    },
+    "meses_sin_publicacion": []
+  },
+  "candidata": {
+    "runtime": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/banco_2019_roto_reparado",
+    "por_mes": [
+      {
+        "clientes": 131775,
+        "baja2": 543,
+        "envios": 4500,
+        "baja2_estimulados": 270,
+        "ganancia": 173250000.0,
+        "auc": 0.9019544569374671,
+        "ganancia_max_curva": 182407500.0,
+        "envios_max_curva": 5607,
+        "ganancia_media_banda": 173683622.12595803,
+        "mes": 201908,
+        "estrategia": "control_sin90",
+        "oficial": false,
+        "release": "sin90-estatico"
+      },
+      {
+        "clientes": 131775,
+        "baja2": 543,
+        "envios": 4500,
+        "baja2_estimulados": 274,
+        "ganancia": 177650000.0,
+        "auc": 0.90369959848988,
+        "ganancia_max_curva": 181142500.0,
+        "envios_max_curva": 5973,
+        "ganancia_media_banda": 176308813.72875708,
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "oficial": true,
+        "release": "refresco-201908-1bc12fbe12"
+      },
+      {
+        "clientes": 133419,
+        "baja2": 615,
+        "envios": 4500,
+        "baja2_estimulados": 336,
+        "ganancia": 245850000.0,
+        "auc": 0.9090011124652676,
+        "ganancia_max_curva": 250470000.0,
+        "envios_max_curva": 4132,
+        "ganancia_media_banda": 241574258.58047318,
+        "mes": 201909,
+        "estrategia": "control_sin90",
+        "oficial": false,
+        "release": "sin90-estatico"
+      },
+      {
+        "clientes": 133419,
+        "baja2": 615,
+        "envios": 4500,
+        "baja2_estimulados": 342,
+        "ganancia": 252450000.0,
+        "auc": 0.9139289809813251,
+        "ganancia_max_curva": 253385000.0,
+        "envios_max_curva": 4466,
+        "ganancia_media_banda": 247101749.41686106,
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "oficial": true,
+        "release": "refresco-201909-eb1ad23c7b"
+      },
+      {
+        "clientes": 135633,
+        "baja2": 632,
+        "envios": 4500,
+        "baja2_estimulados": 354,
+        "ganancia": 265650000.0,
+        "auc": 0.9196293342037128,
+        "ganancia_max_curva": 271480000.0,
+        "envios_max_curva": 4208,
+        "ganancia_media_banda": 264553298.90036654,
+        "mes": 201910,
+        "estrategia": "control_sin90",
+        "oficial": false,
+        "release": "sin90-estatico"
+      },
+      {
+        "clientes": 135633,
+        "baja2": 632,
+        "envios": 4500,
+        "baja2_estimulados": 362,
+        "ganancia": 274450000.0,
+        "auc": 0.9241924860565965,
+        "ganancia_max_curva": 281517500.0,
+        "envios_max_curva": 3203,
+        "ganancia_media_banda": 275085954.68177277,
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "oficial": true,
+        "release": "refresco-201910-40f0ef8e2e"
+      }
+    ],
+    "por_semilla": [],
+    "controles": [
+      {
+        "mes": 201908,
+        "evaluacion_del_pipeline": [
+          173250000,
+          177650000
+        ]
+      }
+    ],
+    "segundos_por_mes": {
+      "201908": 818.949,
+      "201909": 815.667,
+      "201910": 625.289
+    },
+    "oficial": {
+      "201908": "tp_main_optuna27",
+      "201909": "tp_main_optuna27",
+      "201910": "tp_main_optuna27"
+    },
+    "meses_sin_publicacion": []
+  },
+  "comparacion": {
+    "meses": [
+      201908,
+      201909,
+      201910
+    ],
+    "estrategia_base": "tp_main_optuna27",
+    "estrategia_candidata": "tp_main_optuna27",
+    "meses_sin_publicacion_base": [],
+    "meses_sin_publicacion_candidata": [],
+    "diferencia_por_mes_M": {
+      "201908": 5.5,
+      "201909": 15.4,
+      "201910": 3.3
+    },
+    "diferencia_promedio_M": 8.066666666666666,
+    "bootstrap_clientes": {
+      "replicas": 1000,
+      "semilla": 20191001,
+      "ic95_por_mes_M": {
+        "201908": [
+          -3.7145625,
+          14.934562499999997
+        ],
+        "201909": [
+          4.3979375,
+          27.253875
+        ],
+        "201910": [
+          -6.63025,
+          12.7606875
+        ]
+      },
+      "ic95_promedio_M": [
+        2.0895416666666664,
+        14.034854166666666
+      ],
+      "proporcion_replicas_a_favor": 0.993,
+      "nota": "Clientes remuestreados dentro de cada mes, pareados entre estrategias, con las decisiones de envío fijas. No incluye la variación de un mes a otro."
+    },
+    "segundos_agregados_por_mes": 14.117999999999975,
+    "nota_segundos": "Proceso completo del mes con las estrategias en serie: incluye la estrategia de comparación de cada corrida"
+  }
+}

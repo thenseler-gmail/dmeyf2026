@@ -1,0 +1,128 @@
+{
+  "mes": 201910,
+  "paquetes": {
+    "tp_main_optuna27": "banco-estatico-201903-06-v1",
+    "control_sin90": "sin90-estatico"
+  },
+  "segundos_copia_a_salida": 625.289,
+  "segundos_llegada_a_artefactos": 625.162,
+  "dentro_de_900": true,
+  "segundos_workflow": 625.029,
+  "segundos_ingesta": 24.628,
+  "meses_antes_del_dataset": [],
+  "campañas": {
+    "tp_main_optuna27": {
+      "rows": 135633,
+      "output": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/banco_2019_roto_reparado/artifacts/campaigns/6784fadad397433c8c7e19a5bcca73cc/tp_main_optuna27.csv"
+    },
+    "control_sin90": {
+      "rows": 135633,
+      "output": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/banco_2019_roto_reparado/artifacts/campaigns/6784fadad397433c8c7e19a5bcca73cc/control_sin90.csv"
+    }
+  },
+  "paralelo": true,
+  "refresco": {
+    "source": "REFRESHED",
+    "release_id": "refresco-201910-40f0ef8e2e",
+    "seconds": 368.52,
+    "error_type": null,
+    "training_months": [
+      201905,
+      201906,
+      201907,
+      201908
+    ]
+  },
+  "columnas_guardadas": [
+    {
+      "strategy": "tp_main_optuna27",
+      "month": 201910,
+      "rows": 135633,
+      "bytes": 896805524,
+      "pruned": [
+        201905
+      ],
+      "saved": true,
+      "seconds": 5.605
+    }
+  ],
+  "evaluaciones_maduras": [
+    {
+      "month": 201908,
+      "label_as_of": 201910,
+      "feedback_id": "6ec6767d19f198d1f463891750ad8925bad5e7d38c3f621e89b5e33cc65d5b79",
+      "source": {
+        "month": 201908,
+        "label_as_of": 201910,
+        "source_type": "OBSERVED_COMPLETE_SNAPSHOTS",
+        "source_months": [
+          201908,
+          201909,
+          201910
+        ],
+        "monthly_counts": [
+          [
+            201908,
+            131775,
+            131775
+          ],
+          [
+            201909,
+            133419,
+            133419
+          ],
+          [
+            201910,
+            135633,
+            135633
+          ]
+        ],
+        "input_sha256": [
+          [
+            201908,
+            "04ee8d1a67ba245afe71578c6df7db0959580736a8e8bbdfe299b9c657c1a411"
+          ],
+          [
+            201909,
+            "6d53689ac34fee1d8bce488c759bec927e66208aef5c408ce4874474e92a1d5f"
+          ],
+          [
+            201910,
+            "b03ba54c4d0fc110760810ac16a8c95cf8f29e6168883fcae5cc35e1550e2f66"
+          ]
+        ],
+        "definition": "MAIN_presence_t_t1_absence_t2_v1",
+        "for_evaluation_only": true
+      },
+      "economics": {
+        "evaluation_id": "main-economics-baja2-v1",
+        "positive_label": "BAJA+2",
+        "profit_contact_baja2": 1072500,
+        "profit_other_contact": -27500,
+        "currency": "ARS",
+        "source": "TP_Experimentos/pipeline/parametros.py:GANANCIA_ACIERTO,COSTO_ESTIMULO",
+        "source_commit": "4c661f51ddc0acecb428204cc7f26effea8f9d88"
+      },
+      "results": [
+        {
+          "campaign_id": "5f11c9f1da1cde37523a0a19f31ac0bb4433bd92ba834d612b9f38418767d406",
+          "auc": 0.9019544569374671,
+          "month_gain": 173250000,
+          "contacted_baja2": 270,
+          "positives": 543,
+          "rows": 131775
+        },
+        {
+          "campaign_id": "93dd857180eb9e858fad41f8965f91d549546a34b1e7795020e022824d04bc00",
+          "auc": 0.90369959848988,
+          "month_gain": 177650000,
+          "contacted_baja2": 274,
+          "positives": 543,
+          "rows": 131775
+        }
+      ]
+    }
+  ],
+  "csv_marketing": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/banco_2019_roto_reparado/output/churn_201910.csv",
+  "recibo": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/banco_2019_roto_reparado/artifacts/publications/6784fadad397433c8c7e19a5bcca73cc/receipt.json"
+}

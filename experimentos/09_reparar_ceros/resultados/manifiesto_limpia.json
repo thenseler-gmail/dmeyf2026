@@ -1,0 +1,218 @@
+{
+  "escenario": "limpia",
+  "csv_sin_reparar": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/banco_2019_csv",
+  "detector": "etapa 07 (rangos por distancia)",
+  "rangos": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/experimentos/07_detector_cascada/resultados/rangos_por_distancia.csv",
+  "rangos_201907": "recalculados sin 201907 (201901-06 limpios)",
+  "meses": {
+    "201901": {
+      "reparado": false,
+      "sha256_origen": "0db355bf35e7e982408f9bcb870486187b131a54ae4cba75eb4ebf4979fcacf7",
+      "sha256": "0db355bf35e7e982408f9bcb870486187b131a54ae4cba75eb4ebf4979fcacf7"
+    },
+    "201902": {
+      "reparado": false,
+      "sha256_origen": "dd940e2e509e8f7c12f505ea472791d0b927b47e4ac93d1739962368e83129c6",
+      "sha256": "dd940e2e509e8f7c12f505ea472791d0b927b47e4ac93d1739962368e83129c6"
+    },
+    "201903": {
+      "reparado": false,
+      "sha256_origen": "cb28f6ca7c3953c757bfaaa61874307bba7edb7b9db13e5daaeaf64bd4913cc7",
+      "sha256": "cb28f6ca7c3953c757bfaaa61874307bba7edb7b9db13e5daaeaf64bd4913cc7"
+    },
+    "201904": {
+      "reparado": false,
+      "sha256_origen": "71051c13df5082fe9341e69c50334e65daeaa35f2393b87da643a966c8b53843",
+      "sha256": "71051c13df5082fe9341e69c50334e65daeaa35f2393b87da643a966c8b53843"
+    },
+    "201905": {
+      "reparado": false,
+      "sha256_origen": "c98df3d7918c40bf837c3fb5e3f0ec9cbe8120c5f5410ff319a3b18e7ead74ee",
+      "sha256": "c98df3d7918c40bf837c3fb5e3f0ec9cbe8120c5f5410ff319a3b18e7ead74ee"
+    },
+    "201906": {
+      "reparado": false,
+      "sha256_origen": "c0098836af361c9767bc7944ebffc416cf71afac246493d20f471140c5548470",
+      "sha256": "c0098836af361c9767bc7944ebffc416cf71afac246493d20f471140c5548470"
+    },
+    "201907": {
+      "reparado": true,
+      "sha256_origen": "cc252dbc578f34b6543d1d9f8ccf9391928401e5b162a88ad6e0feaf5424baea",
+      "sha256": "c5dcbd2de42c1daaee4a734fd0013a9908f1d4b4c6060df87017640f95805a72"
+    },
+    "201908": {
+      "reparado": false,
+      "sha256_origen": "79337378c5c5c5c91775eaee427a1ce065e3299b86723016b6dd77cc787c68ee",
+      "sha256": "79337378c5c5c5c91775eaee427a1ce065e3299b86723016b6dd77cc787c68ee"
+    },
+    "201909": {
+      "reparado": false,
+      "sha256_origen": "a32d99f03743015d2c968ac6c73a0b8926db09ba51fac84751958efa7fde12a4",
+      "sha256": "a32d99f03743015d2c968ac6c73a0b8926db09ba51fac84751958efa7fde12a4"
+    },
+    "201910": {
+      "reparado": true,
+      "sha256_origen": "2e8151d419f85997b9d3e07b51c8e54e810040176bd3f151fa4921f1c168fb83",
+      "sha256": "00f1c67dcb4fc6eca81d4614bdbf4c72a0d728f68741f79f3538a15c4037dc0a"
+    }
+  },
+  "reparaciones": [
+    {
+      "mes": 201907,
+      "columna": "Master_fultimo_cierre",
+      "referencia": 201906,
+      "alarmas": [
+        "ceros_sube"
+      ],
+      "filas": 129853,
+      "cambiadas": 113378,
+      "vacias": 18925
+    },
+    {
+      "mes": 201907,
+      "columna": "Visa_fultimo_cierre",
+      "referencia": 201906,
+      "alarmas": [
+        "ceros_sube"
+      ],
+      "filas": 129853,
+      "cambiadas": 125129,
+      "vacias": 7241
+    },
+    {
+      "mes": 201907,
+      "columna": "cmobile_app_trx",
+      "referencia": 201906,
+      "alarmas": [
+        "ceros_sube"
+      ],
+      "filas": 129853,
+      "cambiadas": 129853,
+      "vacias": 129853
+    },
+    {
+      "mes": 201907,
+      "columna": "tmobile_app",
+      "referencia": 201906,
+      "alarmas": [
+        "ceros_sube"
+      ],
+      "filas": 129853,
+      "cambiadas": 129853,
+      "vacias": 129853
+    },
+    {
+      "mes": 201910,
+      "columna": "ccomisiones_otras",
+      "referencia": 201909,
+      "alarmas": [
+        "ceros_sube",
+        "iguales_baja"
+      ],
+      "filas": 135633,
+      "cambiadas": 131174,
+      "vacias": 2762
+    },
+    {
+      "mes": 201910,
+      "columna": "chomebanking_transacciones",
+      "referencia": 201909,
+      "alarmas": [
+        "ceros_sube"
+      ],
+      "filas": 135633,
+      "cambiadas": 75887,
+      "vacias": 2762
+    },
+    {
+      "mes": 201910,
+      "columna": "mactivos_margen",
+      "referencia": 201909,
+      "alarmas": [
+        "ceros_sube"
+      ],
+      "filas": 135633,
+      "cambiadas": 130004,
+      "vacias": 2762
+    },
+    {
+      "mes": 201910,
+      "columna": "mcomisiones",
+      "referencia": 201909,
+      "alarmas": [
+        "ceros_sube"
+      ],
+      "filas": 135633,
+      "cambiadas": 131169,
+      "vacias": 2762
+    },
+    {
+      "mes": 201910,
+      "columna": "mcomisiones_otras",
+      "referencia": 201909,
+      "alarmas": [
+        "ceros_sube"
+      ],
+      "filas": 135633,
+      "cambiadas": 131169,
+      "vacias": 2762
+    },
+    {
+      "mes": 201910,
+      "columna": "mpasivos_margen",
+      "referencia": 201909,
+      "alarmas": [
+        "ceros_sube"
+      ],
+      "filas": 135633,
+      "cambiadas": 134270,
+      "vacias": 2762
+    },
+    {
+      "mes": 201910,
+      "columna": "mrentabilidad",
+      "referencia": 201909,
+      "alarmas": [
+        "ceros_sube"
+      ],
+      "filas": 135633,
+      "cambiadas": 135262,
+      "vacias": 2762
+    },
+    {
+      "mes": 201910,
+      "columna": "mrentabilidad_annual",
+      "referencia": 201909,
+      "alarmas": [
+        "ceros_sube"
+      ],
+      "filas": 135633,
+      "cambiadas": 135304,
+      "vacias": 2762
+    }
+  ],
+  "segundos_detector": {
+    "201907": 1.46,
+    "201908": 1.42,
+    "201909": 1.45,
+    "201910": 1.41
+  },
+  "rangos_201907_comparacion": {
+    "iguales": false,
+    "sin_201907_en_los_rangos": [
+      "Master_fultimo_cierre",
+      "Visa_fultimo_cierre",
+      "cmobile_app_trx",
+      "tmobile_app"
+    ],
+    "con_rangos_07": [
+      "Master_fultimo_cierre",
+      "Visa_fultimo_cierre"
+    ],
+    "solo_sin_201907": [
+      "cmobile_app_trx",
+      "tmobile_app"
+    ],
+    "solo_con_rangos_07": []
+  }
+}

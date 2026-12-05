@@ -1,0 +1,279 @@
+{
+  "peso_rota": 0.75,
+  "peso_limpia": 0.25,
+  "estrategias": {
+    "oficial": {
+      "estrategia": "tp_main_optuna27",
+      "rota": {
+        "estrategia": "tp_main_optuna27",
+        "base": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/base_rota_etapa_05",
+        "corrida_reparada": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/banco_2019_roto_reparado",
+        "meses": [
+          {
+            "mes": 201908,
+            "base_M": 172.15,
+            "reparada_M": 177.65,
+            "diferencia_M": 5.5,
+            "ic95_M": [
+              -3.71,
+              14.93
+            ],
+            "auc_base": 0.9009,
+            "auc_reparada": 0.9037,
+            "baja2_estimulados_base": 269,
+            "baja2_estimulados_reparada": 274
+          },
+          {
+            "mes": 201909,
+            "base_M": 237.05,
+            "reparada_M": 252.45,
+            "diferencia_M": 15.4,
+            "ic95_M": [
+              4.4,
+              27.25
+            ],
+            "auc_base": 0.9076,
+            "auc_reparada": 0.9139,
+            "baja2_estimulados_base": 328,
+            "baja2_estimulados_reparada": 342
+          },
+          {
+            "mes": 201910,
+            "base_M": 271.15,
+            "reparada_M": 274.45,
+            "diferencia_M": 3.3,
+            "ic95_M": [
+              -6.63,
+              12.76
+            ],
+            "auc_base": 0.9231,
+            "auc_reparada": 0.9242,
+            "baja2_estimulados_base": 359,
+            "baja2_estimulados_reparada": 362
+          }
+        ],
+        "diferencia_promedio_M": 8.07,
+        "ic95_promedio_M": [
+          2.09,
+          14.03
+        ],
+        "meses_sin_publicar": []
+      },
+      "limpia": {
+        "estrategia": "tp_main_optuna27",
+        "base": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/base_limpia_fase_b",
+        "corrida_reparada": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/banco_2019_limpio_reparado",
+        "meses": [
+          {
+            "mes": 201908,
+            "base_M": 215.05,
+            "reparada_M": 215.05,
+            "diferencia_M": 0.0,
+            "ic95_M": [
+              0.0,
+              0.0
+            ],
+            "auc_base": 0.9134,
+            "auc_reparada": 0.9134,
+            "baja2_estimulados_base": 308,
+            "baja2_estimulados_reparada": 308
+          },
+          {
+            "mes": 201909,
+            "base_M": 268.95,
+            "reparada_M": 270.05,
+            "diferencia_M": 1.1,
+            "ic95_M": [
+              -2.7,
+              5.01
+            ],
+            "auc_base": 0.9198,
+            "auc_reparada": 0.9201,
+            "baja2_estimulados_base": 357,
+            "baja2_estimulados_reparada": 358
+          },
+          {
+            "mes": 201910,
+            "base_M": 300.85,
+            "reparada_M": 303.05,
+            "diferencia_M": 2.2,
+            "ic95_M": [
+              -6.02,
+              10.51
+            ],
+            "auc_base": 0.927,
+            "auc_reparada": 0.9273,
+            "baja2_estimulados_base": 386,
+            "baja2_estimulados_reparada": 388
+          }
+        ],
+        "diferencia_promedio_M": 1.1,
+        "ic95_promedio_M": [
+          -1.84,
+          4.28
+        ],
+        "meses_sin_publicar": []
+      },
+      "esperada": {
+        "meses": [
+          {
+            "mes": 201908,
+            "esperada_M": 4.12
+          },
+          {
+            "mes": 201909,
+            "esperada_M": 11.83
+          },
+          {
+            "mes": 201910,
+            "esperada_M": 3.02
+          }
+        ],
+        "esperada_promedio_M": 6.33,
+        "ic95_aproximado_M": [
+          1.79,
+          10.87
+        ]
+      }
+    },
+    "comparacion": {
+      "estrategia": "control_sin90",
+      "rota": {
+        "estrategia": "control_sin90",
+        "base": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/base_rota_etapa_05",
+        "corrida_reparada": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/banco_2019_roto_reparado",
+        "meses": [
+          {
+            "mes": 201908,
+            "base_M": 174.35,
+            "reparada_M": 173.25,
+            "diferencia_M": -1.1,
+            "ic95_M": [
+              -10.37,
+              7.57
+            ],
+            "auc_base": 0.8987,
+            "auc_reparada": 0.902,
+            "baja2_estimulados_base": 271,
+            "baja2_estimulados_reparada": 270
+          },
+          {
+            "mes": 201909,
+            "base_M": 241.45,
+            "reparada_M": 245.85,
+            "diferencia_M": 4.4,
+            "ic95_M": [
+              -6.57,
+              14.39
+            ],
+            "auc_base": 0.9065,
+            "auc_reparada": 0.909,
+            "baja2_estimulados_base": 332,
+            "baja2_estimulados_reparada": 336
+          },
+          {
+            "mes": 201910,
+            "base_M": 255.75,
+            "reparada_M": 265.65,
+            "diferencia_M": 9.9,
+            "ic95_M": [
+              0.99,
+              19.72
+            ],
+            "auc_base": 0.9164,
+            "auc_reparada": 0.9196,
+            "baja2_estimulados_base": 345,
+            "baja2_estimulados_reparada": 354
+          }
+        ],
+        "diferencia_promedio_M": 4.4,
+        "ic95_promedio_M": [
+          -1.58,
+          10.07
+        ],
+        "meses_sin_publicar": []
+      },
+      "limpia": {
+        "estrategia": "control_sin90",
+        "base": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/base_limpia_fase_b",
+        "corrida_reparada": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/banco_2019_limpio_reparado",
+        "meses": [
+          {
+            "mes": 201908,
+            "base_M": 216.15,
+            "reparada_M": 216.15,
+            "diferencia_M": 0.0,
+            "ic95_M": [
+              0.0,
+              0.0
+            ],
+            "auc_base": 0.9127,
+            "auc_reparada": 0.9127,
+            "baja2_estimulados_base": 309,
+            "baja2_estimulados_reparada": 309
+          },
+          {
+            "mes": 201909,
+            "base_M": 251.35,
+            "reparada_M": 251.35,
+            "diferencia_M": 0.0,
+            "ic95_M": [
+              0.0,
+              0.0
+            ],
+            "auc_base": 0.9153,
+            "auc_reparada": 0.9153,
+            "baja2_estimulados_base": 341,
+            "baja2_estimulados_reparada": 341
+          },
+          {
+            "mes": 201910,
+            "base_M": 296.45,
+            "reparada_M": 294.25,
+            "diferencia_M": -2.2,
+            "ic95_M": [
+              -11.8,
+              7.4
+            ],
+            "auc_base": 0.9256,
+            "auc_reparada": 0.926,
+            "baja2_estimulados_base": 382,
+            "baja2_estimulados_reparada": 380
+          }
+        ],
+        "diferencia_promedio_M": -0.73,
+        "ic95_promedio_M": [
+          -3.93,
+          2.47
+        ],
+        "meses_sin_publicar": []
+      },
+      "esperada": {
+        "meses": [
+          {
+            "mes": 201908,
+            "esperada_M": -0.83
+          },
+          {
+            "mes": 201909,
+            "esperada_M": 3.3
+          },
+          {
+            "mes": 201910,
+            "esperada_M": 6.88
+          }
+        ],
+        "esperada_promedio_M": 3.12,
+        "ic95_aproximado_M": [
+          -1.32,
+          7.56
+        ]
+      }
+    }
+  },
+  "costo_meses_rotos_etapa_05_M": -34.83,
+  "fraccion_recuperada_oficial": 0.232,
+  "regla": "Se mergea si la ganancia esperada de la oficial es mayor que 0, cada mes en menos de 900 s y las pruebas pasan.",
+  "gana": true,
+  "nota": "Diferencia = reparada - base, en millones por mes. Intervalos: bootstrap pareado de clientes (95 %), sin la variación de un mes a otro; el de la esperada combina los dos como independientes."
+}

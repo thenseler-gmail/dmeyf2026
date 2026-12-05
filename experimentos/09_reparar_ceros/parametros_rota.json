@@ -1,0 +1,41 @@
+{
+  "_rutas": "Copia de ../04_meses_rotos/parametros_roto.json (la fase B del refresco con CSV propios). Escenario rota de la etapa 09: el banco corre sobre los CSV reparados (csv), que salen de csv_sin_reparar. Relativas a esta carpeta; runs/ está ignorada por git.",
+  "dataset": "../../../../dataset/competencia_02_crudo.csv",
+  "fuente_bloques": "../../../../experimentos_colaborativos/feature_historico",
+  "csv": "../../runs/banco_2019_csv_roto_reparado",
+  "releases": "../../runs/refresco_2019_releases",
+  "runtime": "../../runs/banco_2019_roto_reparado",
+  "meses_historia": [
+    201901,
+    201902,
+    201903,
+    201904,
+    201905,
+    201906,
+    201907
+  ],
+  "meses_nuevos": [
+    201908,
+    201909,
+    201910
+  ],
+  "meses_entrenamiento_estatico": [
+    201903,
+    201904,
+    201905,
+    201906
+  ],
+  "ultimo_mes_con_clase": 201910,
+  "semillas": 20,
+  "hilos": 8,
+  "_refresco": "Fijado antes de medir (decisiones.md, etapa 03).",
+  "ventana_meses": 4,
+  "semillas_refresco": 3,
+  "estrategia_refresco": "refresco_4m",
+  "estrategia_estatico": "tp_main_optuna27",
+  "paquete_estatico": "../../runs/banco_2019_releases/banco-estatico-201903-06-v1",
+  "paquete_comparacion": "../../runs/refresco_2019_releases/sin90-estatico",
+  "_origen_csv": "csv_limpio: los CSV limpios del banco, para recalcular los rangos del detector sin 201907 (para revisar 201907 sin fuga).",
+  "csv_limpio": "../../runs/banco_2019_csv",
+  "csv_sin_reparar": "../../runs/banco_2019_csv_roto"
+}

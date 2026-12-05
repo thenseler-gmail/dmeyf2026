@@ -1,0 +1,104 @@
+{
+  "_que_es": "Fijado antes de la corrida (etapa 09). sha256 de los CSV reparados que escribió 01_reparar_csv.py en la Mac, las reparaciones (mes, columna, mes de referencia) y lo que publicó la oficial en cada base. La corrida de la VM rehace los CSV y tienen que dar lo mismo.",
+  "peso_rota": 0.75,
+  "peso_limpia": 0.25,
+  "estrategias": {
+    "oficial": "tp_main_optuna27",
+    "comparacion": "control_sin90"
+  },
+  "paquete_refresco_201908": "refresco-4m-201908",
+  "escenarios": {
+    "rota": {
+      "parametros": "parametros_rota.json",
+      "base": "../../runs/base_rota_etapa_05",
+      "ganancia_base_oficial": {
+        "201908": 172150000,
+        "201909": 237050000,
+        "201910": 271150000
+      },
+      "csv_reparados_sha256": {
+        "201901": "0db355bf35e7e982408f9bcb870486187b131a54ae4cba75eb4ebf4979fcacf7",
+        "201902": "dd940e2e509e8f7c12f505ea472791d0b927b47e4ac93d1739962368e83129c6",
+        "201903": "cb28f6ca7c3953c757bfaaa61874307bba7edb7b9db13e5daaeaf64bd4913cc7",
+        "201904": "71051c13df5082fe9341e69c50334e65daeaa35f2393b87da643a966c8b53843",
+        "201905": "c98df3d7918c40bf837c3fb5e3f0ec9cbe8120c5f5410ff319a3b18e7ead74ee",
+        "201906": "c0098836af361c9767bc7944ebffc416cf71afac246493d20f471140c5548470",
+        "201907": "5a957a6529c5f0150a182487ef1a19ba434cfd1a4bc347f41608cbd790961339",
+        "201908": "04ee8d1a67ba245afe71578c6df7db0959580736a8e8bbdfe299b9c657c1a411",
+        "201909": "6d53689ac34fee1d8bce488c759bec927e66208aef5c408ce4874474e92a1d5f",
+        "201910": "b03ba54c4d0fc110760810ac16a8c95cf8f29e6168883fcae5cc35e1550e2f66"
+      },
+      "meses_reparados": [
+        "201907",
+        "201908",
+        "201909",
+        "201910"
+      ],
+      "reparaciones": [
+        "201907 Master_fultimo_cierre 201906",
+        "201907 Visa_Finiciomora 201906",
+        "201907 Visa_cconsumos 201906",
+        "201907 Visa_fultimo_cierre 201906",
+        "201907 Visa_mfinanciacion_limite 201906",
+        "201907 Visa_mpagospesos 201906",
+        "201907 Visa_msaldopesos 201906",
+        "201907 cmobile_app_trx 201906",
+        "201907 cproductos 201906",
+        "201907 ctrx_quarter 201906",
+        "201907 mcaja_ahorro 201906",
+        "201907 mcuentas_saldo 201906",
+        "201907 tmobile_app 201906",
+        "201908 mcomisiones 201907",
+        "201909 ctarjeta_visa_transacciones 201908",
+        "201910 Master_Finiciomora 201909",
+        "201910 ccomisiones_otras 201909",
+        "201910 chomebanking_transacciones 201909",
+        "201910 mactivos_margen 201908",
+        "201910 mcomisiones 201909",
+        "201910 mcomisiones_otras 201909",
+        "201910 mpasivos_margen 201909",
+        "201910 mrentabilidad 201909",
+        "201910 mrentabilidad_annual 201909"
+      ]
+    },
+    "limpia": {
+      "parametros": "parametros_limpia.json",
+      "base": "../../runs/base_limpia_fase_b",
+      "ganancia_base_oficial": {
+        "201908": 215050000,
+        "201909": 268950000,
+        "201910": 300850000
+      },
+      "csv_reparados_sha256": {
+        "201901": "0db355bf35e7e982408f9bcb870486187b131a54ae4cba75eb4ebf4979fcacf7",
+        "201902": "dd940e2e509e8f7c12f505ea472791d0b927b47e4ac93d1739962368e83129c6",
+        "201903": "cb28f6ca7c3953c757bfaaa61874307bba7edb7b9db13e5daaeaf64bd4913cc7",
+        "201904": "71051c13df5082fe9341e69c50334e65daeaa35f2393b87da643a966c8b53843",
+        "201905": "c98df3d7918c40bf837c3fb5e3f0ec9cbe8120c5f5410ff319a3b18e7ead74ee",
+        "201906": "c0098836af361c9767bc7944ebffc416cf71afac246493d20f471140c5548470",
+        "201907": "c5dcbd2de42c1daaee4a734fd0013a9908f1d4b4c6060df87017640f95805a72",
+        "201908": "79337378c5c5c5c91775eaee427a1ce065e3299b86723016b6dd77cc787c68ee",
+        "201909": "a32d99f03743015d2c968ac6c73a0b8926db09ba51fac84751958efa7fde12a4",
+        "201910": "00f1c67dcb4fc6eca81d4614bdbf4c72a0d728f68741f79f3538a15c4037dc0a"
+      },
+      "meses_reparados": [
+        "201907",
+        "201910"
+      ],
+      "reparaciones": [
+        "201907 Master_fultimo_cierre 201906",
+        "201907 Visa_fultimo_cierre 201906",
+        "201907 cmobile_app_trx 201906",
+        "201907 tmobile_app 201906",
+        "201910 ccomisiones_otras 201909",
+        "201910 chomebanking_transacciones 201909",
+        "201910 mactivos_margen 201909",
+        "201910 mcomisiones 201909",
+        "201910 mcomisiones_otras 201909",
+        "201910 mpasivos_margen 201909",
+        "201910 mrentabilidad 201909",
+        "201910 mrentabilidad_annual 201909"
+      ]
+    }
+  }
+}
