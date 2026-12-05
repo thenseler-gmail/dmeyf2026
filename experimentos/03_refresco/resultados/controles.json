@@ -1,0 +1,238 @@
+{
+  "verificacion_camino": [
+    {
+      "mes": 201908,
+      "max_dif_probabilidad": 0.0,
+      "ganancia_fuera": 216150000.0,
+      "ganancia_publicada": 216150000.0
+    },
+    {
+      "mes": 201909,
+      "max_dif_probabilidad": 0.0,
+      "ganancia_fuera": 252450000.0,
+      "ganancia_publicada": 252450000.0
+    },
+    {
+      "mes": 201910,
+      "max_dif_probabilidad": 0.0,
+      "ganancia_fuera": 292050000.0,
+      "ganancia_publicada": 292050000.0
+    }
+  ],
+  "control_90": {
+    "diferencia_por_mes_M": {
+      "201908": 0.0,
+      "201909": 13.200000000000017,
+      "201910": -8.800000000000011
+    },
+    "promedio_M": 1.4666666666666686,
+    "principal_publicada_por_mes_M": {
+      "201908": -1.0999999999999943,
+      "201909": 16.5,
+      "201910": 8.800000000000011
+    },
+    "principal_promedio_M": 8.066666666666672,
+    "nota": "Refresco sin90 − estático sin90 (las dos puntas con las 90 columnas vacías). No decide el merge."
+  },
+  "control_268": {
+    "ganancia": 268950000.0,
+    "esperada": 268950000,
+    "diferencia": 0.0,
+    "auc": 0.9204448734647281,
+    "auc_esperada": 0.920445,
+    "semillas": 20,
+    "ok": true
+  },
+  "filas": [
+    {
+      "clientes": 131775,
+      "baja2": 543,
+      "envios": 4500,
+      "baja2_estimulados": 309,
+      "ganancia": 216150000.0,
+      "auc": 0.9135051140785407,
+      "ganancia_max_curva": 220907500.0,
+      "envios_max_curva": 3687,
+      "ganancia_media_banda": 212884821.7260913,
+      "mes": 201908,
+      "que": "estatico_20",
+      "paquete": "banco-estatico-201903-06-v1",
+      "semillas": 20,
+      "meses_entrenamiento": [
+        201903,
+        201904,
+        201905,
+        201906
+      ]
+    },
+    {
+      "clientes": 131775,
+      "baja2": 543,
+      "envios": 4500,
+      "baja2_estimulados": 309,
+      "ganancia": 216150000.0,
+      "auc": 0.9126638025222255,
+      "ganancia_max_curva": 223052500.0,
+      "envios_max_curva": 3449,
+      "ganancia_media_banda": 214254231.92269245,
+      "mes": 201908,
+      "que": "estatico_sin90",
+      "paquete": "sin90-estatico",
+      "semillas": 3,
+      "meses_entrenamiento": [
+        201903,
+        201904,
+        201905,
+        201906
+      ]
+    },
+    {
+      "clientes": 133419,
+      "baja2": 615,
+      "envios": 4500,
+      "baja2_estimulados": 342,
+      "ganancia": 252450000.0,
+      "auc": 0.9172788653882744,
+      "ganancia_max_curva": 266392500.0,
+      "envios_max_curva": 3073,
+      "ganancia_media_banda": 257797517.4941686,
+      "mes": 201909,
+      "que": "estatico_20",
+      "paquete": "banco-estatico-201903-06-v1",
+      "semillas": 20,
+      "meses_entrenamiento": [
+        201903,
+        201904,
+        201905,
+        201906
+      ]
+    },
+    {
+      "clientes": 133419,
+      "baja2": 615,
+      "envios": 4500,
+      "baja2_estimulados": 341,
+      "ganancia": 251350000.0,
+      "auc": 0.9153131101203485,
+      "ganancia_max_curva": 264907500.0,
+      "envios_max_curva": 3287,
+      "ganancia_media_banda": 256659396.86771077,
+      "mes": 201909,
+      "que": "estatico_sin90",
+      "paquete": "sin90-estatico",
+      "semillas": 3,
+      "meses_entrenamiento": [
+        201903,
+        201904,
+        201905,
+        201906
+      ]
+    },
+    {
+      "clientes": 133419,
+      "baja2": 615,
+      "envios": 4500,
+      "baja2_estimulados": 353,
+      "ganancia": 264550000.0,
+      "auc": 0.9189706916948088,
+      "ganancia_max_curva": 272552500.0,
+      "envios_max_curva": 3649,
+      "ganancia_media_banda": 265605648.11729422,
+      "mes": 201909,
+      "que": "refresco_sin90",
+      "paquete": "sin90-refresco-201909",
+      "semillas": 3,
+      "meses_entrenamiento": [
+        201904,
+        201905,
+        201906,
+        201907
+      ]
+    },
+    {
+      "clientes": 133419,
+      "baja2": 615,
+      "envios": 4500,
+      "baja2_estimulados": 357,
+      "ganancia": 268950000.0,
+      "auc": 0.9204448734647281,
+      "ganancia_max_curva": 270242500.0,
+      "envios_max_curva": 4693,
+      "ganancia_media_banda": 264223775.40819725,
+      "mes": 201909,
+      "que": "control_268",
+      "paquete": "control-268-201903-07",
+      "semillas": 20,
+      "meses_entrenamiento": [
+        201903,
+        201904,
+        201905,
+        201906,
+        201907
+      ]
+    },
+    {
+      "clientes": 135633,
+      "baja2": 632,
+      "envios": 4500,
+      "baja2_estimulados": 378,
+      "ganancia": 292050000.0,
+      "auc": 0.9276149407800918,
+      "ganancia_max_curva": 299805000.0,
+      "envios_max_curva": 4018,
+      "ganancia_media_banda": 294201982.6724425,
+      "mes": 201910,
+      "que": "estatico_20",
+      "paquete": "banco-estatico-201903-06-v1",
+      "semillas": 20,
+      "meses_entrenamiento": [
+        201903,
+        201904,
+        201905,
+        201906
+      ]
+    },
+    {
+      "clientes": 135633,
+      "baja2": 632,
+      "envios": 4500,
+      "baja2_estimulados": 382,
+      "ganancia": 296450000.0,
+      "auc": 0.9256057784475858,
+      "ganancia_max_curva": 298815000.0,
+      "envios_max_curva": 4534,
+      "ganancia_media_banda": 291393885.3715428,
+      "mes": 201910,
+      "que": "estatico_sin90",
+      "paquete": "sin90-estatico",
+      "semillas": 3,
+      "meses_entrenamiento": [
+        201903,
+        201904,
+        201905,
+        201906
+      ]
+    },
+    {
+      "clientes": 135633,
+      "baja2": 632,
+      "envios": 4500,
+      "baja2_estimulados": 374,
+      "ganancia": 287650000.0,
+      "auc": 0.9258225021117987,
+      "ganancia_max_curva": 294415000.0,
+      "envios_max_curva": 5574,
+      "ganancia_media_banda": 288741569.47684103,
+      "mes": 201910,
+      "que": "refresco_sin90",
+      "paquete": "sin90-refresco-201910",
+      "semillas": 3,
+      "meses_entrenamiento": [
+        201905,
+        201906,
+        201907,
+        201908
+      ]
+    }
+  ]
+}

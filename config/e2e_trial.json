@@ -20,6 +20,15 @@
       "comparison_only": true
     }
   ],
+  "refresh": {
+    "strategy": "tp_main_optuna27",
+    "window_months": 4,
+    "seeds": 3,
+    "num_boost_round": 451,
+    "threads": 8,
+    "max_seconds": 450,
+    "prune_matrices": true
+  },
   "first_production_month": 202001,
   "economics": "evaluation_main.json"
 }

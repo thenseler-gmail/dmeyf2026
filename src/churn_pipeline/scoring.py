@@ -76,8 +76,11 @@ class NativeEnsemble:
         return (result / len(self.models)).tolist()
 
 
-def score_month(reader, month, plan, predictor, output, *, batch_size=4096):
-    """Revalidate and score the same DB snapshot; publish only a complete CSV."""
+def score_month(reader, month, plan, predictor, output, *, batch_size=4096, sink_factory=None):
+    """Revalidate and score the same DB snapshot; publish only a complete CSV.
+
+    sink_factory(rows) -> objeto con add(ids, matrix): recibe las mismas columnas que
+    se puntúan (refresco, etapa 03). No cambia los scores."""
     parse_month(f'{month}.csv')
     if type(batch_size) is not int or not 1 <= batch_size <= 100000:
         raise ValueError('batch_size debe estar entre 1 y 100000')
@@ -95,6 +98,7 @@ def score_month(reader, month, plan, predictor, output, *, batch_size=4096):
                 raise ValueError('Historia incompleta: no se permite scoring diagnóstico')
             validator = MatrixValidator(source['matrix_columns'], plan.columns,
                                         source['rows'], source['expected_client_sha256'])
+            sink = sink_factory(source['rows']) if sink_factory else None
             output.parent.mkdir(parents=True, exist_ok=True)
             with temporary.open('x', encoding='utf-8', newline='') as handle:
                 writer = csv.writer(handle)
@@ -103,7 +107,12 @@ def score_month(reader, month, plan, predictor, output, *, batch_size=4096):
 
                 def flush():
                     nonlocal count, total, minimum, maximum
-                    predictions = list(predictor.predict([row[1:] for row in batch]))
+                    if sink is None:
+                        predictions = list(predictor.predict([row[1:] for row in batch]))
+                    else:
+                        matrix = predictor.numpy.asarray([row[1:] for row in batch], dtype=predictor.numpy.float32)
+                        predictions = list(predictor.predict(matrix))
+                        sink.add([row[0] for row in batch], matrix)
                     if len(predictions) != len(batch):
                         raise ValueError('Cobertura de scores incorrecta')
                     for row, value in zip(batch, predictions):

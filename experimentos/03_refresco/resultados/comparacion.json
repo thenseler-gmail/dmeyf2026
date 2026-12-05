@@ -1,0 +1,1451 @@
+{
+  "base": {
+    "runtime": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/refresco_2019",
+    "por_mes": [
+      {
+        "clientes": 131775,
+        "baja2": 543,
+        "envios": 4500,
+        "baja2_estimulados": 308,
+        "ganancia": 215050000.0,
+        "auc": 0.9134181916955978,
+        "ganancia_max_curva": 223877500.0,
+        "envios_max_curva": 3899,
+        "ganancia_media_banda": 212967294.2352549,
+        "mes": 201908,
+        "estrategia": "refresco_4m",
+        "oficial": true,
+        "release": "refresco-4m-201908"
+      },
+      {
+        "clientes": 131775,
+        "baja2": 543,
+        "envios": 4500,
+        "baja2_estimulados": 309,
+        "ganancia": 216150000.0,
+        "auc": 0.9135051140785407,
+        "ganancia_max_curva": 220907500.0,
+        "envios_max_curva": 3687,
+        "ganancia_media_banda": 212884821.7260913,
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "oficial": false,
+        "release": "banco-estatico-201903-06-v1"
+      },
+      {
+        "clientes": 133419,
+        "baja2": 615,
+        "envios": 4500,
+        "baja2_estimulados": 357,
+        "ganancia": 268950000.0,
+        "auc": 0.9198056528319869,
+        "ganancia_max_curva": 273377500.0,
+        "envios_max_curva": 3819,
+        "ganancia_media_banda": 267098217.260913,
+        "mes": 201909,
+        "estrategia": "refresco_4m",
+        "oficial": true,
+        "release": "refresco-4m-201909"
+      },
+      {
+        "clientes": 133419,
+        "baja2": 615,
+        "envios": 4500,
+        "baja2_estimulados": 342,
+        "ganancia": 252450000.0,
+        "auc": 0.9172788653882744,
+        "ganancia_max_curva": 266392500.0,
+        "envios_max_curva": 3073,
+        "ganancia_media_banda": 257797517.4941686,
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "oficial": false,
+        "release": "banco-estatico-201903-06-v1"
+      },
+      {
+        "clientes": 135633,
+        "baja2": 632,
+        "envios": 4500,
+        "baja2_estimulados": 386,
+        "ganancia": 300850000.0,
+        "auc": 0.9269538462865582,
+        "ganancia_max_curva": 301235000.0,
+        "envios_max_curva": 4046,
+        "ganancia_media_banda": 296550799.7334222,
+        "mes": 201910,
+        "estrategia": "refresco_4m",
+        "oficial": true,
+        "release": "refresco-4m-201910"
+      },
+      {
+        "clientes": 135633,
+        "baja2": 632,
+        "envios": 4500,
+        "baja2_estimulados": 378,
+        "ganancia": 292050000.0,
+        "auc": 0.9276149407800918,
+        "ganancia_max_curva": 299805000.0,
+        "envios_max_curva": 4018,
+        "ganancia_media_banda": 294201982.6724425,
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "oficial": false,
+        "release": "banco-estatico-201903-06-v1"
+      }
+    ],
+    "por_semilla": [
+      {
+        "mes": 201908,
+        "estrategia": "refresco_4m",
+        "semilla": 294103,
+        "envios": 4500,
+        "ganancia": 208450000.0,
+        "auc": 0.9136225869987242
+      },
+      {
+        "mes": 201908,
+        "estrategia": "refresco_4m",
+        "semilla": 342929,
+        "envios": 4500,
+        "ganancia": 217250000.0,
+        "auc": 0.911852845036673
+      },
+      {
+        "mes": 201908,
+        "estrategia": "refresco_4m",
+        "semilla": 161093,
+        "envios": 4500,
+        "ganancia": 215050000.0,
+        "auc": 0.9124859021269124
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 294103,
+        "envios": 4500,
+        "ganancia": 208450000.0,
+        "auc": 0.9136225869987242
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 342929,
+        "envios": 4500,
+        "ganancia": 217250000.0,
+        "auc": 0.911852845036673
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 161093,
+        "envios": 4500,
+        "ganancia": 215050000.0,
+        "auc": 0.9124859021269124
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 677561,
+        "envios": 4500,
+        "ganancia": 213950000.0,
+        "auc": 0.9119416478844714
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 431077,
+        "envios": 4500,
+        "ganancia": 212850000.0,
+        "auc": 0.9136790009443863
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 330679,
+        "envios": 4500,
+        "ganancia": 218350000.0,
+        "auc": 0.9113101344594118
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 511579,
+        "envios": 4500,
+        "ganancia": 212850000.0,
+        "auc": 0.9134851025644826
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 312773,
+        "envios": 4500,
+        "ganancia": 217250000.0,
+        "auc": 0.9129440759855993
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 118147,
+        "envios": 4500,
+        "ganancia": 219450000.0,
+        "auc": 0.912328827178207
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 567529,
+        "envios": 4500,
+        "ganancia": 210650000.0,
+        "auc": 0.912854810038247
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 859783,
+        "envios": 4500,
+        "ganancia": 213950000.0,
+        "auc": 0.9114462295949917
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 505619,
+        "envios": 4500,
+        "ganancia": 209550000.0,
+        "auc": 0.9112150587176554
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 909541,
+        "envios": 4500,
+        "ganancia": 210650000.0,
+        "auc": 0.912052300611224
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 646669,
+        "envios": 4500,
+        "ganancia": 216150000.0,
+        "auc": 0.9118546974348888
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 902723,
+        "envios": 4500,
+        "ganancia": 215050000.0,
+        "auc": 0.9136311753904519
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 138629,
+        "envios": 4500,
+        "ganancia": 215050000.0,
+        "auc": 0.9121367531298794
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 865801,
+        "envios": 4500,
+        "ganancia": 215050000.0,
+        "auc": 0.9130137373851681
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 316957,
+        "envios": 4500,
+        "ganancia": 215050000.0,
+        "auc": 0.9121037888616306
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 254447,
+        "envios": 4500,
+        "ganancia": 216150000.0,
+        "auc": 0.913590871695939
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 994321,
+        "envios": 4500,
+        "ganancia": 219450000.0,
+        "auc": 0.9126943390261459
+      },
+      {
+        "mes": 201909,
+        "estrategia": "refresco_4m",
+        "semilla": 294103,
+        "envios": 4500,
+        "ganancia": 273350000.0,
+        "auc": 0.9189299323191118
+      },
+      {
+        "mes": 201909,
+        "estrategia": "refresco_4m",
+        "semilla": 342929,
+        "envios": 4500,
+        "ganancia": 266750000.0,
+        "auc": 0.9191838795138652
+      },
+      {
+        "mes": 201909,
+        "estrategia": "refresco_4m",
+        "semilla": 161093,
+        "envios": 4500,
+        "ganancia": 264550000.0,
+        "auc": 0.9184753961030168
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 294103,
+        "envios": 4500,
+        "ganancia": 257950000.0,
+        "auc": 0.9163883544500937
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 342929,
+        "envios": 4500,
+        "ganancia": 256850000.0,
+        "auc": 0.9162522164211432
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 161093,
+        "envios": 4500,
+        "ganancia": 256850000.0,
+        "auc": 0.9161789989183889
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 677561,
+        "envios": 4500,
+        "ganancia": 256850000.0,
+        "auc": 0.9171332139814576
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 431077,
+        "envios": 4500,
+        "ganancia": 253550000.0,
+        "auc": 0.9178080271360227
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 330679,
+        "envios": 4500,
+        "ganancia": 250250000.0,
+        "auc": 0.9148335966959561
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 511579,
+        "envios": 4500,
+        "ganancia": 255750000.0,
+        "auc": 0.9161236695045183
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 312773,
+        "envios": 4500,
+        "ganancia": 253550000.0,
+        "auc": 0.9162361404042341
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 118147,
+        "envios": 4500,
+        "ganancia": 254650000.0,
+        "auc": 0.9173225632590654
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 567529,
+        "envios": 4500,
+        "ganancia": 255750000.0,
+        "auc": 0.9150685905973545
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 859783,
+        "envios": 4500,
+        "ganancia": 260150000.0,
+        "auc": 0.9166444932724379
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 505619,
+        "envios": 4500,
+        "ganancia": 253550000.0,
+        "auc": 0.9156301798628359
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 909541,
+        "envios": 4500,
+        "ganancia": 252450000.0,
+        "auc": 0.9166194854548166
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 646669,
+        "envios": 4500,
+        "ganancia": 256850000.0,
+        "auc": 0.9174047248062613
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 902723,
+        "envios": 4500,
+        "ganancia": 253550000.0,
+        "auc": 0.9160790166228219
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 138629,
+        "envios": 4500,
+        "ganancia": 255750000.0,
+        "auc": 0.9154951315258161
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 865801,
+        "envios": 4500,
+        "ganancia": 259050000.0,
+        "auc": 0.9163732824190084
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 316957,
+        "envios": 4500,
+        "ganancia": 253550000.0,
+        "auc": 0.9166633486159566
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 254447,
+        "envios": 4500,
+        "ganancia": 259050000.0,
+        "auc": 0.9173029977792323
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 994321,
+        "envios": 4500,
+        "ganancia": 256850000.0,
+        "auc": 0.9162408664838433
+      },
+      {
+        "mes": 201910,
+        "estrategia": "refresco_4m",
+        "semilla": 294103,
+        "envios": 4500,
+        "ganancia": 298650000.0,
+        "auc": 0.9263834449796386
+      },
+      {
+        "mes": 201910,
+        "estrategia": "refresco_4m",
+        "semilla": 342929,
+        "envios": 4500,
+        "ganancia": 295350000.0,
+        "auc": 0.926137982662857
+      },
+      {
+        "mes": 201910,
+        "estrategia": "refresco_4m",
+        "semilla": 161093,
+        "envios": 4500,
+        "ganancia": 293150000.0,
+        "auc": 0.9260626433240673
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 294103,
+        "envios": 4500,
+        "ganancia": 298650000.0,
+        "auc": 0.9271624945300452
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 342929,
+        "envios": 4500,
+        "ganancia": 301950000.0,
+        "auc": 0.9268308396965461
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 161093,
+        "envios": 4500,
+        "ganancia": 289850000.0,
+        "auc": 0.9259642497725521
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 677561,
+        "envios": 4500,
+        "ganancia": 296450000.0,
+        "auc": 0.9263319685676965
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 431077,
+        "envios": 4500,
+        "ganancia": 296450000.0,
+        "auc": 0.9266207263912438
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 330679,
+        "envios": 4500,
+        "ganancia": 292050000.0,
+        "auc": 0.9267385642431716
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 511579,
+        "envios": 4500,
+        "ganancia": 294250000.0,
+        "auc": 0.9263486585518963
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 312773,
+        "envios": 4500,
+        "ganancia": 292050000.0,
+        "auc": 0.9271766880489117
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 118147,
+        "envios": 4500,
+        "ganancia": 296450000.0,
+        "auc": 0.9264687936207505
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 567529,
+        "envios": 4500,
+        "ganancia": 296450000.0,
+        "auc": 0.9273525657897143
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 859783,
+        "envios": 4500,
+        "ganancia": 292050000.0,
+        "auc": 0.9260499031465215
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 505619,
+        "envios": 4500,
+        "ganancia": 289850000.0,
+        "auc": 0.9267556058422071
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 909541,
+        "envios": 4500,
+        "ganancia": 293150000.0,
+        "auc": 0.9265127806366928
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 646669,
+        "envios": 4500,
+        "ganancia": 289850000.0,
+        "auc": 0.9265999576749502
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 902723,
+        "envios": 4500,
+        "ganancia": 295350000.0,
+        "auc": 0.9269543854293062
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 138629,
+        "envios": 4500,
+        "ganancia": 294250000.0,
+        "auc": 0.9265052912406931
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 865801,
+        "envios": 4500,
+        "ganancia": 294250000.0,
+        "auc": 0.9250439565426567
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 316957,
+        "envios": 4500,
+        "ganancia": 294250000.0,
+        "auc": 0.9280411800043863
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 254447,
+        "envios": 4500,
+        "ganancia": 295350000.0,
+        "auc": 0.9262738231943711
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 994321,
+        "envios": 4500,
+        "ganancia": 295350000.0,
+        "auc": 0.9276736135756707
+      }
+    ],
+    "controles": [
+      {
+        "mes": 201908,
+        "estrategia": "refresco_4m",
+        "max_dif_promedio_vs_publicado": 0.0
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "max_dif_promedio_vs_publicado": 0.0
+      },
+      {
+        "mes": 201909,
+        "estrategia": "refresco_4m",
+        "max_dif_promedio_vs_publicado": 0.0
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "max_dif_promedio_vs_publicado": 0.0
+      },
+      {
+        "mes": 201910,
+        "estrategia": "refresco_4m",
+        "max_dif_promedio_vs_publicado": 0.0
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "max_dif_promedio_vs_publicado": 0.0
+      },
+      {
+        "mes": 201908,
+        "evaluacion_del_pipeline": [
+          215050000,
+          216150000
+        ]
+      }
+    ],
+    "segundos_por_mes": {
+      "201908": 465.348,
+      "201909": 477.175,
+      "201910": 480.576
+    },
+    "oficial": {
+      "201908": "refresco_4m",
+      "201909": "refresco_4m",
+      "201910": "refresco_4m"
+    },
+    "meses_sin_publicacion": []
+  },
+  "candidata": {
+    "runtime": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/refresco_2019",
+    "por_mes": [
+      {
+        "clientes": 131775,
+        "baja2": 543,
+        "envios": 4500,
+        "baja2_estimulados": 308,
+        "ganancia": 215050000.0,
+        "auc": 0.9134181916955978,
+        "ganancia_max_curva": 223877500.0,
+        "envios_max_curva": 3899,
+        "ganancia_media_banda": 212967294.2352549,
+        "mes": 201908,
+        "estrategia": "refresco_4m",
+        "oficial": true,
+        "release": "refresco-4m-201908"
+      },
+      {
+        "clientes": 131775,
+        "baja2": 543,
+        "envios": 4500,
+        "baja2_estimulados": 309,
+        "ganancia": 216150000.0,
+        "auc": 0.9135051140785407,
+        "ganancia_max_curva": 220907500.0,
+        "envios_max_curva": 3687,
+        "ganancia_media_banda": 212884821.7260913,
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "oficial": false,
+        "release": "banco-estatico-201903-06-v1"
+      },
+      {
+        "clientes": 133419,
+        "baja2": 615,
+        "envios": 4500,
+        "baja2_estimulados": 357,
+        "ganancia": 268950000.0,
+        "auc": 0.9198056528319869,
+        "ganancia_max_curva": 273377500.0,
+        "envios_max_curva": 3819,
+        "ganancia_media_banda": 267098217.260913,
+        "mes": 201909,
+        "estrategia": "refresco_4m",
+        "oficial": true,
+        "release": "refresco-4m-201909"
+      },
+      {
+        "clientes": 133419,
+        "baja2": 615,
+        "envios": 4500,
+        "baja2_estimulados": 342,
+        "ganancia": 252450000.0,
+        "auc": 0.9172788653882744,
+        "ganancia_max_curva": 266392500.0,
+        "envios_max_curva": 3073,
+        "ganancia_media_banda": 257797517.4941686,
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "oficial": false,
+        "release": "banco-estatico-201903-06-v1"
+      },
+      {
+        "clientes": 135633,
+        "baja2": 632,
+        "envios": 4500,
+        "baja2_estimulados": 386,
+        "ganancia": 300850000.0,
+        "auc": 0.9269538462865582,
+        "ganancia_max_curva": 301235000.0,
+        "envios_max_curva": 4046,
+        "ganancia_media_banda": 296550799.7334222,
+        "mes": 201910,
+        "estrategia": "refresco_4m",
+        "oficial": true,
+        "release": "refresco-4m-201910"
+      },
+      {
+        "clientes": 135633,
+        "baja2": 632,
+        "envios": 4500,
+        "baja2_estimulados": 378,
+        "ganancia": 292050000.0,
+        "auc": 0.9276149407800918,
+        "ganancia_max_curva": 299805000.0,
+        "envios_max_curva": 4018,
+        "ganancia_media_banda": 294201982.6724425,
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "oficial": false,
+        "release": "banco-estatico-201903-06-v1"
+      }
+    ],
+    "por_semilla": [
+      {
+        "mes": 201908,
+        "estrategia": "refresco_4m",
+        "semilla": 294103,
+        "envios": 4500,
+        "ganancia": 208450000.0,
+        "auc": 0.9136225869987242
+      },
+      {
+        "mes": 201908,
+        "estrategia": "refresco_4m",
+        "semilla": 342929,
+        "envios": 4500,
+        "ganancia": 217250000.0,
+        "auc": 0.911852845036673
+      },
+      {
+        "mes": 201908,
+        "estrategia": "refresco_4m",
+        "semilla": 161093,
+        "envios": 4500,
+        "ganancia": 215050000.0,
+        "auc": 0.9124859021269124
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 294103,
+        "envios": 4500,
+        "ganancia": 208450000.0,
+        "auc": 0.9136225869987242
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 342929,
+        "envios": 4500,
+        "ganancia": 217250000.0,
+        "auc": 0.911852845036673
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 161093,
+        "envios": 4500,
+        "ganancia": 215050000.0,
+        "auc": 0.9124859021269124
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 677561,
+        "envios": 4500,
+        "ganancia": 213950000.0,
+        "auc": 0.9119416478844714
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 431077,
+        "envios": 4500,
+        "ganancia": 212850000.0,
+        "auc": 0.9136790009443863
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 330679,
+        "envios": 4500,
+        "ganancia": 218350000.0,
+        "auc": 0.9113101344594118
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 511579,
+        "envios": 4500,
+        "ganancia": 212850000.0,
+        "auc": 0.9134851025644826
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 312773,
+        "envios": 4500,
+        "ganancia": 217250000.0,
+        "auc": 0.9129440759855993
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 118147,
+        "envios": 4500,
+        "ganancia": 219450000.0,
+        "auc": 0.912328827178207
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 567529,
+        "envios": 4500,
+        "ganancia": 210650000.0,
+        "auc": 0.912854810038247
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 859783,
+        "envios": 4500,
+        "ganancia": 213950000.0,
+        "auc": 0.9114462295949917
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 505619,
+        "envios": 4500,
+        "ganancia": 209550000.0,
+        "auc": 0.9112150587176554
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 909541,
+        "envios": 4500,
+        "ganancia": 210650000.0,
+        "auc": 0.912052300611224
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 646669,
+        "envios": 4500,
+        "ganancia": 216150000.0,
+        "auc": 0.9118546974348888
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 902723,
+        "envios": 4500,
+        "ganancia": 215050000.0,
+        "auc": 0.9136311753904519
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 138629,
+        "envios": 4500,
+        "ganancia": 215050000.0,
+        "auc": 0.9121367531298794
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 865801,
+        "envios": 4500,
+        "ganancia": 215050000.0,
+        "auc": 0.9130137373851681
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 316957,
+        "envios": 4500,
+        "ganancia": 215050000.0,
+        "auc": 0.9121037888616306
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 254447,
+        "envios": 4500,
+        "ganancia": 216150000.0,
+        "auc": 0.913590871695939
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 994321,
+        "envios": 4500,
+        "ganancia": 219450000.0,
+        "auc": 0.9126943390261459
+      },
+      {
+        "mes": 201909,
+        "estrategia": "refresco_4m",
+        "semilla": 294103,
+        "envios": 4500,
+        "ganancia": 273350000.0,
+        "auc": 0.9189299323191118
+      },
+      {
+        "mes": 201909,
+        "estrategia": "refresco_4m",
+        "semilla": 342929,
+        "envios": 4500,
+        "ganancia": 266750000.0,
+        "auc": 0.9191838795138652
+      },
+      {
+        "mes": 201909,
+        "estrategia": "refresco_4m",
+        "semilla": 161093,
+        "envios": 4500,
+        "ganancia": 264550000.0,
+        "auc": 0.9184753961030168
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 294103,
+        "envios": 4500,
+        "ganancia": 257950000.0,
+        "auc": 0.9163883544500937
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 342929,
+        "envios": 4500,
+        "ganancia": 256850000.0,
+        "auc": 0.9162522164211432
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 161093,
+        "envios": 4500,
+        "ganancia": 256850000.0,
+        "auc": 0.9161789989183889
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 677561,
+        "envios": 4500,
+        "ganancia": 256850000.0,
+        "auc": 0.9171332139814576
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 431077,
+        "envios": 4500,
+        "ganancia": 253550000.0,
+        "auc": 0.9178080271360227
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 330679,
+        "envios": 4500,
+        "ganancia": 250250000.0,
+        "auc": 0.9148335966959561
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 511579,
+        "envios": 4500,
+        "ganancia": 255750000.0,
+        "auc": 0.9161236695045183
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 312773,
+        "envios": 4500,
+        "ganancia": 253550000.0,
+        "auc": 0.9162361404042341
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 118147,
+        "envios": 4500,
+        "ganancia": 254650000.0,
+        "auc": 0.9173225632590654
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 567529,
+        "envios": 4500,
+        "ganancia": 255750000.0,
+        "auc": 0.9150685905973545
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 859783,
+        "envios": 4500,
+        "ganancia": 260150000.0,
+        "auc": 0.9166444932724379
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 505619,
+        "envios": 4500,
+        "ganancia": 253550000.0,
+        "auc": 0.9156301798628359
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 909541,
+        "envios": 4500,
+        "ganancia": 252450000.0,
+        "auc": 0.9166194854548166
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 646669,
+        "envios": 4500,
+        "ganancia": 256850000.0,
+        "auc": 0.9174047248062613
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 902723,
+        "envios": 4500,
+        "ganancia": 253550000.0,
+        "auc": 0.9160790166228219
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 138629,
+        "envios": 4500,
+        "ganancia": 255750000.0,
+        "auc": 0.9154951315258161
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 865801,
+        "envios": 4500,
+        "ganancia": 259050000.0,
+        "auc": 0.9163732824190084
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 316957,
+        "envios": 4500,
+        "ganancia": 253550000.0,
+        "auc": 0.9166633486159566
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 254447,
+        "envios": 4500,
+        "ganancia": 259050000.0,
+        "auc": 0.9173029977792323
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 994321,
+        "envios": 4500,
+        "ganancia": 256850000.0,
+        "auc": 0.9162408664838433
+      },
+      {
+        "mes": 201910,
+        "estrategia": "refresco_4m",
+        "semilla": 294103,
+        "envios": 4500,
+        "ganancia": 298650000.0,
+        "auc": 0.9263834449796386
+      },
+      {
+        "mes": 201910,
+        "estrategia": "refresco_4m",
+        "semilla": 342929,
+        "envios": 4500,
+        "ganancia": 295350000.0,
+        "auc": 0.926137982662857
+      },
+      {
+        "mes": 201910,
+        "estrategia": "refresco_4m",
+        "semilla": 161093,
+        "envios": 4500,
+        "ganancia": 293150000.0,
+        "auc": 0.9260626433240673
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 294103,
+        "envios": 4500,
+        "ganancia": 298650000.0,
+        "auc": 0.9271624945300452
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 342929,
+        "envios": 4500,
+        "ganancia": 301950000.0,
+        "auc": 0.9268308396965461
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 161093,
+        "envios": 4500,
+        "ganancia": 289850000.0,
+        "auc": 0.9259642497725521
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 677561,
+        "envios": 4500,
+        "ganancia": 296450000.0,
+        "auc": 0.9263319685676965
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 431077,
+        "envios": 4500,
+        "ganancia": 296450000.0,
+        "auc": 0.9266207263912438
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 330679,
+        "envios": 4500,
+        "ganancia": 292050000.0,
+        "auc": 0.9267385642431716
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 511579,
+        "envios": 4500,
+        "ganancia": 294250000.0,
+        "auc": 0.9263486585518963
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 312773,
+        "envios": 4500,
+        "ganancia": 292050000.0,
+        "auc": 0.9271766880489117
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 118147,
+        "envios": 4500,
+        "ganancia": 296450000.0,
+        "auc": 0.9264687936207505
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 567529,
+        "envios": 4500,
+        "ganancia": 296450000.0,
+        "auc": 0.9273525657897143
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 859783,
+        "envios": 4500,
+        "ganancia": 292050000.0,
+        "auc": 0.9260499031465215
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 505619,
+        "envios": 4500,
+        "ganancia": 289850000.0,
+        "auc": 0.9267556058422071
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 909541,
+        "envios": 4500,
+        "ganancia": 293150000.0,
+        "auc": 0.9265127806366928
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 646669,
+        "envios": 4500,
+        "ganancia": 289850000.0,
+        "auc": 0.9265999576749502
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 902723,
+        "envios": 4500,
+        "ganancia": 295350000.0,
+        "auc": 0.9269543854293062
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 138629,
+        "envios": 4500,
+        "ganancia": 294250000.0,
+        "auc": 0.9265052912406931
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 865801,
+        "envios": 4500,
+        "ganancia": 294250000.0,
+        "auc": 0.9250439565426567
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 316957,
+        "envios": 4500,
+        "ganancia": 294250000.0,
+        "auc": 0.9280411800043863
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 254447,
+        "envios": 4500,
+        "ganancia": 295350000.0,
+        "auc": 0.9262738231943711
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "semilla": 994321,
+        "envios": 4500,
+        "ganancia": 295350000.0,
+        "auc": 0.9276736135756707
+      }
+    ],
+    "controles": [
+      {
+        "mes": 201908,
+        "estrategia": "refresco_4m",
+        "max_dif_promedio_vs_publicado": 0.0
+      },
+      {
+        "mes": 201908,
+        "estrategia": "tp_main_optuna27",
+        "max_dif_promedio_vs_publicado": 0.0
+      },
+      {
+        "mes": 201909,
+        "estrategia": "refresco_4m",
+        "max_dif_promedio_vs_publicado": 0.0
+      },
+      {
+        "mes": 201909,
+        "estrategia": "tp_main_optuna27",
+        "max_dif_promedio_vs_publicado": 0.0
+      },
+      {
+        "mes": 201910,
+        "estrategia": "refresco_4m",
+        "max_dif_promedio_vs_publicado": 0.0
+      },
+      {
+        "mes": 201910,
+        "estrategia": "tp_main_optuna27",
+        "max_dif_promedio_vs_publicado": 0.0
+      },
+      {
+        "mes": 201908,
+        "evaluacion_del_pipeline": [
+          215050000,
+          216150000
+        ]
+      }
+    ],
+    "segundos_por_mes": {
+      "201908": 465.348,
+      "201909": 477.175,
+      "201910": 480.576
+    },
+    "oficial": {
+      "201908": "refresco_4m",
+      "201909": "refresco_4m",
+      "201910": "refresco_4m"
+    },
+    "meses_sin_publicacion": []
+  },
+  "comparacion": {
+    "meses": [
+      201908,
+      201909,
+      201910
+    ],
+    "estrategia_base": "tp_main_optuna27",
+    "estrategia_candidata": "refresco_4m",
+    "meses_sin_publicacion_base": [],
+    "meses_sin_publicacion_candidata": [],
+    "diferencia_por_mes_M": {
+      "201908": -1.1,
+      "201909": 16.5,
+      "201910": 8.8
+    },
+    "diferencia_promedio_M": 8.066666666666668,
+    "bootstrap_clientes": {
+      "replicas": 1000,
+      "semilla": 20191001,
+      "ic95_por_mes_M": {
+        "201908": [
+          -6.6275,
+          4.3181875
+        ],
+        "201909": [
+          5.9379375,
+          27.555687499999998
+        ],
+        "201910": [
+          -1.5970624999999998,
+          19.553874999999998
+        ]
+      },
+      "ic95_promedio_M": [
+        2.767875,
+        13.557729166666666
+      ],
+      "proporcion_replicas_a_favor": 0.999,
+      "nota": "Clientes remuestreados dentro de cada mes, pareados entre estrategias, con las decisiones de envío fijas. No incluye la variación de un mes a otro."
+    },
+    "variacion_por_semilla": {
+      "semillas_pareadas": 3,
+      "semillas_a_favor": 3,
+      "diferencia_media_semillas_M": 3.3000000000000003,
+      "rango_95_M": [
+        0.9898098843665766,
+        5.610190115633424
+      ],
+      "nota": "Solo el azar de la semilla, con estos meses y estos clientes. No es la precisión de la diferencia. Emparejar por semilla reduce el ruido solo si las dos estrategias usan los mismos modelos."
+    }
+  }
+}

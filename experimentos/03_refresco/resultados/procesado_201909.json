@@ -1,0 +1,28 @@
+{
+  "mes": 201909,
+  "paquetes": {
+    "refresco_4m": "refresco-4m-201909",
+    "tp_main_optuna27": "banco-estatico-201903-06-v1"
+  },
+  "segundos_copia_a_salida": 477.175,
+  "segundos_llegada_a_artefactos": 477.032,
+  "dentro_de_900": true,
+  "segundos_workflow": 476.933,
+  "segundos_ingesta": 24.118,
+  "meses_antes_del_dataset": [
+    201812
+  ],
+  "campañas": {
+    "refresco_4m": {
+      "rows": 133419,
+      "output": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/refresco_2019/artifacts/campaigns/6ebebc243e66452095bf31f59c4ef827/refresco_4m.csv"
+    },
+    "tp_main_optuna27": {
+      "rows": 133419,
+      "output": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/refresco_2019/artifacts/campaigns/6ebebc243e66452095bf31f59c4ef827/tp_main_optuna27.csv"
+    }
+  },
+  "evaluaciones_maduras": [],
+  "csv_marketing": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/refresco_2019/output/churn_201909.csv",
+  "recibo": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/refresco_2019/artifacts/publications/6ebebc243e66452095bf31f59c4ef827/receipt.json"
+}

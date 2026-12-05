@@ -109,7 +109,7 @@ def publicado(runtime):
                 WHERE d.month = ? AND d.strategy = ? ORDER BY 1''', [mes, est]).fetchnumpy()
             out[(int(mes), est)] = (df['numero_de_cliente'].astype(np.int64),
                                     df['probabilidad'].astype(np.float64), df['enviar'].astype(np.int8))
-            release[est] = rel
+            release[(int(mes), est)] = rel   # un paquete por mes: el refresco cambia de paquete
             if ofi: oficial[int(mes)] = est
         return out, oficial, release
     finally:
@@ -159,7 +159,7 @@ def evaluar_corrida(runtime, p, por_semilla, acierto, otro, cache):
             raise ValueError(f'{mes}: {len(faltan)} clientes publicados sin clase en la base de 2019')
         y = np.array([mapa[i] for i in ids], dtype=np.int8)
         m = metricas(y, prob, env, acierto, otro)
-        m.update(mes=mes, estrategia=est, oficial=oficial.get(mes) == est, release=release[est])
+        m.update(mes=mes, estrategia=est, oficial=oficial.get(mes) == est, release=release[(mes, est)])
         filas.append(m)
         # Ganancia de cada cliente con lo publicado: la base del bootstrap pareado.
         por_cliente[(mes, est)] = (ids, np.where(env.astype(bool), np.where(y == 1, acierto, otro), 0.0))
@@ -167,7 +167,7 @@ def evaluar_corrida(runtime, p, por_semilla, acierto, otro, cache):
             if (str(runtime), mes) not in cache:
                 cache[(str(runtime), mes)] = columnas_mes(runtime, p, mes)
             ids_s, X = cache[(str(runtime), mes)]
-            preds = puntuar_por_semilla(X, runtime, p, release[est])
+            preds = puntuar_por_semilla(X, runtime, p, release[(mes, est)])
             if not np.array_equal(ids_s, ids):
                 raise ValueError(f'{mes}: clientes distintos entre lo publicado y lo puntuado')
             prom = np.mean(np.vstack(list(preds.values())), axis=0)
