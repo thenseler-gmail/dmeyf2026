@@ -1,0 +1,1237 @@
+{
+  "regla": {
+    "margen_fraccion": 0.1,
+    "factor_minimo": 0.5,
+    "minimo_aplicable": 0.02,
+    "estirar_cociente": 1.2,
+    "tipo_de_alarma": {
+      "ceros_sube": "cero",
+      "vacios_sube": "media_columna",
+      "corr_baja": "mezcla",
+      "iguales_baja": "ruido",
+      "ceros_baja": "ruido",
+      "cociente_fuera": "escala"
+    }
+  },
+  "columnas": 152,
+  "control_lectura": {
+    "hecho": true,
+    "ok": true,
+    "meses": {
+      "201901": {
+        "ok": true,
+        "filas": 123916
+      },
+      "201902": {
+        "ok": true,
+        "filas": 125020
+      },
+      "201903": {
+        "ok": true,
+        "filas": 125622
+      },
+      "201904": {
+        "ok": true,
+        "filas": 126116
+      },
+      "201905": {
+        "ok": true,
+        "filas": 126763
+      },
+      "201906": {
+        "ok": true,
+        "filas": 128370
+      },
+      "201907": {
+        "ok": true,
+        "filas": 129853
+      },
+      "201908": {
+        "ok": true,
+        "filas": 131775
+      },
+      "201909": {
+        "ok": true,
+        "filas": 133419
+      },
+      "201910": {
+        "ok": true,
+        "filas": 135633
+      }
+    }
+  },
+  "control_regla": {
+    "ok": true,
+    "marcas_fuera_de_broken_masks": []
+  },
+  "pruebas": {
+    "C_meses_sanos": {
+      "meses": [
+        201908,
+        201909,
+        201910
+      ],
+      "sinteticas": {
+        "roturas": 0,
+        "encontradas": 0,
+        "por_tipo": {}
+      },
+      "reales": {
+        "roturas": 14,
+        "encontradas": 8,
+        "no_encontradas": [
+          "201910 ccajeros_propios_descuentos",
+          "201910 ctarjeta_master_descuentos",
+          "201910 ctarjeta_visa_descuentos",
+          "201910 mcajeros_propios_descuentos",
+          "201910 mtarjeta_master_descuentos",
+          "201910 mtarjeta_visa_descuentos"
+        ]
+      },
+      "falsas_alarmas": {
+        "cantidad": 16,
+        "celdas_sanas": 442,
+        "con_referencia_lejana": 3,
+        "detalle": [
+          {
+            "mes": 201908,
+            "columna": "ccajas_consultas",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.0533,
+            "senales": {
+              "ceros": 0.8628,
+              "vacios": 0.0,
+              "corr": 0.4066,
+              "iguales": 0.8071,
+              "cociente": 0.5
+            }
+          },
+          {
+            "mes": 201908,
+            "columna": "ccajas_depositos",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.0348,
+            "senales": {
+              "ceros": 0.8856,
+              "vacios": 0.0,
+              "corr": 0.672,
+              "iguales": 0.8399,
+              "cociente": 0.5
+            }
+          },
+          {
+            "mes": 201908,
+            "columna": "ccajas_extracciones",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.0192,
+            "senales": {
+              "ceros": 0.7918,
+              "vacios": 0.0,
+              "corr": 0.5606,
+              "iguales": 0.734,
+              "cociente": 0.5
+            }
+          },
+          {
+            "mes": 201908,
+            "columna": "ccajas_otras",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.0343,
+            "senales": {
+              "ceros": 0.9495,
+              "vacios": 0.0,
+              "corr": 0.3121,
+              "iguales": 0.9293,
+              "cociente": 0.5
+            }
+          },
+          {
+            "mes": 201908,
+            "columna": "mcaja_ahorro_dolares",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.3274,
+            "senales": {
+              "ceros": 0.4354,
+              "vacios": 0.0,
+              "corr": 0.9143,
+              "iguales": 0.4262,
+              "cociente": 1.3466
+            }
+          },
+          {
+            "mes": 201908,
+            "columna": "minversion1_pesos",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.0421,
+            "senales": {
+              "ceros": 0.9695,
+              "vacios": 0.0,
+              "corr": 0.7829,
+              "iguales": 0.9564,
+              "cociente": 0.4478
+            }
+          },
+          {
+            "mes": 201908,
+            "columna": "mplazo_fijo_pesos",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.0,
+            "senales": {
+              "ceros": 0.9939,
+              "vacios": 0.0,
+              "corr": 0.7722,
+              "iguales": 0.9921,
+              "cociente": 1.3467
+            }
+          },
+          {
+            "mes": 201909,
+            "columna": "cinversion1",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201908,
+            "importancia_pct": 0.0109,
+            "senales": {
+              "ceros": 0.9676,
+              "vacios": 0.0,
+              "corr": 0.8995,
+              "iguales": 0.9754,
+              "cociente": 1.6667
+            }
+          },
+          {
+            "mes": 201909,
+            "columna": "minversion1_pesos",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.0421,
+            "senales": {
+              "ceros": 0.9714,
+              "vacios": 0.0,
+              "corr": 0.7999,
+              "iguales": 0.9561,
+              "cociente": 0.764
+            }
+          },
+          {
+            "mes": 201909,
+            "columna": "mtransferencias_emitidas",
+            "alarmas": [
+              "corr_baja"
+            ],
+            "referencia": 201908,
+            "importancia_pct": 0.2295,
+            "senales": {
+              "ceros": 0.6274,
+              "vacios": 0.0,
+              "corr": 0.1709,
+              "iguales": 0.5733,
+              "cociente": 1.0003
+            }
+          },
+          {
+            "mes": 201910,
+            "columna": "ccajas_consultas",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201909,
+            "importancia_pct": 0.0533,
+            "senales": {
+              "ceros": 0.8512,
+              "vacios": 0.0,
+              "corr": 0.4048,
+              "iguales": 0.7811,
+              "cociente": 0.5
+            }
+          },
+          {
+            "mes": 201910,
+            "columna": "ccajas_depositos",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201909,
+            "importancia_pct": 0.0348,
+            "senales": {
+              "ceros": 0.8746,
+              "vacios": 0.0,
+              "corr": 0.6954,
+              "iguales": 0.8337,
+              "cociente": 0.5
+            }
+          },
+          {
+            "mes": 201910,
+            "columna": "ccajas_extracciones",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201909,
+            "importancia_pct": 0.0192,
+            "senales": {
+              "ceros": 0.769,
+              "vacios": 0.0,
+              "corr": 0.519,
+              "iguales": 0.7076,
+              "cociente": 0.6667
+            }
+          },
+          {
+            "mes": 201910,
+            "columna": "ccajas_otras",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201909,
+            "importancia_pct": 0.0343,
+            "senales": {
+              "ceros": 0.9508,
+              "vacios": 0.0,
+              "corr": 0.5294,
+              "iguales": 0.9353,
+              "cociente": 0.5
+            }
+          },
+          {
+            "mes": 201910,
+            "columna": "cinversion1",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201908,
+            "importancia_pct": 0.0109,
+            "senales": {
+              "ceros": 0.9692,
+              "vacios": 0.0,
+              "corr": 0.8674,
+              "iguales": 0.9749,
+              "cociente": 1.5
+            }
+          },
+          {
+            "mes": 201910,
+            "columna": "minversion1_pesos",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.0421,
+            "senales": {
+              "ceros": 0.9729,
+              "vacios": 0.0,
+              "corr": 0.7861,
+              "iguales": 0.9558,
+              "cociente": 0.7354
+            }
+          }
+        ]
+      },
+      "segundos_por_mes": {
+        "201908": 0.65,
+        "201909": 0.65,
+        "201910": 0.63
+      }
+    },
+    "D_reales_201910": {
+      "meses": [
+        201910
+      ],
+      "sinteticas": {
+        "roturas": 0,
+        "encontradas": 0,
+        "por_tipo": {}
+      },
+      "reales": {
+        "roturas": 14,
+        "encontradas": 8,
+        "no_encontradas": [
+          "201910 ccajeros_propios_descuentos",
+          "201910 ctarjeta_master_descuentos",
+          "201910 ctarjeta_visa_descuentos",
+          "201910 mcajeros_propios_descuentos",
+          "201910 mtarjeta_master_descuentos",
+          "201910 mtarjeta_visa_descuentos"
+        ]
+      },
+      "falsas_alarmas": {
+        "cantidad": 6,
+        "celdas_sanas": 138,
+        "con_referencia_lejana": 2,
+        "detalle": [
+          {
+            "mes": 201910,
+            "columna": "ccajas_consultas",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201909,
+            "importancia_pct": 0.0533,
+            "senales": {
+              "ceros": 0.8512,
+              "vacios": 0.0,
+              "corr": 0.4048,
+              "iguales": 0.7811,
+              "cociente": 0.5
+            }
+          },
+          {
+            "mes": 201910,
+            "columna": "ccajas_depositos",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201909,
+            "importancia_pct": 0.0348,
+            "senales": {
+              "ceros": 0.8746,
+              "vacios": 0.0,
+              "corr": 0.6954,
+              "iguales": 0.8337,
+              "cociente": 0.5
+            }
+          },
+          {
+            "mes": 201910,
+            "columna": "ccajas_extracciones",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201909,
+            "importancia_pct": 0.0192,
+            "senales": {
+              "ceros": 0.769,
+              "vacios": 0.0,
+              "corr": 0.519,
+              "iguales": 0.7076,
+              "cociente": 0.6667
+            }
+          },
+          {
+            "mes": 201910,
+            "columna": "ccajas_otras",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201909,
+            "importancia_pct": 0.0343,
+            "senales": {
+              "ceros": 0.9508,
+              "vacios": 0.0,
+              "corr": 0.5294,
+              "iguales": 0.9353,
+              "cociente": 0.5
+            }
+          },
+          {
+            "mes": 201910,
+            "columna": "cinversion1",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201908,
+            "importancia_pct": 0.0109,
+            "senales": {
+              "ceros": 0.9692,
+              "vacios": 0.0,
+              "corr": 0.8674,
+              "iguales": 0.9749,
+              "cociente": 1.5
+            }
+          },
+          {
+            "mes": 201910,
+            "columna": "minversion1_pesos",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.0421,
+            "senales": {
+              "ceros": 0.9729,
+              "vacios": 0.0,
+              "corr": 0.7861,
+              "iguales": 0.9558,
+              "cociente": 0.7354
+            }
+          }
+        ]
+      },
+      "segundos_por_mes": {
+        "201910": 0.63
+      }
+    },
+    "A_escenario_clase": {
+      "meses": [
+        201907,
+        201908,
+        201909,
+        201910
+      ],
+      "sinteticas": {
+        "roturas": 25,
+        "encontradas": 23,
+        "por_tipo": {
+          "cero": {
+            "roturas": 13,
+            "encontradas": 12,
+            "tipo_bien": 12,
+            "no_encontradas": [
+              "201907 Visa_status"
+            ]
+          },
+          "media_columna": {
+            "roturas": 3,
+            "encontradas": 3,
+            "tipo_bien": 3,
+            "no_encontradas": []
+          },
+          "mezcla": {
+            "roturas": 3,
+            "encontradas": 3,
+            "tipo_bien": 3,
+            "no_encontradas": []
+          },
+          "ruido": {
+            "roturas": 3,
+            "encontradas": 3,
+            "tipo_bien": 3,
+            "no_encontradas": []
+          },
+          "escala": {
+            "roturas": 3,
+            "encontradas": 2,
+            "tipo_bien": 2,
+            "no_encontradas": [
+              "201910 mpayroll"
+            ]
+          }
+        }
+      },
+      "reales": {
+        "roturas": 16,
+        "encontradas": 10,
+        "no_encontradas": [
+          "201910 ccajeros_propios_descuentos",
+          "201910 ctarjeta_master_descuentos",
+          "201910 ctarjeta_visa_descuentos",
+          "201910 mcajeros_propios_descuentos",
+          "201910 mtarjeta_master_descuentos",
+          "201910 mtarjeta_visa_descuentos"
+        ]
+      },
+      "falsas_alarmas": {
+        "cantidad": 21,
+        "celdas_sanas": 567,
+        "con_referencia_lejana": 8,
+        "detalle": [
+          {
+            "mes": 201908,
+            "columna": "Visa_Finiciomora",
+            "alarmas": [
+              "corr_baja",
+              "cociente_fuera"
+            ],
+            "referencia": 201906,
+            "importancia_pct": 4.2738,
+            "senales": {
+              "ceros": 0.0,
+              "vacios": 0.9919,
+              "corr": 0.2431,
+              "iguales": 0.0082,
+              "cociente": 0.9643
+            }
+          },
+          {
+            "mes": 201908,
+            "columna": "ccajas_consultas",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.0533,
+            "senales": {
+              "ceros": 0.8628,
+              "vacios": 0.0,
+              "corr": 0.4066,
+              "iguales": 0.8071,
+              "cociente": 0.5
+            }
+          },
+          {
+            "mes": 201908,
+            "columna": "ccajas_depositos",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.0348,
+            "senales": {
+              "ceros": 0.8856,
+              "vacios": 0.0,
+              "corr": 0.672,
+              "iguales": 0.8399,
+              "cociente": 0.5
+            }
+          },
+          {
+            "mes": 201908,
+            "columna": "ccajas_extracciones",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.0192,
+            "senales": {
+              "ceros": 0.7918,
+              "vacios": 0.0,
+              "corr": 0.5606,
+              "iguales": 0.734,
+              "cociente": 0.5
+            }
+          },
+          {
+            "mes": 201908,
+            "columna": "ccajas_otras",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.0343,
+            "senales": {
+              "ceros": 0.9495,
+              "vacios": 0.0,
+              "corr": 0.3121,
+              "iguales": 0.9293,
+              "cociente": 0.5
+            }
+          },
+          {
+            "mes": 201908,
+            "columna": "mcaja_ahorro_dolares",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.3274,
+            "senales": {
+              "ceros": 0.4354,
+              "vacios": 0.0,
+              "corr": 0.9143,
+              "iguales": 0.4262,
+              "cociente": 1.3466
+            }
+          },
+          {
+            "mes": 201908,
+            "columna": "minversion1_pesos",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.0421,
+            "senales": {
+              "ceros": 0.9695,
+              "vacios": 0.0,
+              "corr": 0.7829,
+              "iguales": 0.9564,
+              "cociente": 0.4478
+            }
+          },
+          {
+            "mes": 201908,
+            "columna": "mplazo_fijo_pesos",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.0,
+            "senales": {
+              "ceros": 0.9939,
+              "vacios": 0.0,
+              "corr": 0.7722,
+              "iguales": 0.9921,
+              "cociente": 1.3467
+            }
+          },
+          {
+            "mes": 201909,
+            "columna": "Master_status",
+            "alarmas": [
+              "corr_baja"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 4.8112,
+            "senales": {
+              "ceros": 0.8695,
+              "vacios": 0.1274,
+              "corr": 0.0411,
+              "iguales": 0.9965,
+              "cociente": 0.8571
+            }
+          },
+          {
+            "mes": 201909,
+            "columna": "Visa_Finiciomora",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201906,
+            "importancia_pct": 4.2738,
+            "senales": {
+              "ceros": 0.0383,
+              "vacios": 0.955,
+              "corr": 0.6033,
+              "iguales": 0.9382,
+              "cociente": 1.0476
+            }
+          },
+          {
+            "mes": 201909,
+            "columna": "cinversion1",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201908,
+            "importancia_pct": 0.0109,
+            "senales": {
+              "ceros": 0.9676,
+              "vacios": 0.0,
+              "corr": 0.8995,
+              "iguales": 0.9754,
+              "cociente": 1.6667
+            }
+          },
+          {
+            "mes": 201909,
+            "columna": "minversion1_pesos",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.0421,
+            "senales": {
+              "ceros": 0.9714,
+              "vacios": 0.0,
+              "corr": 0.7999,
+              "iguales": 0.9561,
+              "cociente": 0.764
+            }
+          },
+          {
+            "mes": 201909,
+            "columna": "mtransferencias_emitidas",
+            "alarmas": [
+              "corr_baja"
+            ],
+            "referencia": 201908,
+            "importancia_pct": 0.2295,
+            "senales": {
+              "ceros": 0.6274,
+              "vacios": 0.0,
+              "corr": 0.1709,
+              "iguales": 0.5733,
+              "cociente": 1.0003
+            }
+          },
+          {
+            "mes": 201910,
+            "columna": "Master_status",
+            "alarmas": [
+              "corr_baja",
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 4.8112,
+            "senales": {
+              "ceros": 0.8693,
+              "vacios": 0.127,
+              "corr": 0.0138,
+              "iguales": 0.9958,
+              "cociente": 1.2857
+            }
+          },
+          {
+            "mes": 201910,
+            "columna": "Visa_Finiciomora",
+            "alarmas": [
+              "corr_baja",
+              "cociente_fuera"
+            ],
+            "referencia": 201906,
+            "importancia_pct": 4.2738,
+            "senales": {
+              "ceros": 0.0,
+              "vacios": 0.9932,
+              "corr": 0.0472,
+              "iguales": 0.0,
+              "cociente": 1.1905
+            }
+          },
+          {
+            "mes": 201910,
+            "columna": "ccajas_consultas",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201909,
+            "importancia_pct": 0.0533,
+            "senales": {
+              "ceros": 0.8512,
+              "vacios": 0.0,
+              "corr": 0.4048,
+              "iguales": 0.7811,
+              "cociente": 0.5
+            }
+          },
+          {
+            "mes": 201910,
+            "columna": "ccajas_depositos",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201909,
+            "importancia_pct": 0.0348,
+            "senales": {
+              "ceros": 0.8746,
+              "vacios": 0.0,
+              "corr": 0.6954,
+              "iguales": 0.8337,
+              "cociente": 0.5
+            }
+          },
+          {
+            "mes": 201910,
+            "columna": "ccajas_extracciones",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201909,
+            "importancia_pct": 0.0192,
+            "senales": {
+              "ceros": 0.769,
+              "vacios": 0.0,
+              "corr": 0.519,
+              "iguales": 0.7076,
+              "cociente": 0.6667
+            }
+          },
+          {
+            "mes": 201910,
+            "columna": "ccajas_otras",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201909,
+            "importancia_pct": 0.0343,
+            "senales": {
+              "ceros": 0.9508,
+              "vacios": 0.0,
+              "corr": 0.5294,
+              "iguales": 0.9353,
+              "cociente": 0.5
+            }
+          },
+          {
+            "mes": 201910,
+            "columna": "cinversion1",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201908,
+            "importancia_pct": 0.0109,
+            "senales": {
+              "ceros": 0.9692,
+              "vacios": 0.0,
+              "corr": 0.8674,
+              "iguales": 0.9749,
+              "cociente": 1.5
+            }
+          },
+          {
+            "mes": 201910,
+            "columna": "minversion1_pesos",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.0421,
+            "senales": {
+              "ceros": 0.9729,
+              "vacios": 0.0,
+              "corr": 0.7861,
+              "iguales": 0.9558,
+              "cociente": 0.7354
+            }
+          }
+        ]
+      },
+      "segundos_por_mes": {
+        "201907": 0.63,
+        "201908": 0.63,
+        "201909": 0.65,
+        "201910": 0.63
+      }
+    },
+    "B_confirmacion": {
+      "meses": [
+        201907,
+        201908,
+        201909,
+        201910
+      ],
+      "sinteticas": {
+        "roturas": 25,
+        "encontradas": 18,
+        "por_tipo": {
+          "cero": {
+            "roturas": 13,
+            "encontradas": 13,
+            "tipo_bien": 13,
+            "no_encontradas": []
+          },
+          "media_columna": {
+            "roturas": 3,
+            "encontradas": 2,
+            "tipo_bien": 2,
+            "no_encontradas": [
+              "201910 Visa_Finiciomora"
+            ]
+          },
+          "mezcla": {
+            "roturas": 3,
+            "encontradas": 1,
+            "tipo_bien": 1,
+            "no_encontradas": [
+              "201909 Master_mpagospesos",
+              "201910 mtarjeta_visa_consumo"
+            ]
+          },
+          "ruido": {
+            "roturas": 3,
+            "encontradas": 2,
+            "tipo_bien": 2,
+            "no_encontradas": [
+              "201909 Master_Finiciomora"
+            ]
+          },
+          "escala": {
+            "roturas": 3,
+            "encontradas": 0,
+            "tipo_bien": 0,
+            "no_encontradas": [
+              "201908 Visa_msaldototal",
+              "201909 mpasivos_margen",
+              "201910 Visa_status"
+            ]
+          }
+        }
+      },
+      "reales": {
+        "roturas": 16,
+        "encontradas": 10,
+        "no_encontradas": [
+          "201910 ccajeros_propios_descuentos",
+          "201910 ctarjeta_master_descuentos",
+          "201910 ctarjeta_visa_descuentos",
+          "201910 mcajeros_propios_descuentos",
+          "201910 mtarjeta_master_descuentos",
+          "201910 mtarjeta_visa_descuentos"
+        ]
+      },
+      "falsas_alarmas": {
+        "cantidad": 16,
+        "celdas_sanas": 567,
+        "con_referencia_lejana": 3,
+        "detalle": [
+          {
+            "mes": 201908,
+            "columna": "ccajas_consultas",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.0533,
+            "senales": {
+              "ceros": 0.8628,
+              "vacios": 0.0,
+              "corr": 0.4066,
+              "iguales": 0.8071,
+              "cociente": 0.5
+            }
+          },
+          {
+            "mes": 201908,
+            "columna": "ccajas_depositos",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.0348,
+            "senales": {
+              "ceros": 0.8856,
+              "vacios": 0.0,
+              "corr": 0.672,
+              "iguales": 0.8399,
+              "cociente": 0.5
+            }
+          },
+          {
+            "mes": 201908,
+            "columna": "ccajas_extracciones",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.0192,
+            "senales": {
+              "ceros": 0.7918,
+              "vacios": 0.0,
+              "corr": 0.5606,
+              "iguales": 0.734,
+              "cociente": 0.5
+            }
+          },
+          {
+            "mes": 201908,
+            "columna": "ccajas_otras",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.0343,
+            "senales": {
+              "ceros": 0.9495,
+              "vacios": 0.0,
+              "corr": 0.3121,
+              "iguales": 0.9293,
+              "cociente": 0.5
+            }
+          },
+          {
+            "mes": 201908,
+            "columna": "mcaja_ahorro_dolares",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.3274,
+            "senales": {
+              "ceros": 0.4354,
+              "vacios": 0.0,
+              "corr": 0.9143,
+              "iguales": 0.4262,
+              "cociente": 1.3466
+            }
+          },
+          {
+            "mes": 201908,
+            "columna": "minversion1_pesos",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.0421,
+            "senales": {
+              "ceros": 0.9695,
+              "vacios": 0.0,
+              "corr": 0.7829,
+              "iguales": 0.9564,
+              "cociente": 0.4478
+            }
+          },
+          {
+            "mes": 201908,
+            "columna": "mplazo_fijo_pesos",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.0,
+            "senales": {
+              "ceros": 0.9939,
+              "vacios": 0.0,
+              "corr": 0.7722,
+              "iguales": 0.9921,
+              "cociente": 1.3467
+            }
+          },
+          {
+            "mes": 201909,
+            "columna": "cinversion1",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201908,
+            "importancia_pct": 0.0109,
+            "senales": {
+              "ceros": 0.9676,
+              "vacios": 0.0,
+              "corr": 0.8995,
+              "iguales": 0.9754,
+              "cociente": 1.6667
+            }
+          },
+          {
+            "mes": 201909,
+            "columna": "minversion1_pesos",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.0421,
+            "senales": {
+              "ceros": 0.9714,
+              "vacios": 0.0,
+              "corr": 0.7999,
+              "iguales": 0.9561,
+              "cociente": 0.764
+            }
+          },
+          {
+            "mes": 201909,
+            "columna": "mtransferencias_emitidas",
+            "alarmas": [
+              "corr_baja"
+            ],
+            "referencia": 201908,
+            "importancia_pct": 0.2295,
+            "senales": {
+              "ceros": 0.6274,
+              "vacios": 0.0,
+              "corr": 0.1709,
+              "iguales": 0.5733,
+              "cociente": 1.0003
+            }
+          },
+          {
+            "mes": 201910,
+            "columna": "ccajas_consultas",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201909,
+            "importancia_pct": 0.0533,
+            "senales": {
+              "ceros": 0.8512,
+              "vacios": 0.0,
+              "corr": 0.4048,
+              "iguales": 0.7811,
+              "cociente": 0.5
+            }
+          },
+          {
+            "mes": 201910,
+            "columna": "ccajas_depositos",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201909,
+            "importancia_pct": 0.0348,
+            "senales": {
+              "ceros": 0.8746,
+              "vacios": 0.0,
+              "corr": 0.6954,
+              "iguales": 0.8337,
+              "cociente": 0.5
+            }
+          },
+          {
+            "mes": 201910,
+            "columna": "ccajas_extracciones",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201909,
+            "importancia_pct": 0.0192,
+            "senales": {
+              "ceros": 0.769,
+              "vacios": 0.0,
+              "corr": 0.519,
+              "iguales": 0.7076,
+              "cociente": 0.6667
+            }
+          },
+          {
+            "mes": 201910,
+            "columna": "ccajas_otras",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201909,
+            "importancia_pct": 0.0343,
+            "senales": {
+              "ceros": 0.9508,
+              "vacios": 0.0,
+              "corr": 0.5294,
+              "iguales": 0.9353,
+              "cociente": 0.5
+            }
+          },
+          {
+            "mes": 201910,
+            "columna": "cinversion1",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201908,
+            "importancia_pct": 0.0109,
+            "senales": {
+              "ceros": 0.9692,
+              "vacios": 0.0,
+              "corr": 0.8674,
+              "iguales": 0.9749,
+              "cociente": 1.5
+            }
+          },
+          {
+            "mes": 201910,
+            "columna": "minversion1_pesos",
+            "alarmas": [
+              "cociente_fuera"
+            ],
+            "referencia": 201907,
+            "importancia_pct": 0.0421,
+            "senales": {
+              "ceros": 0.9729,
+              "vacios": 0.0,
+              "corr": 0.7861,
+              "iguales": 0.9558,
+              "cociente": 0.7354
+            }
+          }
+        ]
+      },
+      "segundos_por_mes": {
+        "201907": 0.62,
+        "201908": 0.65,
+        "201909": 0.64,
+        "201910": 0.62
+      }
+    }
+  }
+}

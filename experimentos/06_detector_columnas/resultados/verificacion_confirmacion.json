@@ -1,0 +1,780 @@
+{
+  "escenario": "escenario_confirmacion.json",
+  "semilla": 20261211,
+  "controles": 99,
+  "fallas": [],
+  "roturas": [
+    {
+      "mes": 201907,
+      "tipo": "cero",
+      "columna": "Visa_mfinanciacion_limite",
+      "rango": 24,
+      "importancia_pct": 1.2166,
+      "entera": false,
+      "filas_cambiadas": 129566,
+      "repetida": false,
+      "avisos_nodo02": [
+        "MASS_ZERO"
+      ],
+      "control_ruido": null
+    },
+    {
+      "mes": 201907,
+      "tipo": "cero",
+      "columna": "mcuentas_saldo",
+      "rango": 9,
+      "importancia_pct": 3.8528,
+      "entera": false,
+      "filas_cambiadas": 128985,
+      "repetida": false,
+      "avisos_nodo02": [
+        "MASS_ZERO"
+      ],
+      "control_ruido": null
+    },
+    {
+      "mes": 201907,
+      "tipo": "cero",
+      "columna": "Master_mpagominimo",
+      "rango": 28,
+      "importancia_pct": 1.103,
+      "entera": false,
+      "filas_cambiadas": 63633,
+      "repetida": false,
+      "avisos_nodo02": [],
+      "control_ruido": null
+    },
+    {
+      "mes": 201907,
+      "tipo": "cero",
+      "columna": "mprestamos_personales",
+      "rango": 7,
+      "importancia_pct": 4.2472,
+      "entera": false,
+      "filas_cambiadas": 40801,
+      "repetida": false,
+      "avisos_nodo02": [],
+      "control_ruido": null
+    },
+    {
+      "mes": 201907,
+      "tipo": "cero",
+      "columna": "Master_msaldopesos",
+      "rango": 27,
+      "importancia_pct": 1.1239,
+      "entera": false,
+      "filas_cambiadas": 70404,
+      "repetida": false,
+      "avisos_nodo02": [
+        "MASS_ZERO"
+      ],
+      "control_ruido": null
+    },
+    {
+      "mes": 201907,
+      "tipo": "cero",
+      "columna": "mcomisiones",
+      "rango": 26,
+      "importancia_pct": 1.1465,
+      "entera": false,
+      "filas_cambiadas": 126368,
+      "repetida": false,
+      "avisos_nodo02": [
+        "MASS_ZERO"
+      ],
+      "control_ruido": null
+    },
+    {
+      "mes": 201907,
+      "tipo": "cero",
+      "columna": "mcaja_ahorro",
+      "rango": 2,
+      "importancia_pct": 12.4308,
+      "entera": false,
+      "filas_cambiadas": 121081,
+      "repetida": false,
+      "avisos_nodo02": [
+        "MASS_ZERO"
+      ],
+      "control_ruido": null
+    },
+    {
+      "mes": 201907,
+      "tipo": "cero",
+      "columna": "mactivos_margen",
+      "rango": 23,
+      "importancia_pct": 1.404,
+      "entera": false,
+      "filas_cambiadas": 124131,
+      "repetida": false,
+      "avisos_nodo02": [
+        "MASS_ZERO"
+      ],
+      "control_ruido": null
+    },
+    {
+      "mes": 201907,
+      "tipo": "cero",
+      "columna": "mrentabilidad",
+      "rango": 25,
+      "importancia_pct": 1.2138,
+      "entera": false,
+      "filas_cambiadas": 129533,
+      "repetida": false,
+      "avisos_nodo02": [
+        "MASS_ZERO"
+      ],
+      "control_ruido": null
+    },
+    {
+      "mes": 201907,
+      "tipo": "cero",
+      "columna": "Visa_mpagospesos",
+      "rango": 3,
+      "importancia_pct": 5.3601,
+      "entera": false,
+      "filas_cambiadas": 126689,
+      "repetida": false,
+      "avisos_nodo02": [
+        "MASS_ZERO"
+      ],
+      "control_ruido": null
+    },
+    {
+      "mes": 201908,
+      "tipo": "cero",
+      "columna": "Master_msaldototal",
+      "rango": 30,
+      "importancia_pct": 0.9162,
+      "entera": false,
+      "filas_cambiadas": 70572,
+      "repetida": false,
+      "avisos_nodo02": [
+        "MASS_ZERO"
+      ],
+      "control_ruido": null
+    },
+    {
+      "mes": 201908,
+      "tipo": "media_columna",
+      "columna": "ctrx_quarter",
+      "rango": 1,
+      "importancia_pct": 13.787,
+      "entera": true,
+      "filas_cambiadas": 39532,
+      "repetida": false,
+      "avisos_nodo02": [],
+      "control_ruido": null
+    },
+    {
+      "mes": 201908,
+      "tipo": "mezcla",
+      "columna": "Visa_msaldopesos",
+      "rango": 17,
+      "importancia_pct": 1.7826,
+      "entera": false,
+      "filas_cambiadas": 65182,
+      "repetida": false,
+      "avisos_nodo02": [],
+      "control_ruido": null
+    },
+    {
+      "mes": 201908,
+      "tipo": "ruido",
+      "columna": "mpayroll",
+      "rango": 15,
+      "importancia_pct": 2.1903,
+      "entera": false,
+      "filas_cambiadas": 131775,
+      "repetida": false,
+      "avisos_nodo02": [],
+      "control_ruido": {
+        "desvio_relativo": 0.2498,
+        "esperado": 0.25,
+        "correlacion": 0.9701
+      }
+    },
+    {
+      "mes": 201908,
+      "tipo": "escala",
+      "columna": "Visa_msaldototal",
+      "rango": 19,
+      "importancia_pct": 1.587,
+      "entera": false,
+      "filas_cambiadas": 113895,
+      "repetida": false,
+      "avisos_nodo02": [],
+      "control_ruido": null
+    },
+    {
+      "mes": 201909,
+      "tipo": "cero",
+      "columna": "cproductos",
+      "rango": 21,
+      "importancia_pct": 1.5107,
+      "entera": true,
+      "filas_cambiadas": 133419,
+      "repetida": false,
+      "avisos_nodo02": [
+        "MASS_ZERO"
+      ],
+      "control_ruido": null
+    },
+    {
+      "mes": 201909,
+      "tipo": "media_columna",
+      "columna": "mcuenta_corriente",
+      "rango": 8,
+      "importancia_pct": 4.0122,
+      "entera": false,
+      "filas_cambiadas": 40026,
+      "repetida": false,
+      "avisos_nodo02": [],
+      "control_ruido": null
+    },
+    {
+      "mes": 201909,
+      "tipo": "mezcla",
+      "columna": "Master_mpagospesos",
+      "rango": 10,
+      "importancia_pct": 3.6299,
+      "entera": false,
+      "filas_cambiadas": 42697,
+      "repetida": false,
+      "avisos_nodo02": [],
+      "control_ruido": null
+    },
+    {
+      "mes": 201909,
+      "tipo": "ruido",
+      "columna": "Master_Finiciomora",
+      "rango": 13,
+      "importancia_pct": 2.9232,
+      "entera": true,
+      "filas_cambiadas": 444,
+      "repetida": false,
+      "avisos_nodo02": [],
+      "control_ruido": {
+        "desvio_relativo": 0.2347,
+        "esperado": 0.2509,
+        "correlacion": 0.9733
+      }
+    },
+    {
+      "mes": 201909,
+      "tipo": "escala",
+      "columna": "mpasivos_margen",
+      "rango": 20,
+      "importancia_pct": 1.5356,
+      "entera": false,
+      "filas_cambiadas": 131889,
+      "repetida": false,
+      "avisos_nodo02": [],
+      "control_ruido": null
+    },
+    {
+      "mes": 201910,
+      "tipo": "cero",
+      "columna": "Master_status",
+      "rango": 5,
+      "importancia_pct": 4.8112,
+      "entera": true,
+      "filas_cambiadas": 17267,
+      "repetida": false,
+      "avisos_nodo02": [],
+      "control_ruido": null
+    },
+    {
+      "mes": 201910,
+      "tipo": "media_columna",
+      "columna": "Visa_Finiciomora",
+      "rango": 6,
+      "importancia_pct": 4.2738,
+      "entera": true,
+      "filas_cambiadas": 241,
+      "repetida": false,
+      "avisos_nodo02": [],
+      "control_ruido": null
+    },
+    {
+      "mes": 201910,
+      "tipo": "mezcla",
+      "columna": "mtarjeta_visa_consumo",
+      "rango": 14,
+      "importancia_pct": 2.5772,
+      "entera": false,
+      "filas_cambiadas": 66318,
+      "repetida": false,
+      "avisos_nodo02": [],
+      "control_ruido": null
+    },
+    {
+      "mes": 201910,
+      "tipo": "ruido",
+      "columna": "Visa_cconsumos",
+      "rango": 29,
+      "importancia_pct": 1.0607,
+      "entera": true,
+      "filas_cambiadas": 103178,
+      "repetida": false,
+      "avisos_nodo02": [],
+      "control_ruido": {
+        "desvio_relativo": 0.2512,
+        "esperado": 0.2512,
+        "correlacion": 0.9698
+      }
+    },
+    {
+      "mes": 201910,
+      "tipo": "escala",
+      "columna": "Visa_status",
+      "rango": 4,
+      "importancia_pct": 5.0026,
+      "entera": true,
+      "filas_cambiadas": 557,
+      "repetida": false,
+      "avisos_nodo02": [],
+      "control_ruido": null
+    }
+  ],
+  "detalle": [
+    {
+      "control": "top del manifiesto igual al de la importancia guardada",
+      "ok": true
+    },
+    {
+      "control": "el sorteo se reproduce con la semilla del escenario",
+      "ok": true
+    },
+    {
+      "control": "todas las columnas rotas están en el top",
+      "ok": true
+    },
+    {
+      "control": "ninguna columna rota ya tiene máscara del plan en su mes",
+      "ok": true
+    },
+    {
+      "control": "201907: tipos del escenario y columnas distintas",
+      "ok": true
+    },
+    {
+      "control": "201908: tipos del escenario y columnas distintas",
+      "ok": true
+    },
+    {
+      "control": "201909: tipos del escenario y columnas distintas",
+      "ok": true
+    },
+    {
+      "control": "201910: tipos del escenario y columnas distintas",
+      "ok": true
+    },
+    {
+      "control": "201907: repetidas solo si no alcanzaban las nuevas",
+      "ok": true,
+      "repetidas": 0,
+      "nuevas_disponibles": 30
+    },
+    {
+      "control": "201908: repetidas solo si no alcanzaban las nuevas",
+      "ok": true,
+      "repetidas": 0,
+      "nuevas_disponibles": 20
+    },
+    {
+      "control": "201909: repetidas solo si no alcanzaban las nuevas",
+      "ok": true,
+      "repetidas": 0,
+      "nuevas_disponibles": 15
+    },
+    {
+      "control": "201910: repetidas solo si no alcanzaban las nuevas",
+      "ok": true,
+      "repetidas": 0,
+      "nuevas_disponibles": 9
+    },
+    {
+      "control": "el manifiesto tiene todos los meses del banco",
+      "ok": true
+    },
+    {
+      "control": "201901: sin romper, idéntico al limpio",
+      "ok": true
+    },
+    {
+      "control": "201902: sin romper, idéntico al limpio",
+      "ok": true
+    },
+    {
+      "control": "201903: sin romper, idéntico al limpio",
+      "ok": true
+    },
+    {
+      "control": "201904: sin romper, idéntico al limpio",
+      "ok": true
+    },
+    {
+      "control": "201905: sin romper, idéntico al limpio",
+      "ok": true
+    },
+    {
+      "control": "201906: sin romper, idéntico al limpio",
+      "ok": true
+    },
+    {
+      "control": "201907: sha256 del manifiesto",
+      "ok": true
+    },
+    {
+      "control": "201907: mismo encabezado y mismas filas",
+      "ok": true,
+      "filas_limpio": 129853,
+      "filas_roto": 129853
+    },
+    {
+      "control": "201907: mismos numero_de_cliente y foto_mes, en el mismo orden",
+      "ok": true
+    },
+    {
+      "control": "201907: columnas no rotas iguales campo por campo",
+      "ok": true
+    },
+    {
+      "control": "201907 cero Visa_mfinanciacion_limite: todo en 0",
+      "ok": true
+    },
+    {
+      "control": "201907 cero mcuentas_saldo: todo en 0",
+      "ok": true
+    },
+    {
+      "control": "201907 cero Master_mpagominimo: todo en 0",
+      "ok": true
+    },
+    {
+      "control": "201907 cero mprestamos_personales: todo en 0",
+      "ok": true
+    },
+    {
+      "control": "201907 cero Master_msaldopesos: todo en 0",
+      "ok": true
+    },
+    {
+      "control": "201907 cero mcomisiones: todo en 0",
+      "ok": true
+    },
+    {
+      "control": "201907 cero mcaja_ahorro: todo en 0",
+      "ok": true
+    },
+    {
+      "control": "201907 cero mactivos_margen: todo en 0",
+      "ok": true
+    },
+    {
+      "control": "201907 cero mrentabilidad: todo en 0",
+      "ok": true
+    },
+    {
+      "control": "201907 cero Visa_mpagospesos: todo en 0",
+      "ok": true
+    },
+    {
+      "control": "201908: sha256 del manifiesto",
+      "ok": true
+    },
+    {
+      "control": "201908: mismo encabezado y mismas filas",
+      "ok": true,
+      "filas_limpio": 131775,
+      "filas_roto": 131775
+    },
+    {
+      "control": "201908: mismos numero_de_cliente y foto_mes, en el mismo orden",
+      "ok": true
+    },
+    {
+      "control": "201908: columnas no rotas iguales campo por campo",
+      "ok": true
+    },
+    {
+      "control": "201908 cero Master_msaldototal: todo en 0",
+      "ok": true
+    },
+    {
+      "control": "201908 media_columna ctrx_quarter: sigue entera",
+      "ok": true
+    },
+    {
+      "control": "201908 media_columna ctrx_quarter: solo se vacían filas",
+      "ok": true
+    },
+    {
+      "control": "201908 media_columna ctrx_quarter: fracción de filas vaciadas",
+      "ok": true,
+      "vacios_despues": 39532,
+      "elegidas": 39532,
+      "vacios_antes": 0
+    },
+    {
+      "control": "201908 mezcla Visa_msaldopesos: mismos valores en otro orden",
+      "ok": true,
+      "filas_cambiadas": 65182
+    },
+    {
+      "control": "201908 ruido mpayroll: los vacíos siguen vacíos",
+      "ok": true
+    },
+    {
+      "control": "201908 ruido mpayroll: desvío del ruido",
+      "ok": true,
+      "obtenido": 0.2498,
+      "esperado": 0.25
+    },
+    {
+      "control": "201908 escala Visa_msaldototal: los vacíos siguen vacíos",
+      "ok": true
+    },
+    {
+      "control": "201908 escala Visa_msaldototal: cada valor multiplicado por 1.2",
+      "ok": true
+    },
+    {
+      "control": "201909: sha256 del manifiesto",
+      "ok": true
+    },
+    {
+      "control": "201909: mismo encabezado y mismas filas",
+      "ok": true,
+      "filas_limpio": 133419,
+      "filas_roto": 133419
+    },
+    {
+      "control": "201909: mismos numero_de_cliente y foto_mes, en el mismo orden",
+      "ok": true
+    },
+    {
+      "control": "201909: columnas no rotas iguales campo por campo",
+      "ok": true
+    },
+    {
+      "control": "201909 cero cproductos: sigue entera",
+      "ok": true
+    },
+    {
+      "control": "201909 cero cproductos: todo en 0",
+      "ok": true
+    },
+    {
+      "control": "201909 media_columna mcuenta_corriente: solo se vacían filas",
+      "ok": true
+    },
+    {
+      "control": "201909 media_columna mcuenta_corriente: fracción de filas vaciadas",
+      "ok": true,
+      "vacios_despues": 40026,
+      "elegidas": 40026,
+      "vacios_antes": 0
+    },
+    {
+      "control": "201909 mezcla Master_mpagospesos: mismos valores en otro orden",
+      "ok": true,
+      "filas_cambiadas": 42697
+    },
+    {
+      "control": "201909 ruido Master_Finiciomora: sigue entera",
+      "ok": true
+    },
+    {
+      "control": "201909 ruido Master_Finiciomora: los vacíos siguen vacíos",
+      "ok": true
+    },
+    {
+      "control": "201909 ruido Master_Finiciomora: desvío del ruido",
+      "ok": true,
+      "obtenido": 0.2347,
+      "esperado": 0.2509
+    },
+    {
+      "control": "201909 escala mpasivos_margen: los vacíos siguen vacíos",
+      "ok": true
+    },
+    {
+      "control": "201909 escala mpasivos_margen: cada valor multiplicado por 1.2",
+      "ok": true
+    },
+    {
+      "control": "201910: sha256 del manifiesto",
+      "ok": true
+    },
+    {
+      "control": "201910: mismo encabezado y mismas filas",
+      "ok": true,
+      "filas_limpio": 135633,
+      "filas_roto": 135633
+    },
+    {
+      "control": "201910: mismos numero_de_cliente y foto_mes, en el mismo orden",
+      "ok": true
+    },
+    {
+      "control": "201910: columnas no rotas iguales campo por campo",
+      "ok": true
+    },
+    {
+      "control": "201910 cero Master_status: sigue entera",
+      "ok": true
+    },
+    {
+      "control": "201910 cero Master_status: todo en 0",
+      "ok": true
+    },
+    {
+      "control": "201910 media_columna Visa_Finiciomora: sigue entera",
+      "ok": true
+    },
+    {
+      "control": "201910 media_columna Visa_Finiciomora: solo se vacían filas",
+      "ok": true
+    },
+    {
+      "control": "201910 media_columna Visa_Finiciomora: fracción de filas vaciadas",
+      "ok": true,
+      "vacios_despues": 134998,
+      "elegidas": 40690,
+      "vacios_antes": 134757
+    },
+    {
+      "control": "201910 mezcla mtarjeta_visa_consumo: mismos valores en otro orden",
+      "ok": true,
+      "filas_cambiadas": 66318
+    },
+    {
+      "control": "201910 ruido Visa_cconsumos: sigue entera",
+      "ok": true
+    },
+    {
+      "control": "201910 ruido Visa_cconsumos: los vacíos siguen vacíos",
+      "ok": true
+    },
+    {
+      "control": "201910 ruido Visa_cconsumos: desvío del ruido",
+      "ok": true,
+      "obtenido": 0.2512,
+      "esperado": 0.2512
+    },
+    {
+      "control": "201910 escala Visa_status: sigue entera",
+      "ok": true
+    },
+    {
+      "control": "201910 escala Visa_status: los vacíos siguen vacíos",
+      "ok": true
+    },
+    {
+      "control": "201910 escala Visa_status: cada valor multiplicado por 1.2",
+      "ok": true
+    },
+    {
+      "control": "201907: el nodo 02 no frena el mes roto",
+      "ok": true,
+      "status": "VALID_WITH_WARNINGS"
+    },
+    {
+      "control": "201907: advertencias nuevas solo en columnas rotas",
+      "ok": true,
+      "fuera": []
+    },
+    {
+      "control": "201907 cero Visa_mfinanciacion_limite: MASS_ZERO esperado",
+      "ok": true
+    },
+    {
+      "control": "201907 cero mcuentas_saldo: MASS_ZERO esperado",
+      "ok": true
+    },
+    {
+      "control": "201907 cero Master_mpagominimo: MASS_ZERO no esperado (ya era mayormente cero)",
+      "ok": true
+    },
+    {
+      "control": "201907 cero mprestamos_personales: MASS_ZERO no esperado (ya era mayormente cero)",
+      "ok": true
+    },
+    {
+      "control": "201907 cero Master_msaldopesos: MASS_ZERO esperado",
+      "ok": true
+    },
+    {
+      "control": "201907 cero mcomisiones: MASS_ZERO esperado",
+      "ok": true
+    },
+    {
+      "control": "201907 cero mcaja_ahorro: MASS_ZERO esperado",
+      "ok": true
+    },
+    {
+      "control": "201907 cero mactivos_margen: MASS_ZERO esperado",
+      "ok": true
+    },
+    {
+      "control": "201907 cero mrentabilidad: MASS_ZERO esperado",
+      "ok": true
+    },
+    {
+      "control": "201907 cero Visa_mpagospesos: MASS_ZERO esperado",
+      "ok": true
+    },
+    {
+      "control": "201908: el nodo 02 no frena el mes roto",
+      "ok": true,
+      "status": "VALID_WITH_WARNINGS"
+    },
+    {
+      "control": "201908: advertencias nuevas solo en columnas rotas",
+      "ok": true,
+      "fuera": []
+    },
+    {
+      "control": "201908 cero Master_msaldototal: MASS_ZERO esperado",
+      "ok": true
+    },
+    {
+      "control": "201909: el nodo 02 no frena el mes roto",
+      "ok": true,
+      "status": "VALID_WITH_WARNINGS"
+    },
+    {
+      "control": "201909: advertencias nuevas solo en columnas rotas",
+      "ok": true,
+      "fuera": []
+    },
+    {
+      "control": "201909 cero cproductos: MASS_ZERO esperado",
+      "ok": true
+    },
+    {
+      "control": "201910: el nodo 02 no frena el mes roto",
+      "ok": true,
+      "status": "VALID_WITH_WARNINGS"
+    },
+    {
+      "control": "201910: advertencias nuevas solo en columnas rotas",
+      "ok": true,
+      "fuera": []
+    },
+    {
+      "control": "201910 cero Master_status: MASS_ZERO no esperado (ya era mayormente cero)",
+      "ok": true
+    },
+    {
+      "control": "misma semilla: mismos archivos",
+      "ok": true
+    },
+    {
+      "control": "otra semilla: otro sorteo",
+      "ok": true
+    }
+  ]
+}
