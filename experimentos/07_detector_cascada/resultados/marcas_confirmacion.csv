@@ -1,0 +1,47 @@
+mes,columna,verdad,alarmas,tipos,referencia,rango_main,importancia_pct,ceros,vacios,corr,iguales,cociente
+201907,Master_fultimo_cierre,real,ceros_sube,cero,201906,57,0.2758,0.6318,0.1291,0.9809,0.0,0.5833
+201907,Master_mpagominimo,cero,ceros_sube,cero,201906,28,1.103,1.0,0.0,nan,0.5867,
+201907,Master_msaldopesos,cero,ceros_sube,cero,201906,27,1.1239,1.0,0.0,nan,0.524,
+201907,Visa_fultimo_cierre,real,ceros_sube,cero,201906,61,0.2355,0.6597,0.0389,0.9117,0.0,0.5833
+201907,Visa_mfinanciacion_limite,cero,ceros_sube iguales_baja,cero ruido,201906,24,1.2166,1.0,0.0,nan,0.0015,
+201907,Visa_mpagospesos,cero,ceros_sube,cero,201906,3,5.3601,1.0,0.0,nan,0.0257,
+201907,mactivos_margen,cero,ceros_sube,cero,201906,23,1.404,1.0,0.0,nan,0.0383,
+201907,mcaja_ahorro,cero,ceros_sube,cero,201906,2,12.4308,1.0,0.0,nan,0.0706,
+201907,mcomisiones,cero,ceros_sube,cero,201906,26,1.1465,1.0,0.0,nan,0.0279,
+201907,mcuentas_saldo,cero,ceros_sube,cero,201906,9,3.8528,1.0,0.0,nan,0.0059,
+201907,mprestamos_personales,cero,ceros_sube,cero,201906,7,4.2472,1.0,0.0,nan,0.6793,
+201907,mrentabilidad,cero,ceros_sube,cero,201906,25,1.2138,1.0,0.0,nan,0.0024,
+201908,Master_msaldototal,cero,ceros_sube,cero,201907,30,0.9162,1.0,0.0,nan,0.5176,
+201908,Visa_msaldopesos,mezcla,corr_baja,mezcla,201907,17,1.7826,0.0954,0.0385,0.4159,0.0678,1.0
+201908,ccajas_consultas,sana,cociente_fuera,escala,201907,92,0.0533,0.8628,0.0,0.4066,0.8071,0.5
+201908,ccajas_depositos,sana,cociente_fuera,escala,201907,100,0.0348,0.8856,0.0,0.672,0.8399,0.5
+201908,ccajas_extracciones,sana,cociente_fuera,escala,201907,115,0.0192,0.7918,0.0,0.5606,0.734,0.5
+201908,ccajas_otras,sana,cociente_fuera,escala,201907,102,0.0343,0.9495,0.0,0.3121,0.9293,0.5
+201908,ctrx_quarter,media_columna,vacios_sube,media_columna,201907,1,13.787,0.0056,0.3,0.986,0.0637,1.0
+201908,mcaja_ahorro_dolares,sana,cociente_fuera,escala,201907,53,0.3274,0.4354,0.0,0.9143,0.4262,1.3466
+201908,minversion1_pesos,sana,cociente_fuera,escala,201907,97,0.0421,0.9695,0.0,0.7829,0.9564,0.4478
+201908,mpayroll,ruido,iguales_baja ceros_baja,ruido,201907,15,2.1903,0.0,0.0,0.2264,0.0,1.0163
+201908,mplazo_fijo_pesos,sana,cociente_fuera,escala,201907,151,0.0,0.9939,0.0,0.7722,0.9921,1.3467
+201908,mrentabilidad,sana,cociente_fuera,escala,201906,25,1.2138,0.0014,0.0,0.7481,0.0016,0.8172
+201909,cinversion1,sana,cociente_fuera,escala,201908,120,0.0109,0.9676,0.0,0.8995,0.9754,1.6667
+201909,cproductos,cero,ceros_sube iguales_baja,cero ruido,201908,21,1.5107,1.0,0.0,nan,0.0,
+201909,mcuenta_corriente,media_columna,vacios_sube,media_columna,201908,8,4.0122,0.313,0.3001,0.8388,0.4058,1.009
+201909,minversion1_pesos,sana,cociente_fuera,escala,201907,97,0.0421,0.9714,0.0,0.7999,0.9561,0.764
+201909,mrentabilidad,sana,cociente_fuera,escala,201906,25,1.2138,0.0012,0.0,0.7123,0.0012,0.7107
+201909,mtransferencias_emitidas,sana,corr_baja,mezcla,201908,62,0.2295,0.6274,0.0,0.1709,0.5733,1.0003
+201910,Master_status,cero,ceros_sube,cero,201909,5,4.8112,1.0,0.0,nan,0.9974,
+201910,Visa_cconsumos,ruido,iguales_baja,ruido,201909,29,1.0607,0.0341,0.126,0.8395,0.0818,1.2222
+201910,ccajas_consultas,sana,cociente_fuera,escala,201909,92,0.0533,0.8512,0.0,0.4048,0.7811,0.5
+201910,ccajas_depositos,sana,cociente_fuera,escala,201909,100,0.0348,0.8746,0.0,0.6954,0.8337,0.5
+201910,ccajas_extracciones,sana,cociente_fuera,escala,201909,115,0.0192,0.769,0.0,0.519,0.7076,0.6667
+201910,ccajas_otras,sana,cociente_fuera,escala,201909,102,0.0343,0.9508,0.0,0.5294,0.9353,0.5
+201910,ccomisiones_otras,real,ceros_sube iguales_baja,cero ruido,201909,59,0.2437,1.0,0.0,nan,0.0336,
+201910,chomebanking_transacciones,real,ceros_sube,cero,201909,56,0.2813,1.0,0.0,nan,0.4497,
+201910,cinversion1,sana,cociente_fuera,escala,201908,120,0.0109,0.9692,0.0,0.8674,0.9749,1.5
+201910,mactivos_margen,real,ceros_sube,cero,201909,23,1.404,1.0,0.0,nan,0.0424,
+201910,mcomisiones,real,ceros_sube,cero,201909,26,1.1465,1.0,0.0,nan,0.0336,
+201910,mcomisiones_otras,real,ceros_sube,cero,201909,51,0.3689,1.0,0.0,nan,0.0336,
+201910,minversion1_pesos,sana,cociente_fuera,escala,201907,97,0.0421,0.9729,0.0,0.7861,0.9558,0.7354
+201910,mpasivos_margen,real,ceros_sube,cero,201909,20,1.5356,1.0,0.0,nan,0.0103,
+201910,mrentabilidad,real,ceros_sube,cero,201906,25,1.2138,1.0,0.0,nan,0.0023,
+201910,mrentabilidad_annual,real,ceros_sube,cero,201909,22,1.4299,1.0,0.0,nan,0.0025,
