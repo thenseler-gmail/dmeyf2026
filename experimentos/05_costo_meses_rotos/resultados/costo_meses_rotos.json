@@ -1,0 +1,113 @@
+{
+  "base_limpia": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/base_limpia_fase_b",
+  "corrida_rota": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/banco_2019_roto",
+  "estrategias": {
+    "oficial": {
+      "estrategia": "tp_main_optuna27",
+      "meses": [
+        {
+          "mes": 201908,
+          "limpia_M": 215.05,
+          "rota_M": 172.15,
+          "diferencia_M": -42.9,
+          "ic95_M": [
+            -59.79,
+            -24.48
+          ],
+          "auc_limpia": 0.9134,
+          "auc_rota": 0.9009,
+          "baja2_estimulados_limpia": 308,
+          "baja2_estimulados_rota": 269
+        },
+        {
+          "mes": 201909,
+          "limpia_M": 268.95,
+          "rota_M": 237.05,
+          "diferencia_M": -31.9,
+          "ic95_M": [
+            -48.33,
+            -16.31
+          ],
+          "auc_limpia": 0.9198,
+          "auc_rota": 0.9076,
+          "baja2_estimulados_limpia": 357,
+          "baja2_estimulados_rota": 328
+        },
+        {
+          "mes": 201910,
+          "limpia_M": 300.85,
+          "rota_M": 271.15,
+          "diferencia_M": -29.7,
+          "ic95_M": [
+            -42.57,
+            -15.23
+          ],
+          "auc_limpia": 0.927,
+          "auc_rota": 0.9231,
+          "baja2_estimulados_limpia": 386,
+          "baja2_estimulados_rota": 359
+        }
+      ],
+      "diferencia_promedio_M": -34.83,
+      "ic95_promedio_M": [
+        -44.59,
+        -25.86
+      ],
+      "meses_sin_publicar": []
+    },
+    "comparacion": {
+      "estrategia": "control_sin90",
+      "meses": [
+        {
+          "mes": 201908,
+          "limpia_M": 216.15,
+          "rota_M": 174.35,
+          "diferencia_M": -41.8,
+          "ic95_M": [
+            -59.22,
+            -23.21
+          ],
+          "auc_limpia": 0.9127,
+          "auc_rota": 0.8987,
+          "baja2_estimulados_limpia": 309,
+          "baja2_estimulados_rota": 271
+        },
+        {
+          "mes": 201909,
+          "limpia_M": 251.35,
+          "rota_M": 241.45,
+          "diferencia_M": -9.9,
+          "ic95_M": [
+            -26.51,
+            6.08
+          ],
+          "auc_limpia": 0.9153,
+          "auc_rota": 0.9065,
+          "baja2_estimulados_limpia": 341,
+          "baja2_estimulados_rota": 332
+        },
+        {
+          "mes": 201910,
+          "limpia_M": 296.45,
+          "rota_M": 255.75,
+          "diferencia_M": -40.7,
+          "ic95_M": [
+            -58.52,
+            -23.46
+          ],
+          "auc_limpia": 0.9256,
+          "auc_rota": 0.9164,
+          "baja2_estimulados_limpia": 382,
+          "baja2_estimulados_rota": 345
+        }
+      ],
+      "diferencia_promedio_M": -30.8,
+      "ic95_promedio_M": [
+        -40.45,
+        -20.28
+      ],
+      "meses_sin_publicar": []
+    }
+  },
+  "nota": "Diferencia = rota - limpia, en millones. Intervalo: bootstrap pareado de clientes (95 %), sin la variación de un mes a otro. Un mes sin publicar cuenta como ganancia 0."
+}
