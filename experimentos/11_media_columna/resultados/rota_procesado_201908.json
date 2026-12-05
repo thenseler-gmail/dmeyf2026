@@ -1,0 +1,55 @@
+{
+  "mes": 201908,
+  "paquetes": {
+    "tp_main_optuna27": "banco-estatico-201903-06-v1",
+    "control_sin90": "sin90-estatico"
+  },
+  "segundos_copia_a_salida": 826.755,
+  "segundos_llegada_a_artefactos": 826.609,
+  "dentro_de_900": true,
+  "segundos_workflow": 826.478,
+  "segundos_ingesta": 23.304,
+  "meses_antes_del_dataset": [
+    201812,
+    201811
+  ],
+  "campañas": {
+    "tp_main_optuna27": {
+      "rows": 131775,
+      "output": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/banco_2019_roto_11/artifacts/campaigns/100482498c644426828ae7a7fa4317cc/tp_main_optuna27.csv"
+    },
+    "control_sin90": {
+      "rows": 131775,
+      "output": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/banco_2019_roto_11/artifacts/campaigns/100482498c644426828ae7a7fa4317cc/control_sin90.csv"
+    }
+  },
+  "paralelo": false,
+  "refresco": {
+    "source": "REFRESHED",
+    "release_id": "refresco-201908-1bc12fbe12",
+    "seconds": 381.279,
+    "error_type": null,
+    "training_months": [
+      201903,
+      201904,
+      201905,
+      201906
+    ]
+  },
+  "columnas_guardadas": [
+    {
+      "strategy": "tp_main_optuna27",
+      "month": 201908,
+      "rows": 131775,
+      "bytes": 871296428,
+      "pruned": [
+        201903
+      ],
+      "saved": true,
+      "seconds": 5.004
+    }
+  ],
+  "evaluaciones_maduras": [],
+  "csv_marketing": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/banco_2019_roto_11/output/churn_201908.csv",
+  "recibo": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/banco_2019_roto_11/artifacts/publications/100482498c644426828ae7a7fa4317cc/receipt.json"
+}

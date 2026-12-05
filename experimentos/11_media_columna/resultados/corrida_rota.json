@@ -1,0 +1,226 @@
+{
+  "escenario": "rota",
+  "base": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/banco_2019_roto_10",
+  "corrida_reparada": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/banco_2019_roto_11",
+  "csv_iguales_a_la_mac": true,
+  "reparaciones_iguales_a_la_mac": true,
+  "meses_sin_publicar": [],
+  "meses": [
+    {
+      "mes": 201908,
+      "publicado": true,
+      "refresco": "REFRESHED",
+      "paquete_refresco": "refresco-201908-1bc12fbe12",
+      "meses_entrenamiento": [
+        201903,
+        201904,
+        201905,
+        201906
+      ],
+      "segundos_refresco": 381.279,
+      "error_refresco": null,
+      "segundos_mes": 826.609,
+      "dentro_de_900": true,
+      "paralelo": false
+    },
+    {
+      "mes": 201909,
+      "publicado": true,
+      "refresco": "REFRESHED",
+      "paquete_refresco": "refresco-201909-0b6c13c77e",
+      "meses_entrenamiento": [
+        201904,
+        201905,
+        201906,
+        201907
+      ],
+      "segundos_refresco": 346.644,
+      "error_refresco": null,
+      "segundos_mes": 794.255,
+      "dentro_de_900": true,
+      "paralelo": false
+    },
+    {
+      "mes": 201910,
+      "publicado": true,
+      "refresco": "REFRESHED",
+      "paquete_refresco": "refresco-201910-f6d980c9cd",
+      "meses_entrenamiento": [
+        201905,
+        201906,
+        201907,
+        201908
+      ],
+      "segundos_refresco": 375.537,
+      "error_refresco": null,
+      "segundos_mes": 636.66,
+      "dentro_de_900": true,
+      "paralelo": true
+    }
+  ],
+  "refresco_201908_identico_fase_a": {
+    "294103": true,
+    "342929": true,
+    "161093": true
+  },
+  "avisos_nodo02": {
+    "201901": [
+      {
+        "codigo": "SOURCE_FRESHNESS_UNKNOWN",
+        "severidad": "WARNING",
+        "columna": null,
+        "veces": 1
+      },
+      {
+        "codigo": "NO_REFERENCE",
+        "severidad": "WARNING",
+        "columna": null,
+        "veces": 1
+      }
+    ],
+    "201902": [
+      {
+        "codigo": "SOURCE_FRESHNESS_UNKNOWN",
+        "severidad": "WARNING",
+        "columna": null,
+        "veces": 1
+      },
+      {
+        "codigo": "NO_REFERENCE",
+        "severidad": "WARNING",
+        "columna": null,
+        "veces": 1
+      }
+    ],
+    "201903": [
+      {
+        "codigo": "SOURCE_FRESHNESS_UNKNOWN",
+        "severidad": "WARNING",
+        "columna": null,
+        "veces": 1
+      },
+      {
+        "codigo": "NO_REFERENCE",
+        "severidad": "WARNING",
+        "columna": null,
+        "veces": 1
+      }
+    ],
+    "201904": [
+      {
+        "codigo": "SOURCE_FRESHNESS_UNKNOWN",
+        "severidad": "WARNING",
+        "columna": null,
+        "veces": 1
+      },
+      {
+        "codigo": "NO_REFERENCE",
+        "severidad": "WARNING",
+        "columna": null,
+        "veces": 1
+      }
+    ],
+    "201905": [
+      {
+        "codigo": "SOURCE_FRESHNESS_UNKNOWN",
+        "severidad": "WARNING",
+        "columna": null,
+        "veces": 1
+      },
+      {
+        "codigo": "NO_REFERENCE",
+        "severidad": "WARNING",
+        "columna": null,
+        "veces": 1
+      }
+    ],
+    "201906": [
+      {
+        "codigo": "SOURCE_FRESHNESS_UNKNOWN",
+        "severidad": "WARNING",
+        "columna": null,
+        "veces": 1
+      },
+      {
+        "codigo": "NO_REFERENCE",
+        "severidad": "WARNING",
+        "columna": null,
+        "veces": 1
+      }
+    ],
+    "201907": [
+      {
+        "codigo": "SOURCE_FRESHNESS_UNKNOWN",
+        "severidad": "WARNING",
+        "columna": null,
+        "veces": 1
+      },
+      {
+        "codigo": "NO_REFERENCE",
+        "severidad": "WARNING",
+        "columna": null,
+        "veces": 1
+      }
+    ],
+    "201908": [
+      {
+        "codigo": "SOURCE_FRESHNESS_UNKNOWN",
+        "severidad": "WARNING",
+        "columna": null,
+        "veces": 1
+      },
+      {
+        "codigo": "NO_REFERENCE",
+        "severidad": "WARNING",
+        "columna": null,
+        "veces": 1
+      }
+    ],
+    "201909": [
+      {
+        "codigo": "SOURCE_FRESHNESS_UNKNOWN",
+        "severidad": "WARNING",
+        "columna": null,
+        "veces": 1
+      },
+      {
+        "codigo": "NO_REFERENCE",
+        "severidad": "WARNING",
+        "columna": null,
+        "veces": 1
+      }
+    ],
+    "201910": [
+      {
+        "codigo": "SOURCE_FRESHNESS_UNKNOWN",
+        "severidad": "WARNING",
+        "columna": null,
+        "veces": 1
+      },
+      {
+        "codigo": "NO_REFERENCE",
+        "severidad": "WARNING",
+        "columna": null,
+        "veces": 1
+      }
+    ]
+  },
+  "ganancia_base": {
+    "201908_control_sin90": 174350000,
+    "201908_tp_main_optuna27": 177650000,
+    "201909_control_sin90": 241450000,
+    "201909_tp_main_optuna27": 245850000,
+    "201910_control_sin90": 265650000,
+    "201910_tp_main_optuna27": 273350000
+  },
+  "ganancia_reparada": {
+    "201908_control_sin90": 174350000,
+    "201908_tp_main_optuna27": 177650000,
+    "201909_control_sin90": 239250000,
+    "201909_tp_main_optuna27": 245850000,
+    "201910_control_sin90": 268950000,
+    "201910_tp_main_optuna27": 273350000
+  },
+  "problemas": [],
+  "ok": true
+}
