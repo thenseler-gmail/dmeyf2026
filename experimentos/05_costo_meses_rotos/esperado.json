@@ -1,0 +1,26 @@
+{
+  "_que_es": "Fijado antes de la corrida (etapa 05). Los sha256 de los CSV rotos que escribió 01_romper_meses.py en la Mac con escenario_clase.json; la corrida de la VM los rehace y tienen que dar lo mismo. La ganancia limpia es lo que publicó la oficial en la corrida de la fase B (vm_c2-refresco-b), la base de la comparación.",
+  "csv_rotos_sha256": {
+    "201901": "0db355bf35e7e982408f9bcb870486187b131a54ae4cba75eb4ebf4979fcacf7",
+    "201902": "dd940e2e509e8f7c12f505ea472791d0b927b47e4ac93d1739962368e83129c6",
+    "201903": "cb28f6ca7c3953c757bfaaa61874307bba7edb7b9db13e5daaeaf64bd4913cc7",
+    "201904": "71051c13df5082fe9341e69c50334e65daeaa35f2393b87da643a966c8b53843",
+    "201905": "c98df3d7918c40bf837c3fb5e3f0ec9cbe8120c5f5410ff319a3b18e7ead74ee",
+    "201906": "c0098836af361c9767bc7944ebffc416cf71afac246493d20f471140c5548470",
+    "201907": "c7b99d691df962f8b3df13e49207764781eb3e5fe7fb498e3bc2774b0f28faed",
+    "201908": "666b653635a7f0d2da0f3e8f9ee2f4c55b1d03a3573ccea13aa7e18717fb1483",
+    "201909": "b0542948bf8465b84d22af585af4daaaca45491ce37cbe988999575643491816",
+    "201910": "0bfc4f769e481b1a11a35f0baf224f07be9317cc53174e6efd8e1091d515f56b"
+  },
+  "base_limpia": "../../runs/base_limpia_fase_b",
+  "ganancia_limpia_oficial": {
+    "201908": 215050000,
+    "201909": 268950000,
+    "201910": 300850000
+  },
+  "estrategias": {
+    "oficial": "tp_main_optuna27",
+    "comparacion": "control_sin90"
+  },
+  "paquete_refresco_201908": "refresco-4m-201908"
+}
