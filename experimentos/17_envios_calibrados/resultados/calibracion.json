@@ -1,0 +1,287 @@
+{
+  "pesos": {
+    "rota": 0.75,
+    "limpia": 0.25
+  },
+  "estrategia": "tp_main_optuna27",
+  "calibracion": "Platt sobre el logit del puntaje, BAJA+2 contra el resto",
+  "regla": "enviar si la probabilidad calibrada > 0,025",
+  "pares": "cada mes con cada uno de los otros dos",
+  "base": "los 4.500 envíos publicados",
+  "escenarios": {
+    "rota": {
+      "problemas": [],
+      "calibraciones": {
+        "201908": {
+          "a": 0.8227040466231569,
+          "b": -1.8178438705552755,
+          "segundos_ajuste": 0.01
+        },
+        "201909": {
+          "a": 0.9608559612157446,
+          "b": -1.871150330346189,
+          "segundos_ajuste": 0.01
+        },
+        "201910": {
+          "a": 0.9489499050878293,
+          "b": -1.5638913619200958,
+          "segundos_ajuste": 0.012
+        }
+      },
+      "meses": {
+        "201908": {
+          "oficial": {
+            "ganancia": 177650000.0,
+            "envios": 4500,
+            "baja2_estimulados": 274,
+            "baja2": 543,
+            "auc": 0.90369959848988
+          },
+          "diferencia_M": -20.2,
+          "techo": {
+            "envios": 5973,
+            "diferencia_M": 3.49
+          }
+        },
+        "201909": {
+          "oficial": {
+            "ganancia": 252450000.0,
+            "envios": 4500,
+            "baja2_estimulados": 342,
+            "baja2": 615,
+            "auc": 0.9139289809813251
+          },
+          "diferencia_M": -11.67,
+          "techo": {
+            "envios": 4466,
+            "diferencia_M": 0.94
+          }
+        },
+        "201910": {
+          "oficial": {
+            "ganancia": 274450000.0,
+            "envios": 4500,
+            "baja2_estimulados": 362,
+            "baja2": 632,
+            "auc": 0.9241924860565965
+          },
+          "diferencia_M": 2.45,
+          "techo": {
+            "envios": 3203,
+            "diferencia_M": 7.07
+          }
+        }
+      },
+      "pares": {
+        "201909->201908": {
+          "envios": 2319,
+          "baja2_estimulados": 191,
+          "baja2_esperadas": 195.5,
+          "error_calibracion": 0.0233,
+          "ganancia": 146327500.0,
+          "diferencia_M": -31.32,
+          "segundos_aplicar": 0.001
+        },
+        "201910->201908": {
+          "envios": 3190,
+          "baja2_estimulados": 233,
+          "baja2_esperadas": 275.2,
+          "error_calibracion": 0.1811,
+          "ganancia": 168575000.0,
+          "diferencia_M": -9.07,
+          "segundos_aplicar": 0.001
+        },
+        "201908->201909": {
+          "envios": 7074,
+          "baja2_estimulados": 395,
+          "baja2_esperadas": 449.0,
+          "error_calibracion": 0.1367,
+          "ganancia": 239965000.0,
+          "diferencia_M": -12.48,
+          "segundos_aplicar": 0.001
+        },
+        "201910->201909": {
+          "envios": 6895,
+          "baja2_estimulados": 392,
+          "baja2_esperadas": 510.7,
+          "error_calibracion": 0.3029,
+          "ganancia": 241587500.0,
+          "diferencia_M": -10.86,
+          "segundos_aplicar": 0.001
+        },
+        "201908->201910": {
+          "envios": 4853,
+          "baja2_estimulados": 372,
+          "baja2_esperadas": 325.0,
+          "error_calibracion": -0.1263,
+          "ganancia": 275742500.0,
+          "diferencia_M": 1.29,
+          "segundos_aplicar": 0.001
+        },
+        "201909->201910": {
+          "envios": 3329,
+          "baja2_estimulados": 336,
+          "baja2_esperadas": 259.0,
+          "error_calibracion": -0.2293,
+          "ganancia": 278052500.0,
+          "diferencia_M": 3.6,
+          "segundos_aplicar": 0.001
+        }
+      },
+      "pares_a_favor": "2 de 6",
+      "diferencia_media_M": -9.81,
+      "ic95_M": [
+        -17.42,
+        -2.37
+      ],
+      "par_fiel": {
+        "par": "201908->201910",
+        "diferencia_M": 1.29,
+        "ic95_M": [
+          -4.51,
+          8.28
+        ]
+      }
+    },
+    "limpia": {
+      "problemas": [],
+      "calibraciones": {
+        "201908": {
+          "a": 0.8222122427627178,
+          "b": -2.0605605521856662,
+          "segundos_ajuste": 0.011
+        },
+        "201909": {
+          "a": 0.8900097817537044,
+          "b": -1.8490592960447518,
+          "segundos_ajuste": 0.011
+        },
+        "201910": {
+          "a": 0.8893672233216736,
+          "b": -1.6449041938926587,
+          "segundos_ajuste": 0.013
+        }
+      },
+      "meses": {
+        "201908": {
+          "oficial": {
+            "ganancia": 215050000.0,
+            "envios": 4500,
+            "baja2_estimulados": 308,
+            "baja2": 543,
+            "auc": 0.9134181916955978
+          },
+          "diferencia_M": 1.8,
+          "techo": {
+            "envios": 3899,
+            "diferencia_M": 8.83
+          }
+        },
+        "201909": {
+          "oficial": {
+            "ganancia": 270050000.0,
+            "envios": 4500,
+            "baja2_estimulados": 358,
+            "baja2": 615,
+            "auc": 0.920071121376254
+          },
+          "diferencia_M": -1.53,
+          "techo": {
+            "envios": 4022,
+            "diferencia_M": 7.64
+          }
+        },
+        "201910": {
+          "oficial": {
+            "ganancia": 303050000.0,
+            "envios": 4500,
+            "baja2_estimulados": 388,
+            "baja2": 632,
+            "auc": 0.9272780586060356
+          },
+          "diferencia_M": -7.89,
+          "techo": {
+            "envios": 4123,
+            "diferencia_M": 3.77
+          }
+        }
+      },
+      "pares": {
+        "201909->201908": {
+          "envios": 3749,
+          "baja2_estimulados": 293,
+          "baja2_esperadas": 322.3,
+          "error_calibracion": 0.1001,
+          "ganancia": 219202500.0,
+          "diferencia_M": 4.15,
+          "segundos_aplicar": 0.001
+        },
+        "201910->201908": {
+          "envios": 4640,
+          "baja2_estimulados": 311,
+          "baja2_esperadas": 402.3,
+          "error_calibracion": 0.2937,
+          "ganancia": 214500000.0,
+          "diferencia_M": -0.55,
+          "segundos_aplicar": 0.001
+        },
+        "201908->201909": {
+          "envios": 3528,
+          "baja2_estimulados": 336,
+          "baja2_esperadas": 274.4,
+          "error_calibracion": -0.1834,
+          "ganancia": 272580000.0,
+          "diferencia_M": 2.53,
+          "segundos_aplicar": 0.001
+        },
+        "201910->201909": {
+          "envios": 4823,
+          "baja2_estimulados": 361,
+          "baja2_esperadas": 416.4,
+          "error_calibracion": 0.1536,
+          "ganancia": 264467500.0,
+          "diferencia_M": -5.58,
+          "segundos_aplicar": 0.001
+        },
+        "201908->201910": {
+          "envios": 2882,
+          "baja2_estimulados": 341,
+          "baja2_esperadas": 242.7,
+          "error_calibracion": -0.2884,
+          "ganancia": 295845000.0,
+          "diferencia_M": -7.21,
+          "segundos_aplicar": 0.001
+        },
+        "201909->201910": {
+          "envios": 3132,
+          "baja2_estimulados": 346,
+          "baja2_esperadas": 293.9,
+          "error_calibracion": -0.1506,
+          "ganancia": 294470000.0,
+          "diferencia_M": -8.58,
+          "segundos_aplicar": 0.001
+        }
+      },
+      "pares_a_favor": "2 de 6",
+      "diferencia_media_M": -2.54,
+      "ic95_M": [
+        -8.0,
+        2.62
+      ],
+      "par_fiel": {
+        "par": "201908->201910",
+        "diferencia_M": -7.21,
+        "ic95_M": [
+          -22.17,
+          6.72
+        ]
+      }
+    }
+  },
+  "ganancia_esperada_M": -7.99,
+  "ganancia_esperada_ic95_M": [
+    -14.11,
+    -2.15
+  ],
+  "ok": true
+}
