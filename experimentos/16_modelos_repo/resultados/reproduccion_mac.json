@@ -1,0 +1,64 @@
+{
+  "que_es": "Control de la etapa 16: tools/train_sin90_2019.py con los meses del banco (201903-06) contra el paquete sin90-estatico de las etapas 05 a 13",
+  "contra": {
+    "release": "sin90-estatico",
+    "entrenador": "experimentos/01_banco_2019/02_entrenar_main.py",
+    "entorno": {
+      "python": "3.14.10",
+      "numpy": "2.5.5",
+      "duckdb": "1.5.6",
+      "lightgbm": "4.7.0",
+      "machine": "x86_64",
+      "system": "Linux"
+    }
+  },
+  "reproduccion": {
+    "entorno": {
+      "python": "3.14.7",
+      "numpy": "2.5.5",
+      "duckdb": "1.5.6",
+      "lightgbm": "4.7.0",
+      "machine": "arm64",
+      "system": "Darwin"
+    },
+    "meses": [
+      201903,
+      201904,
+      201905,
+      201906
+    ],
+    "filas": 506871,
+    "segundos_por_semilla": [
+      102.041,
+      158.64,
+      151.39
+    ]
+  },
+  "archivos_identicos": {
+    "294103": true,
+    "342929": true,
+    "161093": true
+  },
+  "sha256": {
+    "294103": "162c2bd82375b5c2016944bfdad3efa343cd6fa2ad8f77fe930e5e32cc3ab229",
+    "342929": "0a309f7d28a333cb636d4a97919bbdd05cd5ae8d1dffe0ea55bccdf984f4051d",
+    "161093": "27ed76288d48eaa536d59bc17d5e0f0cc0f1e15fcb7ae728822ad29c7497303f"
+  },
+  "verificacion_instalador": "VERIFIED_NOT_ACTIVATED",
+  "validacion_produccion": {
+    "meses": "201903-201910",
+    "filas": 1037551,
+    "semillas": [
+      294103,
+      342929,
+      161093
+    ],
+    "resultado": "PREFLIGHT_OK"
+  },
+  "pruebas_del_repo": {
+    "tests": 157,
+    "duckdb_tests": 111,
+    "integration_tests": 12,
+    "resultado": "OK"
+  }
+}
