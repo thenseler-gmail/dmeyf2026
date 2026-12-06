@@ -29,7 +29,7 @@ Desde `dmeyf2026/`, con el `.venv` del repo (Python ≥ 3.11, `pip install -e '.
 .venv/bin/python experimentos/01_banco_2019/01_preparar_csv.py
 
 # 2. MAIN estático del banco: 20 semillas, 201903–06.
-#    Necesita los bloques de columnas de Experimentos Colaborativos (fuente_bloques).
+#    Necesita los bloques de columnas de MAIN en runs/fuente_main/ (fuente_bloques; ver experimentos/14_datos_locales).
 .venv/bin/python experimentos/01_banco_2019/02_entrenar_main.py --release-id banco-estatico-201903-06-v1
 
 # 3. Base del banco + historia, y los meses nuevos de a uno.

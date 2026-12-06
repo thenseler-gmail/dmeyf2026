@@ -1,7 +1,7 @@
 {
   "_rutas": "Copia de ../04_meses_rotos/parametros_roto.json con dos cambios: los CSV del escenario de confirmación de la etapa 06 y una base propia (no se corre el banco con ellos). Relativas a esta carpeta; runs/ está ignorada por git.",
   "dataset": "../../../../dataset/competencia_02_crudo.csv",
-  "fuente_bloques": "../../../../experimentos_colaborativos/feature_historico",
+  "fuente_bloques": "../../runs/fuente_main",
   "csv": "../../runs/banco_2019_csv_roto_confirmacion",
   "releases": "../../runs/refresco_2019_releases",
   "runtime": "../../runs/banco_2019_roto_confirmacion",

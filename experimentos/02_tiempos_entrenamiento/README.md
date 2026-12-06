@@ -31,7 +31,7 @@ Desde `dmeyf2026/`, con el `.venv` del repo. Las rutas están en `parametros.jso
 .venv/bin/python experimentos/02_tiempos_entrenamiento/02_medir_tiempos.py --maquina c2d-highmem-8
 ```
 
-El paso 1 cuenta las filas por mes del CSV crudo y tarda unos segundos. El paso 2 necesita los bloques de columnas de Experimentos Colaborativos (`fuente_bloques`) y unos 30 GB de memoria para la ventana de 17 meses. Por eso corre en la VM.
+El paso 1 cuenta las filas por mes del CSV crudo y tarda unos segundos. El paso 2 necesita los bloques de columnas de MAIN en `runs/fuente_main/` (`fuente_bloques`; ver `experimentos/14_datos_locales/`) y unos 30 GB de memoria para la ventana de 17 meses. Por eso corre en la VM.
 
 ## Archivos
 

@@ -1,7 +1,7 @@
 {
   "_rutas": "Copia de ../04_meses_rotos/parametros_roto.json (la fase B del refresco con CSV propios). Escenario limpia de la etapa 09: el banco corre sobre los CSV reparados (csv), que salen de csv_sin_reparar. Relativas a esta carpeta; runs/ está ignorada por git.",
   "dataset": "../../../../dataset/competencia_02_crudo.csv",
-  "fuente_bloques": "../../../../experimentos_colaborativos/feature_historico",
+  "fuente_bloques": "../../runs/fuente_main",
   "csv": "../../runs/banco_2019_csv_limpio_reparado",
   "releases": "../../runs/refresco_2019_releases",
   "runtime": "../../runs/banco_2019_limpio_reparado",
