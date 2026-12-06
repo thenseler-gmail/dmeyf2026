@@ -1,0 +1,299 @@
+{
+  "pesos": {
+    "rota": 0.75,
+    "limpia": 0.25
+  },
+  "estrategia": "tp_main_optuna27",
+  "segundo_modelo": {
+    "objetivo": "BAJA+2 (1) contra BAJA+1 (0), solo los que se van",
+    "meses": "t-5 a t-2",
+    "columnas": "152 crudas del mes y su cambio contra el anterior",
+    "params": {
+      "objective": "binary",
+      "num_leaves": 15,
+      "min_data_in_leaf": 50,
+      "learning_rate": 0.05,
+      "feature_fraction": 0.5,
+      "bagging_fraction": 0.8,
+      "bagging_freq": 1,
+      "deterministic": true,
+      "force_col_wise": true,
+      "num_threads": 8,
+      "verbose": -1
+    },
+    "rondas": 300,
+    "semillas": [
+      294103,
+      342929,
+      161093
+    ]
+  },
+  "combinacion": "s / (1 - s) * q / (1 + 2q)",
+  "envios": "los mismos 4.500",
+  "escenarios": {
+    "rota": {
+      "problemas": [],
+      "columnas": 304,
+      "meses": {
+        "201908": {
+          "oficial": {
+            "ganancia": 177650000.0,
+            "envios": 4500,
+            "baja2_estimulados": 274,
+            "auc": 0.90369959848988
+          },
+          "reordenado": {
+            "ganancia": 182050000.0,
+            "envios": 4500,
+            "baja2_estimulados": 278,
+            "auc": 0.9032349833373974
+          },
+          "diferencia_M": 4.4,
+          "enviados_oficial": {
+            "BAJA+2": 274,
+            "BAJA+1": 431,
+            "CONTINUA": 3795
+          },
+          "enviados_reordenado": {
+            "BAJA+2": 278,
+            "BAJA+1": 416,
+            "CONTINUA": 3806
+          },
+          "envios_que_cambian": 280,
+          "auc_segundo_modelo_entre_los_que_se_van": 0.7021,
+          "segundo_modelo": {
+            "meses": [
+              201903,
+              201904,
+              201905,
+              201906
+            ],
+            "filas": 5313,
+            "baja2": 2596,
+            "baja1": 2717,
+            "segundos": 3.34
+          }
+        },
+        "201909": {
+          "oficial": {
+            "ganancia": 252450000.0,
+            "envios": 4500,
+            "baja2_estimulados": 342,
+            "auc": 0.9139289809813251
+          },
+          "reordenado": {
+            "ganancia": 242550000.0,
+            "envios": 4500,
+            "baja2_estimulados": 333,
+            "auc": 0.9129925560573036
+          },
+          "diferencia_M": -9.9,
+          "enviados_oficial": {
+            "BAJA+2": 342,
+            "BAJA+1": 359,
+            "CONTINUA": 3799
+          },
+          "enviados_reordenado": {
+            "BAJA+2": 333,
+            "BAJA+1": 349,
+            "CONTINUA": 3818
+          },
+          "envios_que_cambian": 258,
+          "auc_segundo_modelo_entre_los_que_se_van": 0.6708,
+          "segundo_modelo": {
+            "meses": [
+              201904,
+              201905,
+              201906,
+              201907
+            ],
+            "filas": 5090,
+            "baja2": 2478,
+            "baja1": 2612,
+            "segundos": 3.39
+          }
+        },
+        "201910": {
+          "oficial": {
+            "ganancia": 274450000.0,
+            "envios": 4500,
+            "baja2_estimulados": 362,
+            "auc": 0.9241924860565965
+          },
+          "reordenado": {
+            "ganancia": 278850000.0,
+            "envios": 4500,
+            "baja2_estimulados": 366,
+            "auc": 0.9236164589123063
+          },
+          "diferencia_M": 4.4,
+          "enviados_oficial": {
+            "BAJA+2": 362,
+            "BAJA+1": 405,
+            "CONTINUA": 3733
+          },
+          "enviados_reordenado": {
+            "BAJA+2": 366,
+            "BAJA+1": 402,
+            "CONTINUA": 3732
+          },
+          "envios_que_cambian": 203,
+          "auc_segundo_modelo_entre_los_que_se_van": 0.6677,
+          "segundo_modelo": {
+            "meses": [
+              201905,
+              201906,
+              201907,
+              201908
+            ],
+            "filas": 4941,
+            "baja2": 2446,
+            "baja1": 2495,
+            "segundos": 3.44
+          }
+        }
+      },
+      "diferencia_media_M": -0.37,
+      "ic95_M": [
+        -5.39,
+        4.98
+      ],
+      "segundos": 16.4
+    },
+    "limpia": {
+      "problemas": [],
+      "columnas": 304,
+      "meses": {
+        "201908": {
+          "oficial": {
+            "ganancia": 215050000.0,
+            "envios": 4500,
+            "baja2_estimulados": 308,
+            "auc": 0.9134181916955978
+          },
+          "reordenado": {
+            "ganancia": 213950000.0,
+            "envios": 4500,
+            "baja2_estimulados": 307,
+            "auc": 0.913049915283655
+          },
+          "diferencia_M": -1.1,
+          "enviados_oficial": {
+            "BAJA+2": 308,
+            "BAJA+1": 472,
+            "CONTINUA": 3720
+          },
+          "enviados_reordenado": {
+            "BAJA+2": 307,
+            "BAJA+1": 466,
+            "CONTINUA": 3727
+          },
+          "envios_que_cambian": 217,
+          "auc_segundo_modelo_entre_los_que_se_van": 0.7016,
+          "segundo_modelo": {
+            "meses": [
+              201903,
+              201904,
+              201905,
+              201906
+            ],
+            "filas": 5313,
+            "baja2": 2596,
+            "baja1": 2717,
+            "segundos": 3.35
+          }
+        },
+        "201909": {
+          "oficial": {
+            "ganancia": 270050000.0,
+            "envios": 4500,
+            "baja2_estimulados": 358,
+            "auc": 0.920071121376254
+          },
+          "reordenado": {
+            "ganancia": 271150000.0,
+            "envios": 4500,
+            "baja2_estimulados": 359,
+            "auc": 0.9195153050292588
+          },
+          "diferencia_M": 1.1,
+          "enviados_oficial": {
+            "BAJA+2": 358,
+            "BAJA+1": 385,
+            "CONTINUA": 3757
+          },
+          "enviados_reordenado": {
+            "BAJA+2": 359,
+            "BAJA+1": 379,
+            "CONTINUA": 3762
+          },
+          "envios_que_cambian": 237,
+          "auc_segundo_modelo_entre_los_que_se_van": 0.6797,
+          "segundo_modelo": {
+            "meses": [
+              201904,
+              201905,
+              201906,
+              201907
+            ],
+            "filas": 5090,
+            "baja2": 2478,
+            "baja1": 2612,
+            "segundos": 3.36
+          }
+        },
+        "201910": {
+          "oficial": {
+            "ganancia": 303050000.0,
+            "envios": 4500,
+            "baja2_estimulados": 388,
+            "auc": 0.9272780586060356
+          },
+          "reordenado": {
+            "ganancia": 300850000.0,
+            "envios": 4500,
+            "baja2_estimulados": 386,
+            "auc": 0.9262369387981092
+          },
+          "diferencia_M": -2.2,
+          "enviados_oficial": {
+            "BAJA+2": 388,
+            "BAJA+1": 415,
+            "CONTINUA": 3697
+          },
+          "enviados_reordenado": {
+            "BAJA+2": 386,
+            "BAJA+1": 407,
+            "CONTINUA": 3707
+          },
+          "envios_que_cambian": 198,
+          "auc_segundo_modelo_entre_los_que_se_van": 0.6619,
+          "segundo_modelo": {
+            "meses": [
+              201905,
+              201906,
+              201907,
+              201908
+            ],
+            "filas": 4941,
+            "baja2": 2446,
+            "baja1": 2495,
+            "segundos": 3.37
+          }
+        }
+      },
+      "diferencia_media_M": -0.73,
+      "ic95_M": [
+        -4.57,
+        2.92
+      ],
+      "segundos": 15.1
+    }
+  },
+  "ok": true,
+  "ganancia_esperada_M": -0.46,
+  "ganancia_esperada_ic95_M": [
+    -4.4,
+    3.74
+  ]
+}
