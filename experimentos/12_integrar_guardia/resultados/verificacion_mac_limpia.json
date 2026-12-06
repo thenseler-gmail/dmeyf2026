@@ -1,0 +1,47 @@
+{
+  "escenario": "limpia",
+  "ok": true,
+  "problemas": [],
+  "reparaciones": 12,
+  "reparaciones_iguales_a_09": true,
+  "csv_09_iguales_a_esperado": true,
+  "clientes_mes": {
+    "filas_a": 1286487,
+    "filas_b": 1286487,
+    "filas_solo_en_guardia": 0,
+    "filas_solo_en_09": 0,
+    "meses_con_diferencias": {}
+  },
+  "repetir_mes_no_cambia": true,
+  "guardia_por_mes": {
+    "201907": {
+      "marcadas": 10,
+      "reparadas": 4,
+      "segundos_deteccion": 0.97,
+      "segundos_reparacion": 0.029,
+      "segundos": 1.355
+    },
+    "201908": {
+      "marcadas": 4,
+      "reparadas": 0,
+      "segundos_deteccion": 0.937,
+      "segundos_reparacion": 0.0,
+      "segundos": 1.206
+    },
+    "201909": {
+      "marcadas": 4,
+      "reparadas": 0,
+      "segundos_deteccion": 0.939,
+      "segundos_reparacion": 0.0,
+      "segundos": 1.215
+    },
+    "201910": {
+      "marcadas": 15,
+      "reparadas": 8,
+      "segundos_deteccion": 0.806,
+      "segundos_reparacion": 0.038,
+      "segundos": 1.172
+    }
+  },
+  "segundos": 390.9
+}

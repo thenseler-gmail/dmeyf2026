@@ -137,6 +137,11 @@ def parser():
     columns.add_argument("--root", type=Path, default=Path.cwd())
     columns.add_argument("--config", type=Path, default=Path("config/e2e_trial.json"))
     columns.add_argument("--threads", type=int, default=8)
+    guard = commands.add_parser("guardia", help="Guardia de datos sobre un mes ya cargado: detecta columnas rotas y repara las que llegan en cero")
+    guard.add_argument("mes", type=int)
+    guard.add_argument("--root", type=Path, default=Path.cwd())
+    guard.add_argument("--config", type=Path, default=Path("config/e2e_trial.json"))
+    guard.add_argument("--ranges", type=Path, help="Otro archivo de rangos (sin sha256 fijado): solo para el banco de 2019")
     initialize = commands.add_parser("inicializar-bd", help="Instalar o actualizar el catálogo DuckDB explícitamente")
     initialize.add_argument("--root", type=Path, default=Path.cwd())
     for command in (receive, load, features):
@@ -193,6 +198,24 @@ def main(argv=None):
                 saved = [save_history_matrix(database_path(root, "duckdb"), root, m, plan, threads=args.threads)
                          for m in args.meses]
             print(json.dumps(dict(status="SAVED", months=saved), ensure_ascii=False, indent=2))
+            return 0
+        if args.command == "guardia":
+            from .guard import GUARD_NODE, plan_masks, run_guard
+            from .workflow import load_workflow
+            cfg = load_workflow(args.config)
+            if not cfg.get("guard") and not args.ranges:
+                raise ValueError("La configuración no tiene guardia")
+            ranges, expected = (args.ranges.resolve(), None) if args.ranges else (cfg["guard"]["ranges"], cfg["guard"]["ranges_sha256"])
+            plan = next(s for s in cfg["strategies"] if s["id"] == cfg["official_strategy"])["plan"]
+            root = args.root.resolve()
+            with FileLock(root / "state/operation.lock").hold():
+                db = database_path(root, "duckdb")
+                report = run_guard(db, args.mes, ranges, plan_masks(plan), expected_sha=expected)
+                if not report["already_guarded"]:
+                    QualityStore(db, code_version=code_identity()).record(
+                        month=args.mes, node=GUARD_NODE, contract_sha256=report["ranges_sha256"], report=report,
+                        run_id="guard-cli:" + str(args.mes) + ":" + report["ranges_sha256"][:12])
+            print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
             return 0
         if args.command == "inicializar-bd":
             root = args.root.resolve()

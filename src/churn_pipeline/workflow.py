@@ -67,6 +67,9 @@ def load_workflow(path):
         cfg['refresh']=validate_config(cfg['refresh'],strategies,cfg['official_strategy'])
         if cfg.get('imputation') and cfg['imputation']['strategy']==cfg['refresh']['strategy']:
             raise ValueError('Refresco e imputación en la misma estrategia: todavía no soportado')
+    if cfg.get('guard') is not None:
+        from .guard import validate_config as validate_guard
+        cfg['guard']=validate_guard(cfg['guard'],path.parent)
     load_policy(cfg['policy']); load_schema(cfg['schema'])
     return cfg
 
@@ -148,6 +151,17 @@ def process_month(source,root,config,*,arrival_at=None):
             validated=validate_received(receipt,schema,quality_store=quality)
             ingested=DuckDBIngestor(db,schema).load(receipt,validated.report)
             ingestion_seconds=time.monotonic()-t
+            guarded=None
+            if cfg.get('guard'):
+                # Guardia (etapa 12): repara columnas en cero antes de todo lo que lee el mes. Si falla, sigue sin reparar.
+                from .guard import GUARD_NODE,failure_report,plan_masks,run_guard
+                g=cfg['guard']; t=time.monotonic()
+                official_plan=next(s for s in cfg['strategies'] if s['id']==cfg['official_strategy'])['plan']
+                try:
+                    guarded=run_guard(db,month,g['ranges'],plan_masks(official_plan),expected_sha=g['ranges_sha256'])
+                except Exception as error:
+                    guarded=failure_report(month,error,time.monotonic()-t)
+                record(GUARD_NODE,g['ranges_sha256'],guarded,'guard')
             if cfg.get('imputation'):
                 from .ridge import prepare_imputation
                 im=cfg['imputation'];strategy=next(s for s in cfg['strategies'] if s['id']==im['strategy'])
@@ -218,6 +232,7 @@ def process_month(source,root,config,*,arrival_at=None):
                 official_strategy=cfg['official_strategy'],strategies=[r['strategy'] for r in scored],
                 campaigns=campaigns,artifacts=artifacts,missing_policy=missing,matured_evaluations=matured,
                 ingestion_seconds=ingestion_seconds,seconds=time.monotonic()-started,
+                guard=None if guarded is None else {k:guarded.get(k) for k in ('status','error_type','already_guarded','repaired','seconds')},
                 arrival_to_artifacts_seconds=(finished-first).total_seconds(),
                 budget_seconds=cfg['timeout_seconds'],
                 within_budget=(finished-first).total_seconds()<=cfg['timeout_seconds'],

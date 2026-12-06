@@ -48,7 +48,13 @@ class WorkflowTests(unittest.TestCase):
     def test_failed_imputed_reader_reports_zero_effective_values_and_same_models(self):
         self.exercise_workflow(missing_imputer=True,failed_reader=True)
 
-    def exercise_workflow(self,missing_imputer=False,failed_reader=False,quarto=False,render_failure=False):
+    def test_guard_node_runs_before_models_and_is_recorded(self):
+        self.exercise_workflow(guard='ok')
+
+    def test_failed_guard_warns_and_publishes_the_month(self):
+        self.exercise_workflow(guard='failed')
+
+    def exercise_workflow(self,missing_imputer=False,failed_reader=False,quarto=False,render_failure=False,guard=None):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); project=Path(__file__).resolve().parents[1]
             plan=project/'config/features_b0.json'; schema=project/'config/validation.json'
@@ -62,6 +68,9 @@ class WorkflowTests(unittest.TestCase):
                 cfg['strategies'].append(dict(id=sid,comparison_only=comparison,plan=str(plan),release=self.model(root,plan,sid,comparison)))
             if missing_imputer:
                 cfg['imputation']=dict(strategy='test_main',artifact=str(root/'missing-imputer'),manifest_sha256='0'*64)
+            if guard:
+                ranges=project/'config/guard_ranges.csv'
+                cfg['guard']=dict(ranges=str(ranges),ranges_sha256=hashlib.sha256(ranges.read_bytes()).hexdigest())
             config=root/'workflow.json';config.write_text(json.dumps(cfg))
             self.command(['inicializar-bd','--root',str(root)])
             fixture=json.loads((project/'tests/fixtures/features_b0_golden.json').read_text(encoding='utf-8'))
@@ -72,7 +81,10 @@ class WorkflowTests(unittest.TestCase):
                 with file.open('w',newline='') as f:
                     w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
                 if month<202001: self.command(['cargar',str(file),'--root',str(root),'--engine','duckdb','--schema',str(schema)])
-            if failed_reader:
+            if guard=='failed':
+                with patch('churn_pipeline.guard.run_guard',side_effect=RuntimeError('cliente 123')):
+                    result=process_month(file,root,config)
+            elif failed_reader:
                 success=dict(status='VALID',passed=True,issues=[],month=202001,policy_sha256='a'*64,
                     imputation_applied=True,fallback_used=False,changed_values=123,node_seconds=.01,
                     cache=dict(path=str(root/'missing-cache'),base_plan_sha256=load_plan(plan).sha256,artifact_sha256='b'*64))
@@ -101,6 +113,16 @@ class WorkflowTests(unittest.TestCase):
                     result=process_month(file,root,config)
                     self.assertEqual(renderer.call_count,int(quarto))
             self.assertEqual(result['status'],'TRIAL_COMPLETED')
+            if guard:
+                with duckdb.connect(str(root/'state/churn.duckdb'),read_only=True) as db:
+                    nodes=[r[0] for r in db.execute('SELECT node FROM ops.validation_runs ORDER BY run_order').fetchall()]
+                    runs=db.execute("SELECT count(*) FROM information_schema.tables WHERE table_name='guard_runs'").fetchone()[0]
+                self.assertLess(nodes.index('03A_GUARDIA'),nodes.index('03B_IMPUTACION'))
+                if guard=='ok':
+                    self.assertFalse(result['guard']['already_guarded']); self.assertEqual(runs,1)
+                else:
+                    self.assertEqual(result['guard']['error_type'],'RuntimeError')
+                    self.assertNotIn('cliente 123',json.dumps(result))
             if missing_imputer:
                 self.assertTrue(result['missing_policy']['fallback_used'])
                 self.assertFalse(result['missing_policy']['imputation_applied'])

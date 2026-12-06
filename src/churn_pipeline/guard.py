@@ -1,0 +1,275 @@
+"""Nodo 03A_GUARDIA: detectar columnas rotas del mes y reparar las que llegan en cero.
+
+Integra al pipeline lo medido en experimentos/06, 07 y 09 (banco de 2019: +6,33 M por
+mes de ganancia esperada). Corre después de cargar el mes y antes de la imputación,
+el refresco y el scoring, sobre `core.clientes_mes`.
+
+Detector (etapas 06 y 07). Para cada columna se compara el mes t con su referencia r:
+el mes anterior o, si ahí estaba rota, el último mes en que estaba sana. Cinco señales
+sobre los clientes presentes en los dos meses:
+  - ceros:    fracción de ceros en t;
+  - vacios:   fracción de vacíos en t;
+  - corr:     correlación entre t y r (clientes con los dos valores);
+  - iguales:  fracción con el mismo valor exacto en t y en r;
+  - cociente: mediana de t / r (clientes con los dos valores distintos de 0).
+La columna se marca si alguna señal sale de su rango normal a esa distancia en meses
+(archivo de rangos, con su sha256 fijado en la configuración):
+  - ceros o vacíos: más que el máximo normal + 0,10;
+  - corr: menos que la mitad del mínimo normal (si el mínimo es positivo);
+  - iguales, o ceros a la baja: menos que la mitad del mínimo (si el mínimo es al menos 0,02);
+  - cociente: fuera del rango normal estirado un 20 % para cada lado.
+
+Reparación (etapa 09). Solo las columnas marcadas con ceros a la suba: cada cliente
+recibe su valor en el mes de referencia; el que no estaba en ese mes queda vacío.
+
+Qué mes cuenta como roto para elegir la referencia: las marcas que la guardia guardó
+(todas, no solo las reparadas) y, para los meses donde no corrió, las máscaras del plan
+(`broken_masks`). Por eso el estado tiene que armarse con la guardia activa desde el
+primer mes procesado.
+
+Todo en una transacción, una sola vez por mes (`ops.guard_runs`). Si algo falla, el mes
+queda como llegó y el workflow registra un aviso: la guardia nunca frena el pipeline.
+"""
+import csv
+from datetime import datetime, timezone
+import hashlib
+import json
+import math
+from pathlib import Path
+import re
+import time
+
+GUARD_NODE = '03A_GUARDIA'
+SIGNALS = ('ceros', 'vacios', 'corr', 'iguales', 'cociente')
+KEYS = ('foto_mes', 'numero_de_cliente')
+MAX_DISTANCE = 4
+
+# Regla de la etapa 06: fijada antes de medir; no se ajusta.
+MARGIN_FRACTION = 0.10
+MIN_FACTOR = 0.5
+MIN_APPLICABLE = 0.02
+STRETCH_RATIO = 1.2
+
+ALARM_TYPE = dict(ceros_sube='cero', vacios_sube='media_columna', corr_baja='mezcla',
+                  iguales_baja='ruido', ceros_baja='ruido', cociente_fuera='escala')
+REPAIR_ALARM = 'ceros_sube'
+
+DDL = (
+    'CREATE SCHEMA IF NOT EXISTS ops',
+    '''CREATE TABLE IF NOT EXISTS ops.guard_runs (
+        month INTEGER PRIMARY KEY, ranges_sha256 VARCHAR NOT NULL, first_month INTEGER NOT NULL,
+        marked INTEGER NOT NULL, repaired INTEGER NOT NULL, detect_seconds DOUBLE NOT NULL,
+        repair_seconds DOUBLE NOT NULL, recorded_at VARCHAR NOT NULL)''',
+    '''CREATE TABLE IF NOT EXISTS ops.guard_marks (
+        month INTEGER NOT NULL, column_name VARCHAR NOT NULL, reference_month INTEGER NOT NULL,
+        distance INTEGER NOT NULL, alarms VARCHAR NOT NULL, repaired BOOLEAN NOT NULL,
+        signals JSON NOT NULL, PRIMARY KEY(month, column_name))''',
+)
+
+
+def shift_month(month, delta):
+    year, index = divmod(month // 100 * 12 + month % 100 - 1 + delta, 12)
+    return year * 100 + index + 1
+
+
+def distance(month, reference):
+    return (month // 100 * 12 + month % 100) - (reference // 100 * 12 + reference % 100)
+
+
+def file_sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def load_ranges(path, expected_sha=None):
+    """{(columna, distancia): {señal: dict(minimo, maximo, n)}}, con distancias 1..4 completas."""
+    path = Path(path)
+    sha = file_sha256(path)
+    if expected_sha is not None and sha != expected_sha:
+        raise ValueError('Archivo de rangos de la guardia distinto del fijado en la configuración')
+    ranges = {}
+    with path.open(encoding='utf-8') as handle:
+        for row in csv.DictReader(handle):
+            ranges.setdefault((row['columna'], int(row['distancia'])), {})[row['senal']] = dict(
+                minimo=float(row['minimo']) if row['minimo'] else None,
+                maximo=float(row['maximo']) if row['maximo'] else None, n=int(row['n']))
+    columns = sorted({c for c, _ in ranges})
+    for c in columns:
+        for d in range(1, MAX_DISTANCE + 1):
+            if set(ranges.get((c, d), {})) != set(SIGNALS):
+                raise ValueError(f'Rangos de la guardia incompletos: {c}, distancia {d}')
+    return ranges, columns, sha
+
+
+def validate_config(guard, base):
+    """Sección `guard` de la configuración: {"ranges": <csv>, "ranges_sha256": <sha256>}."""
+    if not isinstance(guard, dict) or not isinstance(guard.get('ranges'), str):
+        raise ValueError('Configuración de la guardia inválida')
+    if not re.fullmatch('[0-9a-f]{64}', guard.get('ranges_sha256', '')):
+        raise ValueError('Fijar el sha256 de los rangos de la guardia')
+    # El archivo y su sha256 se controlan al correr: si no coinciden, el nodo avisa y el mes sigue.
+    return dict(guard, ranges=str((Path(base) / guard['ranges']).resolve()))
+
+
+def plan_masks(plan_path):
+    plan = json.loads(Path(plan_path).read_text(encoding='utf-8'))
+    return {(int(m), c) for m, cols in plan.get('broken_masks', {}).items() for c in cols}
+
+
+def alarms(s, r):
+    """Señales fuera del rango normal. `s`: señales del mes; `r`: rangos de la columna a esa distancia."""
+    out = []
+    for signal, alarm in (('ceros', 'ceros_sube'), ('vacios', 'vacios_sube')):
+        mx = r[signal]['maximo']
+        if s[signal] is not None and mx is not None and s[signal] > mx + MARGIN_FRACTION:
+            out.append(alarm)
+    mn = r['corr']['minimo']
+    if s['corr'] is not None and mn is not None and mn > 0 and s['corr'] < MIN_FACTOR * mn:
+        out.append('corr_baja')
+    for signal, alarm in (('iguales', 'iguales_baja'), ('ceros', 'ceros_baja')):
+        mn = r[signal]['minimo']
+        if s[signal] is not None and mn is not None and mn >= MIN_APPLICABLE and s[signal] < MIN_FACTOR * mn:
+            out.append(alarm)
+    mn, mx = r['cociente']['minimo'], r['cociente']['maximo']
+    if s['cociente'] is not None and mn is not None:
+        low = mn / STRETCH_RATIO if mn > 0 else mn * STRETCH_RATIO
+        high = mx * STRETCH_RATIO if mx > 0 else mx / STRETCH_RATIO
+        if not low <= s['cociente'] <= high:
+            out.append('cociente_fuera')
+    return out
+
+
+def quote(column):
+    return '"' + column.replace('"', '""') + '"'
+
+
+def signals(db, month, reference, columns):
+    """Las cinco señales de cada columna para el par (mes, referencia), en una consulta."""
+    parts = []
+    for c in columns:
+        a, b = 'a.' + quote(c), 'b.' + quote(c)
+        parts += [f'avg(CASE WHEN {a} = 0 THEN 1.0 ELSE 0.0 END)',
+                  f'avg(CASE WHEN {a} IS NULL THEN 1.0 ELSE 0.0 END)',
+                  f'corr({a}, {b})',
+                  f'avg(CASE WHEN {a} IS NULL OR {b} IS NULL THEN NULL WHEN {a} = {b} THEN 1.0 ELSE 0.0 END)',
+                  f'median(CASE WHEN {a} <> 0 AND {b} <> 0 THEN {a} / {b} END)']
+    row = db.execute(f'SELECT {", ".join(parts)} FROM core.clientes_mes a JOIN core.clientes_mes b '
+                     'USING (numero_de_cliente) WHERE a.foto_mes = ? AND b.foto_mes = ?',
+                     [month, reference]).fetchone()
+    return {c: dict(zip(SIGNALS, row[5 * i:5 * i + 5])) for i, c in enumerate(columns)}
+
+
+def clean(value):
+    return None if value is None or (isinstance(value, float) and not math.isfinite(value)) else round(value, 4)
+
+
+def broken_cells(db, month, masks):
+    """Celdas rotas anteriores a `month`: marcas de la guardia y máscaras de meses sin guardia."""
+    guarded = {r[0] for r in db.execute('SELECT month FROM ops.guard_runs WHERE month < ?', [month]).fetchall()}
+    marks = {(m, c) for m, c in db.execute('SELECT month, column_name FROM ops.guard_marks WHERE month < ?',
+                                           [month]).fetchall()}
+    return marks | {(m, c) for m, c in masks if m < month and m not in guarded}
+
+
+def detect(db, month, ranges, columns, masks):
+    """Marcas del mes: {columna: dict(referencia, distancia, alarmas, señales)} y segundos."""
+    first = db.execute('SELECT min(foto_mes) FROM core.clientes_mes').fetchone()[0]
+    broken = broken_cells(db, month, masks)
+    by_reference = {}
+    for c in columns:
+        r = shift_month(month, -1)
+        while (r, c) in broken and r > first:
+            r = shift_month(r, -1)
+        by_reference.setdefault(r, []).append(c)
+    loaded = {r[0] for r in db.execute('SELECT DISTINCT foto_mes FROM core.clientes_mes').fetchall()}
+    t = time.monotonic()
+    marks = {}
+    for r, cols in sorted(by_reference.items()):
+        if r not in loaded:   # sin mes de referencia no hay contra qué comparar
+            continue
+        d = min(distance(month, r), MAX_DISTANCE)
+        for c, s in signals(db, month, r, cols).items():
+            found = alarms(s, ranges[(c, d)])
+            if found:
+                marks[c] = dict(reference=r, distance=d, alarms=found,
+                                types=sorted({ALARM_TYPE[x] for x in found}),
+                                signals={k: clean(v) for k, v in s.items()})
+    return marks, first, time.monotonic() - t
+
+
+def repair(db, month, marks):
+    """Columnas en cero: valor del cliente en la referencia; vacío si no estaba. Devuelve lo cambiado."""
+    by_reference = {}
+    for c, m in sorted(marks.items()):
+        if REPAIR_ALARM in m['alarms']:
+            by_reference.setdefault(m['reference'], []).append(c)
+    t = time.monotonic()
+    repaired = {}
+    for r, cols in sorted(by_reference.items()):
+        db.execute(f'UPDATE core.clientes_mes SET {", ".join(quote(c) + " = NULL" for c in cols)} WHERE foto_mes = ?',
+                   [month])
+        db.execute(f'UPDATE core.clientes_mes AS t SET {", ".join(quote(c) + " = r." + quote(c) for c in cols)} '
+                   'FROM core.clientes_mes AS r WHERE t.foto_mes = ? AND r.foto_mes = ? '
+                   'AND r.numero_de_cliente = t.numero_de_cliente', [month, r])
+        filled = db.execute(f'SELECT {", ".join("count(" + quote(c) + ")" for c in cols)} '
+                            'FROM core.clientes_mes WHERE foto_mes = ?', [month]).fetchone()
+        for c, n in zip(cols, filled):
+            repaired[c] = dict(reference=r, with_value=n)
+    return repaired, time.monotonic() - t
+
+
+def run_guard(db_path, month, ranges_path, masks, *, expected_sha=None):
+    """Corre la guardia sobre un mes ya cargado. Devuelve el reporte del nodo."""
+    import duckdb
+
+    started = time.monotonic()
+    ranges, range_columns, sha = load_ranges(ranges_path, expected_sha)
+    db = duckdb.connect(str(db_path))
+    try:
+        for statement in DDL:
+            db.execute(statement)
+        db.execute('BEGIN TRANSACTION')
+        try:
+            previous = db.execute('SELECT * FROM ops.guard_runs WHERE month = ?', [month]).fetchone()
+            if previous:
+                db.execute('ROLLBACK')
+                return dict(month=month, status='VALID', passed=True, issues=[], already_guarded=True,
+                            ranges_sha256=sha, seconds=round(time.monotonic() - started, 3))
+            rows = db.execute('SELECT count(*) FROM core.clientes_mes WHERE foto_mes = ?', [month]).fetchone()[0]
+            if rows == 0:
+                raise ValueError('Mes no cargado: la guardia corre después de la carga')
+            present = [r[0] for r in db.execute(
+                "SELECT column_name FROM information_schema.columns WHERE table_schema = 'core' "
+                "AND table_name = 'clientes_mes' ORDER BY ordinal_position").fetchall() if r[0] not in KEYS]
+            columns = [c for c in present if c in set(range_columns)]
+            marks, first, detect_seconds = detect(db, month, ranges, columns, masks)
+            repaired, repair_seconds = repair(db, month, marks)
+            now = datetime.now(timezone.utc).isoformat()
+            if marks:
+                db.executemany('INSERT INTO ops.guard_marks VALUES (?,?,?,?,?,?,?)', [
+                    [month, c, m['reference'], m['distance'], ','.join(m['alarms']), c in repaired,
+                     json.dumps(m['signals'], sort_keys=True)] for c, m in sorted(marks.items())])
+            db.execute('INSERT INTO ops.guard_runs VALUES (?,?,?,?,?,?,?,?)',
+                       [month, sha, first, len(marks), len(repaired), detect_seconds, repair_seconds, now])
+            db.execute('COMMIT')
+        except BaseException:
+            db.execute('ROLLBACK')
+            raise
+    finally:
+        db.close()
+    issues = [dict(code='GUARD_ZERO_COLUMN_REPAIRED', severity='WARNING', column=c, count=rows)
+              for c in sorted(repaired)]
+    issues += [dict(code='GUARD_COLUMN_FLAGGED', severity='WARNING', column=c, count=1)
+               for c in sorted(marks) if c not in repaired]
+    return dict(month=month, status='VALID_WITH_WARNINGS' if issues else 'VALID', passed=True, issues=issues,
+                already_guarded=False, ranges_sha256=sha, first_month=first, rows=rows,
+                columns_checked=len(columns), columns_without_ranges=sorted(set(present) - set(range_columns)),
+                marks={c: dict(m, repaired=c in repaired) for c, m in sorted(marks.items())},
+                repaired=repaired, detect_seconds=round(detect_seconds, 3), repair_seconds=round(repair_seconds, 3),
+                seconds=round(time.monotonic() - started, 3))
+
+
+def failure_report(month, error, seconds):
+    """La guardia falló: el mes sigue como llegó. Solo el tipo de error (el texto puede tener datos)."""
+    return dict(month=month, status='VALID_WITH_WARNINGS', passed=True, error_type=type(error).__name__,
+                issues=[dict(code='GUARD_FAILED_NOT_REPAIRED', severity='WARNING', count=1)],
+                marks={}, repaired={}, seconds=round(seconds, 3))
