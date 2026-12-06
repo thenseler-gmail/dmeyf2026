@@ -1,0 +1,136 @@
+#!/bin/bash
+# Etapa 15: primer ensayo de producción 202001-06 desde una base vacía, con el tp3-pipeline
+# actual (reentrenamiento mensual + guardia de datos), mes por mes y cronometrado. Después,
+# en una COPIA de la base, un 202007 sintético roto. Al terminar, bien o mal: lee los
+# resultados, arma el tar de evidencia (sin datos de clientes) y apaga la VM.
+#
+# Antes de lanzarlo: los CSV de 00_preparar_csv.py en runs/ensayo_2020_csv, runs/fuente_main
+# (para rearmar el MAIN) y el release de BASE_EQ en runs/releases_produccion (README).
+# Se lanza desde dmeyf2026/ con:
+#   nohup setsid experimentos/15_ensayo_2020/correr_vm.sh > corrida_15.log 2>&1 < /dev/null &
+# Prueba en la Mac (otros parámetros, sin pruebas del repo y sin apagar):
+#   PARAMETROS=<parametros.json> SIN_PRUEBAS=1 SIN_APAGAR=1 experimentos/15_ensayo_2020/correr_vm.sh
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+PY=.venv/bin/python; E=experimentos/15_ensayo_2020
+OPC=(); [ -n "${PARAMETROS:-}" ] && OPC=(--parametros "$PARAMETROS")
+eval "$($PY $E/comun_ensayo.py "${OPC[@]+"${OPC[@]}"}" --bash)"
+
+paso() { echo "$(date) empieza: $*"; "$@"; echo "$(date) termina OK"; }
+if /usr/bin/time -v true > /dev/null 2>&1; then GNU_TIME=1; else GNU_TIME=; fi
+cronometrar() {   # cronometrar <archivo de tiempo> <comando...>: tiempo y memoria con GNU time
+    local salida=$1; shift
+    if [ -n "$GNU_TIME" ]; then /usr/bin/time -v -o "$salida" "$@"; else "$@"; fi
+}
+
+evidencia() {   # lo que vuelve a la Mac: logs, reportes, dashboards y recibos; nada con clientes
+    local lista=$CTRL/evidencia.txt
+    mkdir -p "$CTRL"
+    {
+        for d in "$RT" "$RTS"; do
+            [ -d "$d" ] || continue
+            for sub in logs reports dashboards workflow.json; do [ -e "$d/$sub" ] && echo "$d/$sub"; done
+            find "$d/artifacts/publications" -name receipt.json 2> /dev/null || true
+            find "$d/artifacts/models/releases" -path '*/refresco-*/manifest.json' 2> /dev/null || true
+            find "$d/feedback" -name '*.source.json' 2> /dev/null || true
+        done
+        echo "$CTRL"
+        echo "$E/resultados"
+        [ -f corrida_15.log ] && echo corrida_15.log
+    } > "$lista"
+    if command -v zstd > /dev/null; then
+        tar -cf - -T "$lista" | zstd -q -T0 -3 > resultados_15.tar.zst
+        echo "$(date) evidencia: resultados_15.tar.zst ($(du -h resultados_15.tar.zst | cut -f1))"
+    fi
+}
+
+final() {
+    local codigo=$?
+    set +e
+    echo "$(date) fin del guion (código $codigo): resultados y evidencia"
+    $PY $E/02_leer_resultados.py "${OPC[@]+"${OPC[@]}"}"
+    evidencia
+    if [ -z "${SIN_APAGAR:-}" ]; then echo "$(date) apago la VM"; sudo poweroff; fi
+}
+trap final EXIT
+
+# 0. La máquina y Quarto (la configuración de producción publica el dashboard con Quarto:
+#    sin Quarto el mes termina en error).
+if ! command -v quarto > /dev/null; then
+    wget -q -O /tmp/quarto.deb https://github.com/quarto-dev/quarto-cli/releases/download/v1.11.9/quarto-1.11.9-linux-amd64.deb
+    sudo dpkg -i /tmp/quarto.deb
+fi
+echo "Quarto $(quarto --version); $(nproc 2> /dev/null || sysctl -n hw.ncpu) núcleos"
+free -h 2> /dev/null || true
+df -h .
+$PY -c 'from churn_pipeline.cli import code_identity; print("código", code_identity())'
+
+# 1. Pruebas del repo: si alguna falla, la corrida corta acá.
+if [ -z "${SIN_PRUEBAS:-}" ]; then
+    paso $PY -B -m unittest discover -s tests
+    paso $PY -B -m unittest discover -s duckdb_tests
+    paso $PY -B -m unittest discover -s integration_tests
+fi
+
+# 2. El MAIN de producción, rearmado con tools/train_main_2019.py: mismos datos (runs/fuente_main,
+#    controlados por huella), semillas, hiperparámetros y meses (201903-201910) que el release
+#    original, con nombre propio. Unos 80 minutos; si se corta, al relanzar sigue desde la última
+#    semilla guardada. Si el release ya está completo, solo se verifica.
+mkdir -p "$CTRL"
+for tri in $REARMAR; do
+    rel=${tri%%:*}; resto=${tri#*:}; fuente=${resto%%:*}; plan=${resto#*:}
+    if [ ! -f "$rel/manifest.json" ]; then
+        mkdir -p "$(dirname "$rel")"
+        cronometrar "$CTRL/tiempo_rearmar_$(basename "$rel").txt" $PY tools/train_main_2019.py \
+            --source "$fuente" --plan "$plan" --output "$rel" --release-id "$(basename "$rel")"
+    fi
+    paso $PY tools/model_release.py verify --release "$rel" --plan "$plan"
+    cp "$rel/manifest.json" "$CTRL/manifest_$(basename "$rel").json"
+done
+
+# 3. Insumos: los CSV son los del manifiesto y los releases están. El ensayo es desde cero.
+paso $PY $E/comun_ensayo.py "${OPC[@]+"${OPC[@]}"}" --verificar
+if [ -e "$RT" ] || [ -e "$RTS" ]; then echo "Ya existe $RT o $RTS: el ensayo arranca de una base vacía"; exit 1; fi
+mkdir -p "$RT/logs"
+
+# 4. Base vacía, los dos releases y la configuración (config/e2e_trial.json con rutas absolutas).
+$PY -m churn_pipeline inicializar-bd --root "$RT" > "$RT/logs/inicializar.json"
+for par in $RELEASES; do
+    paso $PY tools/model_release.py install --release "${par%%:*}" --root "$RT" --plan "${par#*:}"
+done
+paso $PY $E/01_configurar.py "${OPC[@]+"${OPC[@]}"}" --root "$RT"
+
+# 5. Historia: todo 2019 con `cargar` (no publica campañas), y las columnas del reentrenamiento
+#    de los meses de historia que tienen sus 9 meses anteriores cargados.
+for m in $HISTORIA; do
+    cronometrar "$RT/logs/tiempo_cargar_$m.txt" $PY -m churn_pipeline cargar "$CSV/$m.csv" --root "$RT" \
+        --engine duckdb --schema config/validation.json > "$RT/logs/cargar_$m.json"
+    echo "$(date) cargado $m"
+done
+cronometrar "$RT/logs/tiempo_guardar_columnas.txt" $PY -m churn_pipeline guardar-columnas $COLUMNAS \
+    --root "$RT" --config "$RT/workflow.json" --threads 8 > "$RT/logs/guardar_columnas.json"
+echo "$(date) columnas guardadas: $COLUMNAS"
+
+# 6. El ensayo: cada mes de 2020 con `procesar`, de a uno, como en clase.
+for m in $ENSAYO; do
+    echo "$(date) empieza $m"
+    cronometrar "$RT/logs/tiempo_$m.txt" $PY -m churn_pipeline procesar "$CSV/$m.csv" --root "$RT" \
+        --config "$RT/workflow.json" > "$RT/logs/procesar_$m.json"
+    $PY $E/02_leer_resultados.py "${OPC[@]+"${OPC[@]}"}" --mes "$m"
+done
+
+# 7. El sintético, en una copia: la base de junio (la que se lleva a clase) no se toca.
+$PY $E/comun_ensayo.py --huella "$RT" > "$CTRL/huella_antes.json"
+cp -a "$RT" "$RTS"
+paso $PY $E/01_configurar.py "${OPC[@]+"${OPC[@]}"}" --root "$RTS"
+echo "$(date) empieza $SINT sintético (copia)"
+cronometrar "$RTS/logs/tiempo_$SINT.txt" $PY -m churn_pipeline procesar "$CSV/sintetico/$SINT.csv" --root "$RTS" \
+    --config "$RTS/workflow.json" > "$RTS/logs/procesar_$SINT.json"
+$PY $E/02_leer_resultados.py "${OPC[@]+"${OPC[@]}"}" --mes "$SINT" --sintetico
+$PY $E/comun_ensayo.py --huella "$RT" > "$CTRL/huella_despues.json"
+if cmp -s "$CTRL/huella_antes.json" "$CTRL/huella_despues.json"; then
+    echo "base de junio intacta"
+else
+    echo "LA BASE DE JUNIO CAMBIÓ al procesar el sintético"; exit 1
+fi
+echo "$(date) TODO OK"

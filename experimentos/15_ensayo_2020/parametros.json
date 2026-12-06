@@ -1,0 +1,24 @@
+{
+  "_rutas": "Relativas a esta carpeta. runs/ está ignorada por git: ahí van los CSV, la base y los modelos.",
+  "dataset": "../../../../dataset/competencia_02_crudo.csv",
+  "csv": "../../runs/ensayo_2020_csv",
+  "runtime": "../../runs/ensayo_2020",
+  "runtime_sintetico": "../../runs/ensayo_2020_sintetico",
+  "control": "../../runs/ensayo_2020_control",
+  "config": "../../config/e2e_trial.json",
+  "_releases": "Un modelo por estrategia de config/e2e_trial.json, con su receta. No van a git. El MAIN se rearma en la VM con tools/train_main_2019.py (mismos datos, semillas e hiperparámetros que el de producción) con nombre propio; el workflow del runtime apunta a él.",
+  "releases": [
+    {"estrategia": "tp_main_optuna27", "release": "../../runs/releases_produccion/main-opt27-2019-rearmado-v1",
+     "plan": "features_paq_main.json", "rearmar_desde": "../../runs/fuente_main"},
+    {"estrategia": "clara_base_eq", "release": "../../runs/releases_produccion/clara-base-eq-2019-import-v1",
+     "plan": "features_b0.json"}
+  ],
+
+  "_meses": "Historia: todo 2019, sin clase (decisión del 2026-12-06). Columnas del reentrenamiento: los meses de historia con sus 9 meses anteriores cargados.",
+  "meses_historia": [201901, 201902, 201903, 201904, 201905, 201906, 201907, 201908, 201909, 201910, 201911, 201912],
+  "meses_ensayo": [202001, 202002, 202003, 202004, 202005, 202006],
+  "meses_columnas_historia": [201910, 201911, 201912],
+
+  "_sintetico": "Se procesa solo en una copia de la base: el CSV de 202006 con foto_mes 202007 y roto con la herramienta de la etapa 04.",
+  "sintetico": {"mes": 202007, "desde": 202006, "escenario": "escenario_202007.json"}
+}
