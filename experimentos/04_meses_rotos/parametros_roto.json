@@ -1,7 +1,7 @@
 {
   "_rutas": "Copia de ../03_refresco/parametros_fase_b.json (el banco de tp3-pipeline hoy: con el refresco) con dos cambios: los CSV rotos y una base propia. Relativas a esta carpeta; runs/ está ignorada por git.",
   "dataset": "../../../../dataset/competencia_02_crudo.csv",
-  "fuente_bloques": "../../../../experimentos_colaborativos/feature_historico",
+  "fuente_bloques": "../../runs/fuente_main",
   "csv": "../../runs/banco_2019_csv_roto",
   "releases": "../../runs/refresco_2019_releases",
   "runtime": "../../runs/banco_2019_roto",

@@ -1,7 +1,7 @@
 {
   "_rutas": "Relativas a esta carpeta. Cada integrante las ajusta a su máquina.",
   "dataset": "../../../../dataset/competencia_02_crudo.csv",
-  "fuente_bloques": "../../../../experimentos_colaborativos/feature_historico",
+  "fuente_bloques": "../../runs/fuente_main",
 
   "_ventanas": "Meses de entrenamiento para predecir 202009 en el examen: la clase madura llega hasta 202007 (t-2).",
   "ultimo_mes_con_clase_en_el_examen": 202007,

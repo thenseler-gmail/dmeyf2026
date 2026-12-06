@@ -1,7 +1,7 @@
 {
   "_rutas": "Copia de ../09_reparar_ceros/parametros_rota.json. Escenario rota de la etapa 10: el banco corre sobre los CSV reparados con la señal nueva (csv), que salen de csv_sin_reparar. Relativas a esta carpeta; runs/ está ignorada por git.",
   "dataset": "../../../../dataset/competencia_02_crudo.csv",
-  "fuente_bloques": "../../../../experimentos_colaborativos/feature_historico",
+  "fuente_bloques": "../../runs/fuente_main",
   "csv": "../../runs/banco_2019_csv_roto_10",
   "releases": "../../runs/refresco_2019_releases",
   "runtime": "../../runs/banco_2019_roto_10",

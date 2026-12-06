@@ -1,7 +1,7 @@
 {
   "_rutas": "Copia de ../10_senal_no_ceros/parametros_limpia.json. Escenario limpia de la etapa 11: en el limpio no hay media columna: los CSV de la etapa 11 son idénticos a los de la etapa 10 y la corrida limpia no se repite. runtime apunta a la corrida limpia de la etapa 10. Relativas a esta carpeta; runs/ está ignorada por git.",
   "dataset": "../../../../dataset/competencia_02_crudo.csv",
-  "fuente_bloques": "../../../../experimentos_colaborativos/feature_historico",
+  "fuente_bloques": "../../runs/fuente_main",
   "csv": "../../runs/banco_2019_csv_limpio_11",
   "releases": "../../runs/refresco_2019_releases",
   "runtime": "../../runs/banco_2019_limpio_10",
