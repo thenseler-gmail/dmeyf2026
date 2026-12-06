@@ -4,8 +4,8 @@
 # en una COPIA de la base, un 202007 sintético roto. Al terminar, bien o mal: lee los
 # resultados, arma el tar de evidencia (sin datos de clientes) y apaga la VM.
 #
-# Antes de lanzarlo: los CSV de 00_preparar_csv.py en runs/ensayo_2020_csv, runs/fuente_main
-# (para rearmar el MAIN) y el release de BASE_EQ en runs/releases_produccion (README).
+# Antes de lanzarlo: los CSV de 00_preparar_csv.py en runs/ensayo_2020_csv y runs/fuente_main
+# (para rearmar los dos modelos; README).
 # Se lanza desde dmeyf2026/ con:
 #   nohup setsid experimentos/15_ensayo_2020/correr_vm.sh > corrida_15.log 2>&1 < /dev/null &
 # Prueba en la Mac (otros parámetros, sin pruebas del repo y sin apagar):
@@ -72,21 +72,14 @@ if [ -z "${SIN_PRUEBAS:-}" ]; then
     paso $PY -B -m unittest discover -s integration_tests
 fi
 
-# 2. El MAIN de producción, rearmado con tools/train_main_2019.py: mismos datos (runs/fuente_main,
-#    controlados por huella), semillas, hiperparámetros y meses (201903-201910) que el release
-#    original, con nombre propio. Unos 80 minutos; si se corta, al relanzar sigue desde la última
-#    semilla guardada. Si el release ya está completo, solo se verifica.
+# 2. Los dos modelos de config/e2e_trial.json, rearmados desde el repo (etapa 16): MAIN con
+#    tools/train_main_2019.py (unos 80 min) y control_sin90 con tools/train_sin90_2019.py (unos 13 min),
+#    desde runs/fuente_main (controlado por huella). Si un release ya está completo, solo se verifica;
+#    si se cortó, sigue desde la última semilla guardada.
 mkdir -p "$CTRL"
-for tri in $REARMAR; do
-    rel=${tri%%:*}; resto=${tri#*:}; fuente=${resto%%:*}; plan=${resto#*:}
-    if [ ! -f "$rel/manifest.json" ]; then
-        mkdir -p "$(dirname "$rel")"
-        cronometrar "$CTRL/tiempo_rearmar_$(basename "$rel").txt" $PY tools/train_main_2019.py \
-            --source "$fuente" --plan "$plan" --output "$rel" --release-id "$(basename "$rel")"
-    fi
-    paso $PY tools/model_release.py verify --release "$rel" --plan "$plan"
-    cp "$rel/manifest.json" "$CTRL/manifest_$(basename "$rel").json"
-done
+cronometrar "$CTRL/tiempo_rearmar.txt" env DESTINO="$RELDIR" FUENTE="$FUENTE" experimentos/16_modelos_repo/rearmar_modelos.sh
+cp experimentos/16_modelos_repo/resultados/modelos.json "$CTRL/modelos.json"
+for par in $RELEASES; do cp "${par%%:*}/manifest.json" "$CTRL/manifest_$(basename "${par%%:*}").json"; done
 
 # 3. Insumos: los CSV son los del manifiesto y los releases están. El ensayo es desde cero.
 paso $PY $E/comun_ensayo.py "${OPC[@]+"${OPC[@]}"}" --verificar

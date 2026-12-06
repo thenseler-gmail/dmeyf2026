@@ -29,9 +29,10 @@ from roturas import leer_importancia  # noqa: E402
 
 PRESUPUESTO = 900
 # Ensayo del 1/12 (docs/RESULTADO_SEIS_MESES_20261201.md:24-33): pipeline sin reentrenamiento
-# ni guardia, mismos dos releases y la misma política de envíos. Ganancia en M.
-ENSAYO_0112 = {'tp_main_optuna27': {202001: 264.55, 202002: 34.65, 202003: 160.05, 202004: 191.95},
-               'clara_base_eq': {202001: 256.85, 202002: 23.65, 202003: 150.15, 202004: 178.75}}
+# ni guardia, con el MAIN original (el rearmado tiene que ser idéntico) y la misma política de envíos. Ganancia en M.
+# control_sin90 no corrió el 1/12 (la comparación de entonces era BASE_EQ, reemplazada en la etapa 16).
+ENSAYO_0112 = {'tp_main_optuna27': {202001: 264.55, 202002: 34.65, 202003: 160.05, 202004: 191.95}}
+ref = lambda x: 'sin ensayo del 1/12' if x is None else f'{x:.2f}'
 
 
 def leer(path):
@@ -199,9 +200,9 @@ def main():
     filas, totales = evaluaciones(meses)
     print('\nCampañas maduras (seguimiento, no criterio), ganancia en M (ensayo del 1/12 entre paréntesis):')
     for f in filas:
-        print(f'  {f["mes"]} {f["estrategia"]:<18} {f["ganancia_m"]:>8.2f} ({f["ensayo_0112_m"]})  AUC {f["auc"]}')
+        print(f'  {f["mes"]} {f["estrategia"]:<18} {f["ganancia_m"]:>8.2f} ({ref(f["ensayo_0112_m"])})  AUC {f["auc"]}')
     for s, t in totales.items():
-        print(f'  total {s:<18} {t["ganancia_m"]:>8.2f} ({t["ensayo_0112_m"]}) en {len(t["meses"])} meses')
+        print(f'  total {s:<18} {t["ganancia_m"]:>8.2f} ({ref(t["ensayo_0112_m"])}) en {len(t["meses"])} meses')
 
     sint = None
     if (rts / 'logs' / f'procesar_{p["sintetico"]["mes"]}.json').exists():

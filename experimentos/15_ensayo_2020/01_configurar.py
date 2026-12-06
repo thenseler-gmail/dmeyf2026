@@ -3,8 +3,8 @@
 La configuración de origen es la clave "config" de parametros.json (config/e2e_trial.json).
 El pipeline resuelve las rutas de la configuración relativas al workflow.json
 (workflow.py, load_workflow). Como la copia vive en el runtime y no en config/, todas
-las rutas se escriben absolutas: plan, release (el instalado en el runtime; si parametros.json
-trae otro para esa estrategia, ese), esquema,
+las rutas se escriben absolutas: plan, release (el instalado en el runtime, con el nombre
+que le da la configuración), esquema,
 política, economía, Quarto y rangos de la guardia. Nada más cambia. Al final se valida
 con el mismo cargador que usa `procesar`.
 
@@ -18,7 +18,7 @@ from pathlib import Path
 from comun_ensayo import escribir_json, parametros
 
 
-def configurar(root, origen, releases=()):
+def configurar(root, origen):
     root = Path(root).resolve()
     cfg = json.loads(Path(origen).read_text(encoding='utf-8'))
     base = Path(origen).resolve().parent
@@ -27,10 +27,7 @@ def configurar(root, origen, releases=()):
         cfg[clave] = absoluta(cfg[clave])
     for s in cfg['strategies']:
         s['plan'] = absoluta(s['plan'])
-        # El release instalado en el runtime: el de parametros.json para esa estrategia (por ejemplo, el MAIN
-        # rearmado, con nombre propio) o, si no figura, el mismo nombre que en la configuración de origen.
-        propio = next((r['release'] for r in releases if r['estrategia'] == s['id']), None)
-        s['release'] = str(root / 'artifacts/models/releases' / Path(propio or s['release']).name)
+        s['release'] = str(root / 'artifacts/models/releases' / Path(s['release']).name)
     if cfg.get('presentation'):
         for clave in ('builder', 'template'):
             cfg['presentation'][clave] = absoluta(cfg['presentation'][clave])
@@ -50,7 +47,7 @@ def main():
     ap.add_argument('--sin-releases', action='store_true', help='No exigir los releases instalados (para probar)')
     a = ap.parse_args()
     p = parametros(a.parametros)
-    destino, cfg = configurar(a.root, p['config'], p['releases'])
+    destino, cfg = configurar(a.root, p['config'])
     from churn_pipeline.workflow import load_workflow
     efectiva = load_workflow(destino)
     faltan = [s['release'] for s in efectiva['strategies'] if not (Path(s['release']) / 'manifest.json').is_file()]

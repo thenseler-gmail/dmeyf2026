@@ -6,13 +6,9 @@
   "runtime_sintetico": "../../runs/ensayo_2020_sintetico",
   "control": "../../runs/ensayo_2020_control",
   "config": "../../config/e2e_trial.json",
-  "_releases": "Un modelo por estrategia de config/e2e_trial.json, con su receta. No van a git. El MAIN se rearma en la VM con tools/train_main_2019.py (mismos datos, semillas e hiperparámetros que el de producción) con nombre propio; el workflow del runtime apunta a él.",
-  "releases": [
-    {"estrategia": "tp_main_optuna27", "release": "../../runs/releases_produccion/main-opt27-2019-rearmado-v1",
-     "plan": "features_paq_main.json", "rearmar_desde": "../../runs/fuente_main"},
-    {"estrategia": "clara_base_eq", "release": "../../runs/releases_produccion/clara-base-eq-2019-import-v1",
-     "plan": "features_b0.json"}
-  ],
+  "_modelos": "Los dos modelos de la configuración (MAIN y control_sin90), con los nombres que les da config/e2e_trial.json. No van a git: si faltan en releases_dir, el guion los rearma desde fuente_main con experimentos/16_modelos_repo/rearmar_modelos.sh; si están, solo los verifica.",
+  "releases_dir": "../../runs/releases_produccion",
+  "fuente_main": "../../runs/fuente_main",
 
   "_meses": "Historia: todo 2019, sin clase (decisión del 2026-12-06). Columnas del reentrenamiento: los meses de historia con sus 9 meses anteriores cargados.",
   "meses_historia": [201901, 201902, 201903, 201904, 201905, 201906, 201907, 201908, 201909, 201910, 201911, 201912],

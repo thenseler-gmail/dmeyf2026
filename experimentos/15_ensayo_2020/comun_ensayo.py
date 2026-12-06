@@ -13,19 +13,18 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 REPO = AQUI.parents[1]
-CONFIG = REPO / 'config'
 
 
 def parametros(path=None):
     path = Path(path).resolve() if path else AQUI / 'parametros.json'
     p = json.loads(path.read_text(encoding='utf-8'))
-    for clave in ('dataset', 'csv', 'runtime', 'runtime_sintetico', 'control', 'config'):
+    for clave in ('dataset', 'csv', 'runtime', 'runtime_sintetico', 'control', 'config', 'releases_dir', 'fuente_main'):
         p[clave] = (path.parent / p[clave]).resolve()
-    p['releases'] = [dict(estrategia=r['estrategia'], release=(path.parent / r['release']).resolve(), plan=CONFIG / r['plan'],
-                          rearmar_desde=(path.parent / r['rearmar_desde']).resolve() if r.get('rearmar_desde') else None)
-                     for r in p['releases']]
-    if len({r['estrategia'] for r in p['releases']}) != len(p['releases']):
-        raise ValueError('Un release por estrategia')
+    # Un release por estrategia de la configuración, con el nombre que ella le da, dentro de releases_dir
+    # (donde los deja experimentos/16_modelos_repo/rearmar_modelos.sh).
+    cfg = json.loads(p['config'].read_text(encoding='utf-8'))
+    p['releases'] = [dict(estrategia=s['id'], release=p['releases_dir'] / Path(s['release']).name,
+                          plan=(p['config'].parent / s['plan']).resolve()) for s in cfg['strategies']]
     p['sintetico']['escenario'] = (path.parent / p['sintetico']['escenario']).resolve()
     meses = p['meses_historia'] + p['meses_ensayo']
     if meses != sorted(set(meses)) or max(p['meses_historia']) >= 202001 or min(p['meses_ensayo']) < 202001:
@@ -57,8 +56,7 @@ def variables_bash(p):
     rel = lambda x: str(Path(x).relative_to(REPO)) if Path(x).is_relative_to(REPO) else str(x)
     v = dict(CSV=rel(p['csv']), RT=rel(p['runtime']), RTS=rel(p['runtime_sintetico']), CTRL=rel(p['control']),
              RELEASES=' '.join(f'{rel(r["release"])}:{rel(r["plan"])}' for r in p['releases']),
-             REARMAR=' '.join(f'{rel(r["release"])}:{rel(r["rearmar_desde"])}:{rel(r["plan"])}'
-                              for r in p['releases'] if r['rearmar_desde']),
+             RELDIR=rel(p['releases_dir']), FUENTE=rel(p['fuente_main']),
              HISTORIA=' '.join(map(str, p['meses_historia'])), ENSAYO=' '.join(map(str, p['meses_ensayo'])),
              COLUMNAS=' '.join(map(str, p['meses_columnas_historia'])), SINT=str(p['sintetico']['mes']))
     return '\n'.join(f'{k}={shlex.quote(x)}' for k, x in v.items())

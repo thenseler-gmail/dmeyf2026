@@ -25,16 +25,14 @@ Para reentrenar, el pipeline necesita las columnas de MAIN ya calculadas de cada
 
 **Lo que hace falta y no está en git.**
 - El dataset crudo en `../dataset/competencia_02_crudo.csv`.
-- `runs/fuente_main/` en la VM (las columnas de MAIN de 2019 y la clase hasta 201910; ver `experimentos/14_datos_locales/`), para rearmar el MAIN.
-- El modelo de comparación BASE_EQ (`clara-base-eq-2019-import-v1`) en `runs/releases_produccion/`. Sale del paquete privado de la entrega de Clara (`tools/import_clara_baseeq.py`) y no se puede rearmar.
+- `runs/fuente_main/` en la VM (las columnas de MAIN de 2019 y la clase hasta 201910; ver `experimentos/14_datos_locales/`), para rearmar los dos modelos.
 
-**El MAIN se rearma en la VM.** El modelo oficial de producción (`main-opt27-2019-20261130-v1`) se distribuye aparte (`docs/00_EMPEZAR_AQUI.md`). El guion lo vuelve a entrenar con `tools/train_main_2019.py`, la misma herramienta que lo armó:
-- mismos datos, controlados por huella antes de entrenar;
-- mismos meses (201903–201910, 1.037.551 filas), las mismas 20 semillas y los mismos hiperparámetros;
-- unos 80 minutos;
-- se instala con nombre propio, `main-opt27-2019-rearmado-v1`, para no confundirlo con el original, y el `workflow.json` del runtime apunta a él.
+**Los dos modelos se rearman en la VM** con `experimentos/16_modelos_repo/rearmar_modelos.sh` (etapa 16), con los nombres que les da `config/e2e_trial.json`:
+- el oficial, MAIN (`main-opt27-2019-rearmado-v1`), con `tools/train_main_2019.py`: los mismos datos, controlados por huella antes de entrenar, los mismos meses (201903–201910, 1.037.551 filas), las mismas 20 semillas y los mismos hiperparámetros que el modelo que se usó el 1/12. Unos 80 minutos;
+- el de comparación, `control_sin90` (`sin90-estatico-201903-10-v1`), con `tools/train_sin90_2019.py`: MAIN con las 90 columnas de toda la historia del cliente vacías, 3 semillas, los mismos meses. Unos 13 minutos. Es la comparación con la que corrió el banco de 2019;
+- si un modelo ya está completo en `runs/releases_produccion/`, solo se verifica.
 
-Control: en enero y febrero el MAIN no se reentrena (ver arriba). Si en esos meses la guardia no repara nada, su ganancia tiene que dar como en el ensayo del 1/12 (264,55 y 34,65 M).
+Control: en enero y febrero el MAIN no se reentrena (ver arriba). Si en esos meses la guardia no repara nada, su ganancia tiene que dar como en el ensayo del 1/12 (264,55 y 34,65 M). En la etapa 16, `control_sin90` rearmado salió idéntico byte a byte al del banco: se espera lo mismo del MAIN. `control_sin90` no tiene referencia del 1/12 (la comparación de entonces era otro modelo, reemplazado en la etapa 16).
 
 1. **En la Mac**, desde `dmeyf2026/`, los CSV del ensayo (menos de un minuto):
    ```bash
@@ -48,7 +46,7 @@ Control: en enero y febrero el MAIN no se reentrena (ver arriba). Si en esos mes
    El guion, en orden:
    - instala Quarto si falta (sin Quarto, el dashboard no se publica y el mes termina en error);
    - corre las pruebas del repo;
-   - rearma el MAIN (si ya está completo, solo lo verifica) y controla los CSV contra su sha256;
+   - rearma los dos modelos (si ya están completos, solo los verifica) y controla los CSV contra su sha256;
    - crea la base vacía, instala los dos modelos y escribe `workflow.json` (copia de `config/e2e_trial.json` con rutas absolutas);
    - carga 2019 y guarda las columnas de 201910–201912;
    - procesa 202001 a 202006 con `procesar`, cronometrados;
@@ -63,18 +61,18 @@ Control: en enero y febrero el MAIN no se reentrena (ver arriba). Si en esos mes
 - la base de junio quedó intacta;
 - el tar no tiene números de cliente.
 
-Con una muestra tan chica, los tiempos, las marcas de la guardia y las ganancias no valen.
+Con una muestra tan chica, los tiempos, las marcas de la guardia y las ganancias no valen. Esa prueba ya corrió con `control_sin90` como modelo de comparación. Después de la etapa 16 se volvieron a probar en la Mac los pasos que cambiaron: el rearmado (con modelos ya presentes, solo verifica), el control de los CSV, la instalación de los dos modelos y el `workflow.json`.
 
 ## Archivos
 
 | Archivo | Qué hace |
 | --- | --- |
-| `parametros.json` | Rutas, meses de historia y de ensayo, meses con columnas guardadas, modelos y mes sintético |
+| `parametros.json` | Rutas (CSV, base, carpeta de los modelos, `runs/fuente_main`), meses de historia y de ensayo, meses con columnas guardadas y mes sintético. Los modelos salen de `config/e2e_trial.json` |
 | `escenario_202007.json` | Las cinco roturas del sintético. Misma semilla (20261210) e intensidad que la etapa 04, fijadas antes de correr |
 | `comun_ensayo.py` | Lee los parámetros; da las variables al guion; controla los CSV; calcula la huella de la base de junio |
 | `00_preparar_csv.py` | CSV por mes y mes sintético. Una rotura que no cambia ninguna fila (columna ya en cero en 202006, o ruido que se redondea al mismo valor en una columna 0/1) se vuelve a sortear con la misma semilla |
-| `01_configurar.py` | `workflow.json` del runtime: la configuración de producción con rutas absolutas y el release de cada estrategia según `parametros.json`, validada con el cargador del pipeline |
-| `correr_vm.sh` | La corrida completa en la VM |
+| `01_configurar.py` | `workflow.json` del runtime: la configuración de producción con rutas absolutas, validada con el cargador del pipeline |
+| `correr_vm.sh` | La corrida completa en la VM, desde el rearmado de los modelos |
 | `02_leer_resultados.py` | Por mes: tiempos por paso, guardia, reentrenamiento, envíos, avisos y evaluaciones → `resultados/ensayo.json` |
 
 ## Resultado
