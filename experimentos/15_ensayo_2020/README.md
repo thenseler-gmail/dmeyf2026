@@ -77,4 +77,32 @@ Con una muestra tan chica, los tiempos, las marcas de la guardia y las ganancias
 
 ## Resultado
 
-Se completa después de la corrida en la VM.
+Corrida en una VM `c2d-highmem-8` (8 vCPU), desde una base vacía. Detalle por mes y por paso en `resultados/ensayo.json`; los modelos rearmados, con las huellas de cada archivo, en `resultados/modelos_vm.json`.
+
+**Todo se publicó y todo entró en los 900 s.** Las pruebas del repo pasaron (157, 111 y 12).
+
+| Mes | Tiempo | Margen | Reentrenamiento | Guardia: marcadas / reparadas (peso en MAIN de lo reparado) |
+| --- | --- | --- | --- | --- |
+| 202001 | 324 s | 576 s | no (MAIN sin reentrenar, como se esperaba) | 4 / 0 |
+| 202002 | 325 s | 575 s | no (ídem) | 3 / 1 (0,03 %) |
+| 202003 | 678 s | 222 s | sí, 397 s | 5 / 1 (0,03 %) |
+| 202004 | 679 s | 221 s | sí, 395 s | 20 / 9 (0,72 %) |
+| 202005 | 683 s | 217 s | sí, 395 s | 19 / 6 (0,44 %) |
+| 202006 | 705 s | 195 s | sí, 415 s | 40 / 32 (19,5 %) |
+| 202007 sintético (en una copia) | **717 s** | **183 s** | sí, 410 s | 43 / 33 (24,3 %) |
+
+- **Dónde va el tiempo de un mes con reentrenamiento:** unos 27 s de ingesta, 2 s de guardia, unos 400 s de reentrenamiento y unos 240 s de puntajes de cada modelo (los dos en paralelo). Memoria máxima: 10 GB.
+- **Los modelos rearmados:** MAIN en 4.636 s (77 min) y `control_sin90` en 683 s (11 min). **El MAIN rearmado da lo mismo que el original:** en 202001 y 202002, sin reentrenar, 264,55 y 34,65 M, igual que el ensayo del 1/12.
+- **El sintético:** la guardia marcó las cinco roturas (cero, media columna, mezcla, ruido y escala), el mes se publicó y la base de junio quedó intacta.
+- **Lo que la guardia marca y no repara:** solo repara columnas en cero. En 202006 marcó además 8 columnas por cambios de escala, mezcla o ruido, que pesan el 28 % de MAIN (por ejemplo `ctrx_quarter`, `Master_status`, `Visa_status`, `cpayroll2_trx`). Pueden ser cambios reales de la pandemia o roturas: queda para otra etapa.
+
+**Campañas evaluadas al llegar t+2** (seguimiento: la consigna no deja usar 2020 para elegir estrategias). Ganancia en M:
+
+| Mes | MAIN | Ensayo del 1/12 (MAIN sin reentrenar ni guardia) | `control_sin90` |
+| --- | --- | --- | --- |
+| 202001 | 264,55 | 264,55 | 268,95 |
+| 202002 | 34,65 | 34,65 | 28,05 |
+| 202003 | 154,55 | 160,05 | 157,85 |
+| 202004 | 188,65 | 191,95 | 179,85 |
+
+En 202003 y 202004, los dos primeros meses con reentrenamiento, MAIN da 5,50 y 3,30 M menos que el MAIN sin reentrenar del 1/12. En el banco de 2019 el reentrenamiento ganaba 8,07 M por mes. Se informa como seguimiento; no cambia ninguna decisión.

@@ -1,0 +1,1488 @@
+{
+  "que_es": "Etapa 15: primer ensayo de producción 202001-06 desde una base vacía (seguimiento, no criterio).",
+  "runtime": "ensayo_2020",
+  "meses": [
+    {
+      "mes": 202001,
+      "estado": "PUBLICADO",
+      "intento": "a2695419a54b4b96b6287b2c63dc9d3b",
+      "segundos_llegada_a_publicacion": 324.1,
+      "segundos_procesar": 324.1,
+      "dentro_de_900": true,
+      "margen_s": 575.9,
+      "tiempo_proceso": {
+        "reloj_s": 324.46,
+        "memoria_max_gb": 9.52,
+        "codigo_salida": 0
+      },
+      "nodos_s": {
+        "ingesta": 27.2,
+        "guardia": 1.6,
+        "faltantes": 0.0,
+        "reentrenamiento": 0.5,
+        "puntajes_tp_main_optuna27": 277.5,
+        "puntajes_control_sin90": 227.7
+      },
+      "guardia": {
+        "estado": "VALID_WITH_WARNINGS",
+        "error_type": null,
+        "columnas_revisadas": 152,
+        "primer_mes": 201901,
+        "marcadas": 4,
+        "reparadas": 0,
+        "referencias_de_lo_reparado": {},
+        "peso_main_reparadas_pct": 0,
+        "peso_main_marcadas_sin_reparar_pct": 6.49,
+        "marcadas_sin_reparar": {
+          "Master_madelantodolares": [
+            "mezcla"
+          ],
+          "Master_status": [
+            "mezcla"
+          ],
+          "cpayroll_trx": [
+            "escala"
+          ],
+          "mcheques_depositados_rechazados": [
+            "mezcla"
+          ]
+        },
+        "reparadas_detalle": {},
+        "segundos": 1.647
+      },
+      "reentrenamiento": {
+        "origen": "STATIC",
+        "release": "main-opt27-2019-rearmado-v1",
+        "ventana": [
+          201908,
+          201909,
+          201910,
+          201911
+        ],
+        "meses_entrenamiento": null,
+        "filas": null,
+        "error_type": "RuntimeError",
+        "error": "El proceso del refresco terminó con código 1",
+        "segundos": 0.5,
+        "segundos_por_semilla": null
+      },
+      "columnas_guardadas": [
+        {
+          "estrategia": "tp_main_optuna27",
+          "guardadas": true,
+          "segundos": 5.392,
+          "podadas": []
+        }
+      ],
+      "envios": {
+        "tp_main_optuna27": {
+          "envios": 4500,
+          "clientes": 142929,
+          "release": "main-opt27-2019-rearmado-v1"
+        },
+        "control_sin90": {
+          "envios": 4500,
+          "clientes": 142929,
+          "release": "sin90-estatico-201903-10-v1"
+        }
+      },
+      "avisos": {
+        "GUARD_COLUMN_FLAGGED": 4,
+        "IMPUTATION_NOT_DEFINED_PRESERVE_MISSING": 1,
+        "PROVISIONAL_MAIN_TOP_K_POLICY": 2,
+        "REFRESH_FAILED_FALLBACK_STATIC": 1
+      },
+      "publicado": {
+        "csv": "churn_202001.csv",
+        "paginas": [
+          "data_science",
+          "negocio",
+          "presentation_build",
+          "warnings"
+        ],
+        "quarto": true
+      }
+    },
+    {
+      "mes": 202002,
+      "estado": "PUBLICADO",
+      "intento": "86853cacfc7c4b6aa6fdd6d1f1bec9c3",
+      "segundos_llegada_a_publicacion": 325.2,
+      "segundos_procesar": 325.2,
+      "dentro_de_900": true,
+      "margen_s": 574.8,
+      "tiempo_proceso": {
+        "reloj_s": 325.53,
+        "memoria_max_gb": 9.52,
+        "codigo_salida": 0
+      },
+      "nodos_s": {
+        "ingesta": 27.4,
+        "guardia": 1.7,
+        "faltantes": 0.0,
+        "reentrenamiento": 0.5,
+        "puntajes_tp_main_optuna27": 278.2,
+        "puntajes_control_sin90": 235.5
+      },
+      "guardia": {
+        "estado": "VALID_WITH_WARNINGS",
+        "error_type": null,
+        "columnas_revisadas": 152,
+        "primer_mes": 201901,
+        "marcadas": 3,
+        "reparadas": 1,
+        "referencias_de_lo_reparado": {
+          "202001": 1
+        },
+        "peso_main_reparadas_pct": 0.03,
+        "peso_main_marcadas_sin_reparar_pct": 1.65,
+        "marcadas_sin_reparar": {
+          "Master_madelantodolares": [
+            "mezcla"
+          ],
+          "cpayroll_trx": [
+            "escala"
+          ]
+        },
+        "reparadas_detalle": {
+          "cforex": {
+            "referencia": 202001,
+            "con_valor": 142321,
+            "peso_main_pct": 0.026
+          }
+        },
+        "segundos": 1.706
+      },
+      "reentrenamiento": {
+        "origen": "STATIC",
+        "release": "main-opt27-2019-rearmado-v1",
+        "ventana": [
+          201909,
+          201910,
+          201911,
+          201912
+        ],
+        "meses_entrenamiento": null,
+        "filas": null,
+        "error_type": "RuntimeError",
+        "error": "El proceso del refresco terminó con código 1",
+        "segundos": 0.507,
+        "segundos_por_semilla": null
+      },
+      "columnas_guardadas": [
+        {
+          "estrategia": "tp_main_optuna27",
+          "guardadas": true,
+          "segundos": 5.517,
+          "podadas": []
+        }
+      ],
+      "envios": {
+        "tp_main_optuna27": {
+          "envios": 4500,
+          "clientes": 146184,
+          "release": "main-opt27-2019-rearmado-v1"
+        },
+        "control_sin90": {
+          "envios": 4500,
+          "clientes": 146184,
+          "release": "sin90-estatico-201903-10-v1"
+        }
+      },
+      "avisos": {
+        "GUARD_COLUMN_FLAGGED": 2,
+        "GUARD_ZERO_COLUMN_REPAIRED": 1,
+        "IMPUTATION_NOT_DEFINED_PRESERVE_MISSING": 1,
+        "PROVISIONAL_MAIN_TOP_K_POLICY": 2,
+        "REFRESH_FAILED_FALLBACK_STATIC": 1
+      },
+      "publicado": {
+        "csv": "churn_202002.csv",
+        "paginas": [
+          "data_science",
+          "negocio",
+          "presentation_build",
+          "warnings"
+        ],
+        "quarto": true
+      }
+    },
+    {
+      "mes": 202003,
+      "estado": "PUBLICADO",
+      "intento": "8fdaf4a09ffe43cfbea1808c4de1fa97",
+      "segundos_llegada_a_publicacion": 677.7,
+      "segundos_procesar": 677.7,
+      "dentro_de_900": true,
+      "margen_s": 222.3,
+      "tiempo_proceso": {
+        "reloj_s": 678.1,
+        "memoria_max_gb": 9.63,
+        "codigo_salida": 0
+      },
+      "nodos_s": {
+        "ingesta": 26.5,
+        "guardia": 1.6,
+        "faltantes": 0.0,
+        "reentrenamiento": 396.9,
+        "puntajes_tp_main_optuna27": 234.6,
+        "puntajes_control_sin90": 237.2
+      },
+      "guardia": {
+        "estado": "VALID_WITH_WARNINGS",
+        "error_type": null,
+        "columnas_revisadas": 152,
+        "primer_mes": 201901,
+        "marcadas": 5,
+        "reparadas": 1,
+        "referencias_de_lo_reparado": {
+          "202001": 1
+        },
+        "peso_main_reparadas_pct": 0.03,
+        "peso_main_marcadas_sin_reparar_pct": 1.71,
+        "marcadas_sin_reparar": {
+          "Master_madelantodolares": [
+            "mezcla"
+          ],
+          "cpayroll_trx": [
+            "escala"
+          ],
+          "mcheques_depositados_rechazados": [
+            "mezcla"
+          ],
+          "mforex_sell": [
+            "mezcla"
+          ]
+        },
+        "reparadas_detalle": {
+          "cforex": {
+            "referencia": 202001,
+            "con_valor": 141802,
+            "peso_main_pct": 0.026
+          }
+        },
+        "segundos": 1.6
+      },
+      "reentrenamiento": {
+        "origen": "REFRESHED",
+        "release": "refresco-202003-03342e9530",
+        "ventana": [
+          201910,
+          201911,
+          201912,
+          202001
+        ],
+        "meses_entrenamiento": [
+          201910,
+          201911,
+          201912,
+          202001
+        ],
+        "filas": 555640,
+        "error_type": null,
+        "error": null,
+        "segundos": 396.927,
+        "segundos_por_semilla": [
+          128.018,
+          126.955,
+          126.087
+        ]
+      },
+      "columnas_guardadas": [
+        {
+          "estrategia": "tp_main_optuna27",
+          "guardadas": true,
+          "segundos": 5.636,
+          "podadas": [
+            201910
+          ]
+        }
+      ],
+      "envios": {
+        "tp_main_optuna27": {
+          "envios": 4500,
+          "clientes": 148313,
+          "release": "refresco-202003-03342e9530"
+        },
+        "control_sin90": {
+          "envios": 4500,
+          "clientes": 148313,
+          "release": "sin90-estatico-201903-10-v1"
+        }
+      },
+      "avisos": {
+        "GUARD_COLUMN_FLAGGED": 4,
+        "GUARD_ZERO_COLUMN_REPAIRED": 1,
+        "IMPUTATION_NOT_DEFINED_PRESERVE_MISSING": 1,
+        "PROVISIONAL_MAIN_TOP_K_POLICY": 2
+      },
+      "publicado": {
+        "csv": "churn_202003.csv",
+        "paginas": [
+          "data_science",
+          "negocio",
+          "presentation_build",
+          "warnings"
+        ],
+        "quarto": true
+      }
+    },
+    {
+      "mes": 202004,
+      "estado": "PUBLICADO",
+      "intento": "a80e6bbadec140a6a4fc2a554493e057",
+      "segundos_llegada_a_publicacion": 679.3,
+      "segundos_procesar": 679.3,
+      "dentro_de_900": true,
+      "margen_s": 220.7,
+      "tiempo_proceso": {
+        "reloj_s": 679.72,
+        "memoria_max_gb": 9.65,
+        "codigo_salida": 0
+      },
+      "nodos_s": {
+        "ingesta": 26.6,
+        "guardia": 1.5,
+        "faltantes": 0.0,
+        "reentrenamiento": 395.0,
+        "puntajes_tp_main_optuna27": 237.4,
+        "puntajes_control_sin90": 237.7
+      },
+      "guardia": {
+        "estado": "VALID_WITH_WARNINGS",
+        "error_type": null,
+        "columnas_revisadas": 152,
+        "primer_mes": 201901,
+        "marcadas": 20,
+        "reparadas": 9,
+        "referencias_de_lo_reparado": {
+          "202003": 9
+        },
+        "peso_main_reparadas_pct": 0.72,
+        "peso_main_marcadas_sin_reparar_pct": 5.41,
+        "marcadas_sin_reparar": {
+          "Master_Finiciomora": [
+            "escala",
+            "mezcla"
+          ],
+          "Master_delinquency": [
+            "mezcla"
+          ],
+          "Master_madelantodolares": [
+            "mezcla"
+          ],
+          "ccajas_consultas": [
+            "mezcla"
+          ],
+          "ccajas_otras": [
+            "mezcla"
+          ],
+          "ccheques_emitidos_rechazados": [
+            "escala"
+          ],
+          "chomebanking_transacciones": [
+            "escala"
+          ],
+          "cpayroll_trx": [
+            "escala"
+          ],
+          "ctarjeta_debito_transacciones": [
+            "escala"
+          ],
+          "mcheques_emitidos_rechazados": [
+            "escala"
+          ],
+          "mforex_buy": [
+            "mezcla"
+          ]
+        },
+        "reparadas_detalle": {
+          "catm_trx": {
+            "referencia": 202003,
+            "con_valor": 148100,
+            "peso_main_pct": 0.055
+          },
+          "catm_trx_other": {
+            "referencia": 202003,
+            "con_valor": 148100,
+            "peso_main_pct": 0.0963
+          },
+          "ccajas_depositos": {
+            "referencia": 202003,
+            "con_valor": 148100,
+            "peso_main_pct": 0.0348
+          },
+          "ccajas_extracciones": {
+            "referencia": 202003,
+            "con_valor": 148100,
+            "peso_main_pct": 0.0192
+          },
+          "ccajas_transacciones": {
+            "referencia": 202003,
+            "con_valor": 148100,
+            "peso_main_pct": 0.0284
+          },
+          "cextraccion_autoservicio": {
+            "referencia": 202003,
+            "con_valor": 148100,
+            "peso_main_pct": 0.1035
+          },
+          "matm": {
+            "referencia": 202003,
+            "con_valor": 148100,
+            "peso_main_pct": 0.0958
+          },
+          "matm_other": {
+            "referencia": 202003,
+            "con_valor": 148100,
+            "peso_main_pct": 0.1321
+          },
+          "mextraccion_autoservicio": {
+            "referencia": 202003,
+            "con_valor": 148100,
+            "peso_main_pct": 0.1555
+          }
+        },
+        "segundos": 1.495
+      },
+      "reentrenamiento": {
+        "origen": "REFRESHED",
+        "release": "refresco-202004-77f6f56da5",
+        "ventana": [
+          201911,
+          201912,
+          202001,
+          202002
+        ],
+        "meses_entrenamiento": [
+          201911,
+          201912,
+          202001,
+          202002
+        ],
+        "filas": 566191,
+        "error_type": null,
+        "error": null,
+        "segundos": 394.953,
+        "segundos_por_semilla": [
+          126.421,
+          126.446,
+          125.827
+        ]
+      },
+      "columnas_guardadas": [
+        {
+          "estrategia": "tp_main_optuna27",
+          "guardadas": true,
+          "segundos": 5.653,
+          "podadas": [
+            201911
+          ]
+        }
+      ],
+      "envios": {
+        "tp_main_optuna27": {
+          "envios": 4500,
+          "clientes": 148831,
+          "release": "refresco-202004-77f6f56da5"
+        },
+        "control_sin90": {
+          "envios": 4500,
+          "clientes": 148831,
+          "release": "sin90-estatico-201903-10-v1"
+        }
+      },
+      "avisos": {
+        "GUARD_COLUMN_FLAGGED": 11,
+        "GUARD_ZERO_COLUMN_REPAIRED": 9,
+        "IMPUTATION_NOT_DEFINED_PRESERVE_MISSING": 1,
+        "PROVISIONAL_MAIN_TOP_K_POLICY": 2
+      },
+      "publicado": {
+        "csv": "churn_202004.csv",
+        "paginas": [
+          "data_science",
+          "negocio",
+          "presentation_build",
+          "warnings"
+        ],
+        "quarto": true
+      }
+    },
+    {
+      "mes": 202005,
+      "estado": "PUBLICADO",
+      "intento": "10d9c36370c44a228322881b82c1c383",
+      "segundos_llegada_a_publicacion": 683.4,
+      "segundos_procesar": 683.4,
+      "dentro_de_900": true,
+      "margen_s": 216.6,
+      "tiempo_proceso": {
+        "reloj_s": 683.79,
+        "memoria_max_gb": 9.69,
+        "codigo_salida": 0
+      },
+      "nodos_s": {
+        "ingesta": 24.9,
+        "guardia": 1.8,
+        "faltantes": 0.0,
+        "reentrenamiento": 395.5,
+        "puntajes_tp_main_optuna27": 241.4,
+        "puntajes_control_sin90": 245.9
+      },
+      "guardia": {
+        "estado": "VALID_WITH_WARNINGS",
+        "error_type": null,
+        "columnas_revisadas": 152,
+        "primer_mes": 201901,
+        "marcadas": 19,
+        "reparadas": 6,
+        "referencias_de_lo_reparado": {
+          "202003": 6
+        },
+        "peso_main_reparadas_pct": 0.44,
+        "peso_main_marcadas_sin_reparar_pct": 16.88,
+        "marcadas_sin_reparar": {
+          "Master_madelantodolares": [
+            "escala"
+          ],
+          "Master_status": [
+            "mezcla"
+          ],
+          "Visa_Finiciomora": [
+            "escala",
+            "mezcla"
+          ],
+          "Visa_delinquency": [
+            "mezcla"
+          ],
+          "Visa_status": [
+            "mezcla"
+          ],
+          "ccajas_consultas": [
+            "mezcla"
+          ],
+          "ccajas_extracciones": [
+            "mezcla"
+          ],
+          "ccajas_otras": [
+            "mezcla"
+          ],
+          "cextraccion_autoservicio": [
+            "escala"
+          ],
+          "chomebanking_transacciones": [
+            "escala",
+            "ruido"
+          ],
+          "cpayroll_trx": [
+            "escala"
+          ],
+          "mcheques_emitidos_rechazados": [
+            "escala"
+          ],
+          "mforex_buy": [
+            "escala"
+          ]
+        },
+        "reparadas_detalle": {
+          "catm_trx": {
+            "referencia": 202003,
+            "con_valor": 147702,
+            "peso_main_pct": 0.055
+          },
+          "catm_trx_other": {
+            "referencia": 202003,
+            "con_valor": 147702,
+            "peso_main_pct": 0.0963
+          },
+          "ccajas_depositos": {
+            "referencia": 202003,
+            "con_valor": 147702,
+            "peso_main_pct": 0.0348
+          },
+          "ccajas_transacciones": {
+            "referencia": 202003,
+            "con_valor": 147702,
+            "peso_main_pct": 0.0284
+          },
+          "matm": {
+            "referencia": 202003,
+            "con_valor": 147702,
+            "peso_main_pct": 0.0958
+          },
+          "matm_other": {
+            "referencia": 202003,
+            "con_valor": 147702,
+            "peso_main_pct": 0.1321
+          }
+        },
+        "segundos": 1.784
+      },
+      "reentrenamiento": {
+        "origen": "REFRESHED",
+        "release": "refresco-202005-c7c57da5a5",
+        "ventana": [
+          201912,
+          202001,
+          202002,
+          202003
+        ],
+        "meses_entrenamiento": [
+          201912,
+          202001,
+          202002,
+          202003
+        ],
+        "filas": 576981,
+        "error_type": null,
+        "error": null,
+        "segundos": 395.488,
+        "segundos_por_semilla": [
+          126.825,
+          126.444,
+          125.632
+        ]
+      },
+      "columnas_guardadas": [
+        {
+          "estrategia": "tp_main_optuna27",
+          "guardadas": true,
+          "segundos": 5.716,
+          "podadas": [
+            201912
+          ]
+        }
+      ],
+      "envios": {
+        "tp_main_optuna27": {
+          "envios": 4500,
+          "clientes": 150267,
+          "release": "refresco-202005-c7c57da5a5"
+        },
+        "control_sin90": {
+          "envios": 4500,
+          "clientes": 150267,
+          "release": "sin90-estatico-201903-10-v1"
+        }
+      },
+      "avisos": {
+        "GUARD_COLUMN_FLAGGED": 13,
+        "GUARD_ZERO_COLUMN_REPAIRED": 6,
+        "IMPUTATION_NOT_DEFINED_PRESERVE_MISSING": 1,
+        "PROVISIONAL_MAIN_TOP_K_POLICY": 2
+      },
+      "publicado": {
+        "csv": "churn_202005.csv",
+        "paginas": [
+          "data_science",
+          "negocio",
+          "presentation_build",
+          "warnings"
+        ],
+        "quarto": true
+      }
+    },
+    {
+      "mes": 202006,
+      "estado": "PUBLICADO",
+      "intento": "4662558e96714569b1e0c0f1be1a86d6",
+      "segundos_llegada_a_publicacion": 704.7,
+      "segundos_procesar": 704.7,
+      "dentro_de_900": true,
+      "margen_s": 195.3,
+      "tiempo_proceso": {
+        "reloj_s": 705.13,
+        "memoria_max_gb": 9.85,
+        "codigo_salida": 0
+      },
+      "nodos_s": {
+        "ingesta": 27.4,
+        "guardia": 1.9,
+        "faltantes": 0.0,
+        "reentrenamiento": 415.1,
+        "puntajes_tp_main_optuna27": 239.7,
+        "puntajes_control_sin90": 243.4
+      },
+      "guardia": {
+        "estado": "VALID_WITH_WARNINGS",
+        "error_type": null,
+        "columnas_revisadas": 152,
+        "primer_mes": 201901,
+        "marcadas": 40,
+        "reparadas": 32,
+        "referencias_de_lo_reparado": {
+          "202003": 10,
+          "202005": 22
+        },
+        "peso_main_reparadas_pct": 19.51,
+        "peso_main_marcadas_sin_reparar_pct": 27.95,
+        "marcadas_sin_reparar": {
+          "Master_madelantodolares": [
+            "mezcla"
+          ],
+          "Master_status": [
+            "escala"
+          ],
+          "Visa_Finiciomora": [
+            "escala"
+          ],
+          "Visa_status": [
+            "escala"
+          ],
+          "cpayroll2_trx": [
+            "escala"
+          ],
+          "cprestamos_hipotecarios": [
+            "mezcla"
+          ],
+          "ctrx_quarter": [
+            "escala",
+            "ruido"
+          ],
+          "mforex_buy": [
+            "escala"
+          ]
+        },
+        "reparadas_detalle": {
+          "catm_trx": {
+            "referencia": 202003,
+            "con_valor": 147180,
+            "peso_main_pct": 0.055
+          },
+          "catm_trx_other": {
+            "referencia": 202003,
+            "con_valor": 147180,
+            "peso_main_pct": 0.0963
+          },
+          "ccajas_consultas": {
+            "referencia": 202003,
+            "con_valor": 147180,
+            "peso_main_pct": 0.0533
+          },
+          "ccajas_depositos": {
+            "referencia": 202003,
+            "con_valor": 147180,
+            "peso_main_pct": 0.0348
+          },
+          "ccajas_extracciones": {
+            "referencia": 202003,
+            "con_valor": 147180,
+            "peso_main_pct": 0.0192
+          },
+          "ccajas_transacciones": {
+            "referencia": 202003,
+            "con_valor": 147180,
+            "peso_main_pct": 0.0284
+          },
+          "cextraccion_autoservicio": {
+            "referencia": 202003,
+            "con_valor": 147180,
+            "peso_main_pct": 0.1035
+          },
+          "chomebanking_transacciones": {
+            "referencia": 202003,
+            "con_valor": 147180,
+            "peso_main_pct": 0.2813
+          },
+          "matm": {
+            "referencia": 202003,
+            "con_valor": 147180,
+            "peso_main_pct": 0.0958
+          },
+          "matm_other": {
+            "referencia": 202003,
+            "con_valor": 147180,
+            "peso_main_pct": 0.1321
+          },
+          "active_quarter": {
+            "referencia": 202005,
+            "con_valor": 149740,
+            "peso_main_pct": 0.0054
+          },
+          "ccallcenter_transacciones": {
+            "referencia": 202005,
+            "con_valor": 149740,
+            "peso_main_pct": 0.1073
+          },
+          "ccomisiones_otras": {
+            "referencia": 202005,
+            "con_valor": 149740,
+            "peso_main_pct": 0.2437
+          },
+          "cmobile_app_trx": {
+            "referencia": 202005,
+            "con_valor": 149740,
+            "peso_main_pct": 0.0
+          },
+          "ctarjeta_debito_transacciones": {
+            "referencia": 202005,
+            "con_valor": 149740,
+            "peso_main_pct": 0.2219
+          },
+          "ctarjeta_master_transacciones": {
+            "referencia": 202005,
+            "con_valor": 149740,
+            "peso_main_pct": 0.1077
+          },
+          "ctarjeta_visa_transacciones": {
+            "referencia": 202005,
+            "con_valor": 149740,
+            "peso_main_pct": 3.0426
+          },
+          "internet": {
+            "referencia": 202005,
+            "con_valor": 149740,
+            "peso_main_pct": 0.118
+          },
+          "mactivos_margen": {
+            "referencia": 202005,
+            "con_valor": 149740,
+            "peso_main_pct": 1.404
+          },
+          "mautoservicio": {
+            "referencia": 202005,
+            "con_valor": 149740,
+            "peso_main_pct": 0.882
+          },
+          "mcomisiones": {
+            "referencia": 202005,
+            "con_valor": 149740,
+            "peso_main_pct": 1.1465
+          },
+          "mcomisiones_otras": {
+            "referencia": 202005,
+            "con_valor": 149740,
+            "peso_main_pct": 0.3689
+          },
+          "mcuentas_saldo": {
+            "referencia": 202005,
+            "con_valor": 149740,
+            "peso_main_pct": 3.8528
+          },
+          "mextraccion_autoservicio": {
+            "referencia": 202005,
+            "con_valor": 149740,
+            "peso_main_pct": 0.1555
+          },
+          "mpasivos_margen": {
+            "referencia": 202005,
+            "con_valor": 149740,
+            "peso_main_pct": 1.5356
+          },
+          "mrentabilidad": {
+            "referencia": 202005,
+            "con_valor": 149740,
+            "peso_main_pct": 1.2138
+          },
+          "mrentabilidad_annual": {
+            "referencia": 202005,
+            "con_valor": 149740,
+            "peso_main_pct": 1.4299
+          },
+          "mtarjeta_master_consumo": {
+            "referencia": 202005,
+            "con_valor": 149740,
+            "peso_main_pct": 0.1102
+          },
+          "mtarjeta_visa_consumo": {
+            "referencia": 202005,
+            "con_valor": 149740,
+            "peso_main_pct": 2.5772
+          },
+          "tcallcenter": {
+            "referencia": 202005,
+            "con_valor": 149740,
+            "peso_main_pct": 0.0205
+          },
+          "thomebanking": {
+            "referencia": 202005,
+            "con_valor": 149740,
+            "peso_main_pct": 0.0666
+          },
+          "tmobile_app": {
+            "referencia": 202005,
+            "con_valor": 149740,
+            "peso_main_pct": 0.0
+          }
+        },
+        "segundos": 1.91
+      },
+      "reentrenamiento": {
+        "origen": "REFRESHED",
+        "release": "refresco-202006-5a21b530cd",
+        "ventana": [
+          202001,
+          202002,
+          202003,
+          202004
+        ],
+        "meses_entrenamiento": [
+          202001,
+          202002,
+          202003,
+          202004
+        ],
+        "filas": 586257,
+        "error_type": null,
+        "error": null,
+        "segundos": 415.061,
+        "segundos_por_semilla": [
+          133.048,
+          133.088,
+          132.916
+        ]
+      },
+      "columnas_guardadas": [
+        {
+          "estrategia": "tp_main_optuna27",
+          "guardadas": true,
+          "segundos": 5.806,
+          "podadas": [
+            202001
+          ]
+        }
+      ],
+      "envios": {
+        "tp_main_optuna27": {
+          "envios": 4500,
+          "clientes": 152712,
+          "release": "refresco-202006-5a21b530cd"
+        },
+        "control_sin90": {
+          "envios": 4500,
+          "clientes": 152712,
+          "release": "sin90-estatico-201903-10-v1"
+        }
+      },
+      "avisos": {
+        "GUARD_COLUMN_FLAGGED": 8,
+        "GUARD_ZERO_COLUMN_REPAIRED": 32,
+        "IMPUTATION_NOT_DEFINED_PRESERVE_MISSING": 1,
+        "PROVISIONAL_MAIN_TOP_K_POLICY": 2
+      },
+      "publicado": {
+        "csv": "churn_202006.csv",
+        "paginas": [
+          "data_science",
+          "negocio",
+          "presentation_build",
+          "warnings"
+        ],
+        "quarto": true
+      }
+    }
+  ],
+  "todos_publicados": true,
+  "todos_dentro_de_900": true,
+  "mes_mas_lento_s": 704.7,
+  "evaluaciones": [
+    {
+      "mes": 202001,
+      "estrategia": "control_sin90",
+      "ganancia_m": 268.95,
+      "auc": 0.942896,
+      "baja2_contactadas": 357,
+      "evaluado_al_entrar": 202006,
+      "ensayo_0112_m": null
+    },
+    {
+      "mes": 202001,
+      "estrategia": "tp_main_optuna27",
+      "ganancia_m": 264.55,
+      "auc": 0.944231,
+      "baja2_contactadas": 353,
+      "evaluado_al_entrar": 202006,
+      "ensayo_0112_m": 264.55
+    },
+    {
+      "mes": 202002,
+      "estrategia": "control_sin90",
+      "ganancia_m": 28.05,
+      "auc": 0.951235,
+      "baja2_contactadas": 138,
+      "evaluado_al_entrar": 202006,
+      "ensayo_0112_m": null
+    },
+    {
+      "mes": 202002,
+      "estrategia": "tp_main_optuna27",
+      "ganancia_m": 34.65,
+      "auc": 0.953924,
+      "baja2_contactadas": 144,
+      "evaluado_al_entrar": 202006,
+      "ensayo_0112_m": 34.65
+    },
+    {
+      "mes": 202003,
+      "estrategia": "control_sin90",
+      "ganancia_m": 157.85,
+      "auc": 0.946568,
+      "baja2_contactadas": 256,
+      "evaluado_al_entrar": 202006,
+      "ensayo_0112_m": null
+    },
+    {
+      "mes": 202003,
+      "estrategia": "tp_main_optuna27",
+      "ganancia_m": 154.55,
+      "auc": 0.94601,
+      "baja2_contactadas": 253,
+      "evaluado_al_entrar": 202006,
+      "ensayo_0112_m": 160.05
+    },
+    {
+      "mes": 202004,
+      "estrategia": "control_sin90",
+      "ganancia_m": 179.85,
+      "auc": 0.932761,
+      "baja2_contactadas": 276,
+      "evaluado_al_entrar": 202006,
+      "ensayo_0112_m": null
+    },
+    {
+      "mes": 202004,
+      "estrategia": "tp_main_optuna27",
+      "ganancia_m": 188.65,
+      "auc": 0.935073,
+      "baja2_contactadas": 284,
+      "evaluado_al_entrar": 202006,
+      "ensayo_0112_m": 191.95
+    }
+  ],
+  "totales_evaluados": {
+    "control_sin90": {
+      "meses": [
+        202001,
+        202002,
+        202003,
+        202004
+      ],
+      "ganancia_m": 634.7,
+      "ensayo_0112_m": null
+    },
+    "tp_main_optuna27": {
+      "meses": [
+        202001,
+        202002,
+        202003,
+        202004
+      ],
+      "ganancia_m": 642.4,
+      "ensayo_0112_m": 651.2
+    }
+  },
+  "historia": {
+    "guardar_columnas": {
+      "status": "SAVED",
+      "months": [
+        {
+          "month": 201910,
+          "rows": 135633,
+          "bytes": 896805524,
+          "pruned": [],
+          "seconds": 66.797
+        },
+        {
+          "month": 201911,
+          "rows": 137523,
+          "bytes": 909302204,
+          "pruned": [],
+          "seconds": 67.162
+        },
+        {
+          "month": 201912,
+          "rows": 139555,
+          "bytes": 922737788,
+          "pruned": [],
+          "seconds": 67.781
+        }
+      ]
+    },
+    "tiempo_guardar_columnas": {
+      "reloj_s": 202.06,
+      "memoria_max_gb": 11.77,
+      "codigo_salida": 0
+    },
+    "tiempo_cargar": {
+      "201901": {
+        "reloj_s": 22.12,
+        "memoria_max_gb": 0.59,
+        "codigo_salida": 0
+      },
+      "201902": {
+        "reloj_s": 23.2,
+        "memoria_max_gb": 0.73,
+        "codigo_salida": 0
+      },
+      "201903": {
+        "reloj_s": 23.46,
+        "memoria_max_gb": 0.8,
+        "codigo_salida": 0
+      },
+      "201904": {
+        "reloj_s": 23.61,
+        "memoria_max_gb": 0.88,
+        "codigo_salida": 0
+      },
+      "201905": {
+        "reloj_s": 23.06,
+        "memoria_max_gb": 0.9,
+        "codigo_salida": 0
+      },
+      "201906": {
+        "reloj_s": 23.88,
+        "memoria_max_gb": 0.86,
+        "codigo_salida": 0
+      },
+      "201907": {
+        "reloj_s": 24.46,
+        "memoria_max_gb": 0.81,
+        "codigo_salida": 0
+      },
+      "201908": {
+        "reloj_s": 24.67,
+        "memoria_max_gb": 0.9,
+        "codigo_salida": 0
+      },
+      "201909": {
+        "reloj_s": 25.72,
+        "memoria_max_gb": 0.99,
+        "codigo_salida": 0
+      },
+      "201910": {
+        "reloj_s": 25.48,
+        "memoria_max_gb": 0.98,
+        "codigo_salida": 0
+      },
+      "201911": {
+        "reloj_s": 24.75,
+        "memoria_max_gb": 0.68,
+        "codigo_salida": 0
+      },
+      "201912": {
+        "reloj_s": 27.59,
+        "memoria_max_gb": 1.23,
+        "codigo_salida": 0
+      }
+    }
+  },
+  "sintetico": {
+    "mes": 202007,
+    "estado": "PUBLICADO",
+    "intento": "220b18afc1db44d7adb67bb58604df63",
+    "segundos_llegada_a_publicacion": 716.6,
+    "segundos_procesar": 716.6,
+    "dentro_de_900": true,
+    "margen_s": 183.4,
+    "tiempo_proceso": {
+      "reloj_s": 716.96,
+      "memoria_max_gb": 10.04,
+      "codigo_salida": 0
+    },
+    "nodos_s": {
+      "ingesta": 28.6,
+      "guardia": 2.4,
+      "faltantes": 0.0,
+      "reentrenamiento": 410.5,
+      "puntajes_tp_main_optuna27": 237.4,
+      "puntajes_control_sin90": 238.1
+    },
+    "guardia": {
+      "estado": "VALID_WITH_WARNINGS",
+      "error_type": null,
+      "columnas_revisadas": 152,
+      "primer_mes": 201901,
+      "marcadas": 43,
+      "reparadas": 33,
+      "referencias_de_lo_reparado": {
+        "202003": 10,
+        "202004": 1,
+        "202005": 22
+      },
+      "peso_main_reparadas_pct": 24.32,
+      "peso_main_marcadas_sin_reparar_pct": 39.36,
+      "marcadas_sin_reparar": {
+        "Master_Finiciomora": [
+          "escala"
+        ],
+        "Master_madelantodolares": [
+          "mezcla"
+        ],
+        "Master_mpagospesos": [
+          "ruido"
+        ],
+        "Visa_status": [
+          "escala"
+        ],
+        "cpayroll2_trx": [
+          "escala"
+        ],
+        "cprestamos_hipotecarios": [
+          "mezcla"
+        ],
+        "cproductos": [
+          "escala",
+          "ruido"
+        ],
+        "ctrx_quarter": [
+          "escala",
+          "media_columna"
+        ],
+        "mcaja_ahorro": [
+          "mezcla",
+          "ruido"
+        ],
+        "mforex_buy": [
+          "escala"
+        ]
+      },
+      "reparadas_detalle": {
+        "catm_trx": {
+          "referencia": 202003,
+          "con_valor": 147180,
+          "peso_main_pct": 0.055
+        },
+        "catm_trx_other": {
+          "referencia": 202003,
+          "con_valor": 147180,
+          "peso_main_pct": 0.0963
+        },
+        "ccajas_consultas": {
+          "referencia": 202003,
+          "con_valor": 147180,
+          "peso_main_pct": 0.0533
+        },
+        "ccajas_depositos": {
+          "referencia": 202003,
+          "con_valor": 147180,
+          "peso_main_pct": 0.0348
+        },
+        "ccajas_extracciones": {
+          "referencia": 202003,
+          "con_valor": 147180,
+          "peso_main_pct": 0.0192
+        },
+        "ccajas_transacciones": {
+          "referencia": 202003,
+          "con_valor": 147180,
+          "peso_main_pct": 0.0284
+        },
+        "cextraccion_autoservicio": {
+          "referencia": 202003,
+          "con_valor": 147180,
+          "peso_main_pct": 0.1035
+        },
+        "chomebanking_transacciones": {
+          "referencia": 202003,
+          "con_valor": 147180,
+          "peso_main_pct": 0.2813
+        },
+        "matm": {
+          "referencia": 202003,
+          "con_valor": 147180,
+          "peso_main_pct": 0.0958
+        },
+        "matm_other": {
+          "referencia": 202003,
+          "con_valor": 147180,
+          "peso_main_pct": 0.1321
+        },
+        "Master_status": {
+          "referencia": 202004,
+          "con_valor": 131867,
+          "peso_main_pct": 4.8112
+        },
+        "active_quarter": {
+          "referencia": 202005,
+          "con_valor": 149740,
+          "peso_main_pct": 0.0054
+        },
+        "ccallcenter_transacciones": {
+          "referencia": 202005,
+          "con_valor": 149740,
+          "peso_main_pct": 0.1073
+        },
+        "ccomisiones_otras": {
+          "referencia": 202005,
+          "con_valor": 149740,
+          "peso_main_pct": 0.2437
+        },
+        "cmobile_app_trx": {
+          "referencia": 202005,
+          "con_valor": 149740,
+          "peso_main_pct": 0.0
+        },
+        "ctarjeta_debito_transacciones": {
+          "referencia": 202005,
+          "con_valor": 149740,
+          "peso_main_pct": 0.2219
+        },
+        "ctarjeta_master_transacciones": {
+          "referencia": 202005,
+          "con_valor": 149740,
+          "peso_main_pct": 0.1077
+        },
+        "ctarjeta_visa_transacciones": {
+          "referencia": 202005,
+          "con_valor": 149740,
+          "peso_main_pct": 3.0426
+        },
+        "internet": {
+          "referencia": 202005,
+          "con_valor": 149740,
+          "peso_main_pct": 0.118
+        },
+        "mactivos_margen": {
+          "referencia": 202005,
+          "con_valor": 149740,
+          "peso_main_pct": 1.404
+        },
+        "mautoservicio": {
+          "referencia": 202005,
+          "con_valor": 149740,
+          "peso_main_pct": 0.882
+        },
+        "mcomisiones": {
+          "referencia": 202005,
+          "con_valor": 149740,
+          "peso_main_pct": 1.1465
+        },
+        "mcomisiones_otras": {
+          "referencia": 202005,
+          "con_valor": 149740,
+          "peso_main_pct": 0.3689
+        },
+        "mcuentas_saldo": {
+          "referencia": 202005,
+          "con_valor": 149740,
+          "peso_main_pct": 3.8528
+        },
+        "mextraccion_autoservicio": {
+          "referencia": 202005,
+          "con_valor": 149740,
+          "peso_main_pct": 0.1555
+        },
+        "mpasivos_margen": {
+          "referencia": 202005,
+          "con_valor": 149740,
+          "peso_main_pct": 1.5356
+        },
+        "mrentabilidad": {
+          "referencia": 202005,
+          "con_valor": 149740,
+          "peso_main_pct": 1.2138
+        },
+        "mrentabilidad_annual": {
+          "referencia": 202005,
+          "con_valor": 149740,
+          "peso_main_pct": 1.4299
+        },
+        "mtarjeta_master_consumo": {
+          "referencia": 202005,
+          "con_valor": 149740,
+          "peso_main_pct": 0.1102
+        },
+        "mtarjeta_visa_consumo": {
+          "referencia": 202005,
+          "con_valor": 149740,
+          "peso_main_pct": 2.5772
+        },
+        "tcallcenter": {
+          "referencia": 202005,
+          "con_valor": 149740,
+          "peso_main_pct": 0.0205
+        },
+        "thomebanking": {
+          "referencia": 202005,
+          "con_valor": 149740,
+          "peso_main_pct": 0.0666
+        },
+        "tmobile_app": {
+          "referencia": 202005,
+          "con_valor": 149740,
+          "peso_main_pct": 0.0
+        }
+      },
+      "segundos": 2.414
+    },
+    "reentrenamiento": {
+      "origen": "REFRESHED",
+      "release": "refresco-202007-ca0dfd6d25",
+      "ventana": [
+        202002,
+        202003,
+        202004,
+        202005
+      ],
+      "meses_entrenamiento": [
+        202002,
+        202003,
+        202004,
+        202005
+      ],
+      "filas": 593595,
+      "error_type": null,
+      "error": null,
+      "segundos": 410.473,
+      "segundos_por_semilla": [
+        131.371,
+        131.055,
+        130.839
+      ]
+    },
+    "columnas_guardadas": [
+      {
+        "estrategia": "tp_main_optuna27",
+        "guardadas": true,
+        "segundos": 5.82,
+        "podadas": [
+          202002
+        ]
+      }
+    ],
+    "envios": {
+      "tp_main_optuna27": {
+        "envios": 4500,
+        "clientes": 152712,
+        "release": "refresco-202007-ca0dfd6d25"
+      },
+      "control_sin90": {
+        "envios": 4500,
+        "clientes": 152712,
+        "release": "sin90-estatico-201903-10-v1"
+      }
+    },
+    "avisos": {
+      "GUARD_COLUMN_FLAGGED": 10,
+      "GUARD_ZERO_COLUMN_REPAIRED": 33,
+      "IMPUTATION_NOT_DEFINED_PRESERVE_MISSING": 1,
+      "PROVISIONAL_MAIN_TOP_K_POLICY": 2
+    },
+    "publicado": {
+      "csv": "churn_202007.csv",
+      "paginas": [
+        "data_science",
+        "negocio",
+        "presentation_build",
+        "warnings"
+      ],
+      "quarto": true
+    },
+    "base_de_junio_intacta": true,
+    "roturas": {
+      "Master_status": "cero",
+      "ctrx_quarter": "media_columna",
+      "mcaja_ahorro": "mezcla",
+      "Master_mpagospesos": "ruido",
+      "cproductos": "escala"
+    },
+    "roturas_marcadas": {
+      "Master_status": true,
+      "ctrx_quarter": true,
+      "mcaja_ahorro": true,
+      "Master_mpagospesos": true,
+      "cproductos": true
+    }
+  }
+}
