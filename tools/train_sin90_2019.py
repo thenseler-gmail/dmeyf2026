@@ -15,7 +15,7 @@ BAJA+2. Se retoma por semilla si se corta. Nunca lo llama el pipeline mensual.
 
 Uso (desde dmeyf2026/; Linux o Mac con LightGBM 4.7.0):
   .venv/bin/python tools/train_sin90_2019.py --source runs/fuente_main --plan config/features_paq_main.json \\
-      --output runs/releases_produccion/sin90-estatico-201903-10-v1 --release-id sin90-estatico-201903-10-v1
+      --output artifacts/models/releases/sin90-estatico-201903-10-v1 --release-id sin90-estatico-201903-10-v1
 """
 import argparse
 import hashlib

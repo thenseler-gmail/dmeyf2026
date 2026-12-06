@@ -1,0 +1,145 @@
+{
+  "signature": "afc6e239469675959044e61a77a145b8321a546a6215a293eb0d5aec3edca8bc",
+  "models": [
+    {
+      "seed": 294103,
+      "file": "model_294103.txt",
+      "sha256": "cff6e046252a9d0c2e3e5a2e892c3f67cfd8a5a4c3e7e8e25f9903e29417ec50",
+      "seconds": 236.114,
+      "roundtrip_exact": true
+    },
+    {
+      "seed": 342929,
+      "file": "model_342929.txt",
+      "sha256": "ba4859d3ad43da5c506f65f74f1aa65864bb600b72be79c8df6976357f43e253",
+      "seconds": 236.03,
+      "roundtrip_exact": true
+    },
+    {
+      "seed": 161093,
+      "file": "model_161093.txt",
+      "sha256": "be35c7e74233b18854acd2a0985a57abf5542749b3402630f4a95ed21e512441",
+      "seconds": 234.008,
+      "roundtrip_exact": true
+    },
+    {
+      "seed": 677561,
+      "file": "model_677561.txt",
+      "sha256": "502f8a1f9152910dc9d684b607a19ac4e601196de8450ff2c5d4b0f6099b3673",
+      "seconds": 235.681,
+      "roundtrip_exact": true
+    },
+    {
+      "seed": 431077,
+      "file": "model_431077.txt",
+      "sha256": "57e1aba817c83c4ade5203791c49c03daae977d0255109258e5d0046999e071e",
+      "seconds": 235.916,
+      "roundtrip_exact": true
+    },
+    {
+      "seed": 330679,
+      "file": "model_330679.txt",
+      "sha256": "1ad1d0caefe9343051d646cc5fd5c780cff1b97fda9972f6a9fe0ef7da854c08",
+      "seconds": 234.397,
+      "roundtrip_exact": true
+    },
+    {
+      "seed": 511579,
+      "file": "model_511579.txt",
+      "sha256": "869ef1880d37f3947fb29897e451912906226327ec16cce4e296ddf409cb4233",
+      "seconds": 236.474,
+      "roundtrip_exact": true
+    },
+    {
+      "seed": 312773,
+      "file": "model_312773.txt",
+      "sha256": "3cfe0a1b6431d79552c61202031a320c10cbb2439d1b29c61e3a7bce24109f1e",
+      "seconds": 235.382,
+      "roundtrip_exact": true
+    },
+    {
+      "seed": 118147,
+      "file": "model_118147.txt",
+      "sha256": "e4d01e45121a7e50a62c3d4885b46b3be37d35316e0e6442a2e86ecce0badbe9",
+      "seconds": 233.341,
+      "roundtrip_exact": true
+    },
+    {
+      "seed": 567529,
+      "file": "model_567529.txt",
+      "sha256": "226aa76300041a1eb21bb4d4bba17603bb465d1f19f25e7ff6666594c0591034",
+      "seconds": 226.777,
+      "roundtrip_exact": true
+    },
+    {
+      "seed": 859783,
+      "file": "model_859783.txt",
+      "sha256": "0c4cd1cd016ce668623c47a8927c3cca28ca0f8d7b09087534f20d920bbcb136",
+      "seconds": 225.613,
+      "roundtrip_exact": true
+    },
+    {
+      "seed": 505619,
+      "file": "model_505619.txt",
+      "sha256": "0ff55d8b4653e13e5e27dcc94eeee08191e9c22146cd6303ebd808a4a204a55e",
+      "seconds": 224.367,
+      "roundtrip_exact": true
+    },
+    {
+      "seed": 909541,
+      "file": "model_909541.txt",
+      "sha256": "8566d63b186d6e397ef4f6eea5c80b64d087fd72101bfc8375587980596bdba3",
+      "seconds": 225.352,
+      "roundtrip_exact": true
+    },
+    {
+      "seed": 646669,
+      "file": "model_646669.txt",
+      "sha256": "b2d5b47c20d0f717c017327a80bf91c15744c400e96b52265b7ba1e7d9bcdf39",
+      "seconds": 225.639,
+      "roundtrip_exact": true
+    },
+    {
+      "seed": 902723,
+      "file": "model_902723.txt",
+      "sha256": "d324b9b4884925ad280118c67d9b5f579343511f802715788a649fac4006639c",
+      "seconds": 226.01,
+      "roundtrip_exact": true
+    },
+    {
+      "seed": 138629,
+      "file": "model_138629.txt",
+      "sha256": "9f85ec57915dc7813fe2599166cf0b1c6eee7ea1c865653c454d1d961d150617",
+      "seconds": 228.516,
+      "roundtrip_exact": true
+    },
+    {
+      "seed": 865801,
+      "file": "model_865801.txt",
+      "sha256": "76da2428b1c4463d47e86c0d80e339a517142754cfac9f94704e9320d2232080",
+      "seconds": 226.247,
+      "roundtrip_exact": true
+    },
+    {
+      "seed": 316957,
+      "file": "model_316957.txt",
+      "sha256": "aaefa5a9f78b8b7e171d07175f5f6c07671efae30a46c893497eab11404dcccf",
+      "seconds": 225.863,
+      "roundtrip_exact": true
+    },
+    {
+      "seed": 254447,
+      "file": "model_254447.txt",
+      "sha256": "ac65489d1cde5249f467f22265970957242f30e9b1bdef6e8df936c7776bf0cd",
+      "seconds": 225.52,
+      "roundtrip_exact": true
+    },
+    {
+      "seed": 994321,
+      "file": "model_994321.txt",
+      "sha256": "775d23736a9cf40158b6da29366c39e8265845dd8e6717e088339cf15147f659",
+      "seconds": 224.489,
+      "roundtrip_exact": true
+    }
+  ]
+}

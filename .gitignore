@@ -28,6 +28,15 @@ config/local.*
 !/reports/.gitkeep
 /artifacts/*
 !/artifacts/.gitkeep
+# Los dos modelos de producción de config/e2e_trial.json van en git (etapa 20); los reentrenamientos
+# mensuales y cualquier otro release siguen ignorados.
+!/artifacts/models/
+/artifacts/models/*
+!/artifacts/models/releases/
+/artifacts/models/releases/*
+!/artifacts/models/releases/main-opt27-2019-rearmado-v1/
+!/artifacts/models/releases/sin90-estatico-201903-10-v1/
+/artifacts/models/releases/*/training.lock
 /data/*
 !/data/.gitkeep
 /state/*

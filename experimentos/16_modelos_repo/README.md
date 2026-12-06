@@ -25,7 +25,7 @@ Desde `dmeyf2026/`, con el `.venv` del repo y `runs/fuente_main/`:
 experimentos/16_modelos_repo/rearmar_modelos.sh
 ```
 
-- Lee los nombres de los dos releases de `config/e2e_trial.json` y los deja en `runs/releases_produccion/`.
+- Lee los nombres de los dos releases de `config/e2e_trial.json` y los deja en `artifacts/models/releases/`, donde los busca la configuración. **Desde la etapa 20 los dos modelos ya están en git en esa carpeta:** en un clon del repo el guion solo los verifica, en segundos, y el entrenamiento queda como control de que se pueden regenerar.
 - Antes de entrenar, controla la fuente: las huellas de los 8 bloques de columnas, las filas, y la clase reconstruida solo con 2019, sin clase después de 201910.
 - Si un release ya está completo, solo lo verifica. Si se cortó, sigue desde la última semilla guardada.
 - Verifica cada release con `tools/model_release.py verify` y escribe `resultados/modelos.json`, con las huellas de cada archivo, los meses, las filas y el entorno.
@@ -34,8 +34,8 @@ experimentos/16_modelos_repo/rearmar_modelos.sh
 Después se instalan en el runtime como siempre:
 
 ```bash
-.venv/bin/python tools/model_release.py install --release runs/releases_produccion/main-opt27-2019-rearmado-v1 --root <runtime> --plan config/features_paq_main.json
-.venv/bin/python tools/model_release.py install --release runs/releases_produccion/sin90-estatico-201903-10-v1 --root <runtime> --plan config/features_paq_main.json
+.venv/bin/python tools/model_release.py install --release artifacts/models/releases/main-opt27-2019-rearmado-v1 --root <runtime> --plan config/features_paq_main.json
+.venv/bin/python tools/model_release.py install --release artifacts/models/releases/sin90-estatico-201903-10-v1 --root <runtime> --plan config/features_paq_main.json
 ```
 
 **Control de reproducción.** Con `CONTROL=<carpeta del paquete sin90-estatico del banco>`, el guion entrena además `control_sin90` con los meses del banco (201903–06) y compara archivo por archivo contra el paquete que se usó en las etapas 05 a 13.
