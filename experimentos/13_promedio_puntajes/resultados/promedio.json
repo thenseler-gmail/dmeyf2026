@@ -1,0 +1,172 @@
+{
+  "pesos": {
+    "rota": 0.75,
+    "limpia": 0.25
+  },
+  "estrategias": {
+    "oficial": "tp_main_optuna27",
+    "control": "control_sin90",
+    "candidata": "promedio_rankings"
+  },
+  "envios": "los mismos de la oficial (4.500)",
+  "escenarios": {
+    "rota": {
+      "problemas": [],
+      "meses": {
+        "201908": {
+          "tp_main_optuna27": {
+            "ganancia": 177650000.0,
+            "envios": 4500,
+            "baja2_estimulados": 274,
+            "auc": 0.90369959848988
+          },
+          "control_sin90": {
+            "ganancia": 173250000.0,
+            "envios": 4500,
+            "baja2_estimulados": 270,
+            "auc": 0.9019544569374671
+          },
+          "promedio_rankings": {
+            "ganancia": 176550000.0,
+            "envios": 4500,
+            "baja2_estimulados": 273,
+            "auc": 0.903065980066848
+          },
+          "diferencia_M": -1.1,
+          "envios_en_comun": 4338
+        },
+        "201909": {
+          "tp_main_optuna27": {
+            "ganancia": 252450000.0,
+            "envios": 4500,
+            "baja2_estimulados": 342,
+            "auc": 0.9139289809813251
+          },
+          "control_sin90": {
+            "ganancia": 245850000.0,
+            "envios": 4500,
+            "baja2_estimulados": 336,
+            "auc": 0.9090011124652676
+          },
+          "promedio_rankings": {
+            "ganancia": 249150000.0,
+            "envios": 4500,
+            "baja2_estimulados": 339,
+            "auc": 0.9123603204722749
+          },
+          "diferencia_M": -3.3,
+          "envios_en_comun": 4251
+        },
+        "201910": {
+          "tp_main_optuna27": {
+            "ganancia": 274450000.0,
+            "envios": 4500,
+            "baja2_estimulados": 362,
+            "auc": 0.9241924860565965
+          },
+          "control_sin90": {
+            "ganancia": 265650000.0,
+            "envios": 4500,
+            "baja2_estimulados": 354,
+            "auc": 0.9196293342037128
+          },
+          "promedio_rankings": {
+            "ganancia": 279950000.0,
+            "envios": 4500,
+            "baja2_estimulados": 367,
+            "auc": 0.9235692018783921
+          },
+          "diferencia_M": 5.5,
+          "envios_en_comun": 4062
+        }
+      },
+      "diferencia_media_M": 0.37,
+      "ic95_M": [
+        -4.46,
+        5.27
+      ]
+    },
+    "limpia": {
+      "problemas": [],
+      "meses": {
+        "201908": {
+          "tp_main_optuna27": {
+            "ganancia": 215050000.0,
+            "envios": 4500,
+            "baja2_estimulados": 308,
+            "auc": 0.9134181916955978
+          },
+          "control_sin90": {
+            "ganancia": 216150000.0,
+            "envios": 4500,
+            "baja2_estimulados": 309,
+            "auc": 0.9126638025222255
+          },
+          "promedio_rankings": {
+            "ganancia": 215050000.0,
+            "envios": 4500,
+            "baja2_estimulados": 308,
+            "auc": 0.9132262228971688
+          },
+          "diferencia_M": 0.0,
+          "envios_en_comun": 4354
+        },
+        "201909": {
+          "tp_main_optuna27": {
+            "ganancia": 270050000.0,
+            "envios": 4500,
+            "baja2_estimulados": 358,
+            "auc": 0.920071121376254
+          },
+          "control_sin90": {
+            "ganancia": 251350000.0,
+            "envios": 4500,
+            "baja2_estimulados": 341,
+            "auc": 0.9153131101203485
+          },
+          "promedio_rankings": {
+            "ganancia": 261250000.0,
+            "envios": 4500,
+            "baja2_estimulados": 350,
+            "auc": 0.9186155990501804
+          },
+          "diferencia_M": -8.8,
+          "envios_en_comun": 4233
+        },
+        "201910": {
+          "tp_main_optuna27": {
+            "ganancia": 303050000.0,
+            "envios": 4500,
+            "baja2_estimulados": 388,
+            "auc": 0.9272780586060356
+          },
+          "control_sin90": {
+            "ganancia": 294250000.0,
+            "envios": 4500,
+            "baja2_estimulados": 380,
+            "auc": 0.9260392257760116
+          },
+          "promedio_rankings": {
+            "ganancia": 305250000.0,
+            "envios": 4500,
+            "baja2_estimulados": 390,
+            "auc": 0.9279729022635463
+          },
+          "diferencia_M": 2.2,
+          "envios_en_comun": 4155
+        }
+      },
+      "diferencia_media_M": -2.2,
+      "ic95_M": [
+        -6.15,
+        1.6
+      ]
+    }
+  },
+  "ganancia_esperada_M": -0.27,
+  "ganancia_esperada_ic95_M": [
+    -3.88,
+    3.62
+  ],
+  "ok": true
+}
