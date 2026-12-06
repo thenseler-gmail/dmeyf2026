@@ -8,4 +8,7 @@
 # Referencia original: preservar bytes para verificar hashes de procedencia.
 /referencias/clara_v1/** -text
 
+# Modelos de producción: bytes intactos, para que coincidan con el sha256 de su manifiesto.
+/artifacts/models/releases/** -text
+
 *.sql text eol=lf

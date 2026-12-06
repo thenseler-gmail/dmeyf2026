@@ -6,8 +6,8 @@
   "runtime_sintetico": "../../runs/ensayo_2020_sintetico",
   "control": "../../runs/ensayo_2020_control",
   "config": "../../config/e2e_trial.json",
-  "_modelos": "Los dos modelos de la configuración (MAIN y control_sin90), con los nombres que les da config/e2e_trial.json. No van a git: si faltan en releases_dir, el guion los rearma desde fuente_main con experimentos/16_modelos_repo/rearmar_modelos.sh; si están, solo los verifica.",
-  "releases_dir": "../../runs/releases_produccion",
+  "_modelos": "Los dos modelos de la configuración (MAIN y control_sin90), con los nombres que les da config/e2e_trial.json. Están en git, en artifacts/models/releases (etapa 20): el guion solo los verifica. Si faltan, los rearma desde fuente_main con experimentos/16_modelos_repo/rearmar_modelos.sh; si están, solo los verifica.",
+  "releases_dir": "../../artifacts/models/releases",
   "fuente_main": "../../runs/fuente_main",
 
   "_meses": "Historia: todo 2019, sin clase (decisión del 2026-12-06). Columnas del reentrenamiento: los meses de historia con sus 9 meses anteriores cargados.",

@@ -25,12 +25,12 @@ Para reentrenar, el pipeline necesita las columnas de MAIN ya calculadas de cada
 
 **Lo que hace falta y no está en git.**
 - El dataset crudo en `../dataset/competencia_02_crudo.csv`.
-- `runs/fuente_main/` en la VM (las columnas de MAIN de 2019 y la clase hasta 201910; ver `experimentos/14_datos_locales/`), para rearmar los dos modelos.
+- Solo si hay que rearmar los modelos (desde la etapa 20 están en git): `runs/fuente_main/` (las columnas de MAIN de 2019 y la clase hasta 201910; ver `experimentos/14_datos_locales/`).
 
-**Los dos modelos se rearman en la VM** con `experimentos/16_modelos_repo/rearmar_modelos.sh` (etapa 16), con los nombres que les da `config/e2e_trial.json`:
+**Los dos modelos se rearmaron en la VM para este ensayo** con `experimentos/16_modelos_repo/rearmar_modelos.sh` (etapa 16), con los nombres que les da `config/e2e_trial.json`:
 - el oficial, MAIN (`main-opt27-2019-rearmado-v1`), con `tools/train_main_2019.py`: los mismos datos, controlados por huella antes de entrenar, los mismos meses (201903–201910, 1.037.551 filas), las mismas 20 semillas y los mismos hiperparámetros que el modelo que se usó el 1/12. Unos 80 minutos;
 - el de comparación, `control_sin90` (`sin90-estatico-201903-10-v1`), con `tools/train_sin90_2019.py`: MAIN con las 90 columnas de toda la historia del cliente vacías, 3 semillas, los mismos meses. Unos 13 minutos. Es la comparación con la que corrió el banco de 2019;
-- si un modelo ya está completo en `runs/releases_produccion/`, solo se verifica.
+- desde la etapa 20 los dos modelos están en git, en `artifacts/models/releases/`: el guion solo los verifica, en segundos. Se rearman solo si faltan.
 
 Control: en enero y febrero el MAIN no se reentrena (ver arriba). Si en esos meses la guardia no repara nada, su ganancia tiene que dar como en el ensayo del 1/12 (264,55 y 34,65 M). En la etapa 16, `control_sin90` rearmado salió idéntico byte a byte al del banco: se espera lo mismo del MAIN. `control_sin90` no tiene referencia del 1/12 (la comparación de entonces era otro modelo, reemplazado en la etapa 16).
 

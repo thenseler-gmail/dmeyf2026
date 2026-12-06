@@ -2,7 +2,9 @@
 # Etapa 16: rearma los dos modelos de config/e2e_trial.json desde el repo y runs/fuente_main.
 #   tp_main_optuna27 (oficial)    tools/train_main_2019.py   20 semillas, unos 80 min en una c2d-highmem-8
 #   control_sin90 (comparación)   tools/train_sin90_2019.py   3 semillas, unos 13 min
-# Los nombres de los releases salen de config/e2e_trial.json. Si un release ya está completo,
+# Los nombres de los releases salen de config/e2e_trial.json. Los dos están en git, en
+# artifacts/models/releases/ (etapa 20), donde los busca la configuración: en un clon del repo
+# solo se verifican, en segundos. Si faltan, se entrenan ahí; si un release ya está completo,
 # solo se verifica; si se cortó, sigue desde la última semilla guardada. Al final escribe
 # experimentos/16_modelos_repo/resultados/modelos.json (huellas, meses, filas, tiempos, entorno).
 #
@@ -14,7 +16,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 PY=.venv/bin/python; E=experimentos/16_modelos_repo
-FUENTE=${FUENTE:-runs/fuente_main}; DESTINO=${DESTINO:-runs/releases_produccion}
+FUENTE=${FUENTE:-runs/fuente_main}; DESTINO=${DESTINO:-artifacts/models/releases}
 mkdir -p "$DESTINO" "$E/resultados"
 
 # estrategia, herramienta, release y receta de cada modelo de la configuración de producción
