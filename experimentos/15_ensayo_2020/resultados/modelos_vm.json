@@ -1,0 +1,188 @@
+{
+  "que_es": "Etapa 16: los modelos de config/e2e_trial.json, rearmados desde el repo y runs/fuente_main",
+  "modelos": [
+    {
+      "estrategia": "tp_main_optuna27",
+      "release": "main-opt27-2019-rearmado-v1",
+      "oficial": true,
+      "meses": [
+        201903,
+        201904,
+        201905,
+        201906,
+        201907,
+        201908,
+        201909,
+        201910
+      ],
+      "filas": 1037551,
+      "semillas": [
+        294103,
+        342929,
+        161093,
+        677561,
+        431077,
+        330679,
+        511579,
+        312773,
+        118147,
+        567529,
+        859783,
+        505619,
+        909541,
+        646669,
+        902723,
+        138629,
+        865801,
+        316957,
+        254447,
+        994321
+      ],
+      "arboles": 451,
+      "columnas_vacias": null,
+      "entrenador": "tools/train_main_2019.py",
+      "entorno": {
+        "python": "3.14.10",
+        "numpy": "2.5.5",
+        "duckdb": "1.5.6",
+        "lightgbm": "4.7.0"
+      },
+      "sha256_manifest": "816a349117c093ef075d5e985fece33ad0c4ae6c55c1c631196bdebc073e520a",
+      "modelos": {
+        "model_294103.txt": {
+          "sha256": "cff6e046252a9d0c2e3e5a2e892c3f67cfd8a5a4c3e7e8e25f9903e29417ec50",
+          "segundos": 236.114
+        },
+        "model_342929.txt": {
+          "sha256": "ba4859d3ad43da5c506f65f74f1aa65864bb600b72be79c8df6976357f43e253",
+          "segundos": 236.03
+        },
+        "model_161093.txt": {
+          "sha256": "be35c7e74233b18854acd2a0985a57abf5542749b3402630f4a95ed21e512441",
+          "segundos": 234.008
+        },
+        "model_677561.txt": {
+          "sha256": "502f8a1f9152910dc9d684b607a19ac4e601196de8450ff2c5d4b0f6099b3673",
+          "segundos": 235.681
+        },
+        "model_431077.txt": {
+          "sha256": "57e1aba817c83c4ade5203791c49c03daae977d0255109258e5d0046999e071e",
+          "segundos": 235.916
+        },
+        "model_330679.txt": {
+          "sha256": "1ad1d0caefe9343051d646cc5fd5c780cff1b97fda9972f6a9fe0ef7da854c08",
+          "segundos": 234.397
+        },
+        "model_511579.txt": {
+          "sha256": "869ef1880d37f3947fb29897e451912906226327ec16cce4e296ddf409cb4233",
+          "segundos": 236.474
+        },
+        "model_312773.txt": {
+          "sha256": "3cfe0a1b6431d79552c61202031a320c10cbb2439d1b29c61e3a7bce24109f1e",
+          "segundos": 235.382
+        },
+        "model_118147.txt": {
+          "sha256": "e4d01e45121a7e50a62c3d4885b46b3be37d35316e0e6442a2e86ecce0badbe9",
+          "segundos": 233.341
+        },
+        "model_567529.txt": {
+          "sha256": "226aa76300041a1eb21bb4d4bba17603bb465d1f19f25e7ff6666594c0591034",
+          "segundos": 226.777
+        },
+        "model_859783.txt": {
+          "sha256": "0c4cd1cd016ce668623c47a8927c3cca28ca0f8d7b09087534f20d920bbcb136",
+          "segundos": 225.613
+        },
+        "model_505619.txt": {
+          "sha256": "0ff55d8b4653e13e5e27dcc94eeee08191e9c22146cd6303ebd808a4a204a55e",
+          "segundos": 224.367
+        },
+        "model_909541.txt": {
+          "sha256": "8566d63b186d6e397ef4f6eea5c80b64d087fd72101bfc8375587980596bdba3",
+          "segundos": 225.352
+        },
+        "model_646669.txt": {
+          "sha256": "b2d5b47c20d0f717c017327a80bf91c15744c400e96b52265b7ba1e7d9bcdf39",
+          "segundos": 225.639
+        },
+        "model_902723.txt": {
+          "sha256": "d324b9b4884925ad280118c67d9b5f579343511f802715788a649fac4006639c",
+          "segundos": 226.01
+        },
+        "model_138629.txt": {
+          "sha256": "9f85ec57915dc7813fe2599166cf0b1c6eee7ea1c865653c454d1d961d150617",
+          "segundos": 228.516
+        },
+        "model_865801.txt": {
+          "sha256": "76da2428b1c4463d47e86c0d80e339a517142754cfac9f94704e9320d2232080",
+          "segundos": 226.247
+        },
+        "model_316957.txt": {
+          "sha256": "aaefa5a9f78b8b7e171d07175f5f6c07671efae30a46c893497eab11404dcccf",
+          "segundos": 225.863
+        },
+        "model_254447.txt": {
+          "sha256": "ac65489d1cde5249f467f22265970957242f30e9b1bdef6e8df936c7776bf0cd",
+          "segundos": 225.52
+        },
+        "model_994321.txt": {
+          "sha256": "775d23736a9cf40158b6da29366c39e8265845dd8e6717e088339cf15147f659",
+          "segundos": 224.489
+        }
+      }
+    },
+    {
+      "estrategia": "control_sin90",
+      "release": "sin90-estatico-201903-10-v1",
+      "oficial": false,
+      "meses": [
+        201903,
+        201904,
+        201905,
+        201906,
+        201907,
+        201908,
+        201909,
+        201910
+      ],
+      "filas": 1037551,
+      "semillas": [
+        294103,
+        342929,
+        161093
+      ],
+      "arboles": 451,
+      "columnas_vacias": {
+        "blocks": [
+          "ACH_T"
+        ],
+        "columns": 90,
+        "value": "NaN"
+      },
+      "entrenador": "tools/train_sin90_2019.py",
+      "entorno": {
+        "python": "3.14.10",
+        "numpy": "2.5.5",
+        "duckdb": "1.5.6",
+        "lightgbm": "4.7.0",
+        "machine": "x86_64",
+        "system": "Linux"
+      },
+      "sha256_manifest": "f22355329fb68aa17c6314ef753524a17f2013a2110ea550561ceff715375929",
+      "modelos": {
+        "model_294103.txt": {
+          "sha256": "7a7e6ced410d18ba7912e5567a6803dc2d6c98097afb95d242d9e1334ca1c777",
+          "segundos": 216.269
+        },
+        "model_342929.txt": {
+          "sha256": "93d2a0ddc671a987883db19a9471e00d6952df9911974181a44793021f3c41df",
+          "segundos": 215.621
+        },
+        "model_161093.txt": {
+          "sha256": "79857196c5226b12437f0c97d39eff4d63e290892ea87cdb373341a105e3b53d",
+          "segundos": 217.866
+        }
+      }
+    }
+  ]
+}

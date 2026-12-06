@@ -1,0 +1,15 @@
+{
+  "_que_es": "Mes sintético de la etapa 15: las cinco roturas que la etapa 04 aplicó a cada mes de clase (201908-10 hacían de 202007-09), con la misma semilla e intensidad, fijadas antes de correr. Se aplican sobre una copia de 202006 con foto_mes 202007.",
+  "semilla": 20261210,
+  "top": 30,
+  "excluir_mascaras_del_plan": true,
+  "intensidad": {
+    "media_columna_fraccion": 0.5,
+    "mezcla_fraccion": 1.0,
+    "ruido_sigma_desvios": 0.5,
+    "escala_factor": 1.5
+  },
+  "meses": {
+    "202007": ["cero", "media_columna", "mezcla", "ruido", "escala"]
+  }
+}

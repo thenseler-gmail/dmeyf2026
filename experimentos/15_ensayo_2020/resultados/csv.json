@@ -1,0 +1,212 @@
+{
+  "dataset": "competencia_02_crudo.csv",
+  "meses": {
+    "201901": {
+      "filas": 123916,
+      "sha256": "0db355bf35e7e982408f9bcb870486187b131a54ae4cba75eb4ebf4979fcacf7"
+    },
+    "201902": {
+      "filas": 125020,
+      "sha256": "dd940e2e509e8f7c12f505ea472791d0b927b47e4ac93d1739962368e83129c6"
+    },
+    "201903": {
+      "filas": 125622,
+      "sha256": "cb28f6ca7c3953c757bfaaa61874307bba7edb7b9db13e5daaeaf64bd4913cc7"
+    },
+    "201904": {
+      "filas": 126116,
+      "sha256": "71051c13df5082fe9341e69c50334e65daeaa35f2393b87da643a966c8b53843"
+    },
+    "201905": {
+      "filas": 126763,
+      "sha256": "c98df3d7918c40bf837c3fb5e3f0ec9cbe8120c5f5410ff319a3b18e7ead74ee"
+    },
+    "201906": {
+      "filas": 128370,
+      "sha256": "c0098836af361c9767bc7944ebffc416cf71afac246493d20f471140c5548470"
+    },
+    "201907": {
+      "filas": 129853,
+      "sha256": "cc252dbc578f34b6543d1d9f8ccf9391928401e5b162a88ad6e0feaf5424baea"
+    },
+    "201908": {
+      "filas": 131775,
+      "sha256": "79337378c5c5c5c91775eaee427a1ce065e3299b86723016b6dd77cc787c68ee"
+    },
+    "201909": {
+      "filas": 133419,
+      "sha256": "a32d99f03743015d2c968ac6c73a0b8926db09ba51fac84751958efa7fde12a4"
+    },
+    "201910": {
+      "filas": 135633,
+      "sha256": "2e8151d419f85997b9d3e07b51c8e54e810040176bd3f151fa4921f1c168fb83"
+    },
+    "201911": {
+      "filas": 137523,
+      "sha256": "6669b2eefdbe4feaf6b36728422ee42bb3f221324ffda7de9478c204a0781a4f"
+    },
+    "201912": {
+      "filas": 139555,
+      "sha256": "8c651a82b30cf4ebbd2b26f9fe943ac23f288b6d28d7e09edf46abf867896b0a"
+    },
+    "202001": {
+      "filas": 142929,
+      "sha256": "1ad383d00a91c5fb3c548722b23bb2efc8b75b45d072189ef7b54cd18a1981b7"
+    },
+    "202002": {
+      "filas": 146184,
+      "sha256": "3561767fc4bfc1bce82c589be496101dc46f882cd3d8cddbadf8eb25aa793df8"
+    },
+    "202003": {
+      "filas": 148313,
+      "sha256": "99d102880179c8d03372a22dc7c59d8fdccc71087cf5b15b6e25a72bb3cd6d63"
+    },
+    "202004": {
+      "filas": 148831,
+      "sha256": "e2a2b5144839f520b19ce7354d867bd820afde7527024eb1c9558fc2a5638a7c"
+    },
+    "202005": {
+      "filas": 150267,
+      "sha256": "a0053a48ed7aed77025e5608d431184f741203163d02bdbd03c23354f4f359f8"
+    },
+    "202006": {
+      "filas": 152712,
+      "sha256": "fc588a5a9c7a1627b0316d1c6909890e1471bd0ca5d2c190bfe4780d52174759"
+    }
+  },
+  "sintetico": {
+    "mes": 202007,
+    "desde": 202006,
+    "filas": 152712,
+    "escenario": "escenario_202007.json",
+    "semilla": 20261210,
+    "excluidas_sin_efecto": [
+      "cdescubierto_preacordado",
+      "mpasivos_margen",
+      "ctarjeta_visa_transacciones"
+    ],
+    "roturas": [
+      {
+        "mes": 202007,
+        "tipo": "cero",
+        "columna": "Master_status",
+        "rango": 5,
+        "importancia_pct": 4.8112,
+        "filas_cambiadas": 16923,
+        "antes": {
+          "filas": 152712,
+          "fraccion_vacios": 0.100634,
+          "fraccion_ceros": 0.889184,
+          "media": 0.0988,
+          "desvio": 0.9265,
+          "mediana_sin_ceros": 9.0
+        },
+        "despues": {
+          "filas": 152712,
+          "fraccion_vacios": 0.0,
+          "fraccion_ceros": 1.0,
+          "media": 0.0,
+          "desvio": 0.0,
+          "mediana_sin_ceros": null
+        }
+      },
+      {
+        "mes": 202007,
+        "tipo": "media_columna",
+        "columna": "ctrx_quarter",
+        "rango": 1,
+        "importancia_pct": 13.787,
+        "filas_cambiadas": 76356,
+        "antes": {
+          "filas": 152712,
+          "fraccion_vacios": 0.0,
+          "fraccion_ceros": 0.017084,
+          "media": 62.2268,
+          "desvio": 47.6026,
+          "mediana_sin_ceros": 56.0
+        },
+        "despues": {
+          "filas": 152712,
+          "fraccion_vacios": 0.5,
+          "fraccion_ceros": 0.008395,
+          "media": 62.2444,
+          "desvio": 47.8747,
+          "mediana_sin_ceros": 56.0
+        }
+      },
+      {
+        "mes": 202007,
+        "tipo": "mezcla",
+        "columna": "mcaja_ahorro",
+        "rango": 2,
+        "importancia_pct": 12.4308,
+        "filas_cambiadas": 152055,
+        "antes": {
+          "filas": 152712,
+          "fraccion_vacios": 0.0,
+          "fraccion_ceros": 0.065411,
+          "media": 66325.395,
+          "desvio": 209519.2527,
+          "mediana_sin_ceros": 22974.33
+        },
+        "despues": {
+          "filas": 152712,
+          "fraccion_vacios": 0.0,
+          "fraccion_ceros": 0.065411,
+          "media": 66325.395,
+          "desvio": 209519.2527,
+          "mediana_sin_ceros": 22974.33
+        }
+      },
+      {
+        "mes": 202007,
+        "tipo": "ruido",
+        "columna": "Master_mpagospesos",
+        "rango": 10,
+        "importancia_pct": 3.6299,
+        "filas_cambiadas": 55586,
+        "antes": {
+          "filas": 152712,
+          "fraccion_vacios": 0.636008,
+          "fraccion_ceros": 0.042145,
+          "media": -9591.4241,
+          "desvio": 20433.4592,
+          "mediana_sin_ceros": -4685.045
+        },
+        "despues": {
+          "filas": 152712,
+          "fraccion_vacios": 0.636008,
+          "fraccion_ceros": 0.0,
+          "media": -9644.4793,
+          "desvio": 22869.2024,
+          "mediana_sin_ceros": -6330.55
+        }
+      },
+      {
+        "mes": 202007,
+        "tipo": "escala",
+        "columna": "cproductos",
+        "rango": 21,
+        "importancia_pct": 1.5107,
+        "filas_cambiadas": 152712,
+        "antes": {
+          "filas": 152712,
+          "fraccion_vacios": 0.0,
+          "fraccion_ceros": 0.0,
+          "media": 7.6233,
+          "desvio": 1.5597,
+          "mediana_sin_ceros": 7.0
+        },
+        "despues": {
+          "filas": 152712,
+          "fraccion_vacios": 0.0,
+          "fraccion_ceros": 0.0,
+          "media": 11.68,
+          "desvio": 2.3685,
+          "mediana_sin_ceros": 11.0
+        }
+      }
+    ],
+    "sha256": "f9680181db48ec34fd15ef93797b519852bbc8dcc6e47621441886a32419d7c1"
+  }
+}
