@@ -1,0 +1,155 @@
+{
+  "ok": true,
+  "escenarios": {
+    "rota": {
+      "ok": true,
+      "problemas": [],
+      "reparaciones": 24,
+      "estrategias": {
+        "tp_main_optuna27": {
+          "201908": {
+            "iguales": true,
+            "ganancia_base_M": 177.65,
+            "ganancia_guardia_M": 177.65
+          },
+          "201909": {
+            "iguales": true,
+            "ganancia_base_M": 252.45,
+            "ganancia_guardia_M": 252.45
+          },
+          "201910": {
+            "iguales": true,
+            "ganancia_base_M": 274.45,
+            "ganancia_guardia_M": 274.45
+          }
+        },
+        "control_sin90": {
+          "201908": {
+            "iguales": true,
+            "ganancia_base_M": 173.25,
+            "ganancia_guardia_M": 173.25
+          },
+          "201909": {
+            "iguales": true,
+            "ganancia_base_M": 245.85,
+            "ganancia_guardia_M": 245.85
+          },
+          "201910": {
+            "iguales": true,
+            "ganancia_base_M": 265.65,
+            "ganancia_guardia_M": 265.65
+          }
+        }
+      },
+      "guardia_201907": {
+        "reparadas": 13,
+        "marcadas": 19
+      },
+      "guardia_por_mes": {
+        "201908": {
+          "estado": "VALID_WITH_WARNINGS",
+          "error": null,
+          "reparadas": 1,
+          "segundos": 1.538
+        },
+        "201909": {
+          "estado": "VALID_WITH_WARNINGS",
+          "error": null,
+          "reparadas": 1,
+          "segundos": 1.472
+        },
+        "201910": {
+          "estado": "VALID_WITH_WARNINGS",
+          "error": null,
+          "reparadas": 9,
+          "segundos": 1.43
+        }
+      },
+      "csv_marketing_identicos": {
+        "201908": true,
+        "201909": true,
+        "201910": true
+      },
+      "segundos_por_mes": {
+        "201908": 818.739,
+        "201909": 806.245,
+        "201910": 632.255
+      }
+    },
+    "limpia": {
+      "ok": true,
+      "problemas": [],
+      "reparaciones": 12,
+      "estrategias": {
+        "tp_main_optuna27": {
+          "201908": {
+            "iguales": true,
+            "ganancia_base_M": 215.05,
+            "ganancia_guardia_M": 215.05
+          },
+          "201909": {
+            "iguales": true,
+            "ganancia_base_M": 270.05,
+            "ganancia_guardia_M": 270.05
+          },
+          "201910": {
+            "iguales": true,
+            "ganancia_base_M": 303.05,
+            "ganancia_guardia_M": 303.05
+          }
+        },
+        "control_sin90": {
+          "201908": {
+            "iguales": true,
+            "ganancia_base_M": 216.15,
+            "ganancia_guardia_M": 216.15
+          },
+          "201909": {
+            "iguales": true,
+            "ganancia_base_M": 251.35,
+            "ganancia_guardia_M": 251.35
+          },
+          "201910": {
+            "iguales": true,
+            "ganancia_base_M": 294.25,
+            "ganancia_guardia_M": 294.25
+          }
+        }
+      },
+      "guardia_201907": {
+        "reparadas": 4,
+        "marcadas": 10
+      },
+      "guardia_por_mes": {
+        "201908": {
+          "estado": "VALID_WITH_WARNINGS",
+          "error": null,
+          "reparadas": 0,
+          "segundos": 1.476
+        },
+        "201909": {
+          "estado": "VALID_WITH_WARNINGS",
+          "error": null,
+          "reparadas": 0,
+          "segundos": 1.416
+        },
+        "201910": {
+          "estado": "VALID_WITH_WARNINGS",
+          "error": null,
+          "reparadas": 8,
+          "segundos": 1.419
+        }
+      },
+      "csv_marketing_identicos": {
+        "201908": true,
+        "201909": true,
+        "201910": true
+      },
+      "segundos_por_mes": {
+        "201908": 803.056,
+        "201909": 785.681,
+        "201910": 598.563
+      }
+    }
+  }
+}

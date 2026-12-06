@@ -1,0 +1,108 @@
+{
+  "refresco": {
+    "strategy": "tp_main_optuna27",
+    "window_months": 4,
+    "seeds": 3,
+    "num_boost_round": 451,
+    "threads": 8,
+    "max_seconds": 450,
+    "prune_matrices": true
+  },
+  "guardia": {
+    "ranges": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/config/guard_ranges.csv",
+    "ranges_sha256": "4eddcd0b81b40678bbdd702c07bb8db81e6cd36907b7f5842b1964e6d0e76319"
+  },
+  "guardia_historia": {
+    "mes": 201907,
+    "rangos": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/experimentos/12_integrar_guardia/rangos_sin_201907.csv",
+    "rangos_sha256": "03e477b02d55e2b679eb4f0b9499f32ae2d270523841a4024b206843756cef4f",
+    "reparadas": {
+      "Master_fultimo_cierre": 201906,
+      "Visa_fultimo_cierre": 201906,
+      "cmobile_app_trx": 201906,
+      "tmobile_app": 201906
+    },
+    "marcadas": [
+      "Master_fultimo_cierre",
+      "Visa_fultimo_cierre",
+      "ccajas_consultas",
+      "ccajas_depositos",
+      "ccajas_extracciones",
+      "ccajas_otras",
+      "cmobile_app_trx",
+      "mautoservicio",
+      "mpayroll",
+      "tmobile_app"
+    ]
+  },
+  "columnas_guardadas": [
+    {
+      "month": 201903,
+      "rows": 125622,
+      "bytes": 830612792,
+      "pruned": [],
+      "seconds": 63.431
+    },
+    {
+      "month": 201904,
+      "rows": 126116,
+      "bytes": 833879120,
+      "pruned": [],
+      "seconds": 63.453
+    },
+    {
+      "month": 201905,
+      "rows": 126763,
+      "bytes": 838157084,
+      "pruned": [],
+      "seconds": 63.023
+    },
+    {
+      "month": 201906,
+      "rows": 128370,
+      "bytes": 848782568,
+      "pruned": [],
+      "seconds": 63.557
+    },
+    {
+      "month": 201907,
+      "rows": 129853,
+      "bytes": 858588164,
+      "pruned": [],
+      "seconds": 65.2
+    }
+  ],
+  "oficial": "banco-estatico-201903-06-v1",
+  "control": "sin90-estatico",
+  "meses_historia": [
+    201901,
+    201902,
+    201903,
+    201904,
+    201905,
+    201906,
+    201907
+  ],
+  "meses_nuevos": [
+    201908,
+    201909,
+    201910
+  ],
+  "columnas_sin_mascara": [
+    "ccajeros_propios_descuentos",
+    "ccomisiones_otras",
+    "chomebanking_transacciones",
+    "ctarjeta_master_descuentos",
+    "ctarjeta_visa_descuentos",
+    "mactivos_margen",
+    "mcajeros_propios_descuentos",
+    "mcomisiones",
+    "mcomisiones_otras",
+    "mpasivos_margen",
+    "mrentabilidad",
+    "mrentabilidad_annual",
+    "mtarjeta_master_descuentos",
+    "mtarjeta_visa_descuentos"
+  ],
+  "segundos": 493.6
+}

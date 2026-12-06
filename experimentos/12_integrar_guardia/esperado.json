@@ -1,0 +1,70 @@
+{
+  "_que_es": "Fijado antes de la corrida (etapa 12). El banco con la guardia integrada, sobre los CSV sin reparar, tiene que dar exactamente lo mismo que las corridas de la etapa 09 sobre los CSV reparados: las mismas reparaciones y, para las dos estrategias, la misma ganancia, los mismos envíos y el mismo AUC en cada mes.",
+  "estrategias": {
+    "oficial": "tp_main_optuna27",
+    "comparacion": "control_sin90"
+  },
+  "rangos_201907": "rangos_sin_201907.csv",
+  "rangos_201907_sha256": "03e477b02d55e2b679eb4f0b9499f32ae2d270523841a4024b206843756cef4f",
+  "guard_ranges_sha256": "4eddcd0b81b40678bbdd702c07bb8db81e6cd36907b7f5842b1964e6d0e76319",
+  "escenarios": {
+    "rota": {
+      "parametros": "parametros_rota.json",
+      "base": "../../runs/base_09_rota",
+      "ganancia_oficial": {
+        "201908": 177650000,
+        "201909": 252450000,
+        "201910": 274450000
+      },
+      "reparaciones": [
+        "201907 Master_fultimo_cierre 201906",
+        "201907 Visa_Finiciomora 201906",
+        "201907 Visa_cconsumos 201906",
+        "201907 Visa_fultimo_cierre 201906",
+        "201907 Visa_mfinanciacion_limite 201906",
+        "201907 Visa_mpagospesos 201906",
+        "201907 Visa_msaldopesos 201906",
+        "201907 cmobile_app_trx 201906",
+        "201907 cproductos 201906",
+        "201907 ctrx_quarter 201906",
+        "201907 mcaja_ahorro 201906",
+        "201907 mcuentas_saldo 201906",
+        "201907 tmobile_app 201906",
+        "201908 mcomisiones 201907",
+        "201909 ctarjeta_visa_transacciones 201908",
+        "201910 Master_Finiciomora 201909",
+        "201910 ccomisiones_otras 201909",
+        "201910 chomebanking_transacciones 201909",
+        "201910 mactivos_margen 201908",
+        "201910 mcomisiones 201909",
+        "201910 mcomisiones_otras 201909",
+        "201910 mpasivos_margen 201909",
+        "201910 mrentabilidad 201909",
+        "201910 mrentabilidad_annual 201909"
+      ]
+    },
+    "limpia": {
+      "parametros": "parametros_limpia.json",
+      "base": "../../runs/base_09_limpia",
+      "ganancia_oficial": {
+        "201908": 215050000,
+        "201909": 270050000,
+        "201910": 303050000
+      },
+      "reparaciones": [
+        "201907 Master_fultimo_cierre 201906",
+        "201907 Visa_fultimo_cierre 201906",
+        "201907 cmobile_app_trx 201906",
+        "201907 tmobile_app 201906",
+        "201910 ccomisiones_otras 201909",
+        "201910 chomebanking_transacciones 201909",
+        "201910 mactivos_margen 201909",
+        "201910 mcomisiones 201909",
+        "201910 mcomisiones_otras 201909",
+        "201910 mpasivos_margen 201909",
+        "201910 mrentabilidad 201909",
+        "201910 mrentabilidad_annual 201909"
+      ]
+    }
+  }
+}

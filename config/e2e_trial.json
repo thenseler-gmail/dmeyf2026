@@ -36,6 +36,10 @@
     "max_seconds": 450,
     "prune_matrices": true
   },
+  "guard": {
+    "ranges": "guard_ranges.csv",
+    "ranges_sha256": "4eddcd0b81b40678bbdd702c07bb8db81e6cd36907b7f5842b1964e6d0e76319"
+  },
   "first_production_month": 202001,
   "economics": "evaluation_main.json"
 }

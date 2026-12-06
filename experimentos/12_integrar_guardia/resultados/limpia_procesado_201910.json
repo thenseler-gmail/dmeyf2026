@@ -1,0 +1,168 @@
+{
+  "mes": 201910,
+  "paquetes": {
+    "tp_main_optuna27": "banco-estatico-201903-06-v1",
+    "control_sin90": "sin90-estatico"
+  },
+  "segundos_copia_a_salida": 598.563,
+  "segundos_llegada_a_artefactos": 598.435,
+  "dentro_de_900": true,
+  "segundos_workflow": 598.303,
+  "segundos_ingesta": 23.749,
+  "meses_antes_del_dataset": [],
+  "campañas": {
+    "tp_main_optuna27": {
+      "rows": 135633,
+      "output": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/banco_2019_limpio_guardia/artifacts/campaigns/187939007e3649f7903e928f4662f60c/tp_main_optuna27.csv"
+    },
+    "control_sin90": {
+      "rows": 135633,
+      "output": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/banco_2019_limpio_guardia/artifacts/campaigns/187939007e3649f7903e928f4662f60c/control_sin90.csv"
+    }
+  },
+  "paralelo": true,
+  "refresco": {
+    "source": "REFRESHED",
+    "release_id": "refresco-201910-e02319e3b0",
+    "seconds": 341.585,
+    "error_type": null,
+    "training_months": [
+      201905,
+      201906,
+      201907,
+      201908
+    ]
+  },
+  "guardia": {
+    "status": "VALID_WITH_WARNINGS",
+    "error_type": null,
+    "already_guarded": false,
+    "repaired": {
+      "ccomisiones_otras": {
+        "reference": 201909,
+        "with_value": 132871
+      },
+      "chomebanking_transacciones": {
+        "reference": 201909,
+        "with_value": 132871
+      },
+      "mactivos_margen": {
+        "reference": 201909,
+        "with_value": 132871
+      },
+      "mcomisiones": {
+        "reference": 201909,
+        "with_value": 132871
+      },
+      "mcomisiones_otras": {
+        "reference": 201909,
+        "with_value": 132871
+      },
+      "mpasivos_margen": {
+        "reference": 201909,
+        "with_value": 132871
+      },
+      "mrentabilidad": {
+        "reference": 201909,
+        "with_value": 132871
+      },
+      "mrentabilidad_annual": {
+        "reference": 201909,
+        "with_value": 132871
+      }
+    },
+    "seconds": 1.419
+  },
+  "columnas_guardadas": [
+    {
+      "strategy": "tp_main_optuna27",
+      "month": 201910,
+      "rows": 135633,
+      "bytes": 896805524,
+      "pruned": [
+        201905
+      ],
+      "saved": true,
+      "seconds": 5.156
+    }
+  ],
+  "evaluaciones_maduras": [
+    {
+      "month": 201908,
+      "label_as_of": 201910,
+      "feedback_id": "a316bf907c415797729440e595304d7e1cd1fd87b0c080f69573254842f1364c",
+      "source": {
+        "month": 201908,
+        "label_as_of": 201910,
+        "source_type": "OBSERVED_COMPLETE_SNAPSHOTS",
+        "source_months": [
+          201908,
+          201909,
+          201910
+        ],
+        "monthly_counts": [
+          [
+            201908,
+            131775,
+            131775
+          ],
+          [
+            201909,
+            133419,
+            133419
+          ],
+          [
+            201910,
+            135633,
+            135633
+          ]
+        ],
+        "input_sha256": [
+          [
+            201908,
+            "79337378c5c5c5c91775eaee427a1ce065e3299b86723016b6dd77cc787c68ee"
+          ],
+          [
+            201909,
+            "a32d99f03743015d2c968ac6c73a0b8926db09ba51fac84751958efa7fde12a4"
+          ],
+          [
+            201910,
+            "2e8151d419f85997b9d3e07b51c8e54e810040176bd3f151fa4921f1c168fb83"
+          ]
+        ],
+        "definition": "MAIN_presence_t_t1_absence_t2_v1",
+        "for_evaluation_only": true
+      },
+      "economics": {
+        "evaluation_id": "main-economics-baja2-v1",
+        "positive_label": "BAJA+2",
+        "profit_contact_baja2": 1072500,
+        "profit_other_contact": -27500,
+        "currency": "ARS",
+        "source": "TP_Experimentos/pipeline/parametros.py:GANANCIA_ACIERTO,COSTO_ESTIMULO",
+        "source_commit": "4c661f51ddc0acecb428204cc7f26effea8f9d88"
+      },
+      "results": [
+        {
+          "campaign_id": "8d9238a3a4bcb243ce452d5ff0e67248ff3c0b8f1b9645bd51d5dc1f8fb0dbd8",
+          "auc": 0.9126638025222255,
+          "month_gain": 216150000,
+          "contacted_baja2": 309,
+          "positives": 543,
+          "rows": 131775
+        },
+        {
+          "campaign_id": "251cbef6bdb057f14f07d905a440934b7082534fed312888c443e64c09f3423c",
+          "auc": 0.9134181916955978,
+          "month_gain": 215050000,
+          "contacted_baja2": 308,
+          "positives": 543,
+          "rows": 131775
+        }
+      ]
+    }
+  ],
+  "csv_marketing": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/banco_2019_limpio_guardia/output/churn_201910.csv",
+  "recibo": "/home/ezequielabregu/TPs/competencia_2/dmeyf2026/runs/banco_2019_limpio_guardia/artifacts/publications/187939007e3649f7903e928f4662f60c/receipt.json"
+}

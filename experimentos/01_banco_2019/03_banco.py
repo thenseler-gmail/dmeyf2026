@@ -28,6 +28,12 @@ en alguna ventana (carga inicial, con la adaptación del borde). `procesar <mes>
 --paralelo` puntúa las dos estrategias en paralelo con 4 hilos cada una, como
 producción; solo en meses que no piden historia anterior al dataset (201910).
 
+Guardia de datos (etapa 12): `preparar --guardia` agrega el bloque `guard` a
+workflow.json (el nodo 03A_GUARDIA corre en cada mes nuevo, con config/guard_ranges.csv).
+`--guardia-historia 201907 --rangos-historia <csv>` corre además la guardia sobre ese mes
+de historia, después de cargarlo y antes de guardar sus columnas para el refresco, con
+otros rangos (para 201907, los recalculados sin 201907). Las dos, apagadas por defecto.
+
 Ejemplos (desde dmeyf2026/):
   .venv/bin/python experimentos/01_banco_2019/03_banco.py preparar \\
       --oficial runs/banco_2019_releases/banco-prueba-oficial \\
@@ -157,6 +163,9 @@ def preparar(a, p):
                               seeds=p['semillas_refresco'], num_boost_round=a.arboles_refresco or 451,
                               threads=min(int(a.hilos or p['hilos']), 8), max_seconds=a.tope_refresco,
                               prune_matrices=True)
+    if a.guardia:
+        rangos = CONFIG / 'guard_ranges.csv'
+        cfg['guard'] = dict(ranges=str(rangos), ranges_sha256=hashlib.sha256(rangos.read_bytes()).hexdigest())
     escribir_json(root / 'workflow.json', cfg)
     load_workflow(root / 'workflow.json')
 
@@ -166,6 +175,19 @@ def preparar(a, p):
         cli('cargar', p['csv'] / f'{m}.csv', '--root', root, '--engine', 'duckdb',
             '--schema', CONFIG / 'validation.json', salida=root / 'logs' / f'bootstrap-{m}.json')
         print(f'    {m} cargado en {time.monotonic() - t:.1f} s', flush=True)
+    guardia_historia = None
+    if a.guardia_historia:
+        t = time.monotonic()
+        salida = root / 'logs' / f'guardia-{a.guardia_historia}.json'
+        cli('guardia', a.guardia_historia, '--root', root, '--config', root / 'workflow.json',
+            '--ranges', a.rangos_historia.resolve(), salida=salida)
+        guardia_historia = json.loads(salida.read_text(encoding='utf-8').split('\n--- stderr ---')[0])
+        guardia_historia = dict(mes=a.guardia_historia, rangos=str(a.rangos_historia.resolve()),
+                                rangos_sha256=guardia_historia['ranges_sha256'],
+                                reparadas={c: r['reference'] for c, r in guardia_historia['repaired'].items()},
+                                marcadas=sorted(guardia_historia['marks']))
+        print(f'Guardia sobre {a.guardia_historia}: {len(guardia_historia["reparadas"])} columnas reparadas, '
+              f'{len(guardia_historia["marcadas"])} marcadas, en {time.monotonic() - t:.1f} s', flush=True)
     guardadas = []
     if a.refresco:
         from churn_pipeline.refresh import save_history_matrix, window
@@ -177,7 +199,8 @@ def preparar(a, p):
             guardadas.append(r)
             print(f'    {m}: {r["rows"]} filas en {r["seconds"]:.1f} s', flush=True)
     escribir_json(root / 'banco' / 'preparado.json', dict(
-        refresco=cfg.get('refresh'), columnas_guardadas=guardadas,
+        refresco=cfg.get('refresh'), guardia=cfg.get('guard'), guardia_historia=guardia_historia,
+        columnas_guardadas=guardadas,
         oficial=oficial['release_id'], control=control['release_id'],
         meses_historia=p['meses_historia'], meses_nuevos=p['meses_nuevos'],
         columnas_sin_mascara=sorted(cambiadas), segundos=round(time.monotonic() - t0, 1)))
@@ -290,7 +313,8 @@ def procesar(a, p):
                   dentro_de_900=resumen['within_budget'], segundos_workflow=round(resumen['seconds'], 3),
                   segundos_ingesta=round(resumen['ingestion_seconds'], 3),
                   meses_antes_del_dataset=borde.get(mes, []), campañas=campañas,
-                  paralelo=cfg['parallel'], refresco=resumen.get('refresh'), columnas_guardadas=resumen.get('matrix_cache'),
+                  paralelo=cfg['parallel'], refresco=resumen.get('refresh'), guardia=resumen.get('guard'),
+                  columnas_guardadas=resumen.get('matrix_cache'),
                   evaluaciones_maduras=resumen.get('matured_evaluations'),
                   csv_marketing=str(root / 'output' / f'churn_{mes}.csv'), recibo=resumen.get('receipt_path'))
     escribir_json(root / 'banco' / f'procesado_{mes}.json', salida)
@@ -310,11 +334,18 @@ if __name__ == '__main__':
     pr.add_argument('--refresco', action='store_true', help='La oficial se reentrena cada mes dentro del pipeline (etapa 03, fase B)')
     pr.add_argument('--arboles-refresco', type=int, help='Solo para pruebas; producción usa 451')
     pr.add_argument('--tope-refresco', type=int, default=450, help='Segundos máximos del refresco antes del respaldo')
+    pr.add_argument('--guardia', action='store_true', help='Nodo de guardia en los meses nuevos (etapa 12)')
+    pr.add_argument('--guardia-historia', type=int, metavar='MES', help='Correr la guardia sobre este mes de historia')
+    pr.add_argument('--rangos-historia', type=Path, help='Rangos de la guardia para --guardia-historia')
     pc = sub.add_parser('procesar')
     pc.add_argument('mes')
     pc.add_argument('--paquete', action='append', metavar='ESTRATEGIA=CARPETA',
                     help='Desde este mes, la estrategia usa este paquete (repetible)')
     pc.add_argument('--paralelo', action='store_true', help='Las dos estrategias en paralelo, 4 hilos cada una (como producción)')
     a = ap.parse_args()
+    if a.comando == 'preparar' and bool(a.guardia_historia) != bool(a.rangos_historia):
+        ap.error('--guardia-historia y --rangos-historia van juntos')
     p = parametros(a.parametros)
+    if a.comando == 'preparar' and a.guardia_historia and a.guardia_historia not in p['meses_historia']:
+        ap.error(f'--guardia-historia {a.guardia_historia} no está en meses_historia')
     (preparar if a.comando == 'preparar' else procesar)(a, p)

@@ -1,0 +1,18 @@
+{
+  "_que_es": "Escenario de confirmación de la etapa 06, fijado antes de medir (2026-12-05). Mismos meses y tipos que escenario_clase.json de la etapa 04, con otra semilla y con la intensidad suave. Nadie lo miró al elegir las señales del detector. No cambiar la semilla para elegir un escenario más cómodo.",
+  "semilla": 20261211,
+  "top": 30,
+  "excluir_mascaras_del_plan": true,
+  "intensidad": {
+    "media_columna_fraccion": 0.3,
+    "mezcla_fraccion": 0.5,
+    "ruido_sigma_desvios": 0.25,
+    "escala_factor": 1.2
+  },
+  "meses": {
+    "201907": ["cero", "cero", "cero", "cero", "cero", "cero", "cero", "cero", "cero", "cero"],
+    "201908": ["cero", "media_columna", "mezcla", "ruido", "escala"],
+    "201909": ["cero", "media_columna", "mezcla", "ruido", "escala"],
+    "201910": ["cero", "media_columna", "mezcla", "ruido", "escala"]
+  }
+}

@@ -33,6 +33,12 @@ ISSUES = {
         'Revisar el archivo y la cobertura de esa variable antes de imputar o puntuar.', 'variable'),
     'STALE_SOURCE': ('La fuente tiene una antigüedad mayor a la permitida.',
         'Actualizar la entrega o revisar el contrato de frescura.', 'eventos'),
+    'GUARD_ZERO_COLUMN_REPAIRED': ('La columna llegó en cero y la guardia le puso a cada cliente su último valor sano.',
+        'Revisar con el origen por qué llegó en cero. El conteo son las filas del mes reparadas.', 'filas'),
+    'GUARD_COLUMN_FLAGGED': ('La guardia vio un cambio anormal en la columna contra su último mes sano; no la reparó.',
+        'Revisar el reporte del nodo (señal y referencia) y el origen de la columna.', 'columna'),
+    'GUARD_FAILED_NOT_REPAIRED': ('Falló la guardia de datos; el mes siguió como llegó, sin reparar.',
+        'Revisar el reporte del nodo y los logs privados. Las columnas rotas pueden afectar los scores.', 'evento'),
     'WORKFLOW_FAILED': ('La corrida terminó con un fallo registrado.',
         'Consultar los reportes por nodo y los logs privados antes de reintentar.', 'evento'),
 }
