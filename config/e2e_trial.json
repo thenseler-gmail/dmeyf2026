@@ -17,13 +17,13 @@
     {
       "id": "tp_main_optuna27",
       "plan": "features_paq_main.json",
-      "release": "../artifacts/models/releases/main-opt27-2019-20261130-v1",
+      "release": "../artifacts/models/releases/main-opt27-2019-rearmado-v1",
       "comparison_only": false
     },
     {
-      "id": "clara_base_eq",
-      "plan": "features_b0.json",
-      "release": "../artifacts/models/releases/clara-base-eq-2019-import-v1",
+      "id": "control_sin90",
+      "plan": "features_paq_main.json",
+      "release": "../artifacts/models/releases/sin90-estatico-201903-10-v1",
       "comparison_only": true
     }
   ],
