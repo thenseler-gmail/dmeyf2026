@@ -1,7 +1,7 @@
 """Single-lock trial workflow: CSV to two scorers, decisions and HTML dashboards."""
 from concurrent.futures import TimeoutError
 from datetime import datetime,timezone
-import hashlib,json,multiprocessing,os,re,shutil,time,uuid
+import copy,hashlib,json,multiprocessing,os,re,shutil,time,uuid
 from pathlib import Path
 
 from .campaign import CampaignStore,load_policy,policy_hash
@@ -12,12 +12,12 @@ from .features import DuckDBFeatureReader,load_plan
 from .ingestion import DuckDBIngestor
 from .pipeline import validate_received
 from .preprocessing import preserve_missing
-from .quality import QualityStore,MATRIX_NODE,SCORE_NODE,PERSIST_NODE
+from .quality import QualityStore,MATRIX_NODE,SCORE_NODE,PERSIST_NODE,PROVISIONAL_NODE
 from .reception.domain import Status,parse_month,metadata_hash
 from .reception.files import FileStore,stable_copy
 from .releases import canonical,digest
 from .score_store import ScoreStore
-from .scoring import NativeEnsemble,score_matrix,score_month
+from .scoring import NativeEnsemble,build_matrix,score_matrix,score_month
 from .validation import load_schema
 from .validation.report import write_report
 
@@ -26,6 +26,10 @@ MISSING_NODE='03B_IMPUTACION'
 # menos hilos de DuckDB y menor prioridad. No cambia los valores, solo el reparto de los núcleos.
 SHARED_BUILDER_THREADS=2
 SHARED_BUILDER_NICE=10
+# Etapa 23: la cadena de la oficial solo intenta un escalón si entra antes del cierre del mes.
+CLOSING_RESERVE_SECONDS=120      # cierre medido en unos 37 s, más Quarto, que tiene hasta 60 s
+SECONDS_PER_SEED_FROM_TABLE=3    # puntuar desde la tabla: 5 s con 3 semillas y 40 s con 20 (VM, etapa 22)
+OWN_SCORING_SECONDS=300          # rearmar las columnas y puntuar: unos 240 s en la VM (etapa 15)
 SEND_NODE='08_ESTRATEGIA_ENVIO'
 DASHBOARD_NODE='09_DASHBOARDS'
 
@@ -82,8 +86,6 @@ def load_workflow(path):
 
 def score_worker(args):
     db,root,month,strategy,threads,run_id,code_version=args
-    if (strategy.get('matrix_cache') or {}).get('nice'):
-        os.nice(strategy['matrix_cache']['nice'])
     plan=load_plan(strategy['plan'])
     model=NativeEnsemble(strategy['release'],strategy['plan'],threads=threads,
                          allow_unverified_comparison=strategy['comparison_only'])
@@ -113,8 +115,6 @@ def score_worker(args):
             result['matrix_cache']=dict(saved,saved=True,seconds=round(time.monotonic()-t,3))
         except Exception as error:
             result['matrix_cache']=dict(saved=False,error_type=type(error).__name__)
-        if strategy['matrix_cache'].get('share'):
-            result['_matrix_validation']=sinks[-1].validation   # para el otro modelo (etapa 22); no se registra
     result.update(code_version=code_version,engine='duckdb',comparison_only=strategy['comparison_only'])
     return result
 
@@ -122,8 +122,9 @@ def score_worker(args):
 def shared_matrix_builder(cfg):
     """La estrategia que arma las columnas del mes para las dos (etapa 22), o None.
 
-    Solo con reentrenamiento, el mismo plan en las dos estrategias y sin imputación: entonces
-    la de comparación arma, valida y guarda la tabla mientras se reentrena la oficial."""
+    Solo con reentrenamiento, el mismo plan en las dos estrategias y sin imputación: entonces el
+    armado (build_worker, etapa 23) arma, valida y guarda la tabla mientras se reentrena la
+    oficial, y desde ella puntúa el provisorio y la comparación."""
     rc=cfg.get('refresh')
     if not cfg.get('shared_matrix') or not rc or cfg.get('imputation'): return None
     main=next(s for s in cfg['strategies'] if s['id']==rc['strategy'])
@@ -147,16 +148,294 @@ def score_from_shared_matrix(db,root,month,strategy,threads,run_id,code_version,
             raise ValueError('La tabla guardada no es la que se puntuó')
     except Exception as error:
         return None,type(error).__name__
+    result=score_columns(root,month,strategy,plan,ids,matrix,validation,built,threads,run_id,code_version)
+    result['matrix_source']=dict(mode='SHARED',built_by=built['strategy'])
+    return result,None
+
+
+def score_columns(root,month,strategy,plan,ids,matrix,validation,source,threads,run_id,code_version,suffix=''):
+    """Un modelo puntúa columnas ya armadas y validadas del mes. Un error del modelo se propaga."""
     model=NativeEnsemble(strategy['release'],strategy['plan'],threads=threads,
                          allow_unverified_comparison=strategy['comparison_only'])
     if model.manifest['strategy']!=strategy['id']:
         raise ValueError('ID de estrategia y release diferentes')
-    output=Path(root)/'artifacts/scores'/model.manifest['release_id']/str(month)/(run_id+'.csv')
+    output=Path(root)/'artifacts/scores'/model.manifest['release_id']/str(month)/(run_id+suffix+'.csv')
     result=score_matrix(ids,matrix,month,plan,model,output,validation=validation,
-                        source_ingestions=built['source_ingestions'],input_treatment=built.get('input_treatment'))
-    result.update(code_version=code_version,engine='duckdb',comparison_only=strategy['comparison_only'],
-                  matrix_source=dict(mode='SHARED',built_by=built['strategy']))
-    return result,None
+                        source_ingestions=source['source_ingestions'],input_treatment=source.get('input_treatment'))
+    result.update(code_version=code_version,engine='duckdb',comparison_only=strategy['comparison_only'])
+    return result
+
+
+# ---------------------------------------------------------------- etapa 23: provisorio y cadena
+def marketing_list(scores_csv,policy,target):
+    """La lista para marketing desde un CSV de puntajes, con la misma regla de envíos que
+    CampaignStore (apply_send_policy.sql), los mismos tipos y la misma escritura. Corre en una
+    DuckDB en memoria: no toca la base del pipeline, que durante el armado no admite escrituras.
+    Con el mismo modelo, el CSV sale byte a byte igual a la campaña."""
+    import duckdb
+    policy_hash(policy)   # valida la política
+    target=Path(target); target.parent.mkdir(parents=True,exist_ok=True)
+    temporary=target.with_name('.'+target.name+'.'+uuid.uuid4().hex+'.tmp')
+    db=duckdb.connect(':memory:')
+    try:
+        db.execute('SET enable_progress_bar=false')
+        db.read_csv(str(scores_csv),header=True,columns={'numero_de_cliente':'VARCHAR','score':'VARCHAR'},
+                    auto_detect=False,strict_mode=True).create_view('_score_csv')
+        db.execute('CREATE TABLE scores AS SELECT cast(numero_de_cliente AS BIGINT) AS numero_de_cliente,'
+                   'cast(score AS DOUBLE) AS score FROM _score_csv')
+        db.execute('CREATE TABLE decisions (numero_de_cliente BIGINT NOT NULL, probabilidad DOUBLE NOT NULL,'
+                   'enviar INTEGER NOT NULL, score_rank BIGINT NOT NULL)')
+        db.execute('''INSERT INTO decisions SELECT numero_de_cliente,score,CASE WHEN score_rank<=? THEN 1 ELSE 0 END,score_rank
+            FROM (SELECT numero_de_cliente,score,row_number() OVER(ORDER BY score DESC,numero_de_cliente ASC) AS score_rank
+                  FROM scores)''',[policy['contact_limit']])
+        db.sql('SELECT numero_de_cliente,probabilidad,enviar FROM decisions ORDER BY numero_de_cliente').write_csv(
+            str(temporary),header=True)
+        os.replace(temporary,target)
+    finally:
+        db.close(); temporary.unlink(missing_ok=True)
+    return target
+
+
+def marker_path(root,month):
+    return Path(root)/'output'/f'churn_{month}.provisorio.json'
+
+
+def write_marker(root,month,**fields):
+    """Dice qué lista hay en output/churn_<mes>.csv mientras no está el .ready.json."""
+    target=marker_path(root,month); target.parent.mkdir(parents=True,exist_ok=True)
+    data=dict(month=month,updated_at=datetime.now(timezone.utc).isoformat(),
+              ready_marker=f'churn_{month}.ready.json',**fields)
+    temporary=target.with_name('.'+target.name+'.tmp')
+    temporary.write_text(json.dumps(data,indent=2,ensure_ascii=False),encoding='utf-8'); os.replace(temporary,target)
+
+
+def mark_month_failed(root,month,error_type):
+    """En la falla: el marcador pasa a MONTH_FAILED y dice qué lista quedó. Nunca lanza."""
+    try:
+        target=marker_path(root,month)
+        if not target.exists(): return None
+        data=json.loads(target.read_text(encoding='utf-8'))
+        left=data.get('state')
+        data.pop('updated_at',None); data.pop('month',None); data.pop('ready_marker',None)
+        write_marker(root,month,**dict(data,state='MONTH_FAILED',list_state=left,error_type=error_type))
+        return left
+    except Exception:
+        return None
+
+
+def publish_list(root,month,source,run_id):
+    """Copia atómica de una lista a output/churn_<mes>.csv."""
+    target=Path(root)/'output'/f'churn_{month}.csv'; target.parent.mkdir(parents=True,exist_ok=True)
+    temporary=target.with_name('.'+target.name+'.'+run_id)
+    shutil.copyfile(source,temporary); os.replace(temporary,target)
+    return target
+
+
+def write_provisional(root,month,main,plan,ids,matrix,validation,source,threads,run_id,code_version,policy,started):
+    """MAIN con el respaldo del reentrenamiento (el reentrenado anterior o el fijo), desde la tabla
+    del mes, a output/churn_<mes>.csv. Nunca lanza: si falla, el mes sigue y lo informa."""
+    from .refresh import fallback_release
+    t=time.monotonic()
+    try:
+        release,origin=fallback_release(root,main,month)
+        scored=score_columns(root,month,dict(main,release=release),plan,ids,matrix,validation,source,
+                             threads,run_id+'_'+main['id'],code_version,suffix='_provisorio')
+        scored['matrix_source']=dict(mode='PROVISIONAL')
+        target=marketing_list(scored['output'],policy,Path(root)/'output'/f'churn_{month}.csv')
+        info=dict(status='WRITTEN',release=release,release_id=scored['release_id'],source=origin,
+                  output_sha256=digest(target),seconds=round(time.monotonic()-t,3),
+                  written_after_seconds=round(time.monotonic()-started,3))
+        write_marker(root,month,state='PROVISIONAL',strategy=main['id'],release_id=info['release_id'],
+                     source=origin,sha256=info['output_sha256'])
+        return dict(info,scored=scored)
+    except Exception as error:   # el texto del error puede traer datos de clientes: solo el tipo
+        return dict(status='FAILED',error_type=type(error).__name__,seconds=round(time.monotonic()-t,3))
+
+
+def build_worker(args):
+    """El armado del mes (etapa 23): arma, valida y guarda la tabla sin ningún modelo; después
+    puntúa desde ella el provisorio y la comparación. Solo lee la base del pipeline.
+
+    Si falla el armado, no hay tabla y se propaga. Si falla el provisorio o la comparación, la
+    tabla y lo otro siguen, y el error queda en el resultado."""
+    from .refresh import MatrixSink
+    db,root,month,builder,main,threads,run_id,code_version,policy,started=args
+    if builder.get('nice'): os.nice(builder['nice'])
+    t=time.monotonic(); plan=load_plan(builder['plan']); sinks=[]
+    def factory(rows):
+        sinks.append(MatrixSink(root,month,plan,rows)); return sinks[-1]
+    reader=DuckDBFeatureReader(db,threads=threads,memory_limit_gb=96)
+    validation,source=build_matrix(reader,month,plan,factory)
+    sink=sinks[-1]
+    built=dict(strategy=builder['id'],validation=validation,build_seconds=round(time.monotonic()-t,3),**source)
+    try:
+        t=time.monotonic(); saved=sink.save(source['source_ingestions'])
+        built['matrix_cache']=dict(saved,saved=True,seconds=round(time.monotonic()-t,3))
+    except Exception as error:   # el mes sigue: la oficial usa el provisorio y el refresco siguiente, su respaldo
+        built['matrix_cache']=dict(saved=False,error_type=type(error).__name__)
+    built['provisional']=write_provisional(root,month,main,plan,sink.ids,sink.matrix,validation,source,
+                                           threads,run_id,code_version,policy,started)
+    try:
+        built['comparison']=score_columns(root,month,builder,plan,sink.ids,sink.matrix,validation,source,
+                                          threads,run_id+'_'+builder['id'],code_version)
+        built['comparison']['matrix_source']=dict(mode='BUILT')
+    except Exception as error:
+        built['comparison']=None; built['comparison_error']=type(error).__name__
+    return built
+
+
+class ChildFailed(RuntimeError):
+    """El proceso hijo lanzó (error_type es el tipo original) o murió sin responder (ChildDied)."""
+    def __init__(self,error_type,detail=''):
+        super().__init__(error_type+(': '+detail if detail else '')); self.error_type=error_type
+
+
+def _child_entry(target,args,conn):
+    try:
+        message=('ok',target(args))
+    except BaseException as error:   # solo el tipo: el texto puede traer datos de clientes
+        message=('error',type(error).__name__)
+    try:
+        conn.send(message)
+    finally:
+        conn.close()
+
+
+def start_child(target,args):
+    """Corre target(args) en un proceso aparte (spawn). Con wait_child se sabe enseguida si muere."""
+    ctx=multiprocessing.get_context('spawn')
+    receiver,sender=ctx.Pipe(duplex=False)
+    process=ctx.Process(target=_child_entry,args=(target,args,sender))
+    process.start(); sender.close()
+    return process,receiver
+
+
+def stop_child(child):
+    process,receiver=child
+    if process.is_alive():
+        process.terminate(); process.join(10)
+        if process.is_alive(): process.kill(); process.join()
+    receiver.close()
+
+
+def wait_child(child,timeout):
+    """El resultado del hijo. Si lanza: ChildFailed con su tipo. Si muere sin responder (por
+    ejemplo, por falta de memoria): ChildFailed('ChildDied') apenas se nota, no al agotar el
+    tiempo. Si se pasa del tiempo: lo termina y lanza TimeoutError."""
+    process,receiver=child; deadline=time.monotonic()+max(0.0,timeout); message=None
+    try:
+        while True:
+            left=deadline-time.monotonic()
+            ready=receiver.poll(min(1.0,max(0.0,left)))
+            if not ready and not process.is_alive():
+                ready=receiver.poll(0)
+                if not ready: break
+            if ready:
+                try: message=receiver.recv()
+                except EOFError: message=None
+                break
+            if left<=0:
+                stop_child(child); raise TimeoutError('El proceso hijo superó su tiempo')
+        process.join(10)
+    finally:
+        stop_child(child)
+    if message is None:
+        raise ChildFailed('ChildDied',f'código de salida {process.exitcode}')
+    if message[0]=='error':
+        raise ChildFailed(message[1])
+    return message[1]
+
+
+def _seed_count(release):
+    try:
+        return len(json.loads((Path(release)/'manifest.json').read_text(encoding='utf-8'))['models'])
+    except Exception:
+        return 20
+
+
+def official_with_backup(cfg,db,root,month,main,static_release,refreshed,built,build_error,threads,
+                         run_id,code,started,prune_before):
+    """La cadena de la oficial (ficha 19, decisión 1; etapa 23): reentrenado del mes → reentrenado
+    anterior → MAIN fijo → campaña de la comparación.
+
+    Si el escalón es el paquete del provisorio, se reusa su puntuación (0 s, mismos bytes). Si no,
+    se puntúa desde la tabla, y solo si entra antes del cierre del mes. Si la tabla no se puede
+    leer, rearmar las columnas se intenta solo si entra en el tiempo. Devuelve los resultados que
+    puntuaron (en el orden de la configuración) y el reporte del nodo 06P."""
+    from .refresh import latest_refresh,prune_matrices
+    t=time.monotonic(); built=built or {}
+    provisional=built.get('provisional') or dict(status='NOT_RUN')
+    comparison=built.get('comparison')
+    table_saved=bool((built.get('matrix_cache') or {}).get('saved'))
+    def fits(seconds):
+        return cfg['timeout_seconds']-(time.monotonic()-started)-CLOSING_RESERVE_SECONDS>=seconds
+    candidates=[]
+    if refreshed['source']=='REFRESHED': candidates.append(('REFRESHED',refreshed['release']))
+    previous=latest_refresh(root,main,month,main['plan'])
+    if previous: candidates.append(('PREVIOUS_REFRESH',str(previous[1])))
+    candidates.append(('STATIC',static_release))
+    seen=set(); candidates=[c for c in candidates if not (Path(c[1]).resolve() in seen or seen.add(Path(c[1]).resolve()))]
+    official=None; steps=[]
+    for origin,release in candidates:
+        step=dict(source=origin,release_id=Path(release).name)
+        try:
+            if provisional.get('status')=='WRITTEN' and Path(provisional['release']).resolve()==Path(release).resolve():
+                official=dict(provisional['scored'])
+            else:
+                strategy=dict(main,release=release); result=None
+                if table_saved and fits(SECONDS_PER_SEED_FROM_TABLE*_seed_count(release)):
+                    result,reason=score_from_shared_matrix(db,root,month,strategy,threads,run_id+'_'+main['id'],
+                                                           code,built,built['validation'])
+                    if result is None: step['table_error']=reason
+                if result is None and fits(OWN_SCORING_SECONDS):
+                    # Sin tabla legible: la oficial arma sus columnas como antes de la etapa 22, y las guarda.
+                    strategy['matrix_cache']=dict(prune_before=prune_before)
+                    result=score_worker((str(db),str(root),month,strategy,threads,run_id+'_'+main['id'],code))
+                    result['matrix_source']=dict(mode='OWN',reason=step.get('table_error') or
+                                                 ('MATRIX_NOT_SAVED' if built else 'BUILD_FAILED'))
+                if result is None:
+                    steps.append(dict(step,status='SKIPPED_NO_TIME')); continue
+                official=result
+        except Exception as error:   # solo el tipo: el texto puede traer datos de clientes
+            steps.append(dict(step,status='FAILED',error_type=type(error).__name__)); continue
+        steps.append(dict(step,status='PUBLISHED',mode=official['matrix_source']['mode'])); break
+    issues=[]
+    if official is not None:
+        published=dict(strategy=main['id'],release_id=official['release_id'],source=steps[-1]['source'],
+                       mode=steps[-1]['mode'])
+        if len(steps)>1:
+            issues.append(dict(code='OFFICIAL_FALLBACK_'+published['source'],severity='WARNING',count=1))
+        if official['matrix_source']['mode']!='OWN' and table_saved:
+            official['matrix_cache']=dict(built['matrix_cache'],
+                pruned=prune_matrices(root,load_plan(main['plan']).sha256,prune_before))
+    elif comparison is not None:
+        official=comparison
+        published=dict(strategy=comparison['strategy'],release_id=comparison['release_id'],source='COMPARISON',mode='BUILT')
+        issues.append(dict(code='OFFICIAL_FROM_COMPARISON',severity='WARNING',count=1))
+    else:
+        raise RuntimeError('Ningún escalón de la cadena pudo puntuar la oficial')
+    if comparison is None:
+        issues.append(dict(code='COMPARISON_FAILED',severity='WARNING',count=1))
+    if provisional.get('status')!='WRITTEN':
+        issues.append(dict(code='PROVISIONAL_FAILED',severity='WARNING',count=1))
+    results=[official]+([comparison] if comparison is not None and comparison is not official else [])
+    order=[s['id'] for s in cfg['strategies']]
+    results.sort(key=lambda r:order.index(r['strategy']))
+    report=dict(month=month,status='VALID_WITH_WARNINGS' if issues else 'VALID',passed=True,issues=issues,
+        published=published,chain=steps,
+        provisional={k:v for k,v in provisional.items() if k!='scored'},
+        comparison=dict(strategy=(comparison or {}).get('strategy'),
+                        status='SCORED' if comparison is not None else 'FAILED',
+                        error_type=None if comparison is not None else (built.get('comparison_error') or build_error)),
+        build=dict(status='BUILT' if built else 'FAILED',error_type=build_error,seconds=built.get('build_seconds'),
+                   matrix_saved=table_saved),
+        seconds=round(time.monotonic()-t,3))
+    return results,report
+
+
+def backup_contract():
+    return metadata_hash(dict(node=PROVISIONAL_NODE,closing_reserve=CLOSING_RESERVE_SECONDS,
+                              seconds_per_seed=SECONDS_PER_SEED_FROM_TABLE,own_scoring=OWN_SCORING_SECONDS))
 
 
 def verify_publication(path):
@@ -224,10 +503,10 @@ def process_month(source,root,config,*,arrival_at=None):
             else:
                 missing=preserve_missing(); missing.update(month=month,seconds=0.0)
             record(MISSING_NODE,missing['policy_sha256'],missing,'missing')
-            refreshed=None; scored=None
+            refreshed=None; scored=None; backup=None
             builder=shared_matrix_builder(cfg)
             if cfg.get('refresh'):
-                from .refresh import REFRESH_NODE,prune_matrices,run_refresh,shift_month
+                from .refresh import REFRESH_NODE,run_refresh,shift_month
                 rc=cfg['refresh']; main=next(s for s in cfg['strategies'] if s['id']==rc['strategy'])
                 prune_before=shift_month(month,-rc['window_months']) if rc['prune_matrices'] else None
                 if builder is None:
@@ -236,61 +515,84 @@ def process_month(source,root,config,*,arrival_at=None):
                     main['matrix_cache']=dict(prune_before=prune_before)
                     record(REFRESH_NODE,refreshed['contract_sha256'],refreshed,'refresh')
                 else:
-                    # Etapa 22: la comparación arma, valida y guarda las columnas del mes mientras se
-                    # reentrena la oficial; la oficial puntúa después desde esa tabla. No se poda
-                    # durante el reentrenamiento: el hijo todavía puede estar leyendo esas tablas.
-                    builder['matrix_cache']=dict(prune_before=None,share=True)
+                    # Etapas 22 y 23: mientras se reentrena la oficial, el armado arma, valida y guarda
+                    # las columnas del mes, escribe el CSV provisorio y puntúa la comparación. Después,
+                    # la oficial puntúa con su cadena de respaldo. No se poda durante el reentrenamiento:
+                    # el hijo todavía puede estar leyendo esas tablas.
+                    static_release=main['release']
+                    spec=copy.deepcopy(builder)
+                    if cfg['parallel']: spec['nice']=SHARED_BUILDER_NICE
+                    bthreads=min(SHARED_BUILDER_THREADS,cfg['worker_threads']) if cfg['parallel'] else cfg['worker_threads']
+                    bargs=(str(db),str(root),month,spec,copy.deepcopy(main),bthreads,run_id,code,policy,started)
+                    built,build_error=None,None
                     if cfg['parallel']:
-                        builder['matrix_cache']['nice']=SHARED_BUILDER_NICE
-                        bargs=(str(db),str(root),month,builder,min(SHARED_BUILDER_THREADS,cfg['worker_threads']),
-                               run_id+'_'+builder['id'],code)
-                        with multiprocessing.get_context('spawn').Pool(processes=1) as pool:
-                            pending=pool.apply_async(score_worker,(bargs,))
+                        child=start_child(build_worker,bargs)
+                        try:
                             refreshed,_=run_refresh(db,root,month,cfg,passive=True)
                             left=cfg['timeout_seconds']-(time.monotonic()-started)
                             if left<=0: raise TimeoutError('Presupuesto mensual agotado antes de modelos')
                             try:
-                                built=pending.get(timeout=left)
-                            except multiprocessing.TimeoutError as error:
+                                built=wait_child(child,left)
+                            except ChildFailed as error:   # el armado falló o murió: se sabe enseguida
+                                build_error=error.error_type
+                            except TimeoutError as error:
                                 raise TimeoutError('Presupuesto de scoring agotado') from error
+                        finally:
+                            stop_child(child)
                     else:
                         refreshed,_=run_refresh(db,root,month,cfg)
                         if cfg['timeout_seconds']-(time.monotonic()-started)<=0:
                             raise TimeoutError('Presupuesto mensual agotado antes de modelos')
-                        built=score_worker((str(db),str(root),month,builder,cfg['worker_threads'],
-                                            run_id+'_'+builder['id'],code))
+                        try:
+                            built=build_worker(bargs)
+                        except Exception as error:
+                            build_error=type(error).__name__
+                    refresh_done=round(time.monotonic()-started,3)
                     # Recién ahora nadie más lee la base: se puede escribir.
                     main['release']=refreshed['release']
                     record(REFRESH_NODE,refreshed['contract_sha256'],refreshed,'refresh')
-                    cache=built.pop('matrix_cache',None); shared=built.pop('_matrix_validation',None)
                     threads=min(8,2*cfg['worker_threads']) if cfg['parallel'] else cfg['worker_threads']
-                    official,reason=None,'MATRIX_NOT_SAVED'
-                    if cache and cache.get('saved') and shared is not None:
-                        official,reason=score_from_shared_matrix(db,root,month,main,threads,run_id+'_'+main['id'],
-                                                                 code,built,shared)
-                    if official is None:
-                        # La tabla no está o no se puede leer: la oficial se puntúa como antes y la guarda.
-                        main['matrix_cache']=dict(prune_before=prune_before)
-                        official=score_worker((str(db),str(root),month,main,threads,run_id+'_'+main['id'],code))
-                        official['matrix_source']=dict(mode='OWN',reason=reason)
-                    else:
-                        cache['pruned']=prune_matrices(root,load_plan(main['plan']).sha256,prune_before)
-                        official['matrix_cache']=cache
-                    by_id={main['id']:official,builder['id']:built}
-                    scored=[by_id[s['id']] for s in cfg['strategies']]
+                    scored,backup=official_with_backup(cfg,db,root,month,main,static_release,refreshed,built,
+                                                       build_error,threads,run_id,code,started,prune_before)
+                    backup['refresh_finished_after_seconds']=refresh_done   # para ver si el provisorio llegó antes
+                    record(PROVISIONAL_NODE,backup_contract(),backup,'provisional')
             if scored is None:   # cada estrategia arma sus columnas (sin reentrenamiento o con shared_matrix=false)
                 args=[(str(db),str(root),month,s,cfg['worker_threads'],run_id+'_'+s['id'],code) for s in cfg['strategies']]
                 left=cfg['timeout_seconds']-(time.monotonic()-started)
                 if left<=0: raise TimeoutError('Presupuesto mensual agotado antes de modelos')
+                results,errors={},{}
                 if cfg['parallel']:
-                    with multiprocessing.get_context('spawn').Pool(processes=2) as pool:
-                        try:
-                            scored=pool.map_async(score_worker,args).get(timeout=left)
-                        except multiprocessing.TimeoutError as error:
-                            raise TimeoutError('Presupuesto de scoring agotado') from error
+                    # Etapa 23: cada estrategia en su proceso; si falla la comparación, la oficial sigue.
+                    children=[(a[3]['id'],start_child(score_worker,a)) for a in args]
+                    try:
+                        for sid,child in children:
+                            try:
+                                results[sid]=wait_child(child,cfg['timeout_seconds']-(time.monotonic()-started))
+                            except ChildFailed as error:
+                                if sid==cfg['official_strategy']: raise
+                                errors[sid]=error.error_type
+                            except TimeoutError as error:
+                                raise TimeoutError('Presupuesto de scoring agotado') from error
+                    finally:
+                        for _,child in children: stop_child(child)
                 else:
-                    scored=[score_worker(a) for a in args]
-            for result in scored: result.pop('_matrix_validation',None)
+                    for a in args:
+                        try:
+                            results[a[3]['id']]=score_worker(a)
+                        except Exception as error:
+                            if a[3]['id']==cfg['official_strategy']: raise
+                            errors[a[3]['id']]=type(error).__name__
+                scored=[results[s['id']] for s in cfg['strategies'] if s['id'] in results]
+                if errors:
+                    official_result=results[cfg['official_strategy']]
+                    backup=dict(month=month,status='VALID_WITH_WARNINGS',passed=True,
+                        issues=[dict(code='COMPARISON_FAILED',severity='WARNING',count=1)],
+                        published=dict(strategy=official_result['strategy'],release_id=official_result['release_id'],
+                                       source=(refreshed or {}).get('source','CONFIG'),mode='OWN'),
+                        chain=[],provisional=dict(status='NOT_RUN'),
+                        comparison=dict(strategy=next(iter(errors)),status='FAILED',error_type=next(iter(errors.values()))),
+                        build=None,seconds=0.0)
+                    record(PROVISIONAL_NODE,backup_contract(),backup,'provisional')
             campaigns=[]
             for result in scored:
                 sid=result['strategy']
@@ -308,8 +610,16 @@ def process_month(source,root,config,*,arrival_at=None):
                 campaigns.append(campaign)
                 record(SEND_NODE,campaign['policy_sha256'],dict(campaign,status='VALID_WITH_WARNINGS',passed=True,
                     issues=[dict(code='PROVISIONAL_MAIN_TOP_K_POLICY',severity='WARNING',count=1)]),sid+'_send')
-            official=next(c for c in campaigns if c['strategy']==cfg['official_strategy'])
-            register_delivery(db,campaigns,cfg['official_strategy'])
+            # La oficial es la del escalón que publicó (etapa 23); sin cadena, la de la configuración.
+            published_strategy=backup['published']['strategy'] if backup else cfg['official_strategy']
+            official=next(c for c in campaigns if c['strategy']==published_strategy)
+            register_delivery(db,campaigns,cfg['official_strategy'],official_campaign_id=official['campaign_id'])
+            # Etapa 23: la campaña oficial reemplaza al provisorio en output/ apenas se registra, antes del
+            # reporte. El .ready.json sigue saliendo solo al final, con todo verificado.
+            publish_list(root,month,official['output'],run_id)
+            write_marker(root,month,state='OFFICIAL_NOT_VERIFIED',strategy=official['strategy'],
+                         release_id=official['release_id'],source=(backup or {}).get('published',{}).get('source'),
+                         sha256=official['output_sha256'])
             economics_path=Path(cfg['economics'])
             matured=evaluate_matured(db,root/'feedback',json.loads(economics_path.read_text())) if economics_path.exists() else []
             bundle=root/'artifacts/publications'/run_id; bundle.mkdir(parents=True)
@@ -340,6 +650,9 @@ def process_month(source,root,config,*,arrival_at=None):
                 presentation=presentation,
                 refresh=None if refreshed is None else {k:refreshed.get(k) for k in ('source','release_id','seconds','error_type','training_months')},
                 matrix_cache=[dict(strategy=r['strategy'],**r['matrix_cache']) for r in scored if r.get('matrix_cache')],
+                published=dict(strategy=official['strategy'],release_id=official['release_id'],
+                               source=(backup or {}).get('published',{}).get('source')),
+                backup=None if backup is None else {k:backup.get(k) for k in ('issues','chain','provisional','comparison','build','refresh_finished_after_seconds')},
                 campaign_generated=True,production_approved=False,
                 pending=['final_send_policy','BASE_EQ_target_provenance','imputation_definition','real_quality_evaluation'])
             manifest=bundle/'receipt.json'; write_report(manifest,summary)
@@ -356,11 +669,14 @@ def process_month(source,root,config,*,arrival_at=None):
             reception.registry.record_publication(receipt,published_at=finished.isoformat(),reference=str(manifest))
             publish_web(root,manifest)
             write_report(root/'output'/f'churn_{month}.ready.json',dict(receipt=str(manifest),sha256=digest(manifest)))
+            marker_path(root,month).unlink(missing_ok=True)   # con el .ready.json, el marcador ya no hace falta
             summary['receipt_path']=str(manifest)
             return summary
         except Exception as error:
+            # Etapa 23: en output/ queda la mejor lista que alcanzó a estar (el provisorio o la oficial).
+            left=mark_month_failed(root,month,type(error).__name__)
             failure=dict(month=month,status='ERROR',passed=False,error_type=type(error).__name__,
-                campaign_generated=False,issues=[dict(code='WORKFLOW_FAILED',severity='ERROR',count=1)])
+                campaign_generated=False,list_left_in_output=left,issues=[dict(code='WORKFLOW_FAILED',severity='ERROR',count=1)])
             record(DASHBOARD_NODE,metadata_hash(cfg),failure,'failure')
             raise
 

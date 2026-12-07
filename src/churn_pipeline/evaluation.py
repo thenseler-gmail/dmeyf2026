@@ -13,17 +13,27 @@ def future_month(month,lag=2):
     return year*100+offset+1
 
 
-def register_delivery(path,campaigns,official_strategy):
+def register_delivery(path,campaigns,official_strategy,*,official_campaign_id=None):
+    """Registra las campañas entregadas del mes; una sola es la oficial.
+
+    Sin official_campaign_id, la oficial es la de official_strategy (como siempre). Con él (etapa 23),
+    la oficial es esa campaña: por ejemplo, la de la comparación cuando falló todo MAIN."""
     import duckdb
-    if not campaigns or sum(c['strategy']==official_strategy for c in campaigns)!=1:
-        raise ValueError('Definir una sola campaña oficial')
+    if official_campaign_id is None:
+        if not campaigns or sum(c['strategy']==official_strategy for c in campaigns)!=1:
+            raise ValueError('Definir una sola campaña oficial')
+        is_official=lambda c:c['strategy']==official_strategy
+    else:
+        if not campaigns or sum(c['campaign_id']==official_campaign_id for c in campaigns)!=1:
+            raise ValueError('Definir una sola campaña oficial')
+        is_official=lambda c:c['campaign_id']==official_campaign_id
     with duckdb.connect(str(path)) as db:
         db.execute('BEGIN TRANSACTION');require_catalog(db)
         for c in campaigns:
             row=db.execute('''SELECT s.month,s.strategy FROM core.campaign_batches c
                 JOIN core.score_batches s USING(score_batch_id) WHERE c.campaign_id=?''',[c['campaign_id']]).fetchone()
             if row!=(c['month'],c['strategy']): raise ValueError('Campaña y entrega incompatibles')
-            value=(c['campaign_id'],c['strategy']==official_strategy)
+            value=(c['campaign_id'],is_official(c))
             old=db.execute('SELECT campaign_id,is_official FROM core.delivery_campaigns WHERE month=? AND strategy=?',row).fetchone()
             if old and old!=value: raise ValueError('La selección publicada no se reemplaza')
             if not old:

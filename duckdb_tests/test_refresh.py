@@ -226,8 +226,12 @@ class RefreshWorkflowTests(unittest.TestCase):
 
 
 
-def trained_release(folder, plan_path, *, strategy, seed):
-    """Release con un LightGBM chico entrenado al azar: puntajes que varían entre clientes."""
+def trained_release(folder, plan_path, *, strategy, seed, broken=False, scores_month=None):
+    """Release con un LightGBM chico entrenado al azar: puntajes que varían entre clientes.
+
+    broken=True: el manifiesto declara más árboles de los que tiene el modelo. Pasa `verify` (y el
+    respaldo lo puede elegir), pero no carga al puntuar (etapa 23). scores_month: un reentrenado
+    instalado para ese mes, con clase hasta t-2."""
     import lightgbm as lgb
     import numpy as np
     data = json.loads(Path(plan_path).read_text(encoding='utf-8')); folder.mkdir(parents=True)
@@ -237,12 +241,15 @@ def trained_release(folder, plan_path, *, strategy, seed):
                              deterministic=True, seed=seed, feature_pre_filter=False),
                         lgb.Dataset(x, y, feature_name=names), num_boost_round=3)
     model = folder / 'model_17.txt'; booster.save_model(str(model))
-    p = dict(schema_version=1, release_id=folder.name, strategy=strategy, training_months=[201903],
-             source_months=[201903], feature_plan=data,
-             feature_plan_sha256=hashlib.sha256(canonical(data).encode()).hexdigest(), seeds=[17], num_boost_round=3,
+    training = [rf.shift_month(scores_month, -2)] if scores_month else [201903]
+    p = dict(schema_version=1, release_id=folder.name, strategy=strategy, training_months=training,
+             source_months=sorted(set(training) | ({scores_month} if scores_month else set())), feature_plan=data,
+             feature_plan_sha256=hashlib.sha256(canonical(data).encode()).hexdigest(), seeds=[17],
+             num_boost_round=4 if broken else 3,
              aggregation='arithmetic_mean', campaign_policy=None, environment=dict(lightgbm=lgb.__version__),
              target=dict(positive=['BAJA+1', 'BAJA+2'], weight_baja2=3,
                          score_semantics='weighted_binary_score_not_calibrated_baja2_probability'))
+    if scores_month: p['refresh'] = dict(scores_month=scores_month, window_months=1, label_rule=rf.LABEL_RULE)
     m = dict(p, status='TRAINED_NOT_ACTIVATED', training_signature=hashlib.sha256(canonical(p).encode()).hexdigest(),
              models=[dict(seed=17, file=model.name, sha256=digest(model), roundtrip_exact=True)])
     (folder / 'manifest.json').write_text(json.dumps(m))
@@ -251,10 +258,11 @@ def trained_release(folder, plan_path, *, strategy, seed):
 
 @unittest.skipUnless(NATIVE, 'Requires lightgbm and numpy')
 class SharedMatrixWorkflowTests(unittest.TestCase):
-    """Etapa 22: la comparación arma las columnas mientras se reentrena la oficial, y la oficial
-    puntúa desde esa tabla. Sin fallas, los mismos puntajes, campañas y CSV que antes."""
+    """Etapas 22 y 23: mientras se reentrena la oficial, el armado arma las columnas, escribe el CSV
+    provisorio y puntúa la comparación; la oficial puntúa con su cadena de respaldo. Sin fallas,
+    los mismos puntajes, campañas y CSV que antes. Con una falla, el mes publica igual."""
 
-    def month(self, *, parallel, shared, patches=()):
+    def month(self, *, parallel, shared, patches=(), prepare=None, expect=None):
         import csv, io
         from contextlib import ExitStack, redirect_stdout, redirect_stderr
         from churn_pipeline.cli import main
@@ -272,6 +280,7 @@ class SharedMatrixWorkflowTests(unittest.TestCase):
                        dict(id='test_base', comparison_only=True, plan=str(PLAN),
                             release=str(trained_release(root / 'base', PLAN, strategy='test_base', seed=2)))],
                    refresh=dict(strategy='test_main', window_months=1, seeds=1, num_boost_round=2, threads=1, max_seconds=120))
+        if prepare: prepare(root, cfg)
         config = root / 'workflow.json'; config.write_text(json.dumps(cfg))
         command(['inicializar-bd', '--root', str(root)])
         fixture = json.loads((PROJECT / 'tests/fixtures/features_b0_golden.json').read_text(encoding='utf-8'))
@@ -285,12 +294,21 @@ class SharedMatrixWorkflowTests(unittest.TestCase):
                 command(['cargar', str(file), '--root', str(root), '--engine', 'duckdb', '--schema', cfg['schema']])
         with ExitStack() as stack:
             for target, effect in patches: stack.enter_context(patch(target, side_effect=effect))
+            if expect:
+                with self.assertRaises(expect): process_month(file, root, config)
+                return None, root, None, None, None
             result = process_month(file, root, config)
         scores = {f.parent.parent.name: f.read_bytes() for f in (root / 'artifacts/scores').glob('*/202001/*.csv')}
         campaigns = {Path(c['output']).name: Path(c['output']).read_bytes() for c in result['campaigns']}
         return result, root, scores, campaigns, (root / 'output/churn_202001.csv').read_bytes()
 
-    def assert_same_as_before(self, parallel, patches=(), mode='SHARED'):
+    def delivered(self, root):
+        con = duckdb.connect(str(root / 'state/churn.duckdb'), read_only=True)
+        rows = con.execute('SELECT strategy, is_official FROM core.delivery_campaigns WHERE month=202001 ORDER BY strategy').fetchall()
+        con.close()
+        return rows
+
+    def assert_same_as_before(self, parallel, patches=(), mode='PROVISIONAL', issues=()):
         before = self.month(parallel=parallel, shared=False)
         now = self.month(parallel=parallel, shared=True, patches=patches)
         self.assertEqual(before[0]['status'], 'TRIAL_COMPLETED'); self.assertEqual(now[0]['status'], 'TRIAL_COMPLETED')
@@ -310,29 +328,144 @@ class SharedMatrixWorkflowTests(unittest.TestCase):
             "SELECT run_id, report_json FROM ops.validation_runs WHERE month=202001 AND node='06_SCORING'").fetchall()}
         con.close()
         self.assertEqual(nodes.count(rf.REFRESH_NODE), 1)
+        self.assertEqual(nodes.count('06P_PROVISORIO'), 1)
         official = next(r for k, r in reports.items() if k.endswith('test_main_scores'))
         self.assertEqual(official['matrix_source']['mode'], mode)
         self.assertNotIn('_matrix_validation', json.dumps(reports))
+        self.assertEqual([i['code'] for i in now[0]['backup']['issues']], list(issues))
+        self.assertEqual(now[0]['published'], dict(strategy='test_main', release_id='estatico-main', source='STATIC'))
+        self.assertEqual(self.delivered(now[1]), [('test_base', False), ('test_main', True)])
+        # Con el .ready.json, el marcador del provisorio ya no está.
+        self.assertTrue((now[1] / 'output/churn_202001.ready.json').exists())
+        self.assertFalse((now[1] / 'output/churn_202001.provisorio.json').exists())
         return now
 
     def test_serial_same_outputs_as_before(self):
-        self.assert_same_as_before(parallel=False)
+        now = self.assert_same_as_before(parallel=False)
+        self.assertEqual(now[0]['backup']['provisional']['status'], 'WRITTEN')
+        self.assertEqual(now[0]['backup']['provisional']['source'], 'STATIC')
 
     def test_parallel_same_outputs_as_before(self):
         self.assert_same_as_before(parallel=True)
 
-    def test_unreadable_matrix_scores_the_official_as_before(self):
-        now = self.assert_same_as_before(parallel=True, patches=[('churn_pipeline.refresh.load_matrix', OSError('disco'))],
-                                         mode='OWN')
-        self.assertTrue(now[0]['matrix_cache'][0]['saved'])
+    def test_unreadable_matrix_uses_the_provisional(self):
+        # El reentrenamiento cayó al fijo, que es el paquete del provisorio: se reusa, sin leer la tabla.
+        self.assert_same_as_before(parallel=True, patches=[('churn_pipeline.refresh.load_matrix', OSError('disco'))])
 
-    def test_failed_builder_fails_the_month_as_before(self):
-        from churn_pipeline.workflow import score_month
-        def fail_comparison(reader, month, plan, predictor, output, **kw):
+    def test_unreadable_matrix_without_provisional_scores_the_official_as_before(self):
+        failed = lambda *a, **k: dict(status='FAILED', error_type='OSError', seconds=0.0)
+        now = self.assert_same_as_before(parallel=False, mode='OWN', issues=['PROVISIONAL_FAILED'], patches=[
+            ('churn_pipeline.refresh.load_matrix', OSError('disco')), ('churn_pipeline.workflow.write_provisional', failed)])
+        self.assertEqual(now[0]['backup']['chain'][0]['table_error'], 'OSError')
+
+    def test_provisional_is_written_first_and_equals_the_campaign(self):
+        # Con 2 envíos sobre 3 clientes, la regla de envíos importa. El provisorio (el fijo) tiene que
+        # salir byte a byte igual a la campaña oficial, que en este caso usa el mismo paquete.
+        from churn_pipeline import workflow as wf
+        real, seen = wf.publish_list, []
+        def capture(root, month, source, run_id):
+            seen.append(((root / f'output/churn_{month}.csv').read_bytes(),
+                         json.loads((root / f'output/churn_{month}.provisorio.json').read_text())))
+            return real(root, month, source, run_id)
+        def two_sends(root, cfg):
+            policy = json.loads((PROJECT / 'config/send_main_legacy_trial.json').read_text())
+            policy.update(policy_id='test-top2', contact_limit=2)
+            (root / 'policy.json').write_text(json.dumps(policy)); cfg['policy'] = str(root / 'policy.json')
+        result, root, scores, campaigns, marketing = self.month(parallel=False, shared=True, prepare=two_sends,
+                                                                patches=[('churn_pipeline.workflow.publish_list', capture)])
+        provisional, marker = seen[0]
+        self.assertEqual(marker['state'], 'PROVISIONAL'); self.assertEqual(marker['release_id'], 'estatico-main')
+        self.assertEqual(provisional, marketing)
+        self.assertEqual(provisional, campaigns['test_main.csv'])
+        self.assertEqual([r.split(b',')[2] for r in provisional.splitlines()[1:]].count(b'1'), 2)
+
+    def test_failed_comparison_publishes_the_official_alone(self):
+        from churn_pipeline.workflow import score_matrix
+        def fail_comparison(ids, matrix, month, plan, predictor, output, **kw):
             if predictor.manifest['strategy'] == 'test_base': raise RuntimeError('falla al puntuar')
-            return score_month(reader, month, plan, predictor, output, **kw)
-        with self.assertRaises(RuntimeError):
-            self.month(parallel=False, shared=True, patches=[('churn_pipeline.workflow.score_month', fail_comparison)])
+            return score_matrix(ids, matrix, month, plan, predictor, output, **kw)
+        self.assert_official_alone(parallel=False, patches=[('churn_pipeline.workflow.score_matrix', fail_comparison)])
+
+    def test_broken_comparison_release_publishes_the_official_alone(self):
+        def broken_base(root, cfg):
+            cfg['strategies'][1]['release'] = str(trained_release(root / 'base-rota', PLAN, strategy='test_base', seed=2, broken=True))
+        self.assert_official_alone(parallel=True, prepare=broken_base)
+
+    def assert_official_alone(self, **kw):
+        before = self.month(parallel=kw['parallel'], shared=False)
+        now = self.month(shared=True, **kw)
+        self.assertEqual(now[0]['status'], 'TRIAL_COMPLETED')
+        self.assertEqual(now[0]['strategies'], ['test_main'])
+        self.assertEqual(now[2]['estatico-main'], before[2]['estatico-main'])
+        self.assertEqual(now[4], before[4])
+        self.assertEqual([i['code'] for i in now[0]['backup']['issues']], ['COMPARISON_FAILED'])
+        self.assertEqual(now[0]['backup']['comparison']['status'], 'FAILED')
+        self.assertEqual(self.delivered(now[1]), [('test_main', True)])
+        return now
+
+    def test_failed_build_scores_the_official_on_its_own(self):
+        now = self.month(parallel=False, shared=True, patches=[('churn_pipeline.workflow.build_worker', RuntimeError('cliente 123'))])
+        self.assertEqual(now[0]['status'], 'TRIAL_COMPLETED'); self.assertEqual(now[0]['strategies'], ['test_main'])
+        self.assertEqual(now[0]['backup']['chain'][0]['mode'], 'OWN')
+        self.assertEqual(now[0]['backup']['build'], dict(status='FAILED', error_type='RuntimeError', seconds=None, matrix_saved=False))
+        self.assertEqual(sorted(i['code'] for i in now[0]['backup']['issues']), ['COMPARISON_FAILED', 'PROVISIONAL_FAILED'])
+        self.assertNotIn('cliente 123', json.dumps(now[0]))
+
+    def refreshed_but_broken(self, root, cfg, *, previous_broken):
+        """Un reentrenado anterior instalado (201912) y un reentrenado del mes que no carga."""
+        releases = root / 'artifacts/models/releases'
+        trained_release(releases / 'refresco-201912-test', PLAN, strategy='test_main', seed=3, scores_month=201912,
+                        broken=previous_broken)
+        self.broken_now = trained_release(releases / 'refresco-202001-rota', PLAN, strategy='test_main', seed=4,
+                                          scores_month=202001, broken=True)
+
+    def fake_refresh(self, db, root, month, cfg, **kw):
+        return dict(month=month, strategy='test_main', status='VALID', passed=True, issues=[], source='REFRESHED',
+                    release=str(self.broken_now), release_id=self.broken_now.name, seconds=0.1,
+                    training_months=[201911], contract_sha256='0' * 64), None
+
+    def test_failed_refreshed_package_publishes_the_previous_one(self):
+        now = self.month(parallel=True, shared=True, prepare=lambda r, c: self.refreshed_but_broken(r, c, previous_broken=False),
+                         patches=[('churn_pipeline.refresh.run_refresh', self.fake_refresh)])
+        self.assertEqual(now[0]['status'], 'TRIAL_COMPLETED')
+        self.assertEqual(now[0]['published'], dict(strategy='test_main', release_id='refresco-201912-test', source='PREVIOUS_REFRESH'))
+        chain = now[0]['backup']['chain']
+        self.assertEqual([(s['source'], s['status']) for s in chain], [('REFRESHED', 'FAILED'), ('PREVIOUS_REFRESH', 'PUBLISHED')])
+        self.assertEqual(chain[1]['mode'], 'PROVISIONAL')   # el provisorio, reusado: 0 s
+        self.assertEqual([i['code'] for i in now[0]['backup']['issues']], ['OFFICIAL_FALLBACK_PREVIOUS_REFRESH'])
+        self.assertEqual(self.delivered(now[1]), [('test_base', False), ('test_main', True)])
+
+    def test_failed_previous_too_publishes_the_static(self):
+        before = self.month(parallel=True, shared=False)
+        now = self.month(parallel=True, shared=True, prepare=lambda r, c: self.refreshed_but_broken(r, c, previous_broken=True),
+                         patches=[('churn_pipeline.refresh.run_refresh', self.fake_refresh)])
+        self.assertEqual(now[0]['published'], dict(strategy='test_main', release_id='estatico-main', source='STATIC'))
+        self.assertEqual([(s['source'], s['status']) for s in now[0]['backup']['chain']],
+                         [('REFRESHED', 'FAILED'), ('PREVIOUS_REFRESH', 'FAILED'), ('STATIC', 'PUBLISHED')])
+        self.assertEqual(now[0]['backup']['chain'][2]['mode'], 'SHARED')
+        self.assertEqual(sorted(i['code'] for i in now[0]['backup']['issues']), ['OFFICIAL_FALLBACK_STATIC', 'PROVISIONAL_FAILED'])
+        self.assertEqual(now[4], before[4])   # el fijo: la misma lista que publica hoy este mes
+
+    def test_all_main_fails_publishes_the_comparison_as_official(self):
+        def broken_static(root, cfg):
+            cfg['strategies'][0]['release'] = str(trained_release(root / 'estatico-roto', PLAN, strategy='test_main', seed=1, broken=True))
+        now = self.month(parallel=True, shared=True, prepare=broken_static)
+        self.assertEqual(now[0]['status'], 'TRIAL_COMPLETED')
+        self.assertEqual(now[0]['strategies'], ['test_base'])
+        self.assertEqual(now[0]['published']['source'], 'COMPARISON'); self.assertEqual(now[0]['published']['strategy'], 'test_base')
+        self.assertEqual(sorted(i['code'] for i in now[0]['backup']['issues']), ['OFFICIAL_FROM_COMPARISON', 'PROVISIONAL_FAILED'])
+        self.assertEqual(self.delivered(now[1]), [('test_base', True)])   # lo enviado queda como oficial
+        self.assertEqual(now[4], now[3]['test_base.csv'])
+        self.assertTrue((now[1] / 'output/churn_202001.ready.json').exists())
+
+    def test_failure_after_the_provisional_leaves_it_in_output(self):
+        before = self.month(parallel=False, shared=False)
+        _, root, *_ = self.month(parallel=False, shared=True, expect=RuntimeError,
+                                 patches=[('churn_pipeline.workflow.ScoreStore.persist', RuntimeError('base'))])
+        self.assertEqual((root / 'output/churn_202001.csv').read_bytes(), before[4])
+        marker = json.loads((root / 'output/churn_202001.provisorio.json').read_text())
+        self.assertEqual((marker['state'], marker['list_state'], marker['error_type']), ('MONTH_FAILED', 'PROVISIONAL', 'RuntimeError'))
+        self.assertFalse((root / 'output/churn_202001.ready.json').exists())
 
     def test_config_switch_must_be_boolean(self):
         from churn_pipeline.workflow import shared_matrix_builder
