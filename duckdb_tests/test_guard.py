@@ -169,7 +169,9 @@ class GuardTests(unittest.TestCase):
     def test_production_families_cover_exactly_the_guarded_columns(self):
         cfg = json.loads((REPO / 'config/e2e_trial.json').read_text(encoding='utf-8'))['guard']
         family_of, sha = load_families(REPO / 'config' / cfg['families'], cfg['families_sha256'])
-        _, columns, _ = load_ranges(REPO / 'config' / cfg['ranges'], cfg['ranges_sha256'])
+        # Sin el sha de los rangos: en Windows git cambia los finales de línea del CSV y el sha no
+        # coincide; acá solo hacen falta las columnas (el sha lo controlan la guardia y otras pruebas).
+        _, columns, _ = load_ranges(REPO / 'config' / cfg['ranges'])
         self.assertEqual(sorted(family_of), columns)
         self.assertEqual(len(set(family_of.values())), 19)
 
