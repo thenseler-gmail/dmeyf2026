@@ -8,10 +8,12 @@
 # Se lanza desde dmeyf2026/ con:
 #   TOPE=600 nohup setsid experimentos/22_columnas_una_vez/correr_vm.sh > corrida_22.log 2>&1 < /dev/null &
 # TOPE es el tope del reentrenamiento en segundos para esta medición (el de config/e2e_trial.json es 600).
+# MODOS="nuevo" corre solo el camino nuevo y lo compara con runs/c22_hoy de una corrida anterior
+# (el camino de hoy no cambia entre corridas). ETIQUETA numera el archivo de resultados.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 PY=.venv/bin/python; E=experimentos/22_columnas_una_vez
-TOPE=${TOPE:-600}
+TOPE=${TOPE:-600}; MODOS=${MODOS:-nuevo hoy}; ETIQUETA=${ETIQUETA:-1}
 BASE=runs/ensayo_2020; SINT=runs/ensayo_2020_csv/sintetico/202007.csv
 paso() { echo "$(date) empieza: $*"; "$@"; echo "$(date) termina OK"; }
 final() {
@@ -33,12 +35,15 @@ if [ ! -f "$BASE/state/churn.duckdb" ] || [ ! -f "$SINT" ]; then
 fi
 command -v quarto > /dev/null || { echo "Falta Quarto: sin Quarto el mes termina en error"; exit 1; }
 df -h . | tail -1; du -sh "$BASE"
+if [[ " $MODOS " != *" hoy "* ]] && [ ! -f runs/c22_hoy/logs/procesar_202007.json ]; then
+    echo "Falta la corrida anterior del camino de hoy (runs/c22_hoy)"; exit 1
+fi
 
 # 1. Las tres suites del repo.
 for s in tests duckdb_tests integration_tests; do paso $PY -m unittest discover -s $s; done
 
 # 2. El sintético en cada copia, con GNU time.
-for modo in nuevo hoy; do
+for modo in $MODOS; do
     RT=runs/c22_$modo
     rm -rf "$RT"; cp -a "$BASE" "$RT"
     $PY experimentos/15_ensayo_2020/01_configurar.py --root "$RT"
@@ -57,5 +62,5 @@ EOF
 done
 
 # 3. Identidad y tiempos.
-$PY $E/01_comparar.py --hoy runs/c22_hoy --nuevo runs/c22_nuevo --meses 202007 --salida $E/resultados/sintetico_vm.json
+$PY $E/01_comparar.py --hoy runs/c22_hoy --nuevo runs/c22_nuevo --meses 202007 --salida $E/resultados/sintetico_vm_$ETIQUETA.json
 echo "$(date) TODO OK"

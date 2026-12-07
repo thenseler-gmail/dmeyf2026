@@ -126,6 +126,17 @@ class RefreshTrainingTests(unittest.TestCase):
         installed = install(self.tmp / 'a', self.root, PLAN)
         self.assertEqual(verify(installed, PLAN)['refresh']['scores_month'], 202005)
 
+    def test_passive_waiting_trains_the_same_package(self):
+        # Etapa 22: OMP_WAIT_POLICY=PASSIVE cambia cómo esperan los hilos, no el modelo.
+        cfg = dict(self.cfg, refresh=dict(self.cfg['refresh'], threads=2))
+        huellas = lambda r: [m['sha256'] for m in json.loads((Path(r['release']) / 'manifest.json').read_text())['models']]
+        a, _ = rf.run_refresh(self.db, self.root, 202005, cfg)
+        huellas_a = huellas(a); shutil.rmtree(a['release'])
+        b, _ = rf.run_refresh(self.db, self.root, 202005, cfg, passive=True)
+        self.assertEqual((a['source'], b['source']), ('REFRESHED', 'REFRESHED'))
+        self.assertEqual(a['release_id'], b['release_id'])
+        self.assertEqual(huellas(b), huellas_a)
+
     def test_run_refresh_installs_then_falls_back_to_previous_then_static(self):
         report, error = rf.run_refresh(self.db, self.root, 202005, self.cfg)
         self.assertIsNone(error, report)

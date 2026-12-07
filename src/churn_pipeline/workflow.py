@@ -22,6 +22,10 @@ from .validation import load_schema
 from .validation.report import write_report
 
 MISSING_NODE='03B_IMPUTACION'
+# Etapa 22: el armado de columnas que corre junto con el reentrenamiento le cede la máquina:
+# menos hilos de DuckDB y menor prioridad. No cambia los valores, solo el reparto de los núcleos.
+SHARED_BUILDER_THREADS=2
+SHARED_BUILDER_NICE=10
 SEND_NODE='08_ESTRATEGIA_ENVIO'
 DASHBOARD_NODE='09_DASHBOARDS'
 
@@ -78,6 +82,8 @@ def load_workflow(path):
 
 def score_worker(args):
     db,root,month,strategy,threads,run_id,code_version=args
+    if (strategy.get('matrix_cache') or {}).get('nice'):
+        os.nice(strategy['matrix_cache']['nice'])
     plan=load_plan(strategy['plan'])
     model=NativeEnsemble(strategy['release'],strategy['plan'],threads=threads,
                          allow_unverified_comparison=strategy['comparison_only'])
@@ -234,11 +240,13 @@ def process_month(source,root,config,*,arrival_at=None):
                     # reentrena la oficial; la oficial puntúa después desde esa tabla. No se poda
                     # durante el reentrenamiento: el hijo todavía puede estar leyendo esas tablas.
                     builder['matrix_cache']=dict(prune_before=None,share=True)
-                    bargs=(str(db),str(root),month,builder,cfg['worker_threads'],run_id+'_'+builder['id'],code)
                     if cfg['parallel']:
+                        builder['matrix_cache']['nice']=SHARED_BUILDER_NICE
+                        bargs=(str(db),str(root),month,builder,min(SHARED_BUILDER_THREADS,cfg['worker_threads']),
+                               run_id+'_'+builder['id'],code)
                         with multiprocessing.get_context('spawn').Pool(processes=1) as pool:
                             pending=pool.apply_async(score_worker,(bargs,))
-                            refreshed,_=run_refresh(db,root,month,cfg)
+                            refreshed,_=run_refresh(db,root,month,cfg,passive=True)
                             left=cfg['timeout_seconds']-(time.monotonic()-started)
                             if left<=0: raise TimeoutError('Presupuesto mensual agotado antes de modelos')
                             try:
@@ -249,7 +257,8 @@ def process_month(source,root,config,*,arrival_at=None):
                         refreshed,_=run_refresh(db,root,month,cfg)
                         if cfg['timeout_seconds']-(time.monotonic()-started)<=0:
                             raise TimeoutError('Presupuesto mensual agotado antes de modelos')
-                        built=score_worker(bargs)
+                        built=score_worker((str(db),str(root),month,builder,cfg['worker_threads'],
+                                            run_id+'_'+builder['id'],code))
                     # Recién ahora nadie más lee la base: se puede escribir.
                     main['release']=refreshed['release']
                     record(REFRESH_NODE,refreshed['contract_sha256'],refreshed,'refresh')

@@ -46,7 +46,7 @@ No hace falta el banco de 2019, porque los puntajes no cambian (la ganancia es l
    ```
 2. **En la VM**, con la base de junio del ensayo de 2020: el 202007 sintético, una vez con cada camino. Al final apaga la VM. El tope de 750 s es solo para medir cuánto tarda de verdad el reentrenamiento sin que se corte; el de producción queda en 600 s hasta ver ese dato.
    ```bash
-   TOPE=750 nohup setsid experimentos/22_columnas_una_vez/correr_vm.sh > corrida_22.log 2>&1 < /dev/null &
+   TOPE=750 MODOS=nuevo ETIQUETA=2 nohup setsid experimentos/22_columnas_una_vez/correr_vm.sh > corrida_22.log 2>&1 < /dev/null &
    ```
 
 ## Resultado
@@ -60,4 +60,8 @@ No hace falta el banco de 2019, porque los puntajes no cambian (la ganancia es l
 
 En los tres meses, los puntajes de los dos modelos, las campañas y el CSV para marketing salieron idénticos byte a byte (`resultados/identidad_mac.json`). Con tan pocos clientes, los tiempos no valen para la clase. Pero muestran algo a tener en cuenta: al compartir la máquina, el reentrenamiento tardó un 47 % más.
 
-**VM:** pendiente.
+**VM, corrida 1 (202007 sintético): idéntico, pero más lento.** El mes tardó 749,1 s, contra 726,7 s del camino anterior. El reentrenamiento pasó de 416,8 a 695,2 s: compartir los 8 núcleos con el armado lo frenó mucho más que en proporción, porque sus hilos se esperan unos a otros. Puntuar el modelo oficial desde la tabla tardó 5,2 s, contra 240,9 s (`resultados/sintetico_vm_1.json`).
+
+**Ajuste para la corrida 2:** mientras corren a la par, los hilos de LightGBM esperan durmiendo (`OMP_WAIT_POLICY=PASSIVE`), y el armado usa 2 hilos y menor prioridad. No cambia el modelo ni los puntajes (hay una prueba que lo controla).
+
+**VM, corrida 2:** pendiente.

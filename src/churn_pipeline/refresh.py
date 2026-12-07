@@ -297,7 +297,11 @@ def train_package(db_path, root, month, plan_path, refresh, strategy_id, out_dir
     return manifest['release_id']
 
 
-def _child(db_path, root, month, plan_path, refresh, strategy_id, out_dir):
+def _child(db_path, root, month, plan_path, refresh, strategy_id, out_dir, passive=False):
+    if passive:
+        # Etapa 22: si otro proceso usa la máquina a la vez, los hilos de LightGBM esperan
+        # durmiendo y no girando. No cambia el modelo, solo cómo esperan los hilos.
+        os.environ['OMP_WAIT_POLICY'] = 'PASSIVE'
     train_package(db_path, root, month, plan_path, refresh, strategy_id, out_dir)
 
 
@@ -316,7 +320,7 @@ def latest_refresh(root, strategy, month, plan_path):
     return best
 
 
-def run_refresh(db_path, root, month, cfg):
+def run_refresh(db_path, root, month, cfg, *, passive=False):
     """Entrena e instala el paquete del mes, o elige el respaldo. Nunca lanza por el refresco."""
     refresh = cfg['refresh']
     strategy = next(s for s in cfg['strategies'] if s['id'] == refresh['strategy'])
@@ -331,7 +335,7 @@ def run_refresh(db_path, root, month, cfg):
     try:
         ctx = multiprocessing.get_context('spawn')
         child = ctx.Process(target=_child, args=(str(db_path), str(root), month, strategy['plan'],
-                                                 refresh, strategy['id'], str(temp)))
+                                                 refresh, strategy['id'], str(temp), passive))
         child.start(); child.join(refresh['max_seconds'])
         if child.is_alive():
             child.terminate(); child.join(10)
