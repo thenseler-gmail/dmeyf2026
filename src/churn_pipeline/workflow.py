@@ -154,14 +154,16 @@ def process_month(source,root,config,*,arrival_at=None):
             guarded=None
             if cfg.get('guard'):
                 # Guardia (etapa 12): repara columnas en cero antes de todo lo que lee el mes. Si falla, sigue sin reparar.
-                from .guard import GUARD_NODE,failure_report,plan_masks,run_guard
+                from .guard import GUARD_NODE,contract_sha256,failure_report,plan_masks,run_guard
                 g=cfg['guard']; t=time.monotonic()
                 official_plan=next(s for s in cfg['strategies'] if s['id']==cfg['official_strategy'])['plan']
                 try:
-                    guarded=run_guard(db,month,g['ranges'],plan_masks(official_plan),expected_sha=g['ranges_sha256'])
+                    # Familias (etapa 21): si están, repara también la columna que se movió sola en su familia.
+                    guarded=run_guard(db,month,g['ranges'],plan_masks(official_plan),expected_sha=g['ranges_sha256'],
+                                      families_path=g.get('families'),families_sha=g.get('families_sha256'))
                 except Exception as error:
                     guarded=failure_report(month,error,time.monotonic()-t)
-                record(GUARD_NODE,g['ranges_sha256'],guarded,'guard')
+                record(GUARD_NODE,contract_sha256(g),guarded,'guard')
             if cfg.get('imputation'):
                 from .ridge import prepare_imputation
                 im=cfg['imputation'];strategy=next(s for s in cfg['strategies'] if s['id']==im['strategy'])

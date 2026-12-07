@@ -1,0 +1,307 @@
+{
+  "ok": true,
+  "problemas": [],
+  "peso": {
+    "rota": 0.75,
+    "limpia": 0.25
+  },
+  "estrategias": {
+    "oficial": {
+      "estrategia": "tp_main_optuna27",
+      "rota": {
+        "estrategia": "tp_main_optuna27",
+        "base": "/Users/ezequielabregu/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/runs/vm_c2-integrar-guardia/runs/banco_2019_roto_guardia",
+        "candidata": "/Users/ezequielabregu/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/runs/vm_c2-familias-guardia/runs/banco_2019_roto_familias",
+        "meses": [
+          {
+            "mes": 201908,
+            "base_M": 177.65,
+            "familias_M": 201.85,
+            "diferencia_M": 24.2,
+            "ic95_M": [
+              7.09,
+              41.69
+            ],
+            "ganancia_base": 177650000.0,
+            "baja2_estimulados_base": 274,
+            "baja2_estimulados_familias": 296
+          },
+          {
+            "mes": 201909,
+            "base_M": 252.45,
+            "familias_M": 254.65,
+            "diferencia_M": 2.2,
+            "ic95_M": [
+              -11.75,
+              16.12
+            ],
+            "ganancia_base": 252450000.0,
+            "baja2_estimulados_base": 342,
+            "baja2_estimulados_familias": 344
+          },
+          {
+            "mes": 201910,
+            "base_M": 274.45,
+            "familias_M": 295.35,
+            "diferencia_M": 20.9,
+            "ic95_M": [
+              7.77,
+              34.38
+            ],
+            "ganancia_base": 274450000.0,
+            "baja2_estimulados_base": 362,
+            "baja2_estimulados_familias": 381
+          }
+        ],
+        "diferencia_promedio_M": 15.77,
+        "ic95_promedio_M": [
+          7.56,
+          24.82
+        ],
+        "meses_sin_publicar": []
+      },
+      "limpia": {
+        "estrategia": "tp_main_optuna27",
+        "base": "/Users/ezequielabregu/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/runs/vm_c2-integrar-guardia/runs/banco_2019_limpio_guardia",
+        "candidata": "/Users/ezequielabregu/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/runs/vm_c2-familias-guardia/runs/banco_2019_limpio_familias",
+        "meses": [
+          {
+            "mes": 201908,
+            "base_M": 215.05,
+            "familias_M": 211.75,
+            "diferencia_M": -3.3,
+            "ic95_M": [
+              -8.97,
+              2.2
+            ],
+            "ganancia_base": 215050000.0,
+            "baja2_estimulados_base": 308,
+            "baja2_estimulados_familias": 305
+          },
+          {
+            "mes": 201909,
+            "base_M": 270.05,
+            "familias_M": 267.85,
+            "diferencia_M": -2.2,
+            "ic95_M": [
+              -8.39,
+              3.82
+            ],
+            "ganancia_base": 270050000.0,
+            "baja2_estimulados_base": 358,
+            "baja2_estimulados_familias": 356
+          },
+          {
+            "mes": 201910,
+            "base_M": 303.05,
+            "familias_M": 304.15,
+            "diferencia_M": 1.1,
+            "ic95_M": [
+              -4.7,
+              6.99
+            ],
+            "ganancia_base": 303050000.0,
+            "baja2_estimulados_base": 388,
+            "baja2_estimulados_familias": 389
+          }
+        ],
+        "diferencia_promedio_M": -1.47,
+        "ic95_promedio_M": [
+          -5.01,
+          1.75
+        ],
+        "meses_sin_publicar": []
+      },
+      "esperada": {
+        "meses": [
+          {
+            "mes": 201908,
+            "esperada_M": 17.32
+          },
+          {
+            "mes": 201909,
+            "esperada_M": 1.1
+          },
+          {
+            "mes": 201910,
+            "esperada_M": 15.95
+          }
+        ],
+        "esperada_promedio_M": 11.46,
+        "ic95_aproximado_M": [
+          4.93,
+          17.99
+        ]
+      }
+    },
+    "comparacion": {
+      "estrategia": "control_sin90",
+      "rota": {
+        "estrategia": "control_sin90",
+        "base": "/Users/ezequielabregu/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/runs/vm_c2-integrar-guardia/runs/banco_2019_roto_guardia",
+        "candidata": "/Users/ezequielabregu/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/runs/vm_c2-familias-guardia/runs/banco_2019_roto_familias",
+        "meses": [
+          {
+            "mes": 201908,
+            "base_M": 173.25,
+            "familias_M": 207.35,
+            "diferencia_M": 34.1,
+            "ic95_M": [
+              15.59,
+              52.22
+            ],
+            "ganancia_base": 173250000.0,
+            "baja2_estimulados_base": 270,
+            "baja2_estimulados_familias": 301
+          },
+          {
+            "mes": 201909,
+            "base_M": 245.85,
+            "familias_M": 242.55,
+            "diferencia_M": -3.3,
+            "ic95_M": [
+              -17.46,
+              10.73
+            ],
+            "ganancia_base": 245850000.0,
+            "baja2_estimulados_base": 336,
+            "baja2_estimulados_familias": 333
+          },
+          {
+            "mes": 201910,
+            "base_M": 265.65,
+            "familias_M": 294.25,
+            "diferencia_M": 28.6,
+            "ic95_M": [
+              12.18,
+              46.04
+            ],
+            "ganancia_base": 265650000.0,
+            "baja2_estimulados_base": 354,
+            "baja2_estimulados_familias": 380
+          }
+        ],
+        "diferencia_promedio_M": 19.8,
+        "ic95_promedio_M": [
+          10.66,
+          29.37
+        ],
+        "meses_sin_publicar": []
+      },
+      "limpia": {
+        "estrategia": "control_sin90",
+        "base": "/Users/ezequielabregu/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/runs/vm_c2-integrar-guardia/runs/banco_2019_limpio_guardia",
+        "candidata": "/Users/ezequielabregu/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/runs/vm_c2-familias-guardia/runs/banco_2019_limpio_familias",
+        "meses": [
+          {
+            "mes": 201908,
+            "base_M": 216.15,
+            "familias_M": 213.95,
+            "diferencia_M": -2.2,
+            "ic95_M": [
+              -8.28,
+              4.15
+            ],
+            "ganancia_base": 216150000.0,
+            "baja2_estimulados_base": 309,
+            "baja2_estimulados_familias": 307
+          },
+          {
+            "mes": 201909,
+            "base_M": 251.35,
+            "familias_M": 246.95,
+            "diferencia_M": -4.4,
+            "ic95_M": [
+              -12.6,
+              3.11
+            ],
+            "ganancia_base": 251350000.0,
+            "baja2_estimulados_base": 341,
+            "baja2_estimulados_familias": 337
+          },
+          {
+            "mes": 201910,
+            "base_M": 294.25,
+            "familias_M": 294.25,
+            "diferencia_M": 0.0,
+            "ic95_M": [
+              -6.16,
+              6.63
+            ],
+            "ganancia_base": 294250000.0,
+            "baja2_estimulados_base": 380,
+            "baja2_estimulados_familias": 380
+          }
+        ],
+        "diferencia_promedio_M": -2.2,
+        "ic95_promedio_M": [
+          -6.08,
+          1.63
+        ],
+        "meses_sin_publicar": []
+      },
+      "esperada": {
+        "meses": [
+          {
+            "mes": 201908,
+            "esperada_M": 25.03
+          },
+          {
+            "mes": 201909,
+            "esperada_M": -3.57
+          },
+          {
+            "mes": 201910,
+            "esperada_M": 21.45
+          }
+        ],
+        "esperada_promedio_M": 14.3,
+        "ic95_aproximado_M": [
+          7.22,
+          21.38
+        ]
+      }
+    }
+  },
+  "revision": {
+    "rota": {
+      "reparaciones": 36,
+      "tiempos_por_mes": {
+        "201908": {
+          "segundos": 837.297,
+          "guardia_s": 1.603
+        },
+        "201909": {
+          "segundos": 815.491,
+          "guardia_s": 1.595
+        },
+        "201910": {
+          "segundos": 634.931,
+          "guardia_s": 1.483
+        }
+      }
+    },
+    "limpia": {
+      "reparaciones": 19,
+      "tiempos_por_mes": {
+        "201908": {
+          "segundos": 827.583,
+          "guardia_s": 1.571
+        },
+        "201909": {
+          "segundos": 820.28,
+          "guardia_s": 1.509
+        },
+        "201910": {
+          "segundos": 633.37,
+          "guardia_s": 1.484
+        }
+      }
+    }
+  },
+  "costo_roto_con_guardia_etapa_12_M": -27.87,
+  "fraccion_recuperada_oficial": 0.566,
+  "regla": "Se mergea si la ganancia esperada de la oficial es mayor que 0, cada mes en menos de 900 s y las pruebas pasan.",
+  "gana": true,
+  "nota": "Diferencia = con familias - etapa 12, en millones por mes. Intervalos: bootstrap pareado de clientes (95 %), sin la variación de un mes a otro; el de la esperada combina los dos como independientes."
+}

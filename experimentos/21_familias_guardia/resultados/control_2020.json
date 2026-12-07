@@ -1,0 +1,447 @@
+{
+  "que_es": "Etapa 21, paso 7: la regla de familias congelada, aplicada a las marcas del ensayo de 2020 (etapa 15). Solo reporte: no ajusta nada.",
+  "limites": [
+    "aproximación: marcas de una guardia sin reparación por familia; con ella, la historia de los meses siguientes cambia y alguna marca podría ser otra",
+    "cuenta reparaciones, no ganancia",
+    "202007 es copia de 202006: reparar con 202006 devuelve casi el valor sano (optimista sobre la calidad de la reparación, no sobre qué columnas elige la regla)"
+  ],
+  "familias_sha256": "b054cab7a0d3c88556b48180fa483b8de61a5ebebaa0434e6b027158acb3ff59",
+  "ensayo": "experimentos/15_ensayo_2020/resultados/ensayo.json",
+  "importancia": "experimentos/04_meses_rotos/resultados/importancia_variables.csv",
+  "meses": [
+    {
+      "mes": 202001,
+      "marcadas": 4,
+      "reparadas_por_cero": 0,
+      "peso_main_reparadas_por_cero_pct": 0,
+      "reparadas_por_familia": {
+        "cpayroll_trx": {
+          "familia": "haberes",
+          "tipos": [
+            "escala"
+          ],
+          "peso_main_pct": 1.6506
+        },
+        "mcheques_depositados_rechazados": {
+          "familia": "cheques",
+          "tipos": [
+            "mezcla"
+          ],
+          "peso_main_pct": 0.032
+        }
+      },
+      "peso_main_reparadas_por_familia_pct": 1.68,
+      "movidas_con_su_familia": {
+        "master": {
+          "Master_madelantodolares": [
+            "mezcla"
+          ],
+          "Master_status": [
+            "mezcla"
+          ]
+        }
+      },
+      "peso_main_movidas_pct": 4.81,
+      "marcadas_fuera_de_la_regla": {},
+      "peso_main_marcadas_sin_reparar_antes_pct": 6.49,
+      "peso_main_marcadas_sin_reparar_despues_pct": 4.81
+    },
+    {
+      "mes": 202002,
+      "marcadas": 3,
+      "reparadas_por_cero": 1,
+      "peso_main_reparadas_por_cero_pct": 0.03,
+      "reparadas_por_familia": {
+        "Master_madelantodolares": {
+          "familia": "master",
+          "tipos": [
+            "mezcla"
+          ],
+          "peso_main_pct": 0.0008
+        },
+        "cpayroll_trx": {
+          "familia": "haberes",
+          "tipos": [
+            "escala"
+          ],
+          "peso_main_pct": 1.6506
+        }
+      },
+      "peso_main_reparadas_por_familia_pct": 1.65,
+      "movidas_con_su_familia": {},
+      "peso_main_movidas_pct": 0,
+      "marcadas_fuera_de_la_regla": {},
+      "peso_main_marcadas_sin_reparar_antes_pct": 1.65,
+      "peso_main_marcadas_sin_reparar_despues_pct": 0.0
+    },
+    {
+      "mes": 202003,
+      "marcadas": 5,
+      "reparadas_por_cero": 1,
+      "peso_main_reparadas_por_cero_pct": 0.03,
+      "reparadas_por_familia": {
+        "Master_madelantodolares": {
+          "familia": "master",
+          "tipos": [
+            "mezcla"
+          ],
+          "peso_main_pct": 0.0008
+        },
+        "cpayroll_trx": {
+          "familia": "haberes",
+          "tipos": [
+            "escala"
+          ],
+          "peso_main_pct": 1.6506
+        },
+        "mcheques_depositados_rechazados": {
+          "familia": "cheques",
+          "tipos": [
+            "mezcla"
+          ],
+          "peso_main_pct": 0.032
+        },
+        "mforex_sell": {
+          "familia": "moneda_extranjera",
+          "tipos": [
+            "mezcla"
+          ],
+          "peso_main_pct": 0.0276
+        }
+      },
+      "peso_main_reparadas_por_familia_pct": 1.71,
+      "movidas_con_su_familia": {},
+      "peso_main_movidas_pct": 0,
+      "marcadas_fuera_de_la_regla": {},
+      "peso_main_marcadas_sin_reparar_antes_pct": 1.71,
+      "peso_main_marcadas_sin_reparar_despues_pct": 0.0
+    },
+    {
+      "mes": 202004,
+      "marcadas": 20,
+      "reparadas_por_cero": 9,
+      "peso_main_reparadas_por_cero_pct": 0.72,
+      "reparadas_por_familia": {
+        "cpayroll_trx": {
+          "familia": "haberes",
+          "tipos": [
+            "escala"
+          ],
+          "peso_main_pct": 1.6506
+        },
+        "ctarjeta_debito_transacciones": {
+          "familia": "debito",
+          "tipos": [
+            "escala"
+          ],
+          "peso_main_pct": 0.2219
+        },
+        "mforex_buy": {
+          "familia": "moneda_extranjera",
+          "tipos": [
+            "mezcla"
+          ],
+          "peso_main_pct": 0.0458
+        }
+      },
+      "peso_main_reparadas_por_familia_pct": 1.92,
+      "movidas_con_su_familia": {
+        "canales": {
+          "ccajas_consultas": [
+            "mezcla"
+          ],
+          "ccajas_otras": [
+            "mezcla"
+          ],
+          "chomebanking_transacciones": [
+            "escala"
+          ]
+        },
+        "cheques": {
+          "ccheques_emitidos_rechazados": [
+            "escala"
+          ],
+          "mcheques_emitidos_rechazados": [
+            "escala"
+          ]
+        },
+        "master": {
+          "Master_Finiciomora": [
+            "escala",
+            "mezcla"
+          ],
+          "Master_delinquency": [
+            "mezcla"
+          ],
+          "Master_madelantodolares": [
+            "mezcla"
+          ]
+        }
+      },
+      "peso_main_movidas_pct": 3.49,
+      "marcadas_fuera_de_la_regla": {},
+      "peso_main_marcadas_sin_reparar_antes_pct": 5.41,
+      "peso_main_marcadas_sin_reparar_despues_pct": 3.49
+    },
+    {
+      "mes": 202005,
+      "marcadas": 19,
+      "reparadas_por_cero": 6,
+      "peso_main_reparadas_por_cero_pct": 0.44,
+      "reparadas_por_familia": {
+        "cextraccion_autoservicio": {
+          "familia": "cajeros",
+          "tipos": [
+            "escala"
+          ],
+          "peso_main_pct": 0.1035
+        },
+        "cpayroll_trx": {
+          "familia": "haberes",
+          "tipos": [
+            "escala"
+          ],
+          "peso_main_pct": 1.6506
+        },
+        "mcheques_emitidos_rechazados": {
+          "familia": "cheques",
+          "tipos": [
+            "escala"
+          ],
+          "peso_main_pct": 0.0939
+        },
+        "mforex_buy": {
+          "familia": "moneda_extranjera",
+          "tipos": [
+            "escala"
+          ],
+          "peso_main_pct": 0.0458
+        }
+      },
+      "peso_main_reparadas_por_familia_pct": 1.89,
+      "movidas_con_su_familia": {
+        "canales": {
+          "ccajas_consultas": [
+            "mezcla"
+          ],
+          "ccajas_extracciones": [
+            "mezcla"
+          ],
+          "ccajas_otras": [
+            "mezcla"
+          ],
+          "chomebanking_transacciones": [
+            "escala",
+            "ruido"
+          ]
+        },
+        "master": {
+          "Master_madelantodolares": [
+            "escala"
+          ],
+          "Master_status": [
+            "mezcla"
+          ]
+        },
+        "visa": {
+          "Visa_Finiciomora": [
+            "escala",
+            "mezcla"
+          ],
+          "Visa_delinquency": [
+            "mezcla"
+          ],
+          "Visa_status": [
+            "mezcla"
+          ]
+        }
+      },
+      "peso_main_movidas_pct": 14.99,
+      "marcadas_fuera_de_la_regla": {},
+      "peso_main_marcadas_sin_reparar_antes_pct": 16.88,
+      "peso_main_marcadas_sin_reparar_despues_pct": 14.99
+    },
+    {
+      "mes": 202006,
+      "marcadas": 40,
+      "reparadas_por_cero": 32,
+      "peso_main_reparadas_por_cero_pct": 19.51,
+      "reparadas_por_familia": {
+        "cpayroll2_trx": {
+          "familia": "haberes",
+          "tipos": [
+            "escala"
+          ],
+          "peso_main_pct": 0.0
+        },
+        "cprestamos_hipotecarios": {
+          "familia": "prestamos",
+          "tipos": [
+            "mezcla"
+          ],
+          "peso_main_pct": 0.0255
+        },
+        "ctrx_quarter": {
+          "familia": "canales",
+          "tipos": [
+            "escala",
+            "ruido"
+          ],
+          "peso_main_pct": 13.787
+        },
+        "mforex_buy": {
+          "familia": "moneda_extranjera",
+          "tipos": [
+            "escala"
+          ],
+          "peso_main_pct": 0.0458
+        }
+      },
+      "peso_main_reparadas_por_familia_pct": 13.86,
+      "movidas_con_su_familia": {
+        "master": {
+          "Master_madelantodolares": [
+            "mezcla"
+          ],
+          "Master_status": [
+            "escala"
+          ]
+        },
+        "visa": {
+          "Visa_Finiciomora": [
+            "escala"
+          ],
+          "Visa_status": [
+            "escala"
+          ]
+        }
+      },
+      "peso_main_movidas_pct": 14.09,
+      "marcadas_fuera_de_la_regla": {},
+      "peso_main_marcadas_sin_reparar_antes_pct": 27.95,
+      "peso_main_marcadas_sin_reparar_despues_pct": 14.09
+    }
+  ],
+  "sintetico": {
+    "mes": 202007,
+    "marcadas": 43,
+    "reparadas_por_cero": 33,
+    "peso_main_reparadas_por_cero_pct": 24.32,
+    "reparadas_por_familia": {
+      "Visa_status": {
+        "familia": "visa",
+        "tipos": [
+          "escala"
+        ],
+        "peso_main_pct": 5.0026
+      },
+      "cpayroll2_trx": {
+        "familia": "haberes",
+        "tipos": [
+          "escala"
+        ],
+        "peso_main_pct": 0.0
+      },
+      "cprestamos_hipotecarios": {
+        "familia": "prestamos",
+        "tipos": [
+          "mezcla"
+        ],
+        "peso_main_pct": 0.0255
+      },
+      "cproductos": {
+        "familia": "rentabilidad",
+        "tipos": [
+          "escala",
+          "ruido"
+        ],
+        "peso_main_pct": 1.5107
+      },
+      "mcaja_ahorro": {
+        "familia": "cuentas",
+        "tipos": [
+          "mezcla",
+          "ruido"
+        ],
+        "peso_main_pct": 12.4308
+      },
+      "mforex_buy": {
+        "familia": "moneda_extranjera",
+        "tipos": [
+          "escala"
+        ],
+        "peso_main_pct": 0.0458
+      }
+    },
+    "peso_main_reparadas_por_familia_pct": 19.02,
+    "movidas_con_su_familia": {
+      "master": {
+        "Master_Finiciomora": [
+          "escala"
+        ],
+        "Master_madelantodolares": [
+          "mezcla"
+        ],
+        "Master_mpagospesos": [
+          "ruido"
+        ]
+      }
+    },
+    "peso_main_movidas_pct": 6.55,
+    "marcadas_fuera_de_la_regla": {
+      "ctrx_quarter": [
+        "escala",
+        "media_columna"
+      ]
+    },
+    "peso_main_marcadas_sin_reparar_antes_pct": 39.36,
+    "peso_main_marcadas_sin_reparar_despues_pct": 20.34,
+    "roturas": {
+      "Master_status": {
+        "tipo": "cero",
+        "marcada": true,
+        "reparada_por_cero": true,
+        "reparada_por_familia": false,
+        "movida_con_su_familia": false
+      },
+      "ctrx_quarter": {
+        "tipo": "media_columna",
+        "marcada": true,
+        "reparada_por_cero": false,
+        "reparada_por_familia": false,
+        "movida_con_su_familia": false
+      },
+      "mcaja_ahorro": {
+        "tipo": "mezcla",
+        "marcada": true,
+        "reparada_por_cero": false,
+        "reparada_por_familia": true,
+        "movida_con_su_familia": false
+      },
+      "Master_mpagospesos": {
+        "tipo": "ruido",
+        "marcada": true,
+        "reparada_por_cero": false,
+        "reparada_por_familia": false,
+        "movida_con_su_familia": true
+      },
+      "cproductos": {
+        "tipo": "escala",
+        "marcada": true,
+        "reparada_por_cero": false,
+        "reparada_por_familia": true,
+        "movida_con_su_familia": false
+      }
+    },
+    "reparaciones_por_familia_falsas": [
+      "Visa_status",
+      "cpayroll2_trx",
+      "cprestamos_hipotecarios",
+      "mforex_buy"
+    ]
+  },
+  "total_2020": {
+    "reparadas_por_familia": 19,
+    "movidas_con_su_familia": 23
+  }
+}

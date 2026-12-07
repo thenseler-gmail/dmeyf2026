@@ -200,7 +200,7 @@ def main(argv=None):
             print(json.dumps(dict(status="SAVED", months=saved), ensure_ascii=False, indent=2))
             return 0
         if args.command == "guardia":
-            from .guard import GUARD_NODE, plan_masks, run_guard
+            from .guard import GUARD_NODE, contract_sha256, plan_masks, run_guard
             from .workflow import load_workflow
             cfg = load_workflow(args.config)
             if not cfg.get("guard") and not args.ranges:
@@ -210,10 +210,13 @@ def main(argv=None):
             root = args.root.resolve()
             with FileLock(root / "state/operation.lock").hold():
                 db = database_path(root, "duckdb")
-                report = run_guard(db, args.mes, ranges, plan_masks(plan), expected_sha=expected)
+                g = cfg.get("guard") or {}
+                # Las familias (etapa 21) vienen de la configuración, también con --ranges (historia del banco).
+                report = run_guard(db, args.mes, ranges, plan_masks(plan), expected_sha=expected,
+                                   families_path=g.get("families"), families_sha=g.get("families_sha256"))
                 if not report["already_guarded"]:
                     QualityStore(db, code_version=code_identity()).record(
-                        month=args.mes, node=GUARD_NODE, contract_sha256=report["ranges_sha256"], report=report,
+                        month=args.mes, node=GUARD_NODE, contract_sha256=contract_sha256(dict(ranges_sha256=report["ranges_sha256"], families_sha256=report.get("families_sha256"))), report=report,
                         run_id="guard-cli:" + str(args.mes) + ":" + report["ranges_sha256"][:12])
             print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
             return 0

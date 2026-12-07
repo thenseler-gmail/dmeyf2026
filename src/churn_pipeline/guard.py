@@ -22,6 +22,16 @@ La columna se marca si alguna señal sale de su rango normal a esa distancia en 
 Reparación (etapa 09). Solo las columnas marcadas con ceros a la suba: cada cliente
 recibe su valor en el mes de referencia; el que no estaba en ese mes queda vacío.
 
+Reparación por familia (etapa 21; solo si la configuración trae el archivo de familias).
+Una columna marcada se repara si todas sus alarmas son de mezcla, ruido o escala
+(corr_baja, iguales_baja, ceros_baja, cociente_fuera) y ninguna otra columna de su
+familia tiene ese mes una marca de ese tipo: se movió sola, como las roturas de columnas
+sueltas que describió la cátedra. Si se movió con su familia, parece un cambio real y
+queda marcada sin tocar. Las marcas de cero o de media columna no cuentan. Cada cliente
+presente en la referencia recibe su valor de ese mes; el que no estaba conserva el valor
+con que llegó (un vacío, en columnas que nunca tuvieron vacíos al entrenar, LightGBM lo
+lee como cero). Sin el archivo de familias, la guardia hace lo de la etapa 12.
+
 Qué mes cuenta como roto para elegir la referencia: las marcas que la guardia guardó
 (todas, no solo las reparadas) y, para los meses donde no corrió, las máscaras del plan
 (`broken_masks`). Por eso el estado tiene que armarse con la guardia activa desde el
@@ -53,6 +63,7 @@ STRETCH_RATIO = 1.2
 ALARM_TYPE = dict(ceros_sube='cero', vacios_sube='media_columna', corr_baja='mezcla',
                   iguales_baja='ruido', ceros_baja='ruido', cociente_fuera='escala')
 REPAIR_ALARM = 'ceros_sube'
+FAMILY_ALARMS = frozenset({'corr_baja', 'iguales_baja', 'ceros_baja', 'cociente_fuera'})
 
 DDL = (
     'CREATE SCHEMA IF NOT EXISTS ops',
@@ -100,14 +111,47 @@ def load_ranges(path, expected_sha=None):
     return ranges, columns, sha
 
 
+def load_families(path, expected_sha=None):
+    """{columna: familia} del archivo de familias (etapa 21), con cada columna en una sola familia."""
+    path = Path(path)
+    sha = file_sha256(path)
+    if expected_sha is not None and sha != expected_sha:
+        raise ValueError('Archivo de familias de la guardia distinto del fijado en la configuración')
+    data = json.loads(path.read_text(encoding='utf-8'))
+    families = data.get('familias') if isinstance(data, dict) else None
+    if not isinstance(families, dict) or not families:
+        raise ValueError('Archivo de familias inválido')
+    family_of = {}
+    for name, cols in families.items():
+        if not isinstance(cols, list) or not cols or not all(isinstance(c, str) for c in cols):
+            raise ValueError(f'Familia inválida: {name}')
+        for c in cols:
+            if c in family_of:
+                raise ValueError(f'Columna en dos familias: {c}')
+            family_of[c] = name
+    return family_of, sha
+
+
 def validate_config(guard, base):
-    """Sección `guard` de la configuración: {"ranges": <csv>, "ranges_sha256": <sha256>}."""
+    """Sección `guard`: {"ranges": <csv>, "ranges_sha256": <sha256>} y, opcional, "families" + "families_sha256"."""
     if not isinstance(guard, dict) or not isinstance(guard.get('ranges'), str):
         raise ValueError('Configuración de la guardia inválida')
     if not re.fullmatch('[0-9a-f]{64}', guard.get('ranges_sha256', '')):
         raise ValueError('Fijar el sha256 de los rangos de la guardia')
-    # El archivo y su sha256 se controlan al correr: si no coinciden, el nodo avisa y el mes sigue.
-    return dict(guard, ranges=str((Path(base) / guard['ranges']).resolve()))
+    out = dict(guard, ranges=str((Path(base) / guard['ranges']).resolve()))
+    if 'families' in guard or 'families_sha256' in guard:
+        if not isinstance(guard.get('families'), str) or not re.fullmatch('[0-9a-f]{64}', guard.get('families_sha256', '')):
+            raise ValueError('Familias de la guardia: fijar el archivo y su sha256')
+        out['families'] = str((Path(base) / guard['families']).resolve())
+    # Los archivos y sus sha256 se controlan al correr: si no coinciden, el nodo avisa y el mes sigue.
+    return out
+
+
+def contract_sha256(guard):
+    """Contrato del nodo para el registro de calidad: los rangos y, si hay, las familias."""
+    if not guard.get('families_sha256'):
+        return guard['ranges_sha256']
+    return hashlib.sha256((guard['ranges_sha256'] + guard['families_sha256']).encode()).hexdigest()
 
 
 def plan_masks(plan_path):
@@ -217,12 +261,46 @@ def repair(db, month, marks):
     return repaired, time.monotonic() - t
 
 
-def run_guard(db_path, month, ranges_path, masks, *, expected_sha=None):
+def family_choice(marks, family_of):
+    """Columnas que se movieron solas en su familia (se reparan) y las que se movieron con ella."""
+    candidates = sorted(c for c, m in marks.items() if m['alarms'] and set(m['alarms']) <= FAMILY_ALARMS)
+    per_family = {}
+    for c in candidates:
+        per_family.setdefault(family_of[c], []).append(c)
+    alone = sorted(cols[0] for cols in per_family.values() if len(cols) == 1)
+    moved = sorted(c for cols in per_family.values() if len(cols) > 1 for c in cols)
+    return alone, moved
+
+
+def repair_alone(db, month, marks, columns):
+    """Valor del cliente en la referencia; el que no estaba en ella conserva el suyo."""
+    by_reference = {}
+    for c in columns:
+        by_reference.setdefault(marks[c]['reference'], []).append(c)
+    t = time.monotonic()
+    repaired = {}
+    for r, cols in sorted(by_reference.items()):
+        db.execute(f'UPDATE core.clientes_mes AS t SET {", ".join(quote(c) + " = r." + quote(c) for c in cols)} '
+                   'FROM core.clientes_mes AS r WHERE t.foto_mes = ? AND r.foto_mes = ? '
+                   'AND r.numero_de_cliente = t.numero_de_cliente', [month, r])
+        n = db.execute('SELECT count(*) FROM core.clientes_mes t JOIN core.clientes_mes r USING (numero_de_cliente) '
+                       'WHERE t.foto_mes = ? AND r.foto_mes = ?', [month, r]).fetchone()[0]
+        for c in cols:
+            repaired[c] = dict(reference=r, with_reference=n, rule='familia')
+    return repaired, time.monotonic() - t
+
+
+def run_guard(db_path, month, ranges_path, masks, *, expected_sha=None, families_path=None, families_sha=None):
     """Corre la guardia sobre un mes ya cargado. Devuelve el reporte del nodo."""
     import duckdb
 
     started = time.monotonic()
     ranges, range_columns, sha = load_ranges(ranges_path, expected_sha)
+    family_of = None
+    if families_path is not None:
+        family_of, families_sha = load_families(families_path, families_sha)
+        if set(family_of) != set(range_columns):
+            raise ValueError('Las familias de la guardia no cubren exactamente las columnas de los rangos')
     db = duckdb.connect(str(db_path))
     try:
         for statement in DDL:
@@ -243,6 +321,11 @@ def run_guard(db_path, month, ranges_path, masks, *, expected_sha=None):
             columns = [c for c in present if c in set(range_columns)]
             marks, first, detect_seconds = detect(db, month, ranges, columns, masks)
             repaired, repair_seconds = repair(db, month, marks)
+            moved = []
+            if family_of is not None:
+                alone, moved = family_choice(marks, family_of)
+                by_family, family_seconds = repair_alone(db, month, marks, alone)
+                repaired.update(by_family); repair_seconds += family_seconds
             now = datetime.now(timezone.utc).isoformat()
             if marks:
                 db.executemany('INSERT INTO ops.guard_marks VALUES (?,?,?,?,?,?,?)', [
@@ -257,15 +340,21 @@ def run_guard(db_path, month, ranges_path, masks, *, expected_sha=None):
     finally:
         db.close()
     issues = [dict(code='GUARD_ZERO_COLUMN_REPAIRED', severity='WARNING', column=c, count=rows)
-              for c in sorted(repaired)]
+              for c in sorted(repaired) if repaired[c].get('rule') != 'familia']
+    issues += [dict(code='GUARD_FAMILY_COLUMN_REPAIRED', severity='WARNING', column=c, count=repaired[c]['with_reference'])
+               for c in sorted(repaired) if repaired[c].get('rule') == 'familia']
+    issues += [dict(code='GUARD_FAMILY_MOVED_NOT_REPAIRED', severity='WARNING', column=c, count=1) for c in moved]
     issues += [dict(code='GUARD_COLUMN_FLAGGED', severity='WARNING', column=c, count=1)
-               for c in sorted(marks) if c not in repaired]
-    return dict(month=month, status='VALID_WITH_WARNINGS' if issues else 'VALID', passed=True, issues=issues,
-                already_guarded=False, ranges_sha256=sha, first_month=first, rows=rows,
-                columns_checked=len(columns), columns_without_ranges=sorted(set(present) - set(range_columns)),
-                marks={c: dict(m, repaired=c in repaired) for c, m in sorted(marks.items())},
-                repaired=repaired, detect_seconds=round(detect_seconds, 3), repair_seconds=round(repair_seconds, 3),
-                seconds=round(time.monotonic() - started, 3))
+               for c in sorted(marks) if c not in repaired and c not in moved]
+    report = dict(month=month, status='VALID_WITH_WARNINGS' if issues else 'VALID', passed=True, issues=issues,
+                  already_guarded=False, ranges_sha256=sha, first_month=first, rows=rows,
+                  columns_checked=len(columns), columns_without_ranges=sorted(set(present) - set(range_columns)),
+                  marks={c: dict(m, repaired=c in repaired) for c, m in sorted(marks.items())},
+                  repaired=repaired, detect_seconds=round(detect_seconds, 3), repair_seconds=round(repair_seconds, 3),
+                  seconds=round(time.monotonic() - started, 3))
+    if family_of is not None:
+        report.update(families_sha256=families_sha, family_moved_not_repaired=moved)
+    return report
 
 
 def failure_report(month, error, seconds):

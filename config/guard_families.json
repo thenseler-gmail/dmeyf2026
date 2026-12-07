@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "que_es": "Familias de columnas de la guardia (etapa 21): una columna marcada por mezcla, ruido o escala se repara solo si se movió sola en su familia.",
+  "fuente": "Orden y nombres del diccionario de datos de la cátedra (DiccionarioDatos_2026), por producto. Definidas por nombre, sin mirar marcas de 2020.",
+  "familias": {
+    "perfil": [
+      "active_quarter",
+      "cliente_vip",
+      "internet",
+      "cliente_edad",
+      "cliente_antiguedad"
+    ],
+    "rentabilidad": [
+      "mrentabilidad",
+      "mrentabilidad_annual",
+      "mcomisiones",
+      "mactivos_margen",
+      "mpasivos_margen",
+      "cproductos"
+    ],
+    "cuentas": [
+      "tcuentas",
+      "ccuenta_corriente",
+      "mcuenta_corriente_adicional",
+      "mcuenta_corriente",
+      "ccaja_ahorro",
+      "mcaja_ahorro",
+      "mcaja_ahorro_adicional",
+      "mcaja_ahorro_dolares",
+      "cdescubierto_preacordado",
+      "mcuentas_saldo"
+    ],
+    "debito": [
+      "ctarjeta_debito",
+      "ctarjeta_debito_transacciones",
+      "mautoservicio"
+    ],
+    "visa": [
+      "ctarjeta_visa",
+      "ctarjeta_visa_transacciones",
+      "mtarjeta_visa_consumo",
+      "Visa_Finiciomora",
+      "Visa_Fvencimiento",
+      "Visa_cadelantosefectivo",
+      "Visa_cconsumos",
+      "Visa_delinquency",
+      "Visa_fechaalta",
+      "Visa_fultimo_cierre",
+      "Visa_madelantodolares",
+      "Visa_madelantopesos",
+      "Visa_mconsumosdolares",
+      "Visa_mconsumospesos",
+      "Visa_mconsumototal",
+      "Visa_mfinanciacion_limite",
+      "Visa_mlimitecompra",
+      "Visa_mpagado",
+      "Visa_mpagominimo",
+      "Visa_mpagosdolares",
+      "Visa_mpagospesos",
+      "Visa_msaldodolares",
+      "Visa_msaldopesos",
+      "Visa_msaldototal",
+      "Visa_status"
+    ],
+    "master": [
+      "ctarjeta_master",
+      "ctarjeta_master_transacciones",
+      "mtarjeta_master_consumo",
+      "Master_Finiciomora",
+      "Master_Fvencimiento",
+      "Master_cadelantosefectivo",
+      "Master_cconsumos",
+      "Master_delinquency",
+      "Master_fechaalta",
+      "Master_fultimo_cierre",
+      "Master_madelantodolares",
+      "Master_madelantopesos",
+      "Master_mconsumosdolares",
+      "Master_mconsumospesos",
+      "Master_mconsumototal",
+      "Master_mfinanciacion_limite",
+      "Master_mlimitecompra",
+      "Master_mpagado",
+      "Master_mpagominimo",
+      "Master_mpagosdolares",
+      "Master_mpagospesos",
+      "Master_msaldodolares",
+      "Master_msaldopesos",
+      "Master_msaldototal",
+      "Master_status"
+    ],
+    "prestamos": [
+      "cprestamos_personales",
+      "mprestamos_personales",
+      "cprestamos_prendarios",
+      "mprestamos_prendarios",
+      "cprestamos_hipotecarios",
+      "mprestamos_hipotecarios"
+    ],
+    "plazo_fijo_inversiones": [
+      "cplazo_fijo",
+      "mplazo_fijo_dolares",
+      "mplazo_fijo_pesos",
+      "cinversion1",
+      "minversion1_pesos",
+      "minversion1_dolares",
+      "cinversion2",
+      "minversion2"
+    ],
+    "seguros": [
+      "cseguro_vida",
+      "cseguro_auto",
+      "cseguro_vivienda",
+      "cseguro_accidentes_personales",
+      "ccaja_seguridad"
+    ],
+    "haberes": [
+      "cpayroll_trx",
+      "mpayroll",
+      "mpayroll2",
+      "cpayroll2_trx"
+    ],
+    "debitos_automaticos": [
+      "ccuenta_debitos_automaticos",
+      "mcuenta_debitos_automaticos",
+      "ctarjeta_visa_debitos_automaticos",
+      "mttarjeta_visa_debitos_automaticos",
+      "ctarjeta_master_debitos_automaticos",
+      "mttarjeta_master_debitos_automaticos"
+    ],
+    "pagos": [
+      "cpagodeservicios",
+      "mpagodeservicios",
+      "cpagomiscuentas",
+      "mpagomiscuentas"
+    ],
+    "descuentos": [
+      "ccajeros_propios_descuentos",
+      "mcajeros_propios_descuentos",
+      "ctarjeta_visa_descuentos",
+      "mtarjeta_visa_descuentos",
+      "ctarjeta_master_descuentos",
+      "mtarjeta_master_descuentos"
+    ],
+    "comisiones": [
+      "ccomisiones_mantenimiento",
+      "mcomisiones_mantenimiento",
+      "ccomisiones_otras",
+      "mcomisiones_otras"
+    ],
+    "moneda_extranjera": [
+      "cforex",
+      "cforex_buy",
+      "mforex_buy",
+      "cforex_sell",
+      "mforex_sell"
+    ],
+    "transferencias": [
+      "ctransferencias_recibidas",
+      "mtransferencias_recibidas",
+      "ctransferencias_emitidas",
+      "mtransferencias_emitidas"
+    ],
+    "cajeros": [
+      "cextraccion_autoservicio",
+      "mextraccion_autoservicio",
+      "catm_trx",
+      "matm",
+      "catm_trx_other",
+      "matm_other"
+    ],
+    "cheques": [
+      "ccheques_depositados",
+      "mcheques_depositados",
+      "ccheques_emitidos",
+      "mcheques_emitidos",
+      "ccheques_depositados_rechazados",
+      "mcheques_depositados_rechazados",
+      "ccheques_emitidos_rechazados",
+      "mcheques_emitidos_rechazados"
+    ],
+    "canales": [
+      "tcallcenter",
+      "ccallcenter_transacciones",
+      "thomebanking",
+      "chomebanking_transacciones",
+      "ccajas_transacciones",
+      "ccajas_consultas",
+      "ccajas_depositos",
+      "ccajas_extracciones",
+      "ccajas_otras",
+      "ctrx_quarter",
+      "tmobile_app",
+      "cmobile_app_trx"
+    ]
+  }
+}
