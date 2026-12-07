@@ -100,3 +100,84 @@ class QuartoTemplateTests(unittest.TestCase):
             self.assertNotIn('id="distribution"',maintenance)
             self.assertNotIn('id="gain"',maintenance)
             with self.assertRaises(ValueError):tool.build(source,output,project/'templates/quarto')
+
+
+class ExplorationTests(unittest.TestCase):
+    """Etapa 29: la exploración (config/exploracion.json) en la página Mantenimiento."""
+    project=Path(__file__).resolve().parents[1]
+    real=project/'config/exploracion.json'
+
+    def builder(self):
+        import importlib.util
+        spec=importlib.util.spec_from_file_location('build_quarto',self.project/'tools/build_quarto_dashboards.py')
+        tool=importlib.util.module_from_spec(spec);spec.loader.exec_module(tool);return tool
+
+    def pages(self,tmp,exploration):
+        with patch('churn_pipeline.dashboard_interactive.load_data',return_value=payload()):
+            outputs=render('unused',tmp,month=202003,official_strategy='main',exploration=exploration)
+        self.assertEqual(set(outputs),{'negocio','data_science','warnings'})
+        return {name:(Path(tmp)/(name+'.html')).read_text(encoding='utf-8') for name in outputs}
+
+    def variant(self,tmp,change):
+        content=json.loads(self.real.read_text(encoding='utf-8'));change(content)
+        path=Path(tmp)/'exploracion.json';path.write_text(json.dumps(content,ensure_ascii=False),encoding='utf-8');return path
+
+    def test_section_only_in_maintenance_standalone_and_quarto(self):
+        content=json.loads(self.real.read_text(encoding='utf-8'))
+        tool=self.builder()
+        with tempfile.TemporaryDirectory() as tmp:
+            pages=self.pages(tmp,self.real)
+            ds=pages['data_science']
+            self.assertIn('<section id="exploracion">',ds)
+            self.assertNotIn('no disponible',ds)
+            self.assertIn('Las dos estrategias del pipeline',ds)
+            for idea in content['ideas']:self.assertIn('<tr><td>'+str(idea['etapa'])+'</td>',ds)
+            self.assertEqual(ds.count('<tr class="exp-more">'),len(content['ideas']))
+            self.assertIn('+11,46',ds);self.assertIn('−34,83',ds)
+            for name in ('negocio','warnings'):self.assertNotIn('exploracion',pages[name])
+            maintenance=tool.native_page(ds,'data_science')
+            self.assertIn('::: {.card title="Exploración"}',maintenance)
+            self.assertIn('<section id="exploracion">',maintenance)
+            self.assertLess(maintenance.index('title="Exploración"'),maintenance.index('title="Detalle técnico"'))
+            self.assertNotIn('exploracion',tool.native_page(pages['negocio'],'negocio'))
+            node=shutil.which('node')
+            if node:
+                run=subprocess.run([node,str(Path(__file__).with_name('dashboard_runtime.cjs')),tmp],capture_output=True,text=True,timeout=30)
+                self.assertEqual(run.returncode,0,run.stdout+'\n'+run.stderr)
+
+    def test_without_path_pages_stay_as_before(self):
+        tool=self.builder()
+        with tempfile.TemporaryDirectory() as tmp:
+            pages=self.pages(tmp,None)
+            for text in pages.values():self.assertNotIn('exploracion',text)
+            self.assertNotIn('Exploración',tool.native_page(pages['data_science'],'data_science'))
+
+    def test_missing_or_damaged_file_says_unavailable_and_renders(self):
+        tool=self.builder()
+        with tempfile.TemporaryDirectory() as tmp:
+            cases=[(Path(tmp)/'no_existe.json','no se encontró el archivo no_existe.json')]
+            broken=Path(tmp)/'roto.json';broken.write_text('{"ideas": [',encoding='utf-8');cases.append((broken,'no es JSON válido'))
+            binary=Path(tmp)/'binario.json';binary.write_bytes(b'\xff\xfe\x00');cases.append((binary,'no es JSON válido'))
+            other=Path(tmp)/'lista.json';other.write_text('[]',encoding='utf-8');cases.append((other,'le falta un dato'))
+            for change in (lambda c:c['ideas'][0].pop('resumen'),lambda c:c.pop('glosario'),
+                           lambda c:c['ideas'][3].update(decision='otra'),lambda c:c['ideas'][0].update(problema='otro'),
+                           lambda c:c['ideas'][0].update(ic95_M=[1]),lambda c:c['ideas'][0].update(diferencia_M='8,07')):
+                folder=Path(tmp)/str(len(cases));folder.mkdir();cases.append((self.variant(folder,change),'le falta un dato'))
+            for path,reason in cases:
+                with self.subTest(path=path.name,reason=reason),tempfile.TemporaryDirectory() as out:
+                    ds=self.pages(out,path)['data_science']
+                    self.assertIn('Exploración no disponible:',ds);self.assertIn(reason,ds)
+                    self.assertNotIn('exp-more',ds)
+                    self.assertIn('Exploración no disponible:',tool.native_page(ds,'data_science'))
+
+    def test_file_text_is_escaped(self):
+        attack='</script><script>alert(1)</script> "comillas" & <!--/exploracion--> ```'
+        def change(c):c['ideas'][0]['veredicto'][0]=attack;c['ideas'][0]['titulo']=attack
+        tool=self.builder()
+        with tempfile.TemporaryDirectory() as tmp:
+            ds=self.pages(tmp,self.variant(tmp,change))['data_science']
+            self.assertNotIn('<script>alert(1)',ds);self.assertNotIn('```',ds)
+            self.assertIn('&lt;/script&gt;&lt;script&gt;alert(1)',ds);self.assertIn('&quot;comillas&quot; &amp;',ds)
+            self.assertEqual(ds.count('<!--/exploracion-->'),1)
+            maintenance=tool.native_page(ds,'data_science')
+            self.assertEqual(maintenance.count('```'),2*maintenance.count('```{=html}'))

@@ -64,12 +64,16 @@ class WorkflowTests(unittest.TestCase):
     def test_failed_guard_warns_and_publishes_the_month(self):
         self.exercise_workflow(guard='failed')
 
+    def test_missing_exploration_file_warns_in_the_dashboard_and_publishes_the_month(self):
+        # Etapa 29: la ruta es relativa al workflow.json y el archivo no existe; el mes se publica igual.
+        self.exercise_workflow(exploration='no_existe.json')
+
     def test_failed_comparison_publishes_the_official_alone(self):
         # Etapa 23, camino sin reentrenamiento: cada estrategia por separado.
         self.exercise_workflow(comparison_failure=True)
 
     def exercise_workflow(self,missing_imputer=False,failed_reader=False,quarto=False,render_failure=False,guard=None,
-                          comparison_failure=False):
+                          comparison_failure=False,exploration=None):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); project=Path(__file__).resolve().parents[1]
             plan=project/'config/features_b0.json'; schema=project/'config/validation.json'
@@ -86,7 +90,9 @@ class WorkflowTests(unittest.TestCase):
             if guard:
                 ranges=project/'config/guard_ranges.csv'
                 cfg['guard']=dict(ranges=str(ranges),ranges_sha256=hashlib.sha256(ranges.read_bytes()).hexdigest())
+            if exploration: cfg['exploration']=exploration
             config=root/'workflow.json';config.write_text(json.dumps(cfg))
+            if exploration: self.assertEqual(load_workflow(config)['exploration'],str((root/exploration).resolve()))
             self.command(['inicializar-bd','--root',str(root)])
             fixture=json.loads((project/'tests/fixtures/features_b0_golden.json').read_text(encoding='utf-8'))
             inbox=root/'inbox';inbox.mkdir()
@@ -171,6 +177,7 @@ class WorkflowTests(unittest.TestCase):
                 self.assertIn('test_main',text)
                 if not comparison_failure: self.assertIn('test_base',text)
                 if quarto:self.assertIn('Quarto presentation',text)
+                self.assertEqual('Exploración no disponible: no se encontró el archivo' in text,bool(exploration) and name=='data_science')
             self.assertTrue((root/'web/current.json').is_file())
             verify_publication(result['receipt_path'])
             with patch('churn_pipeline.workflow.score_worker',side_effect=AssertionError('No recalculation')):

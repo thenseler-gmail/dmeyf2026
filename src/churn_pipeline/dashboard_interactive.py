@@ -1,5 +1,6 @@
 """Standalone dashboards with model/month selectors and delayed outcome metrics."""
 from datetime import datetime,timezone
+from html import escape
 import json
 from pathlib import Path
 from .releases import digest
@@ -132,8 +133,98 @@ def load_data(path,month,official):
                 official=official,default_month=month,histograms=histogram,quality=quality,issues=issues,missing=missing,imputation=imputation)
 
 
-def render(path,directory,*,month,official_strategy,elapsed_seconds=0):
+EXPLORATION_START,EXPLORATION_END='<!--exploracion-->','<!--/exploracion-->'
+EXPLORATION_CSS=('.exp-strategies{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin:12px 0 24px}'
+    '.exp-strategy{background:white;border:1px solid #e0e8f2;border-left:4px solid #176b99;border-radius:8px;padding:14px 18px}'
+    '.exp-strategy h4{margin:0 0 8px}.exp-tablewrap{overflow-x:auto}.exp-table td,.exp-table th{vertical-align:top}'
+    '.exp-more td{padding-top:0}.exp-more blockquote{margin:6px 0 6px 12px;padding-left:10px;border-left:3px solid #c9d6e2}'
+    '.exp-glossary dt{font-weight:600;margin-top:8px}.exp-glossary dd{margin:2px 0 0 0}')
+DECISIONS={'mergeada':'Incorporada','alternativa':'Alternativa (se compara)','cerrada':'Cerrada',
+           'herramienta':'Herramienta','medicion':'Medición'}
+
+
+def _text(value):
+    # Texto del archivo tal cual, escapado; las comillas invertidas no cierran la cerca HTML de Quarto.
+    if not isinstance(value,str): raise ValueError('texto esperado')
+    return escape(value).replace('`','&#96;')
+
+
+def _number(value,decimals=2,sign=True):
+    if value is None: return '—'
+    if isinstance(value,bool) or not isinstance(value,(int,float)): raise ValueError('número esperado')
+    text=f'{abs(value):,.{decimals}f}'.replace(',','X').replace('.',',').replace('X','.')
+    if round(value,decimals)==0: return text
+    return ('+' if sign else '')+text if value>0 else '−'+text
+
+
+def _exploration_body(content,name):
+    problems=sorted(content['problemas'],key=lambda p:p['orden'])
+    known={p['id'] for p in problems}
+    ideas=content['ideas']
+    if not problems or not ideas or any(i['problema'] not in known for i in ideas): raise ValueError('problemas')
+    html='<p class="muted">'+_text(content['para_que_sirve'])+'</p><h3>Las dos estrategias del pipeline</h3><div class="exp-strategies">'
+    for s in content['estrategias']:
+        stages=', '.join(str(int(n)) for n in s['etapas'])
+        html+=('<div class="exp-strategy"><h4>'+_text(s['nombre'])+'</h4><p>'+_text(s['resumen'])+'</p><details><summary>Cómo funciona</summary><p>'
+               +_text(s['detalle'])+'</p><p class="muted">Etapas que la componen: '+stages+'</p></details></div>')
+    html+='</div>'
+    headers=['Etapa','Idea','Diferencia de ganancia (millones por mes)','Contra qué se compara','Decisión','Resumen']
+    widths=['7%','19%','12%','19%','12%','31%']
+    for p in problems:
+        html+='<h3>'+_text(p['titulo'])+'</h3><p>'+_text(p['texto'])+'</p><div class="exp-tablewrap"><table class="exp-table"><colgroup>'
+        html+=''.join('<col style="width:'+w+'">' for w in widths)+'</colgroup><thead><tr>'+''.join('<th>'+h+'</th>' for h in headers)+'</tr></thead><tbody>'
+        for i in (i for i in ideas if i['problema']==p['id']):
+            html+=('<tr><td>'+str(int(i['etapa']))+'</td><td>'+_text(i['titulo'])+'</td><td>'+_number(i['diferencia_M'])+'</td><td>'
+                   +_text(i['contra'])+'</td><td>'+DECISIONS[i['decision']]+'</td><td>'+_text(i['resumen'])+'</td></tr>')
+            more='<p><b>Cómo se midió:</b> '+_text(i['como_se_midio'])+'</p><p><b>Detalle:</b> '+_text(i['detalle'])+'</p>'
+            numbers=[]
+            if i['roto_M'] is not None or i['limpio_M'] is not None:
+                numbers.append('escenario roto: '+_number(i['roto_M'])+' · escenario limpio: '+_number(i['limpio_M']))
+            if i['ic95_M'] is not None:
+                low,high=i['ic95_M']
+                numbers.append('Intervalo del 95 %: de '+_number(low)+' a '+_number(high))
+            if numbers: more+='<p><b>Millones por mes:</b> '+' · '.join(numbers)+'</p>'
+            if i['otras_medidas']:
+                more+='<p><b>Otras medidas:</b></p><ul>'+''.join('<li>'+_text(m['nombre'])+': '+_number(m['valor'],int(m['decimales']),False)+' '+_text(m['unidad'])+'</li>' for m in i['otras_medidas'])+'</ul>'
+            verdicts=i['veredicto']
+            if not isinstance(verdicts,list) or not verdicts: raise ValueError('veredicto')
+            more+='<p><b>Veredicto:</b></p>'+''.join('<blockquote>'+_text(v)+'</blockquote>' for v in verdicts)
+            html+='<tr class="exp-more"><td colspan="6"><details><summary>Cómo se midió, detalle y veredicto</summary>'+more+'</details></td></tr>'
+        html+='</tbody></table></div>'
+    html+='<details><summary>Términos usados</summary><dl class="exp-glossary">'+''.join(
+        '<dt>'+_text(k)+'</dt><dd>'+_text(v)+'</dd>' for k,v in content['glosario'].items())+'</dl></details>'
+    html+='<p class="muted">Fuente: '+_text(name)+' · actualizado '+_text(content['actualizado'])+'</p>'
+    return html
+
+
+def exploration_section(path):
+    """La exploración (config/exploracion.json, etapa 28) en HTML fijo, o un aviso. Nunca falla."""
+    try:
+        name=Path(path).name
+    except Exception:
+        name='de la exploración'
+    try:
+        content=json.loads(Path(path).read_text(encoding='utf-8'))
+    except FileNotFoundError:
+        reason='no se encontró el archivo '+name
+    except (UnicodeDecodeError,ValueError):
+        reason='el archivo '+name+' no es JSON válido'
+    except Exception:
+        reason='no se pudo leer el archivo '+name
+    else:
+        try:
+            body=_exploration_body(content,name)
+        except Exception:
+            reason='al archivo '+name+' le falta un dato o tiene un formato inesperado'
+        else:
+            return EXPLORATION_START+'<section id="exploracion"><style>'+EXPLORATION_CSS+'</style>'+body+'</section>'+EXPLORATION_END
+    return EXPLORATION_START+'<section id="exploracion"><p class="note">Exploración no disponible: '+escape(reason)+'.</p></section>'+EXPLORATION_END
+
+
+def render(path,directory,*,month,official_strategy,elapsed_seconds=0,exploration=None):
     data=load_data(path,month,official_strategy)
+    # Etapa 29: la exploración solo va en Mantenimiento; sin ruta, las páginas quedan como antes.
+    exploration_html=None if exploration is None else exploration_section(exploration)
     if not data['rows']: raise ValueError('No hay entregas para el dashboard')
     encoded=json.dumps(data,ensure_ascii=False,allow_nan=False).replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026')
     root=Path(directory);root.mkdir(parents=True,exist_ok=True);outputs={}
@@ -152,6 +243,7 @@ def render(path,directory,*,month,official_strategy,elapsed_seconds=0):
                 body+='<h2>Imputación</h2><div class="tablewrap" id="imputation"></div><div class="tablewrap" id="quality"></div><h2>Modelo en ejecución</h2><div class="tablewrap" id="contract"></div><h2>Alertas del mes y modelo</h2><div class="tablewrap" id="issues"></div><h2>Features con mayor proporción de faltantes</h2><div class="tablewrap" id="missing"></div><details><summary>Interpretación técnica de scores</summary><p>El score medio es el promedio de toda la población; el seleccionado promedia solo enviar=1. No representan ganancia ni probabilidades calibradas.</p><div class="tablewrap" id="technical"></div></details>'
             body+='<h2>Comparación histórica de modelos</h2><p>Los gráficos comparan los modelos hasta el mes seleccionado. Los meses sin etiquetas no se dibujan como cero. Cada acumulado suma solo los meses evaluados de ese modelo; los huecos siguen pendientes. Importes en pesos argentinos (M = millones).</p><h3>Detalle del modelo seleccionado</h3><div class="tablewrap" id="history"></div><div class="grid"><section><h2>Ganancia por mes</h2><div id="gainchart" class="chart"></div></section><section><h2>Ganancia acumulada</h2><div id="cumulativechart" class="chart"></div></section></div>'
             body+='<details><summary>Definiciones y decisiones pendientes</summary><p>Ganancia según MAIN: +$1.072.500 por BAJA+2 contactada; -$27.500 por otro contacto; no contactados aportan cero. AUC sobre todos los clientes, con BAJA+2 positiva y promedio de empates. El acumulado corresponde a un modelo y meses evaluados; no suma alternativas ni reintentos. Los meses sin t+2 completo quedan pendientes.</p><p>El nodo informa si aplicó imputación o conservó faltantes. Si falla Ridge, continúa el mismo MAIN sin imputar y registra un warning. Los scores no son probabilidades calibradas. BASE_EQ tiene procedencia de target/pesos pendiente de completar. Drift frente a entrenamiento requiere referencia versionada. No se envían mensajes desde el sistema.</p></details>'
+        if mode=='ds' and exploration_html is not None: body+='<h2>Exploración</h2>'+exploration_html
         body+=f'<p class="muted">Actualizado UTC: {datetime.now(timezone.utc).isoformat()} · Tiempo del ensayo: {elapsed_seconds:.1f} s</p>'
         script=SCRIPT.replace('__PAYLOAD__',encoded).replace('__MODE__',mode)
         html='<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>'+CSS+'</style></head><body><main><h1>'+title+'</h1>'+body+'</main><script>'+script+'</script></body></html>'

@@ -65,6 +65,10 @@ def load_workflow(path):
     parse_month(f"{cfg['first_production_month']}.csv")
     cfg['economics']=str((path.parent/cfg.get('economics','evaluation_main.json')).resolve())
     cfg['presentation']=configure_presentation(cfg.get('presentation'),path.parent)
+    # Etapa 29: la exploración del dashboard. Opcional; si el archivo falta, el dashboard lo avisa.
+    if cfg.get('exploration') is not None:
+        if not isinstance(cfg['exploration'],str) or not cfg['exploration']: raise ValueError('exploration tiene que ser una ruta')
+        cfg['exploration']=str((path.parent/cfg['exploration']).resolve())
     if cfg.get('imputation'):
         im=cfg['imputation']
         if im.get('strategy') not in ids or not isinstance(im.get('artifact'),str):
@@ -625,7 +629,8 @@ def process_month(source,root,config,*,arrival_at=None):
             matured=evaluate_matured(db,root/'feedback',json.loads(economics_path.read_text())) if economics_path.exists() else []
             bundle=root/'artifacts/publications'/run_id; bundle.mkdir(parents=True)
             marketing=bundle/f'churn_{month}.csv'; shutil.copyfile(official['output'],marketing)
-            dashboards=render(db,bundle,month=month,official_strategy=cfg['official_strategy'],elapsed_seconds=time.monotonic()-started)
+            dashboards=render(db,bundle,month=month,official_strategy=cfg['official_strategy'],elapsed_seconds=time.monotonic()-started,
+                              exploration=cfg.get('exploration'))
             presentation=None
             if cfg['presentation']:
                 first=datetime.fromisoformat(receipt.first_arrival_at)
