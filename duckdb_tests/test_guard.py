@@ -1,4 +1,4 @@
-"""Nodo 03A_GUARDIA: detección, reparación de columnas en cero, referencias y estado."""
+"""Nodo 03A_GUARDIA: detección, reparación de columnas en cero y por familia, referencias y estado."""
 import csv
 import hashlib
 import json
@@ -10,11 +10,13 @@ import unittest
 import duckdb
 
 from churn_pipeline.database import install_catalog
-from churn_pipeline.guard import GUARD_NODE, SIGNALS, alarms, failure_report, load_ranges, run_guard, validate_config
+from churn_pipeline.guard import (GUARD_NODE, SIGNALS, alarms, contract_sha256, failure_report, family_choice,
+                                  load_families, load_ranges, run_guard, validate_config)
 from churn_pipeline.quality import QualityStore
 
-COLUMNS = ('mcuentas_saldo', 'mcaja_ahorro')
+COLUMNS = ('mcuentas_saldo', 'mcaja_ahorro', 'ctrx_quarter')
 CLIENTS = list(range(1, 201))
+REPO = Path(__file__).resolve().parents[1]
 
 
 def write_ranges(path):
@@ -29,6 +31,12 @@ def write_ranges(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def write_families(path, families=None):
+    families = families or dict(cuentas=['mcuentas_saldo', 'mcaja_ahorro'], canales=['ctrx_quarter'])
+    path.write_text(json.dumps(dict(version=1, familias=families)), encoding='utf-8')
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 class GuardTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -39,25 +47,131 @@ class GuardTests(unittest.TestCase):
         self.ranges = self.folder / 'ranges.csv'
         self.sha = write_ranges(self.ranges)
         self.base = {k: 1000.0 + 10 * k for k in CLIENTS}
+        self.families = self.folder / 'families.json'
+        self.families_sha = write_families(self.families)
 
-    def load(self, month, *, zero=(), clients=CLIENTS, drift=0.0):
+    def load(self, month, *, zero=(), clients=CLIENTS, drift=0.0, scale=None):
         rng = random.Random(month)
+        scale = scale or {}
         rows = []
         for k in clients:
-            values = [0.0 if c in zero else round(self.base[k] * (1 + drift) * (1 + rng.uniform(-0.01, 0.01)), 2)
+            values = [0.0 if c in zero else round(self.base[k] * (1 + drift) * scale.get(c, 1.0)
+                                                  * (1 + rng.uniform(-0.01, 0.01)), 2)
                       for c in COLUMNS]
             rows.append([month, k, *values])
         with duckdb.connect(str(self.db)) as db:
             db.executemany(f'INSERT INTO core.clientes_mes (foto_mes, numero_de_cliente, {", ".join(COLUMNS)}) '
-                           f'VALUES (?, ?, ?, ?)', rows)
+                           f'VALUES ({", ".join("?" * (len(COLUMNS) + 2))})', rows)
 
     def column(self, month, name):
         with duckdb.connect(str(self.db), read_only=True) as db:
             return dict(db.execute(f'SELECT numero_de_cliente, {name} FROM core.clientes_mes WHERE foto_mes = ? '
                                    'ORDER BY 1', [month]).fetchall())
 
-    def guard(self, month, masks=frozenset()):
-        return run_guard(self.db, month, self.ranges, set(masks), expected_sha=self.sha)
+    def guard(self, month, masks=frozenset(), *, families=False):
+        if not families:
+            return run_guard(self.db, month, self.ranges, set(masks), expected_sha=self.sha)
+        return run_guard(self.db, month, self.ranges, set(masks), expected_sha=self.sha,
+                         families_path=self.families, families_sha=self.families_sha)
+
+    # ---------------------------------------------------------------- familias (etapa 21)
+    def test_column_alone_in_its_family_takes_reference_and_absent_clients_keep_their_value(self):
+        self.load(201901)
+        self.load(201902, clients=CLIENTS[:150])
+        self.load(201903, scale={'ctrx_quarter': 1.5})
+        before = self.column(201902, 'ctrx_quarter')
+        arrived = self.column(201903, 'ctrx_quarter')
+        untouched = self.column(201903, 'mcuentas_saldo')
+        report = self.guard(201903, families=True)
+        self.assertEqual(report['marks']['ctrx_quarter']['alarms'], ['cociente_fuera'])
+        self.assertEqual(report['repaired'], {'ctrx_quarter': dict(reference=201902, with_reference=150, rule='familia')})
+        after = self.column(201903, 'ctrx_quarter')
+        self.assertEqual({k: after[k] for k in CLIENTS[:150]}, before)
+        self.assertEqual({k: after[k] for k in CLIENTS[150:]}, {k: arrived[k] for k in CLIENTS[150:]})
+        self.assertEqual(self.column(201903, 'mcuentas_saldo'), untouched)
+        self.assertEqual(report['issues'], [dict(code='GUARD_FAMILY_COLUMN_REPAIRED', severity='WARNING',
+                                                 column='ctrx_quarter', count=150)])
+        self.assertEqual((report['families_sha256'], report['family_moved_not_repaired']), (self.families_sha, []))
+        self.assertTrue(report['marks']['ctrx_quarter']['repaired'])
+        with duckdb.connect(str(self.db), read_only=True) as db:
+            self.assertEqual(db.execute('SELECT marked, repaired FROM ops.guard_runs WHERE month = 201903').fetchone(), (1, 1))
+            self.assertEqual(db.execute("SELECT repaired FROM ops.guard_marks WHERE column_name = 'ctrx_quarter'").fetchone(), (True,))
+        json.dumps(report, allow_nan=False)
+
+    def test_family_that_moved_together_is_flagged_and_not_touched(self):
+        self.load(201901)
+        self.load(201902, scale={'mcuentas_saldo': 1.5, 'mcaja_ahorro': 1.5})
+        before = {c: self.column(201902, c) for c in COLUMNS}
+        report = self.guard(201902, families=True)
+        self.assertEqual(report['repaired'], {})
+        self.assertEqual(report['family_moved_not_repaired'], ['mcaja_ahorro', 'mcuentas_saldo'])
+        self.assertEqual([(i['code'], i['column']) for i in report['issues']],
+                         [('GUARD_FAMILY_MOVED_NOT_REPAIRED', 'mcaja_ahorro'), ('GUARD_FAMILY_MOVED_NOT_REPAIRED', 'mcuentas_saldo')])
+        self.assertEqual({c: self.column(201902, c) for c in COLUMNS}, before)
+
+    def test_zero_mark_does_not_count_as_a_family_companion(self):
+        self.load(201901)
+        self.load(201902, zero={'mcuentas_saldo'}, scale={'mcaja_ahorro': 1.5})
+        healthy = {c: self.column(201901, c) for c in ('mcuentas_saldo', 'mcaja_ahorro')}
+        report = self.guard(201902, families=True)
+        self.assertEqual(report['repaired']['mcuentas_saldo'], dict(reference=201901, with_value=200))
+        self.assertEqual(report['repaired']['mcaja_ahorro'], dict(reference=201901, with_reference=200, rule='familia'))
+        self.assertEqual({c: self.column(201902, c) for c in healthy}, healthy)
+        self.assertEqual(sorted(i['code'] for i in report['issues']),
+                         ['GUARD_FAMILY_COLUMN_REPAIRED', 'GUARD_ZERO_COLUMN_REPAIRED'])
+
+    def test_without_families_the_guard_does_what_it_did(self):
+        self.load(201901)
+        self.load(201902, scale={'ctrx_quarter': 1.5})
+        before = self.column(201902, 'ctrx_quarter')
+        report = self.guard(201902)
+        self.assertEqual(report['repaired'], {})
+        self.assertNotIn('families_sha256', report)
+        self.assertEqual([i['code'] for i in report['issues']], ['GUARD_COLUMN_FLAGGED'])
+        self.assertEqual(self.column(201902, 'ctrx_quarter'), before)
+
+    def test_family_choice_rule(self):
+        family_of = dict(a='f1', b='f1', c='f2', d='f3', e='f3')
+        marks = dict(a=dict(alarms=['corr_baja']), b=dict(alarms=['ceros_sube', 'iguales_baja']),
+                     c=dict(alarms=['vacios_sube']), d=dict(alarms=['iguales_baja', 'cociente_fuera']),
+                     e=dict(alarms=['ceros_baja']))
+        self.assertEqual(family_choice(marks, family_of), (['a'], ['d', 'e']))
+
+    def test_bad_families_are_rejected_before_touching_the_month(self):
+        self.load(201901)
+        self.load(201902, scale={'ctrx_quarter': 1.5})
+        arrived = self.column(201902, 'ctrx_quarter')
+        with self.assertRaises(ValueError):
+            run_guard(self.db, 201902, self.ranges, set(), expected_sha=self.sha,
+                      families_path=self.families, families_sha='0' * 64)
+        missing = self.folder / 'missing.json'
+        with self.assertRaises(ValueError):
+            run_guard(self.db, 201902, self.ranges, set(), expected_sha=self.sha,
+                      families_path=missing, families_sha=write_families(missing, dict(cuentas=['mcuentas_saldo', 'mcaja_ahorro'])))
+        twice = self.folder / 'twice.json'
+        write_families(twice, dict(a=['mcuentas_saldo', 'mcaja_ahorro'], b=['ctrx_quarter', 'mcaja_ahorro']))
+        with self.assertRaises(ValueError):
+            load_families(twice)
+        self.assertEqual(self.column(201902, 'ctrx_quarter'), arrived)
+        with duckdb.connect(str(self.db), read_only=True) as db:   # falló antes de abrir la base: ni siquiera creó su tabla
+            self.assertEqual(db.execute("SELECT count(*) FROM information_schema.tables "
+                                        "WHERE table_name = 'guard_runs'").fetchone()[0], 0)
+
+    def test_families_config(self):
+        with self.assertRaises(ValueError):
+            validate_config(dict(ranges='ranges.csv', ranges_sha256=self.sha, families='families.json'), self.folder)
+        g = validate_config(dict(ranges='ranges.csv', ranges_sha256=self.sha, families='families.json',
+                                 families_sha256=self.families_sha), self.folder)
+        self.assertEqual(g['families'], str(self.families.resolve()))
+        self.assertEqual(contract_sha256(dict(ranges_sha256=self.sha)), self.sha)
+        self.assertNotEqual(contract_sha256(g), self.sha)
+
+    def test_production_families_cover_exactly_the_guarded_columns(self):
+        cfg = json.loads((REPO / 'config/e2e_trial.json').read_text(encoding='utf-8'))['guard']
+        family_of, sha = load_families(REPO / 'config' / cfg['families'], cfg['families_sha256'])
+        _, columns, _ = load_ranges(REPO / 'config' / cfg['ranges'], cfg['ranges_sha256'])
+        self.assertEqual(sorted(family_of), columns)
+        self.assertEqual(len(set(family_of.values())), 19)
 
     def test_zero_column_takes_each_client_last_value_and_absent_clients_stay_empty(self):
         self.load(201901)
