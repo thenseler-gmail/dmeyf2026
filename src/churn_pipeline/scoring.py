@@ -187,6 +187,46 @@ def score_month(reader, month, plan, predictor, output, *, batch_size=4096, sink
         temporary.unlink(missing_ok=True)
 
 
+def build_matrix(reader, month, plan, sink_factory, *, batch_size=4096):
+    """Arma y valida las columnas del mes sin puntuar (etapa 23).
+
+    Mismo recorrido, misma validación y misma conversión a float32 que score_month con sink: la
+    tabla sale idéntica. Devuelve el dictamen de la matriz (antes de lo que agrega cada modelo) y
+    la fuente. Así, si después falla un modelo, la tabla ya está armada para los demás."""
+    import numpy as np
+    parse_month(f'{month}.csv')
+    if type(batch_size) is not int or not 1 <= batch_size <= 100000:
+        raise ValueError('batch_size debe estar entre 1 y 100000')
+    with reader.rows(month, plan, allow_missing_history=False) as (cursor, source):
+        if source['missing_history_months']:
+            raise ValueError('Historia incompleta: no se permite scoring diagnóstico')
+        validator = MatrixValidator(source['matrix_columns'], plan.columns,
+                                    source['rows'], source['expected_client_sha256'])
+        sink = sink_factory(source['rows'])
+        batch = []
+
+        def flush():
+            sink.add([row[0] for row in batch], np.asarray([row[1:] for row in batch], dtype=np.float32))
+            batch.clear()
+
+        for row in cursor:
+            validator.add(row)
+            if validator.errors:
+                raise MatrixValidationError(dict(month=month, plan_sha256=plan.sha256,
+                    validation=validator.finish(), output=None, campaign_generated=False))
+            batch.append(row)
+            if len(batch) == batch_size:
+                flush()
+        if batch:
+            flush()
+        validation = validator.finish()
+        if not validation['eligible_for_model_validation'] or sink.count != source['rows']:
+            raise MatrixValidationError(dict(month=month, plan_sha256=plan.sha256,
+                validation=validation, output=None, campaign_generated=False))
+    return validation, dict(rows=source['rows'], source_ingestions=source['source_ingestions'],
+                            input_treatment=source.get('input_treatment', {'mode': 'native_missing'}))
+
+
 def score_matrix(ids, matrix, month, plan, predictor, output, *, validation, source_ingestions,
                  input_treatment=None, batch_size=4096):
     """Puntúa desde las columnas ya armadas y validadas del mes (etapa 22).

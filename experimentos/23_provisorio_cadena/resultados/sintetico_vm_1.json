@@ -1,0 +1,121 @@
+{
+  "ok": true,
+  "base": "runs/c22_hoy",
+  "nuevo": "runs/c23_nuevo",
+  "tope_mes": 650.0,
+  "tope_reentrenamiento": 600.0,
+  "meses": {
+    "202007": {
+      "controles": {
+        "publicados": true,
+        "puntajes_identicos": true,
+        "campanas_identicas": true,
+        "marketing_identico": true,
+        "mismo_reentrenamiento": true,
+        "provisorio_escrito": true,
+        "sin_avisos_de_respaldo": true,
+        "reentrenado_del_mes": true,
+        "reentrenamiento_dentro_del_tope": true,
+        "mes_dentro_del_tope": true,
+        "provisorio_antes_del_fin_del_reentrenamiento": true
+      },
+      "base": {
+        "estado": "TRIAL_COMPLETED",
+        "segundos": 726.7,
+        "llegada_a_publicacion_s": 726.7,
+        "dentro_de_900": true,
+        "reentrenamiento": {
+          "origen": "REFRESHED",
+          "release": "refresco-202007-ca0dfd6d25",
+          "segundos": 416.809,
+          "termina_en_s": null
+        },
+        "armado": null,
+        "provisorio": {
+          "estado": null,
+          "release": null,
+          "origen": null,
+          "segundos": null,
+          "escrito_en_s": null
+        },
+        "publicado": null,
+        "cadena": null,
+        "avisos": [],
+        "puntajes": {
+          "tp_main_optuna27": {
+            "sha256": "138fb1deb450a8a655de5d9279adf36787169c17d738efc21711a4ad12e38bea",
+            "segundos": 240.900326,
+            "modo": null
+          },
+          "control_sin90": {
+            "sha256": "d5f7e7eab3beb3ac0933a3b40d33eb8e70b962a197a2eb3a88c09b2966b238ab",
+            "segundos": 242.457321,
+            "modo": null
+          }
+        },
+        "campanas": {
+          "tp_main_optuna27": "2f392a4dbf0137fe14572417bc8865158cdef6320aca5a13c322e71cf557a6e1",
+          "control_sin90": "17328087b73e1b9140602ca43df2d025f0af5f9878d244593cf36449979fd21d"
+        },
+        "marketing": "2f392a4dbf0137fe14572417bc8865158cdef6320aca5a13c322e71cf557a6e1"
+      },
+      "nuevo": {
+        "estado": "TRIAL_COMPLETED",
+        "segundos": 611.4,
+        "llegada_a_publicacion_s": 611.4,
+        "dentro_de_900": true,
+        "reentrenamiento": {
+          "origen": "REFRESHED",
+          "release": "refresco-202007-ca0dfd6d25",
+          "segundos": 555.223,
+          "termina_en_s": 589.117
+        },
+        "armado": {
+          "status": "BUILT",
+          "error_type": null,
+          "seconds": 354.353,
+          "matrix_saved": true
+        },
+        "provisorio": {
+          "estado": "WRITTEN",
+          "release": "refresco-202006-5a21b530cd",
+          "origen": "PREVIOUS_REFRESH",
+          "segundos": 21.362,
+          "escrito_en_s": 415.419
+        },
+        "publicado": {
+          "strategy": "tp_main_optuna27",
+          "release_id": "refresco-202007-ca0dfd6d25",
+          "source": "REFRESHED"
+        },
+        "cadena": [
+          {
+            "source": "REFRESHED",
+            "release_id": "refresco-202007-ca0dfd6d25",
+            "status": "PUBLISHED",
+            "mode": "SHARED"
+          }
+        ],
+        "avisos": [],
+        "puntajes": {
+          "tp_main_optuna27": {
+            "sha256": "138fb1deb450a8a655de5d9279adf36787169c17d738efc21711a4ad12e38bea",
+            "segundos": 5.081212,
+            "modo": "SHARED"
+          },
+          "control_sin90": {
+            "sha256": "d5f7e7eab3beb3ac0933a3b40d33eb8e70b962a197a2eb3a88c09b2966b238ab",
+            "segundos": 20.187356,
+            "modo": "BUILT"
+          }
+        },
+        "campanas": {
+          "tp_main_optuna27": "2f392a4dbf0137fe14572417bc8865158cdef6320aca5a13c322e71cf557a6e1",
+          "control_sin90": "17328087b73e1b9140602ca43df2d025f0af5f9878d244593cf36449979fd21d"
+        },
+        "marketing": "2f392a4dbf0137fe14572417bc8865158cdef6320aca5a13c322e71cf557a6e1"
+      },
+      "segundos_de_diferencia": -115.3
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "ok": true,
+  "runtime": "runs/c23_tope_corto",
+  "origen_esperado": "PREVIOUS_REFRESH",
+  "meses": {
+    "202007": {
+      "controles": {
+        "publicado": true,
+        "escalon_esperado": true,
+        "provisorio_reusado": true
+      },
+      "mes": {
+        "estado": "TRIAL_COMPLETED",
+        "segundos": 357.7,
+        "llegada_a_publicacion_s": 357.7,
+        "dentro_de_900": true,
+        "reentrenamiento": {
+          "origen": "PREVIOUS_REFRESH",
+          "release": "refresco-202006-5a21b530cd",
+          "segundos": 60.411,
+          "termina_en_s": 342.073
+        },
+        "armado": {
+          "status": "BUILT",
+          "error_type": null,
+          "seconds": 254.766,
+          "matrix_saved": true
+        },
+        "provisorio": {
+          "estado": "WRITTEN",
+          "release": "refresco-202006-5a21b530cd",
+          "origen": "PREVIOUS_REFRESH",
+          "segundos": 18.462,
+          "escrito_en_s": 324.996
+        },
+        "publicado": {
+          "strategy": "tp_main_optuna27",
+          "release_id": "refresco-202006-5a21b530cd",
+          "source": "PREVIOUS_REFRESH"
+        },
+        "cadena": [
+          {
+            "source": "PREVIOUS_REFRESH",
+            "release_id": "refresco-202006-5a21b530cd",
+            "status": "PUBLISHED",
+            "mode": "PROVISIONAL"
+          }
+        ],
+        "avisos": [],
+        "puntajes": {
+          "tp_main_optuna27": {
+            "sha256": "98ea8f4eb70bee580069e668c1c5d2fa02ba136ccfa9ea63f22b18b49e63018d",
+            "segundos": 18.102299,
+            "modo": "PROVISIONAL"
+          },
+          "control_sin90": {
+            "sha256": "d5f7e7eab3beb3ac0933a3b40d33eb8e70b962a197a2eb3a88c09b2966b238ab",
+            "segundos": 16.854776,
+            "modo": "BUILT"
+          }
+        },
+        "campanas": {
+          "tp_main_optuna27": "86d13728041a5922309c6052c49de228a25f97bfcda6626a5136f7971c186c5a",
+          "control_sin90": "17328087b73e1b9140602ca43df2d025f0af5f9878d244593cf36449979fd21d"
+        },
+        "marketing": "86d13728041a5922309c6052c49de228a25f97bfcda6626a5136f7971c186c5a"
+      }
+    }
+  }
+}

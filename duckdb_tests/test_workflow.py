@@ -9,6 +9,16 @@ from churn_pipeline.cli import main
 from churn_pipeline.features import load_plan
 from churn_pipeline.releases import canonical,digest
 from churn_pipeline.workflow import process_month,load_workflow,verify_publication
+from churn_pipeline import workflow as wf
+
+
+# Etapa 23: tareas para el proceso vigilado (se importan desde el hijo, por eso van a nivel de módulo).
+def _echo(value): return value
+def _boom(value): raise ValueError('cliente 123')
+def _die(value):
+    import os; os._exit(3)
+def _sleep(value):
+    import time; time.sleep(value)
 
 
 @unittest.skipUnless(importlib.util.find_spec('lightgbm') and importlib.util.find_spec('numpy'),'Requires native inference extra')
@@ -54,7 +64,12 @@ class WorkflowTests(unittest.TestCase):
     def test_failed_guard_warns_and_publishes_the_month(self):
         self.exercise_workflow(guard='failed')
 
-    def exercise_workflow(self,missing_imputer=False,failed_reader=False,quarto=False,render_failure=False,guard=None):
+    def test_failed_comparison_publishes_the_official_alone(self):
+        # Etapa 23, camino sin reentrenamiento: cada estrategia por separado.
+        self.exercise_workflow(comparison_failure=True)
+
+    def exercise_workflow(self,missing_imputer=False,failed_reader=False,quarto=False,render_failure=False,guard=None,
+                          comparison_failure=False):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); project=Path(__file__).resolve().parents[1]
             plan=project/'config/features_b0.json'; schema=project/'config/validation.json'
@@ -84,6 +99,13 @@ class WorkflowTests(unittest.TestCase):
             if guard=='failed':
                 with patch('churn_pipeline.guard.run_guard',side_effect=RuntimeError('cliente 123')):
                     result=process_month(file,root,config)
+            elif comparison_failure:
+                real=wf.score_worker
+                def fail_comparison(args):
+                    if args[3]['id']=='test_base': raise RuntimeError('cliente 123')
+                    return real(args)
+                with patch('churn_pipeline.workflow.score_worker',side_effect=fail_comparison):
+                    result=process_month(file,root,config)
             elif failed_reader:
                 success=dict(status='VALID',passed=True,issues=[],month=202001,policy_sha256='a'*64,
                     imputation_applied=True,fallback_used=False,changed_values=123,node_seconds=.01,
@@ -107,6 +129,11 @@ class WorkflowTests(unittest.TestCase):
                         with self.assertRaises(TimeoutError):process_month(file,root,config)
                         self.assertEqual((web/'current.json').read_text(),'previous verified publication')
                         self.assertFalse((root/'output/churn_202001.ready.json').exists())
+                        # Etapa 23: la campaña oficial ya registrada queda en output/, con el marcador.
+                        official=next((root/'artifacts/campaigns').glob('*/test_main.csv'))
+                        self.assertEqual((root/'output/churn_202001.csv').read_bytes(),official.read_bytes())
+                        marker=json.loads((root/'output/churn_202001.provisorio.json').read_text())
+                        self.assertEqual((marker['state'],marker['list_state']),('MONTH_FAILED','OFFICIAL_NOT_VERIFIED'))
                         with duckdb.connect(str(root/'state/churn.duckdb'),read_only=True) as db:
                             self.assertEqual(db.execute('SELECT count(*) FROM ops.publications').fetchone()[0],0)
                         return
@@ -129,12 +156,20 @@ class WorkflowTests(unittest.TestCase):
                 self.assertEqual(result['missing_policy']['issues'][0]['severity'],'WARNING')
                 self.assertEqual(result['missing_policy']['changed_values'],0)
                 if failed_reader:self.assertEqual(result['missing_policy']['attempted_changed_values'],123)
-            self.assertEqual(len(result['campaigns']),2)
+            self.assertEqual(len(result['campaigns']),1 if comparison_failure else 2)
+            if comparison_failure:
+                self.assertEqual([i['code'] for i in result['backup']['issues']],['COMPARISON_FAILED'])
+                self.assertEqual(result['published']['strategy'],'test_main')
+                self.assertNotIn('cliente 123',json.dumps(result))
+            else:
+                self.assertIsNone(result['backup'])
             self.assertTrue((root/'output/churn_202001.csv').exists())
             self.assertTrue((root/'output/churn_202001.ready.json').exists())
+            self.assertFalse((root/'output/churn_202001.provisorio.json').exists())
             for name in ('negocio','data_science','warnings'):
                 text=(root/'dashboards'/f'{name}.html').read_text(encoding='utf-8')
-                self.assertIn('test_main',text); self.assertIn('test_base',text)
+                self.assertIn('test_main',text)
+                if not comparison_failure: self.assertIn('test_base',text)
                 if quarto:self.assertIn('Quarto presentation',text)
             self.assertTrue((root/'web/current.json').is_file())
             verify_publication(result['receipt_path'])
@@ -142,10 +177,32 @@ class WorkflowTests(unittest.TestCase):
                 replay=process_month(file,root,config)
             self.assertEqual(replay['status'],'ALREADY_PUBLISHED')
             with duckdb.connect(str(root/'state/churn.duckdb'),read_only=True) as db:
-                self.assertEqual(db.execute('SELECT count(*) FROM core.score_batches').fetchone()[0],2)
-                self.assertEqual(db.execute('SELECT count(*) FROM core.campaign_decisions').fetchone()[0],6)
+                self.assertEqual(db.execute('SELECT count(*) FROM core.score_batches').fetchone()[0],1 if comparison_failure else 2)
+                self.assertEqual(db.execute('SELECT count(*) FROM core.campaign_decisions').fetchone()[0],3 if comparison_failure else 6)
                 self.assertEqual(db.execute('SELECT count(*) FROM ops.publications').fetchone()[0],1)
             cfg['strategies'][0]['comparison_only']=True;config.write_text(json.dumps(cfg))
             with self.assertRaises(ValueError): load_workflow(config)
+
+class ChildProcessTests(unittest.TestCase):
+    """Etapa 23: el proceso vigilado. Si el hijo muere, se sabe enseguida y no al agotar el tiempo."""
+
+    def test_result_comes_back(self):
+        self.assertEqual(wf.wait_child(wf.start_child(_echo,{'a':[1,2]}),60),{'a':[1,2]})
+
+    def test_error_keeps_only_its_type(self):
+        with self.assertRaises(wf.ChildFailed) as caught: wf.wait_child(wf.start_child(_boom,None),60)
+        self.assertEqual(caught.exception.error_type,'ValueError'); self.assertNotIn('cliente 123',str(caught.exception))
+
+    def test_dead_child_is_noticed_at_once(self):
+        import time
+        t=time.monotonic()
+        with self.assertRaises(wf.ChildFailed) as caught: wf.wait_child(wf.start_child(_die,None),300)
+        self.assertEqual(caught.exception.error_type,'ChildDied'); self.assertLess(time.monotonic()-t,30)
+
+    def test_timeout_stops_the_child(self):
+        child=wf.start_child(_sleep,60)
+        with self.assertRaises(TimeoutError): wf.wait_child(child,2)
+        self.assertFalse(child[0].is_alive())
+
 
 if __name__=='__main__': unittest.main()

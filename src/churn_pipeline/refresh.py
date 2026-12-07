@@ -320,6 +320,15 @@ def latest_refresh(root, strategy, month, plan_path):
     return best
 
 
+def fallback_release(root, strategy, month):
+    """El respaldo del reentrenamiento: el reentrenado instalado más reciente o, si no hay, el fijo.
+
+    Lo usan run_refresh (cuando el reentrenamiento falla) y el CSV provisorio (etapa 23): los dos
+    eligen el mismo paquete. `strategy['release']` tiene que ser el fijo de la configuración."""
+    fallback = latest_refresh(root, strategy, month, strategy['plan'])
+    return (str(fallback[1]), 'PREVIOUS_REFRESH') if fallback else (strategy['release'], 'STATIC')
+
+
 def run_refresh(db_path, root, month, cfg, *, passive=False):
     """Entrena e instala el paquete del mes, o elige el respaldo. Nunca lanza por el refresco."""
     refresh = cfg['refresh']
@@ -353,8 +362,7 @@ def run_refresh(db_path, root, month, cfg, *, passive=False):
                       training_rows=m['training_rows'], timings=times)
     except Exception as exc:   # el refresco nunca frena el mes: se usa el respaldo
         error = exc
-        fallback = latest_refresh(root, strategy, month, strategy['plan'])
-        release, source = (str(fallback[1]), 'PREVIOUS_REFRESH') if fallback else (static, 'STATIC')
+        release, source = fallback_release(root, dict(strategy, release=static), month)
         report.update(status='VALID_WITH_WARNINGS', passed=True, release=release,
                       release_id=Path(release).name, source=source, error_type=type(exc).__name__,
                       error=str(exc)[:300],

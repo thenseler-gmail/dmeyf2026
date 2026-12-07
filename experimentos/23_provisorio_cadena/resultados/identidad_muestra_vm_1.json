@@ -1,0 +1,345 @@
+{
+  "ok": true,
+  "base": "runs/c23_muestra_hoy",
+  "nuevo": "runs/c23_muestra_nuevo",
+  "tope_mes": null,
+  "tope_reentrenamiento": null,
+  "meses": {
+    "202001": {
+      "controles": {
+        "publicados": true,
+        "puntajes_identicos": true,
+        "campanas_identicas": true,
+        "marketing_identico": true,
+        "mismo_reentrenamiento": true,
+        "provisorio_escrito": true,
+        "sin_avisos_de_respaldo": true
+      },
+      "base": {
+        "estado": "TRIAL_COMPLETED",
+        "segundos": 39.8,
+        "llegada_a_publicacion_s": 39.8,
+        "dentro_de_900": true,
+        "reentrenamiento": {
+          "origen": "STATIC",
+          "release": "main-opt27-2019-rearmado-v1",
+          "segundos": 0.506,
+          "termina_en_s": null
+        },
+        "armado": null,
+        "provisorio": {
+          "estado": null,
+          "release": null,
+          "origen": null,
+          "segundos": null,
+          "escrito_en_s": null
+        },
+        "publicado": {
+          "strategy": "tp_main_optuna27",
+          "release_id": "main-opt27-2019-rearmado-v1",
+          "source": null
+        },
+        "cadena": null,
+        "avisos": [],
+        "puntajes": {
+          "tp_main_optuna27": {
+            "sha256": "65be6506014990bf0711c32b30c32a28aa2c7a48063d14aa4c2cab58a6145a47",
+            "segundos": 28.207272,
+            "modo": null
+          },
+          "control_sin90": {
+            "sha256": "4e8fda1d8be20b3c99fb7d64fcb49063481007038b58da370592b18e96c2d9e4",
+            "segundos": 27.613145,
+            "modo": null
+          }
+        },
+        "campanas": {
+          "tp_main_optuna27": "3d14d9b7179a35e5f8dc2f46022d0e887157d0f65217d8e4e0650c63ecf3bb5b",
+          "control_sin90": "bf1360c1e5a59d80f3aa9acc51061b56b1a07b5d1cd39e1b6c6fc0aea089c1f8"
+        },
+        "marketing": "3d14d9b7179a35e5f8dc2f46022d0e887157d0f65217d8e4e0650c63ecf3bb5b"
+      },
+      "nuevo": {
+        "estado": "TRIAL_COMPLETED",
+        "segundos": 40.1,
+        "llegada_a_publicacion_s": 40.1,
+        "dentro_de_900": true,
+        "reentrenamiento": {
+          "origen": "STATIC",
+          "release": "main-opt27-2019-rearmado-v1",
+          "segundos": 0.536,
+          "termina_en_s": 33.307
+        },
+        "armado": {
+          "status": "BUILT",
+          "error_type": null,
+          "seconds": 24.104,
+          "matrix_saved": true
+        },
+        "provisorio": {
+          "estado": "WRITTEN",
+          "release": "main-opt27-2019-rearmado-v1",
+          "origen": "STATIC",
+          "segundos": 4.907,
+          "escrito_en_s": 32.427
+        },
+        "publicado": {
+          "strategy": "tp_main_optuna27",
+          "release_id": "main-opt27-2019-rearmado-v1",
+          "source": "STATIC"
+        },
+        "cadena": [
+          {
+            "source": "STATIC",
+            "release_id": "main-opt27-2019-rearmado-v1",
+            "status": "PUBLISHED",
+            "mode": "PROVISIONAL"
+          }
+        ],
+        "avisos": [],
+        "puntajes": {
+          "tp_main_optuna27": {
+            "sha256": "65be6506014990bf0711c32b30c32a28aa2c7a48063d14aa4c2cab58a6145a47",
+            "segundos": 4.362392,
+            "modo": "PROVISIONAL"
+          },
+          "control_sin90": {
+            "sha256": "4e8fda1d8be20b3c99fb7d64fcb49063481007038b58da370592b18e96c2d9e4",
+            "segundos": 0.667948,
+            "modo": "BUILT"
+          }
+        },
+        "campanas": {
+          "tp_main_optuna27": "3d14d9b7179a35e5f8dc2f46022d0e887157d0f65217d8e4e0650c63ecf3bb5b",
+          "control_sin90": "bf1360c1e5a59d80f3aa9acc51061b56b1a07b5d1cd39e1b6c6fc0aea089c1f8"
+        },
+        "marketing": "3d14d9b7179a35e5f8dc2f46022d0e887157d0f65217d8e4e0650c63ecf3bb5b"
+      },
+      "segundos_de_diferencia": 0.3
+    },
+    "202002": {
+      "controles": {
+        "publicados": true,
+        "puntajes_identicos": true,
+        "campanas_identicas": true,
+        "marketing_identico": true,
+        "mismo_reentrenamiento": true,
+        "provisorio_escrito": true,
+        "sin_avisos_de_respaldo": true
+      },
+      "base": {
+        "estado": "TRIAL_COMPLETED",
+        "segundos": 40.2,
+        "llegada_a_publicacion_s": 40.2,
+        "dentro_de_900": true,
+        "reentrenamiento": {
+          "origen": "STATIC",
+          "release": "main-opt27-2019-rearmado-v1",
+          "segundos": 0.508,
+          "termina_en_s": null
+        },
+        "armado": null,
+        "provisorio": {
+          "estado": null,
+          "release": null,
+          "origen": null,
+          "segundos": null,
+          "escrito_en_s": null
+        },
+        "publicado": {
+          "strategy": "tp_main_optuna27",
+          "release_id": "main-opt27-2019-rearmado-v1",
+          "source": null
+        },
+        "cadena": null,
+        "avisos": [],
+        "puntajes": {
+          "tp_main_optuna27": {
+            "sha256": "703ab6dc1749b3e892171146b4643d51ac5e6b238d4e62903d02cf019f03d518",
+            "segundos": 28.101028,
+            "modo": null
+          },
+          "control_sin90": {
+            "sha256": "70659250a7d117f5d26e60daabb73977fe66ae4135ba088a9336a54d90ea9995",
+            "segundos": 27.340204,
+            "modo": null
+          }
+        },
+        "campanas": {
+          "tp_main_optuna27": "094847f9c99ceca3ffdb4813e050de938f05fc4f7827d16eb593f0a812a89d41",
+          "control_sin90": "564ddae13d2772af2166159a9018b0fe4ce70a30bdd547c04cae4cbddda13847"
+        },
+        "marketing": "094847f9c99ceca3ffdb4813e050de938f05fc4f7827d16eb593f0a812a89d41"
+      },
+      "nuevo": {
+        "estado": "TRIAL_COMPLETED",
+        "segundos": 41.2,
+        "llegada_a_publicacion_s": 41.2,
+        "dentro_de_900": true,
+        "reentrenamiento": {
+          "origen": "STATIC",
+          "release": "main-opt27-2019-rearmado-v1",
+          "segundos": 0.522,
+          "termina_en_s": 34.222
+        },
+        "armado": {
+          "status": "BUILT",
+          "error_type": null,
+          "seconds": 24.769,
+          "matrix_saved": true
+        },
+        "provisorio": {
+          "estado": "WRITTEN",
+          "release": "main-opt27-2019-rearmado-v1",
+          "origen": "STATIC",
+          "segundos": 5.023,
+          "escrito_en_s": 33.319
+        },
+        "publicado": {
+          "strategy": "tp_main_optuna27",
+          "release_id": "main-opt27-2019-rearmado-v1",
+          "source": "STATIC"
+        },
+        "cadena": [
+          {
+            "source": "STATIC",
+            "release_id": "main-opt27-2019-rearmado-v1",
+            "status": "PUBLISHED",
+            "mode": "PROVISIONAL"
+          }
+        ],
+        "avisos": [],
+        "puntajes": {
+          "tp_main_optuna27": {
+            "sha256": "703ab6dc1749b3e892171146b4643d51ac5e6b238d4e62903d02cf019f03d518",
+            "segundos": 4.480141,
+            "modo": "PROVISIONAL"
+          },
+          "control_sin90": {
+            "sha256": "70659250a7d117f5d26e60daabb73977fe66ae4135ba088a9336a54d90ea9995",
+            "segundos": 0.689167,
+            "modo": "BUILT"
+          }
+        },
+        "campanas": {
+          "tp_main_optuna27": "094847f9c99ceca3ffdb4813e050de938f05fc4f7827d16eb593f0a812a89d41",
+          "control_sin90": "564ddae13d2772af2166159a9018b0fe4ce70a30bdd547c04cae4cbddda13847"
+        },
+        "marketing": "094847f9c99ceca3ffdb4813e050de938f05fc4f7827d16eb593f0a812a89d41"
+      },
+      "segundos_de_diferencia": 1.0
+    },
+    "202003": {
+      "controles": {
+        "publicados": true,
+        "puntajes_identicos": true,
+        "campanas_identicas": true,
+        "marketing_identico": true,
+        "mismo_reentrenamiento": true,
+        "provisorio_escrito": true,
+        "sin_avisos_de_respaldo": true
+      },
+      "base": {
+        "estado": "TRIAL_COMPLETED",
+        "segundos": 51.2,
+        "llegada_a_publicacion_s": 51.2,
+        "dentro_de_900": true,
+        "reentrenamiento": {
+          "origen": "REFRESHED",
+          "release": "refresco-202003-e39e634e45",
+          "segundos": 11.553,
+          "termina_en_s": null
+        },
+        "armado": null,
+        "provisorio": {
+          "estado": null,
+          "release": null,
+          "origen": null,
+          "segundos": null,
+          "escrito_en_s": null
+        },
+        "publicado": {
+          "strategy": "tp_main_optuna27",
+          "release_id": "refresco-202003-e39e634e45",
+          "source": null
+        },
+        "cadena": null,
+        "avisos": [],
+        "puntajes": {
+          "tp_main_optuna27": {
+            "sha256": "587f9799ee2ddb8f7d06fd81000c95005625600e4cf883616226624835e88c74",
+            "segundos": 27.111294,
+            "modo": null
+          },
+          "control_sin90": {
+            "sha256": "93688ed1a7e54b05a57e2c5b9eb0b8d608499fc38bc06abcd4c4466929e7e200",
+            "segundos": 28.232653,
+            "modo": null
+          }
+        },
+        "campanas": {
+          "tp_main_optuna27": "1b2f99dba688502afac646e93b7ae58d3cde4d1ac6963f59ee9d0cb8c9cfed66",
+          "control_sin90": "d9b5bbce9426893bc13e453d791473170f7de0e27d6c25926578d6aa703257f2"
+        },
+        "marketing": "1b2f99dba688502afac646e93b7ae58d3cde4d1ac6963f59ee9d0cb8c9cfed66"
+      },
+      "nuevo": {
+        "estado": "TRIAL_COMPLETED",
+        "segundos": 48.9,
+        "llegada_a_publicacion_s": 48.9,
+        "dentro_de_900": true,
+        "reentrenamiento": {
+          "origen": "REFRESHED",
+          "release": "refresco-202003-e39e634e45",
+          "segundos": 22.674,
+          "termina_en_s": 41.259
+        },
+        "armado": {
+          "status": "BUILT",
+          "error_type": null,
+          "seconds": 31.769,
+          "matrix_saved": true
+        },
+        "provisorio": {
+          "estado": "WRITTEN",
+          "release": "main-opt27-2019-rearmado-v1",
+          "origen": "STATIC",
+          "segundos": 5.046,
+          "escrito_en_s": 40.356
+        },
+        "publicado": {
+          "strategy": "tp_main_optuna27",
+          "release_id": "refresco-202003-e39e634e45",
+          "source": "REFRESHED"
+        },
+        "cadena": [
+          {
+            "source": "REFRESHED",
+            "release_id": "refresco-202003-e39e634e45",
+            "status": "PUBLISHED",
+            "mode": "SHARED"
+          }
+        ],
+        "avisos": [],
+        "puntajes": {
+          "tp_main_optuna27": {
+            "sha256": "587f9799ee2ddb8f7d06fd81000c95005625600e4cf883616226624835e88c74",
+            "segundos": 0.100098,
+            "modo": "SHARED"
+          },
+          "control_sin90": {
+            "sha256": "93688ed1a7e54b05a57e2c5b9eb0b8d608499fc38bc06abcd4c4466929e7e200",
+            "segundos": 0.685574,
+            "modo": "BUILT"
+          }
+        },
+        "campanas": {
+          "tp_main_optuna27": "1b2f99dba688502afac646e93b7ae58d3cde4d1ac6963f59ee9d0cb8c9cfed66",
+          "control_sin90": "d9b5bbce9426893bc13e453d791473170f7de0e27d6c25926578d6aa703257f2"
+        },
+        "marketing": "1b2f99dba688502afac646e93b7ae58d3cde4d1ac6963f59ee9d0cb8c9cfed66"
+      },
+      "segundos_de_diferencia": -2.3
+    }
+  }
+}
