@@ -19,7 +19,7 @@ No cambia ningún puntaje: el mismo CSV, las mismas campañas y el mismo reporte
   - `shared_matrix: false` en la configuración vuelve al camino anterior.
 - `src/churn_pipeline/scoring.py`: `score_matrix`, que puntúa desde la tabla. Comparte con la puntuación de siempre la escritura del CSV, así que el resultado es idéntico byte a byte.
 - `src/churn_pipeline/refresh.py`: la tabla guarda su validación. Las tablas viejas se borran recién después del reentrenamiento, que todavía las puede estar leyendo.
-- `config/e2e_trial.json`: el tope del reentrenamiento pasa de 450 a 600 s. Ahora comparte la máquina con el armado de las columnas y se espera que tarde más. Con 450 s quedaría cortado y usaría el modelo del mes anterior.
+- `config/e2e_trial.json`: el tope del reentrenamiento pasa de 450 a 700 s. Ahora comparte la máquina con el armado de las columnas y en la VM tardó 560 s. Con 450 s se cortaría y el mes usaría el modelo del mes anterior, que gana menos. Si el reentrenamiento se corta, el mes termina unos 56 s después del tope: con 700 s, el peor mes posible queda en unos 756 s.
 - `experimentos/15_ensayo_2020/01_configurar.py`: también escribe con ruta absoluta el archivo de familias de la guardia (etapa 21). Sin esto, en un ensayo nuevo la guardia no lo encontraba y el mes seguía sin reparar nada.
 - Pruebas nuevas:
   - en `tests/test_scoring.py`: puntuar desde la tabla escribe lo mismo que leyendo la base;
@@ -44,7 +44,7 @@ No hace falta el banco de 2019, porque los puntajes no cambian (la ganancia es l
    .venv/bin/python experimentos/22_columnas_una_vez/01_comparar.py --hoy runs/muestra_22_hoy --nuevo runs/muestra_22_nuevo \
        --meses 202001 202002 202003 --salida experimentos/22_columnas_una_vez/resultados/identidad_mac.json
    ```
-2. **En la VM**, con la base de junio del ensayo de 2020: el 202007 sintético, una vez con cada camino. Al final apaga la VM. El tope de 750 s es solo para medir cuánto tarda de verdad el reentrenamiento sin que se corte; el de producción queda en 600 s hasta ver ese dato.
+2. **En la VM**, con la base de junio del ensayo de 2020: el 202007 sintético, una vez con cada camino. Al final apaga la VM. El tope de 750 s es solo para medir cuánto tarda de verdad el reentrenamiento sin que se corte; con ese dato, el de producción quedó en 700 s.
    ```bash
    TOPE=750 MODOS=nuevo ETIQUETA=2 nohup setsid experimentos/22_columnas_una_vez/correr_vm.sh > corrida_22.log 2>&1 < /dev/null &
    ```
@@ -64,4 +64,15 @@ En los tres meses, los puntajes de los dos modelos, las campañas y el CSV para 
 
 **Ajuste para la corrida 2:** mientras corren a la par, los hilos de LightGBM esperan durmiendo (`OMP_WAIT_POLICY=PASSIVE`), y el armado usa 2 hilos y menor prioridad. No cambia el modelo ni los puntajes (hay una prueba que lo controla).
 
-**VM, corrida 2:** pendiente.
+**VM, corrida 2 (con el ajuste): idéntico y más rápido. Se adopta.**
+
+| 202007 sintético, en la VM | Camino anterior | Camino nuevo |
+|---|---:|---:|
+| Mes completo | 726,7 s | **616,0 s** (110,7 s menos) |
+| Reentrenamiento (en los dos, el modelo del mes, mismo paquete) | 416,8 s | 560,2 s |
+| Armar columnas y puntuar `control_sin90` | 242,5 s | 379,2 s (a la par del reentrenamiento) |
+| Puntuar el modelo oficial | 240,9 s | 5,2 s (desde la tabla) |
+
+- Puntajes, campañas y CSV para marketing idénticos byte a byte (`resultados/sintetico_vm_2.json`). Las tres suites de pruebas pasaron en la VM antes del mes: el guion se frena si alguna falla.
+- Semillas del reentrenamiento: 204 y 191 s mientras corría el armado, y 148 s ya solo (en el ensayo de 2020, sin el armado, 131 s cada una). La espera pasiva hace a LightGBM un poco más lento cuando está solo, pero evita que se frene cuando comparte la máquina.
+- Memoria máxima: 10,3 GB.

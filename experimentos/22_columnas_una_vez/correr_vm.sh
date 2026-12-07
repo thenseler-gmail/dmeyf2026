@@ -24,7 +24,7 @@ final() {
     for d in runs/c22_nuevo runs/c22_hoy; do
         for sub in logs reports workflow.json; do [ -e "$d/$sub" ] && lista+=("$d/$sub"); done
     done
-    lista+=("$E/resultados"); [ -f corrida_22.log ] && lista+=(corrida_22.log)
+    lista+=("$E/resultados"); for l in corrida_22*.log; do [ -f "$l" ] && lista+=("$l"); done
     tar -cf - "${lista[@]}" | zstd -q -T0 -3 > resultados_22.tar.zst && echo "$(date) evidencia: resultados_22.tar.zst"
     [ -z "${SIN_APAGAR:-}" ] && { echo "$(date) apago la VM"; sudo poweroff; }
 }
