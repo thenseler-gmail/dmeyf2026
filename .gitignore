@@ -36,6 +36,7 @@ config/local.*
 /artifacts/models/releases/*
 !/artifacts/models/releases/main-opt27-2019-rearmado-v1/
 !/artifacts/models/releases/sin90-estatico-201903-10-v1/
+!/artifacts/models/releases/roturas-estatico-201903-10-v1/
 /artifacts/models/releases/*/training.lock
 /data/*
 !/data/.gitkeep

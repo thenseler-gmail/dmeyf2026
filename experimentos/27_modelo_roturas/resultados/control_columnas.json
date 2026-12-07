@@ -1,0 +1,38 @@
+{
+  "juego": "control",
+  "meses": [
+    {
+      "mes": 201903,
+      "clientes": 125622,
+      "clientes_iguales": true,
+      "columnas_distintas": 0,
+      "celdas_distintas": 0,
+      "detalle": {}
+    },
+    {
+      "mes": 201904,
+      "clientes": 126116,
+      "clientes_iguales": true,
+      "columnas_distintas": 0,
+      "celdas_distintas": 0,
+      "detalle": {}
+    },
+    {
+      "mes": 201905,
+      "clientes": 126763,
+      "clientes_iguales": true,
+      "columnas_distintas": 0,
+      "celdas_distintas": 0,
+      "detalle": {}
+    },
+    {
+      "mes": 201906,
+      "clientes": 128370,
+      "clientes_iguales": true,
+      "columnas_distintas": 0,
+      "celdas_distintas": 0,
+      "detalle": {}
+    }
+  ],
+  "identicas": true
+}

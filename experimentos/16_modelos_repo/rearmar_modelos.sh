@@ -2,6 +2,8 @@
 # Etapa 16: rearma los dos modelos de config/e2e_trial.json desde el repo y runs/fuente_main.
 #   tp_main_optuna27 (oficial)    tools/train_main_2019.py   20 semillas, unos 80 min en una c2d-highmem-8
 #   control_sin90 (comparación)   tools/train_sin90_2019.py   3 semillas, unos 13 min
+#   modelo_roturas (comparación desde la etapa 27)   tools/train_roturas_2019.py   3 semillas; rompe y arma
+#                                 las columnas desde runs/banco_2019_csv (unos 25 min en total)
 # Los nombres de los releases salen de config/e2e_trial.json. Los dos están en git, en
 # artifacts/models/releases/ (etapa 20), donde los busca la configuración: en un clon del repo
 # solo se verifican, en segundos. Si faltan, se entrenan ahí; si un release ya está completo,
@@ -23,7 +25,8 @@ mkdir -p "$DESTINO" "$E/resultados"
 MODELOS=$($PY - <<'EOF'
 import json
 from pathlib import Path
-herramienta = {'tp_main_optuna27': 'tools/train_main_2019.py', 'control_sin90': 'tools/train_sin90_2019.py'}
+herramienta = {'tp_main_optuna27': 'tools/train_main_2019.py', 'control_sin90': 'tools/train_sin90_2019.py',
+               'modelo_roturas': 'tools/train_roturas_2019.py'}   # etapa 27: pide runs/banco_2019_csv
 cfg = json.loads(Path('config/e2e_trial.json').read_text(encoding='utf-8'))
 for s in cfg['strategies']:
     if s['id'] not in herramienta:

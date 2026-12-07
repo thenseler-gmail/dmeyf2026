@@ -1,0 +1,245 @@
+{
+  "escenario": "rota",
+  "corrida": "/Users/ezequielabregu/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/runs/vm_c2-antiguedad-guardia/runs/banco_2019_roto_antiguedad",
+  "meses": [
+    201908,
+    201909,
+    201910
+  ],
+  "controles": [
+    {
+      "mes": 201908,
+      "release": "sin90-estatico",
+      "max_dif_promedio_vs_publicado": 5.551115123125783e-17,
+      "segundos_columnas": 56.6,
+      "filas": 131775
+    },
+    {
+      "mes": 201909,
+      "release": "sin90-estatico",
+      "max_dif_promedio_vs_publicado": 2.220446049250313e-16,
+      "segundos_columnas": 51.6,
+      "filas": 133419
+    },
+    {
+      "mes": 201910,
+      "release": "sin90-estatico",
+      "max_dif_promedio_vs_publicado": 2.7755575615628914e-17,
+      "segundos_columnas": 55.2,
+      "filas": 135633
+    }
+  ],
+  "por_mes": [
+    {
+      "clientes": 131775,
+      "baja2": 543,
+      "envios": 4500,
+      "baja2_estimulados": 301,
+      "ganancia": 207350000.0,
+      "auc": 0.9061518649945236,
+      "ganancia_max_curva": 208890000.0,
+      "envios_max_curva": 4524,
+      "ganancia_media_banda": 202771126.29123625,
+      "mes": 201908,
+      "modelo": "control_sin90",
+      "release": "sin90-estatico"
+    },
+    {
+      "clientes": 131775,
+      "baja2": 543,
+      "envios": 4500,
+      "baja2_estimulados": 299,
+      "ganancia": 205150000.0,
+      "auc": 0.9044109474713754,
+      "ganancia_max_curva": 210980000.0,
+      "envios_max_curva": 3528,
+      "ganancia_media_banda": 201863195.60146618,
+      "mes": 201908,
+      "modelo": "sin_solapamiento",
+      "release": "roturas-banco-sinsolap-201903-06-v1",
+      "diferencia_M": -2.2
+    },
+    {
+      "clientes": 131775,
+      "baja2": 543,
+      "envios": 4500,
+      "baja2_estimulados": 305,
+      "ganancia": 211750000.0,
+      "auc": 0.9079625000505199,
+      "ganancia_max_curva": 215022500.0,
+      "envios_max_curva": 4301,
+      "ganancia_media_banda": 206542869.04365212,
+      "mes": 201908,
+      "modelo": "libre",
+      "release": "roturas-banco-libre-201903-06-v1",
+      "diferencia_M": 4.4
+    },
+    {
+      "clientes": 133419,
+      "baja2": 615,
+      "envios": 4500,
+      "baja2_estimulados": 348,
+      "ganancia": 259050000.0,
+      "auc": 0.9125515491623697,
+      "ganancia_max_curva": 261250000.0,
+      "envios_max_curva": 4180,
+      "ganancia_media_banda": 254164328.55714762,
+      "mes": 201909,
+      "modelo": "control_sin90",
+      "release": "sin90-estatico"
+    },
+    {
+      "clientes": 133419,
+      "baja2": 615,
+      "envios": 4500,
+      "baja2_estimulados": 346,
+      "ganancia": 256850000.0,
+      "auc": 0.9137984505805119,
+      "ganancia_max_curva": 262240000.0,
+      "envios_max_curva": 4184,
+      "ganancia_media_banda": 255018377.20759746,
+      "mes": 201909,
+      "modelo": "sin_solapamiento",
+      "release": "roturas-banco-sinsolap-201903-06-v1",
+      "diferencia_M": -2.2
+    },
+    {
+      "clientes": 133419,
+      "baja2": 615,
+      "envios": 4500,
+      "baja2_estimulados": 344,
+      "ganancia": 254650000.0,
+      "auc": 0.9111111600860293,
+      "ganancia_max_curva": 257455000.0,
+      "envios_max_curva": 4878,
+      "ganancia_media_banda": 252670293.23558813,
+      "mes": 201909,
+      "modelo": "libre",
+      "release": "roturas-banco-libre-201903-06-v1",
+      "diferencia_M": -4.4
+    },
+    {
+      "clientes": 135633,
+      "baja2": 632,
+      "envios": 4500,
+      "baja2_estimulados": 378,
+      "ganancia": 292050000.0,
+      "auc": 0.924586212629086,
+      "ganancia_max_curva": 298430000.0,
+      "envios_max_curva": 5548,
+      "ganancia_media_banda": 291302982.3392203,
+      "mes": 201910,
+      "modelo": "control_sin90",
+      "release": "sin90-estatico"
+    },
+    {
+      "clientes": 135633,
+      "baja2": 632,
+      "envios": 4500,
+      "baja2_estimulados": 383,
+      "ganancia": 297550000.0,
+      "auc": 0.9249718989423332,
+      "ganancia_max_curva": 298540000.0,
+      "envios_max_curva": 4744,
+      "ganancia_media_banda": 291647900.69976676,
+      "mes": 201910,
+      "modelo": "sin_solapamiento",
+      "release": "roturas-banco-sinsolap-201903-06-v1",
+      "diferencia_M": 5.5
+    },
+    {
+      "clientes": 135633,
+      "baja2": 632,
+      "envios": 4500,
+      "baja2_estimulados": 379,
+      "ganancia": 293150000.0,
+      "auc": 0.9253559678273363,
+      "ganancia_max_curva": 297027500.0,
+      "envios_max_curva": 4239,
+      "ganancia_media_banda": 288589453.5154948,
+      "mes": 201910,
+      "modelo": "libre",
+      "release": "roturas-banco-libre-201903-06-v1",
+      "diferencia_M": 1.1
+    }
+  ],
+  "modelos": {
+    "sin_solapamiento": "/Users/ezequielabregu/code/dmeyf2026_etapa27/runs/vm_c2-27/runs/27_roturas/releases/roturas-banco-sinsolap-201903-06-v1",
+    "libre": "/Users/ezequielabregu/code/dmeyf2026_etapa27/runs/vm_c2-27/runs/27_roturas/releases/roturas-banco-libre-201903-06-v1"
+  },
+  "resumen": {
+    "sin_solapamiento": {
+      "diferencia_por_mes_M": {
+        "201908": -2.2,
+        "201909": -2.2,
+        "201910": 5.5
+      },
+      "diferencia_promedio_M": 0.3667,
+      "ic95_por_mes_M": {
+        "201908": [
+          -8.637,
+          3.88
+        ],
+        "201909": [
+          -7.62,
+          2.559
+        ],
+        "201910": [
+          -3.053,
+          13.891
+        ]
+      },
+      "ic95_promedio_M": [
+        -3.301,
+        4.209
+      ],
+      "replicas_a_favor": 0.584,
+      "semillas": {
+        "pareadas": 3,
+        "a_favor": 2,
+        "diferencia_por_semilla_M": {
+          "294103": -0.0,
+          "342929": 1.1,
+          "161093": 1.8333
+        }
+      }
+    },
+    "libre": {
+      "diferencia_por_mes_M": {
+        "201908": 4.4,
+        "201909": -4.4,
+        "201910": 1.1
+      },
+      "diferencia_promedio_M": 0.3667,
+      "ic95_por_mes_M": {
+        "201908": [
+          -5.198,
+          12.926
+        ],
+        "201909": [
+          -14.411,
+          5.365
+        ],
+        "201910": [
+          -8.444,
+          11.303
+        ]
+      },
+      "ic95_promedio_M": [
+        -5.602,
+        5.894
+      ],
+      "replicas_a_favor": 0.53,
+      "semillas": {
+        "pareadas": 3,
+        "a_favor": 2,
+        "diferencia_por_semilla_M": {
+          "294103": -1.1,
+          "342929": 3.3,
+          "161093": 1.8333
+        }
+      }
+    }
+  },
+  "nota": "Diferencia = modelo nuevo - control_sin90, en M por mes, con los mismos envíos que publicó control_sin90. Bootstrap pareado de clientes dentro de cada mes, sin la variación entre meses."
+}

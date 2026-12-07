@@ -1,0 +1,48 @@
+{
+  "_que_es": "Etapa 27: cómo se rompen los CSV con los que se entrena el modelo de comparación. Fijado antes de medir (decisiones 2 a 4 de la etapa 27, 2026-12-07). No cambiar la semilla ni los rangos para elegir un resultado más cómodo.",
+  "semilla": 20262727,
+  "top": 60,
+  "tipos": ["cero", "media_columna", "mezcla", "ruido", "escala"],
+  "rangos": {
+    "media_columna_fraccion": [0.3, 0.7],
+    "mezcla_fraccion": [0.5, 1.0],
+    "ruido_sigma_desvios": [0.25, 1.0],
+    "escala_factor": [0.5, 2.0]
+  },
+  "escala_sin_tramo": [0.8, 1.25],
+  "roturas_del_banco": "../04_meses_rotos/resultados/roturas_clase.csv",
+  "juegos": {
+    "control": {
+      "n": 0,
+      "que_es": "Sin roturas: el camino nuevo tiene que dar las columnas de los bloques y el modelo de sin90-estatico.",
+      "meses": [201901, 201902, 201903, 201904, 201905, 201906],
+      "meses_entrenamiento": [201903, 201904, 201905, 201906],
+      "sin_roturas": true,
+      "release_id": "roturas-control-201903-06-v1"
+    },
+    "banco_sin_solapamiento": {
+      "n": 1,
+      "que_es": "Modelo del banco para el número oficial: nunca ve romperse las 25 columnas que rompe el escenario del banco (cota baja).",
+      "meses": [201901, 201902, 201903, 201904, 201905, 201906],
+      "meses_entrenamiento": [201903, 201904, 201905, 201906],
+      "excluir_roturas_del_banco": true,
+      "release_id": "roturas-banco-sinsolap-201903-06-v1"
+    },
+    "banco_libre": {
+      "n": 2,
+      "que_es": "Modelo del banco informativo: sorteo entre las 60, sin excluir nada (cota alta).",
+      "meses": [201901, 201902, 201903, 201904, 201905, 201906],
+      "meses_entrenamiento": [201903, 201904, 201905, 201906],
+      "excluir_roturas_del_banco": false,
+      "release_id": "roturas-banco-libre-201903-06-v1"
+    },
+    "produccion": {
+      "n": 3,
+      "que_es": "Modelo de producción, como control_sin90: 201903-201910.",
+      "meses": [201901, 201902, 201903, 201904, 201905, 201906, 201907, 201908, 201909, 201910],
+      "meses_entrenamiento": [201903, 201904, 201905, 201906, 201907, 201908, 201909, 201910],
+      "excluir_roturas_del_banco": false,
+      "release_id": "roturas-estatico-201903-10-v1"
+    }
+  }
+}
