@@ -17,7 +17,7 @@ from .reception.domain import Status,parse_month,metadata_hash
 from .reception.files import FileStore,stable_copy
 from .releases import canonical,digest
 from .score_store import ScoreStore
-from .scoring import NativeEnsemble,score_month
+from .scoring import NativeEnsemble,score_matrix,score_month
 from .validation import load_schema
 from .validation.report import write_report
 
@@ -52,6 +52,8 @@ def load_workflow(path):
         for field in ('plan','release'): s[field]=str((path.parent/s[field]).resolve())
     for field in ('schema','policy'): cfg[field]=str((path.parent/cfg[field]).resolve())
     cfg.setdefault('first_production_month',202001)
+    cfg.setdefault('shared_matrix',True)
+    if type(cfg['shared_matrix']) is not bool: raise ValueError('shared_matrix tiene que ser true o false')
     parse_month(f"{cfg['first_production_month']}.csv")
     cfg['economics']=str((path.parent/cfg.get('economics','evaluation_main.json')).resolve())
     cfg['presentation']=configure_presentation(cfg.get('presentation'),path.parent)
@@ -87,7 +89,7 @@ def score_worker(args):
     if strategy.get('matrix_cache'):
         from .refresh import MatrixSink
         def factory(rows):
-            sinks.append(MatrixSink(root,month,plan,rows,prune_before=strategy['matrix_cache']['prune_before']))
+            sinks.append(MatrixSink(root,month,plan,rows,prune_before=strategy['matrix_cache'].get('prune_before')))
             return sinks[-1]
     try:
         result=score_month(reader,month,plan,model,output,sink_factory=factory)
@@ -105,8 +107,50 @@ def score_worker(args):
             result['matrix_cache']=dict(saved,saved=True,seconds=round(time.monotonic()-t,3))
         except Exception as error:
             result['matrix_cache']=dict(saved=False,error_type=type(error).__name__)
+        if strategy['matrix_cache'].get('share'):
+            result['_matrix_validation']=sinks[-1].validation   # para el otro modelo (etapa 22); no se registra
     result.update(code_version=code_version,engine='duckdb',comparison_only=strategy['comparison_only'])
     return result
+
+
+def shared_matrix_builder(cfg):
+    """La estrategia que arma las columnas del mes para las dos (etapa 22), o None.
+
+    Solo con reentrenamiento, el mismo plan en las dos estrategias y sin imputación: entonces
+    la de comparación arma, valida y guarda la tabla mientras se reentrena la oficial."""
+    rc=cfg.get('refresh')
+    if not cfg.get('shared_matrix') or not rc or cfg.get('imputation'): return None
+    main=next(s for s in cfg['strategies'] if s['id']==rc['strategy'])
+    other=next(s for s in cfg['strategies'] if s['id']!=rc['strategy'])
+    return other if other['plan']==main['plan'] else None
+
+
+def score_from_shared_matrix(db,root,month,strategy,threads,run_id,code_version,built,validation):
+    """La oficial puntúa con las columnas que guardó el armado. Si la tabla no se puede leer,
+    devuelve None y la oficial se puntúa como antes; un error del modelo sí se propaga."""
+    import duckdb
+    from .refresh import load_matrix
+    plan=load_plan(strategy['plan'])
+    try:
+        db_read=duckdb.connect(str(db),read_only=True)
+        try:
+            ids,matrix,meta=load_matrix(db_read,root,plan,month)
+        finally:
+            db_read.close()
+        if meta['rows']!=built['rows'] or meta['source_ingestions']!=built['source_ingestions']:
+            raise ValueError('La tabla guardada no es la que se puntuó')
+    except Exception as error:
+        return None,type(error).__name__
+    model=NativeEnsemble(strategy['release'],strategy['plan'],threads=threads,
+                         allow_unverified_comparison=strategy['comparison_only'])
+    if model.manifest['strategy']!=strategy['id']:
+        raise ValueError('ID de estrategia y release diferentes')
+    output=Path(root)/'artifacts/scores'/model.manifest['release_id']/str(month)/(run_id+'.csv')
+    result=score_matrix(ids,matrix,month,plan,model,output,validation=validation,
+                        source_ingestions=built['source_ingestions'],input_treatment=built.get('input_treatment'))
+    result.update(code_version=code_version,engine='duckdb',comparison_only=strategy['comparison_only'],
+                  matrix_source=dict(mode='SHARED',built_by=built['strategy']))
+    return result,None
 
 
 def verify_publication(path):
@@ -174,25 +218,70 @@ def process_month(source,root,config,*,arrival_at=None):
             else:
                 missing=preserve_missing(); missing.update(month=month,seconds=0.0)
             record(MISSING_NODE,missing['policy_sha256'],missing,'missing')
-            refreshed=None
+            refreshed=None; scored=None
+            builder=shared_matrix_builder(cfg)
             if cfg.get('refresh'):
-                from .refresh import REFRESH_NODE,run_refresh,shift_month
+                from .refresh import REFRESH_NODE,prune_matrices,run_refresh,shift_month
                 rc=cfg['refresh']; main=next(s for s in cfg['strategies'] if s['id']==rc['strategy'])
-                refreshed,_=run_refresh(db,root,month,cfg)
-                main['release']=refreshed['release']
-                main['matrix_cache']=dict(prune_before=shift_month(month,-rc['window_months']) if rc['prune_matrices'] else None)
-                record(REFRESH_NODE,refreshed['contract_sha256'],refreshed,'refresh')
-            args=[(str(db),str(root),month,s,cfg['worker_threads'],run_id+'_'+s['id'],code) for s in cfg['strategies']]
-            left=cfg['timeout_seconds']-(time.monotonic()-started)
-            if left<=0: raise TimeoutError('Presupuesto mensual agotado antes de modelos')
-            if cfg['parallel']:
-                with multiprocessing.get_context('spawn').Pool(processes=2) as pool:
-                    try:
-                        scored=pool.map_async(score_worker,args).get(timeout=left)
-                    except multiprocessing.TimeoutError as error:
-                        raise TimeoutError('Presupuesto de scoring agotado') from error
-            else:
-                scored=[score_worker(a) for a in args]
+                prune_before=shift_month(month,-rc['window_months']) if rc['prune_matrices'] else None
+                if builder is None:
+                    refreshed,_=run_refresh(db,root,month,cfg)
+                    main['release']=refreshed['release']
+                    main['matrix_cache']=dict(prune_before=prune_before)
+                    record(REFRESH_NODE,refreshed['contract_sha256'],refreshed,'refresh')
+                else:
+                    # Etapa 22: la comparación arma, valida y guarda las columnas del mes mientras se
+                    # reentrena la oficial; la oficial puntúa después desde esa tabla. No se poda
+                    # durante el reentrenamiento: el hijo todavía puede estar leyendo esas tablas.
+                    builder['matrix_cache']=dict(prune_before=None,share=True)
+                    bargs=(str(db),str(root),month,builder,cfg['worker_threads'],run_id+'_'+builder['id'],code)
+                    if cfg['parallel']:
+                        with multiprocessing.get_context('spawn').Pool(processes=1) as pool:
+                            pending=pool.apply_async(score_worker,(bargs,))
+                            refreshed,_=run_refresh(db,root,month,cfg)
+                            left=cfg['timeout_seconds']-(time.monotonic()-started)
+                            if left<=0: raise TimeoutError('Presupuesto mensual agotado antes de modelos')
+                            try:
+                                built=pending.get(timeout=left)
+                            except multiprocessing.TimeoutError as error:
+                                raise TimeoutError('Presupuesto de scoring agotado') from error
+                    else:
+                        refreshed,_=run_refresh(db,root,month,cfg)
+                        if cfg['timeout_seconds']-(time.monotonic()-started)<=0:
+                            raise TimeoutError('Presupuesto mensual agotado antes de modelos')
+                        built=score_worker(bargs)
+                    # Recién ahora nadie más lee la base: se puede escribir.
+                    main['release']=refreshed['release']
+                    record(REFRESH_NODE,refreshed['contract_sha256'],refreshed,'refresh')
+                    cache=built.pop('matrix_cache',None); shared=built.pop('_matrix_validation',None)
+                    threads=min(8,2*cfg['worker_threads']) if cfg['parallel'] else cfg['worker_threads']
+                    official,reason=None,'MATRIX_NOT_SAVED'
+                    if cache and cache.get('saved') and shared is not None:
+                        official,reason=score_from_shared_matrix(db,root,month,main,threads,run_id+'_'+main['id'],
+                                                                 code,built,shared)
+                    if official is None:
+                        # La tabla no está o no se puede leer: la oficial se puntúa como antes y la guarda.
+                        main['matrix_cache']=dict(prune_before=prune_before)
+                        official=score_worker((str(db),str(root),month,main,threads,run_id+'_'+main['id'],code))
+                        official['matrix_source']=dict(mode='OWN',reason=reason)
+                    else:
+                        cache['pruned']=prune_matrices(root,load_plan(main['plan']).sha256,prune_before)
+                        official['matrix_cache']=cache
+                    by_id={main['id']:official,builder['id']:built}
+                    scored=[by_id[s['id']] for s in cfg['strategies']]
+            if scored is None:   # cada estrategia arma sus columnas (sin reentrenamiento o con shared_matrix=false)
+                args=[(str(db),str(root),month,s,cfg['worker_threads'],run_id+'_'+s['id'],code) for s in cfg['strategies']]
+                left=cfg['timeout_seconds']-(time.monotonic()-started)
+                if left<=0: raise TimeoutError('Presupuesto mensual agotado antes de modelos')
+                if cfg['parallel']:
+                    with multiprocessing.get_context('spawn').Pool(processes=2) as pool:
+                        try:
+                            scored=pool.map_async(score_worker,args).get(timeout=left)
+                        except multiprocessing.TimeoutError as error:
+                            raise TimeoutError('Presupuesto de scoring agotado') from error
+                else:
+                    scored=[score_worker(a) for a in args]
+            for result in scored: result.pop('_matrix_validation',None)
             campaigns=[]
             for result in scored:
                 sid=result['strategy']

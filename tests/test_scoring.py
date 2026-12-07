@@ -11,7 +11,7 @@ import unittest
 from churn_pipeline.features.plan import FeaturePlan
 from churn_pipeline.features.validation import MatrixValidationError, client_digest
 from churn_pipeline.releases import canonical, digest
-from churn_pipeline.scoring import NativeEnsemble, score_month
+from churn_pipeline.scoring import NativeEnsemble, score_matrix, score_month
 
 
 class Reader:
@@ -100,6 +100,66 @@ class ScoringTests(unittest.TestCase):
     def test_database_cannot_be_output(self):
         self.output=self.reader.path
         with self.assertRaises(ValueError): self.score()
+
+
+@unittest.skipUnless(importlib.util.find_spec('numpy'), 'Requires numpy')
+class MatrixScoringTests(unittest.TestCase):
+    """Etapa 22: puntuar desde las columnas guardadas escribe lo mismo que puntuar leyendo la base."""
+
+    def setUp(self):
+        import numpy as np
+        self.np=np
+        self.temp=tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
+        self.root=Path(self.temp.name)
+        self.plan=FeaturePlan(('x',),('x',),('x',),{})
+        self.reader=Reader([(1,1.0),(2,None),(3,3.0)],self.root)
+
+        class NumpyPredictor(Predictor):
+            numpy=np
+            def predict(inner,values):
+                values=np.asarray(values,dtype=np.float32); inner.batches.append(values.shape)
+                return [0.2 if np.isnan(row[0]) else float(row[0])/10 for row in values]
+        self.predictor=NumpyPredictor(self.plan)
+
+        class Sink:
+            def __init__(inner,rows): inner.ids=[]; inner.parts=[]; inner.validation=None
+            def add(inner,ids,matrix): inner.ids+=list(ids); inner.parts.append(np.array(matrix))
+            def keep_validation(inner,validation): inner.validation=validation
+        self.sinks=[]
+        def factory(rows):
+            self.sinks.append(Sink(rows)); return self.sinks[-1]
+        self.factory=factory
+
+    def built(self):
+        report=score_month(self.reader,202001,self.plan,self.predictor,self.root/'leyendo.csv',
+                           batch_size=2,sink_factory=self.factory)
+        sink=self.sinks[-1]
+        return report,self.np.array(sink.ids,dtype=self.np.int64),self.np.vstack(sink.parts),sink.validation
+
+    def test_same_csv_report_and_batches_as_score_month(self):
+        report,ids,matrix,validation=self.built()
+        self.assertEqual(validation['model_contract_status'],'PENDING')   # antes de lo que agrega cada modelo
+        self.predictor.batches.clear()
+        again=score_matrix(ids,matrix,202001,self.plan,self.predictor,self.root/'tabla.csv',batch_size=2,
+                           validation=validation,source_ingestions=report['source_ingestions'])
+        self.assertEqual(self.predictor.batches,[(2,1),(1,1)])
+        self.assertEqual((self.root/'tabla.csv').read_bytes(),(self.root/'leyendo.csv').read_bytes())
+        for key in ('output','seconds'): report.pop(key); again.pop(key)
+        self.assertEqual(again,report)
+
+    def test_rejects_other_shape_failed_validation_and_bad_scores(self):
+        report,ids,matrix,validation=self.built()
+        args=dict(validation=validation,source_ingestions=report['source_ingestions'])
+        out=self.root/'tabla.csv'
+        with self.assertRaises(ValueError): score_matrix(ids[:2],matrix,202001,self.plan,self.predictor,out,**args)
+        with self.assertRaises(MatrixValidationError):
+            score_matrix(ids,matrix,202001,self.plan,self.predictor,out,
+                         validation=dict(validation,eligible_for_model_validation=False),
+                         source_ingestions=report['source_ingestions'])
+        self.predictor.predict=lambda values:[1.5]*len(values)
+        with self.assertRaises(ValueError): score_matrix(ids,matrix,202001,self.plan,self.predictor,out,**args)
+        self.assertFalse(out.exists()); self.assertFalse(list(self.root.glob('*.tmp')))
+        self.assertEqual(validation['model_contract_status'],'PENDING')   # no se modifica el dictamen recibido
 
 
 @unittest.skipUnless(importlib.util.find_spec('numpy') and importlib.util.find_spec('lightgbm'),

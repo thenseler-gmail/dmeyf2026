@@ -1,5 +1,6 @@
 """Refresco mensual de MAIN (etapa 03): paquete, clase, columnas guardadas, respaldo."""
 import hashlib, importlib.util, json, shutil, tempfile, unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import duckdb
@@ -211,6 +212,139 @@ class RefreshWorkflowTests(unittest.TestCase):
             self.assertEqual(ids.tolist(), sorted(r['numero_de_cliente'] for r in fixture['input_rows'] if r['foto_mes'] == 202001))
             self.assertEqual(matrix.shape, (3, len(load_plan(PLAN).columns)))
             self.assertIn(rf.REFRESH_NODE, nodes)
+
+
+
+def trained_release(folder, plan_path, *, strategy, seed):
+    """Release con un LightGBM chico entrenado al azar: puntajes que varían entre clientes."""
+    import lightgbm as lgb
+    import numpy as np
+    data = json.loads(Path(plan_path).read_text(encoding='utf-8')); folder.mkdir(parents=True)
+    names = data['columns']; rng = np.random.default_rng(seed)
+    x = rng.normal(size=(400, len(names))); y = (rng.random(400) < 0.3).astype(int)
+    booster = lgb.train(dict(objective='binary', num_leaves=4, min_data_in_leaf=5, verbose=-1, num_threads=1,
+                             deterministic=True, seed=seed, feature_pre_filter=False),
+                        lgb.Dataset(x, y, feature_name=names), num_boost_round=3)
+    model = folder / 'model_17.txt'; booster.save_model(str(model))
+    p = dict(schema_version=1, release_id=folder.name, strategy=strategy, training_months=[201903],
+             source_months=[201903], feature_plan=data,
+             feature_plan_sha256=hashlib.sha256(canonical(data).encode()).hexdigest(), seeds=[17], num_boost_round=3,
+             aggregation='arithmetic_mean', campaign_policy=None, environment=dict(lightgbm=lgb.__version__),
+             target=dict(positive=['BAJA+1', 'BAJA+2'], weight_baja2=3,
+                         score_semantics='weighted_binary_score_not_calibrated_baja2_probability'))
+    m = dict(p, status='TRAINED_NOT_ACTIVATED', training_signature=hashlib.sha256(canonical(p).encode()).hexdigest(),
+             models=[dict(seed=17, file=model.name, sha256=digest(model), roundtrip_exact=True)])
+    (folder / 'manifest.json').write_text(json.dumps(m))
+    return folder
+
+
+@unittest.skipUnless(NATIVE, 'Requires lightgbm and numpy')
+class SharedMatrixWorkflowTests(unittest.TestCase):
+    """Etapa 22: la comparación arma las columnas mientras se reentrena la oficial, y la oficial
+    puntúa desde esa tabla. Sin fallas, los mismos puntajes, campañas y CSV que antes."""
+
+    def month(self, *, parallel, shared, patches=()):
+        import csv, io
+        from contextlib import ExitStack, redirect_stdout, redirect_stderr
+        from churn_pipeline.cli import main
+        from churn_pipeline.workflow import process_month
+        def command(args):
+            out, err = io.StringIO(), io.StringIO()
+            with redirect_stdout(out), redirect_stderr(err): code = main(args)
+            self.assertEqual(code, 0, err.getvalue())
+        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup); root = Path(tmp.name)
+        cfg = dict(mode='END_TO_END_TRIAL', official_strategy='test_main', schema=str(PROJECT / 'config/validation.json'),
+                   policy=str(PROJECT / 'config/send_main_legacy_trial.json'), parallel=parallel, worker_threads=1,
+                   timeout_seconds=900, shared_matrix=shared, strategies=[
+                       dict(id='test_main', comparison_only=False, plan=str(PLAN),
+                            release=str(trained_release(root / 'estatico-main', PLAN, strategy='test_main', seed=1))),
+                       dict(id='test_base', comparison_only=True, plan=str(PLAN),
+                            release=str(trained_release(root / 'base', PLAN, strategy='test_base', seed=2)))],
+                   refresh=dict(strategy='test_main', window_months=1, seeds=1, num_boost_round=2, threads=1, max_seconds=120))
+        config = root / 'workflow.json'; config.write_text(json.dumps(cfg))
+        command(['inicializar-bd', '--root', str(root)])
+        fixture = json.loads((PROJECT / 'tests/fixtures/features_b0_golden.json').read_text(encoding='utf-8'))
+        inbox = root / 'inbox'; inbox.mkdir()
+        for month in (201911, 201912, 202001):
+            rows = [r for r in fixture['input_rows'] if r['foto_mes'] == month]
+            file = inbox / f'{month}.csv'
+            with file.open('w', newline='') as f:
+                w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+            if month < 202001:
+                command(['cargar', str(file), '--root', str(root), '--engine', 'duckdb', '--schema', cfg['schema']])
+        with ExitStack() as stack:
+            for target, effect in patches: stack.enter_context(patch(target, side_effect=effect))
+            result = process_month(file, root, config)
+        scores = {f.parent.parent.name: f.read_bytes() for f in (root / 'artifacts/scores').glob('*/202001/*.csv')}
+        campaigns = {Path(c['output']).name: Path(c['output']).read_bytes() for c in result['campaigns']}
+        return result, root, scores, campaigns, (root / 'output/churn_202001.csv').read_bytes()
+
+    def assert_same_as_before(self, parallel, patches=(), mode='SHARED'):
+        before = self.month(parallel=parallel, shared=False)
+        now = self.month(parallel=parallel, shared=True, patches=patches)
+        self.assertEqual(before[0]['status'], 'TRIAL_COMPLETED'); self.assertEqual(now[0]['status'], 'TRIAL_COMPLETED')
+        self.assertEqual(sorted(now[2]), ['base', 'estatico-main'])
+        self.assertGreater(len(set(now[2]['estatico-main'].splitlines()[1:])), 1)   # los puntajes varían
+        self.assertEqual(now[2], before[2])     # puntajes de los dos modelos, byte a byte
+        self.assertEqual(now[3], before[3])     # campañas
+        self.assertEqual(now[4], before[4])     # CSV para marketing
+        self.assertEqual(now[0]['strategies'], before[0]['strategies'])
+        self.assertEqual(now[0]['refresh']['source'], 'STATIC')
+        # La tabla se guarda una vez, a nombre de la oficial, como antes.
+        self.assertEqual([c['strategy'] for c in now[0]['matrix_cache']], ['test_main'])
+        self.assertTrue(now[0]['matrix_cache'][0]['saved'])
+        con = duckdb.connect(str(now[1] / 'state/churn.duckdb'), read_only=True)
+        nodes = [r[0] for r in con.execute("SELECT node FROM ops.validation_runs WHERE month=202001").fetchall()]
+        reports = {r[0]: json.loads(r[1]) for r in con.execute(
+            "SELECT run_id, report_json FROM ops.validation_runs WHERE month=202001 AND node='06_SCORING'").fetchall()}
+        con.close()
+        self.assertEqual(nodes.count(rf.REFRESH_NODE), 1)
+        official = next(r for k, r in reports.items() if k.endswith('test_main_scores'))
+        self.assertEqual(official['matrix_source']['mode'], mode)
+        self.assertNotIn('_matrix_validation', json.dumps(reports))
+        return now
+
+    def test_serial_same_outputs_as_before(self):
+        self.assert_same_as_before(parallel=False)
+
+    def test_parallel_same_outputs_as_before(self):
+        self.assert_same_as_before(parallel=True)
+
+    def test_unreadable_matrix_scores_the_official_as_before(self):
+        now = self.assert_same_as_before(parallel=True, patches=[('churn_pipeline.refresh.load_matrix', OSError('disco'))],
+                                         mode='OWN')
+        self.assertTrue(now[0]['matrix_cache'][0]['saved'])
+
+    def test_failed_builder_fails_the_month_as_before(self):
+        from churn_pipeline.workflow import score_month
+        def fail_comparison(reader, month, plan, predictor, output, **kw):
+            if predictor.manifest['strategy'] == 'test_base': raise RuntimeError('falla al puntuar')
+            return score_month(reader, month, plan, predictor, output, **kw)
+        with self.assertRaises(RuntimeError):
+            self.month(parallel=False, shared=True, patches=[('churn_pipeline.workflow.score_month', fail_comparison)])
+
+    def test_config_switch_must_be_boolean(self):
+        from churn_pipeline.workflow import shared_matrix_builder
+        with tempfile.TemporaryDirectory() as tmp:
+            from churn_pipeline.workflow import load_workflow
+            base = json.loads((PROJECT / 'config/e2e_trial.json').read_text(encoding='utf-8'))
+            for field in ('policy', 'schema', 'economics'):
+                base[field] = str(PROJECT / 'config' / base[field])
+            for s in base['strategies']:
+                s['plan'] = str(PROJECT / 'config' / s['plan']); s['release'] = str((PROJECT / 'config' / s['release']).resolve())
+            base['guard']['ranges'] = str(PROJECT / 'config' / base['guard']['ranges'])
+            base['guard']['families'] = str(PROJECT / 'config' / base['guard']['families'])
+            base['presentation'] = None
+            path = Path(tmp) / 'w.json'
+            path.write_text(json.dumps(base))
+            cfg = load_workflow(path)
+            self.assertTrue(cfg['shared_matrix'])
+            self.assertEqual(cfg['refresh']['max_seconds'], 600)
+            self.assertEqual(shared_matrix_builder(cfg)['id'], 'control_sin90')
+            path.write_text(json.dumps(dict(base, shared_matrix='si')))
+            with self.assertRaises(ValueError): load_workflow(path)
+            path.write_text(json.dumps(dict(base, shared_matrix=False)))
+            self.assertIsNone(shared_matrix_builder(load_workflow(path)))
 
 
 if __name__ == '__main__': unittest.main()

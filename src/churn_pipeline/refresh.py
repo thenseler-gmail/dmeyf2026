@@ -98,6 +98,11 @@ class MatrixSink:
         self.matrix = np.empty((rows, len(plan.columns)), dtype=np.float32)
         self.ids = np.empty(rows, dtype=np.int64)
         self.count, self.prune_before = 0, prune_before
+        self.validation = None
+
+    def keep_validation(self, validation):
+        """El dictamen de la matriz antes de lo que agrega cada modelo (etapa 22)."""
+        self.validation = validation
 
     def add(self, ids, matrix):
         n = len(ids)
@@ -126,16 +131,23 @@ class MatrixSink:
         tmp = folder / f'.{self.month}.json.tmp'
         tmp.write_text(json.dumps(meta, sort_keys=True), encoding='utf-8')
         os.replace(tmp, folder / f'{self.month}.json')   # el json va último: marca el guardado completo
-        pruned = []
-        if self.prune_before is not None:
-            for meta_path in folder.glob('*.json'):
-                m = int(meta_path.stem)
-                if m < self.prune_before:
-                    meta_path.unlink()
-                    for suffix in ('.npy', '.ids.npy'):
-                        (folder / f'{m}{suffix}').unlink(missing_ok=True)
-                    pruned.append(m)
-        return dict(month=self.month, rows=int(self.count), bytes=meta['bytes'], pruned=sorted(pruned))
+        pruned = prune_matrices(self.root, self.plan.sha256, self.prune_before)
+        return dict(month=self.month, rows=int(self.count), bytes=meta['bytes'], pruned=pruned)
+
+
+def prune_matrices(root, plan_sha256, before):
+    """Borra las columnas guardadas de los meses anteriores a `before` (None: no borra nada)."""
+    pruned = []
+    if before is not None:
+        folder = matrix_dir(root, plan_sha256)
+        for meta_path in folder.glob('*.json'):
+            m = int(meta_path.stem)
+            if m < before:
+                meta_path.unlink()
+                for suffix in ('.npy', '.ids.npy'):
+                    (folder / f'{m}{suffix}').unlink(missing_ok=True)
+                pruned.append(m)
+    return sorted(pruned)
 
 
 def save_history_matrix(db_path, root, month, plan_path, *, threads=8, memory_limit_gb=96):
