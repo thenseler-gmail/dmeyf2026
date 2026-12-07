@@ -489,7 +489,8 @@ def process_month(source,root,config,*,arrival_at=None):
                 try:
                     # Familias (etapa 21): si están, repara también la columna que se movió sola en su familia.
                     guarded=run_guard(db,month,g['ranges'],plan_masks(official_plan),expected_sha=g['ranges_sha256'],
-                                      families_path=g.get('families'),families_sha=g.get('families_sha256'))
+                                      families_path=g.get('families'),families_sha=g.get('families_sha256'),
+                                      max_reference_age=g.get('max_reference_age'))  # etapa 26
                 except Exception as error:
                     guarded=failure_report(month,error,time.monotonic()-t)
                 record(GUARD_NODE,contract_sha256(g),guarded,'guard')

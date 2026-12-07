@@ -68,11 +68,104 @@ class GuardTests(unittest.TestCase):
             return dict(db.execute(f'SELECT numero_de_cliente, {name} FROM core.clientes_mes WHERE foto_mes = ? '
                                    'ORDER BY 1', [month]).fetchall())
 
-    def guard(self, month, masks=frozenset(), *, families=False):
+    def guard(self, month, masks=frozenset(), *, families=False, k=None):
+        extra = {} if k is None else dict(max_reference_age=k)
         if not families:
-            return run_guard(self.db, month, self.ranges, set(masks), expected_sha=self.sha)
+            return run_guard(self.db, month, self.ranges, set(masks), expected_sha=self.sha, **extra)
         return run_guard(self.db, month, self.ranges, set(masks), expected_sha=self.sha,
-                         families_path=self.families, families_sha=self.families_sha)
+                         families_path=self.families, families_sha=self.families_sha, **extra)
+
+    # ---------------------------------------------------------------- antigüedad de la referencia (etapa 26)
+    def scaled_months(self, months, column='mcaja_ahorro'):
+        """201901 sano; desde 201902, `column` llega multiplicada por 1,5 todos los meses (un nivel nuevo)."""
+        self.load(201901)
+        for m in months:
+            self.load(m, scale={column: 1.5})
+
+    def test_stale_reference_is_accepted_and_becomes_the_next_reference(self):
+        self.scaled_months((201902, 201903, 201904, 201905))
+        healthy = self.column(201901, 'mcaja_ahorro')
+        for m in (201902, 201903):   # referencia a 1 y 2 meses: se repara con 201901
+            report = self.guard(m, families=True, k=2)
+            self.assertEqual(report['repaired']['mcaja_ahorro']['reference'], 201901)
+            self.assertEqual(report['accepted'], {})
+            self.assertEqual(self.column(m, 'mcaja_ahorro'), healthy)
+        arrived = self.column(201904, 'mcaja_ahorro')
+        report = self.guard(201904, families=True, k=2)   # referencia a 3 meses: se acepta
+        self.assertEqual(report['marks']['mcaja_ahorro']['alarms'], ['cociente_fuera'])
+        self.assertEqual((report['repaired'], report['family_moved_not_repaired']), ({}, []))
+        self.assertEqual(report['accepted'], {'mcaja_ahorro': dict(reference=201901, age=3)})
+        self.assertEqual(report['issues'], [dict(code='GUARD_STALE_REFERENCE_ACCEPTED', severity='WARNING',
+                                                 column='mcaja_ahorro', count=3)])
+        self.assertEqual((report['max_reference_age'], report['marks']['mcaja_ahorro']['repaired']), (2, False))
+        self.assertEqual(self.column(201904, 'mcaja_ahorro'), arrived)
+        with duckdb.connect(str(self.db), read_only=True) as db:
+            self.assertEqual(db.execute('SELECT * FROM ops.guard_accepted').fetchall(), [(201904, 'mcaja_ahorro', 201901)])
+            self.assertEqual(db.execute("SELECT repaired FROM ops.guard_marks WHERE month = 201904").fetchall(), [(False,)])
+        report = self.guard(201905, families=True, k=2)   # se compara con 201904: mismo nivel, sin marca
+        self.assertEqual((report['marks'], report['repaired'], report['accepted']), ({}, {}, {}))
+        json.dumps(report, allow_nan=False)
+
+    def test_without_age_limit_the_stale_reference_keeps_repairing(self):
+        self.scaled_months((201902, 201903, 201904))
+        healthy = self.column(201901, 'mcaja_ahorro')
+        for m in (201902, 201903, 201904):
+            report = self.guard(m, families=True)
+            self.assertNotIn('accepted', report)
+            self.assertNotIn('max_reference_age', report)
+        self.assertEqual(report['repaired']['mcaja_ahorro']['reference'], 201901)
+        self.assertEqual(self.column(201904, 'mcaja_ahorro'), healthy)
+
+    def test_zero_marks_are_never_accepted(self):
+        self.load(201901)
+        for m in (201902, 201903, 201904, 201905):
+            self.load(m, zero={'mcuentas_saldo'})
+        healthy = self.column(201901, 'mcuentas_saldo')
+        for m in (201902, 201903, 201904, 201905):
+            report = self.guard(m, families=True, k=1)
+            self.assertEqual(report['repaired']['mcuentas_saldo'], dict(reference=201901, with_value=200))
+            self.assertEqual(report['accepted'], {})
+        self.assertEqual(self.column(201905, 'mcuentas_saldo'), healthy)
+
+    def test_accepted_mark_still_counts_as_a_family_companion_that_month(self):
+        self.scaled_months((201902, 201903))
+        self.load(201904, scale={'mcaja_ahorro': 1.5, 'mcuentas_saldo': 1.5})
+        arrived = {c: self.column(201904, c) for c in ('mcaja_ahorro', 'mcuentas_saldo')}
+        for m in (201902, 201903):
+            self.guard(m, families=True, k=2)
+        report = self.guard(201904, families=True, k=2)
+        self.assertEqual(report['accepted'], {'mcaja_ahorro': dict(reference=201901, age=3)})
+        self.assertEqual((report['repaired'], report['family_moved_not_repaired']), ({}, ['mcuentas_saldo']))
+        self.assertEqual(sorted((i['code'], i['column']) for i in report['issues']),
+                         [('GUARD_FAMILY_MOVED_NOT_REPAIRED', 'mcuentas_saldo'),
+                          ('GUARD_STALE_REFERENCE_ACCEPTED', 'mcaja_ahorro')])
+        self.assertEqual({c: self.column(201904, c) for c in arrived}, arrived)
+
+    def test_age_limit_also_frees_a_column_that_is_only_flagged(self):
+        self.scaled_months((201902, 201903, 201904, 201905))   # sin familias: marcada, nunca reparada
+        for m in (201902, 201903):
+            self.assertEqual(self.guard(m, k=2)['marks']['mcaja_ahorro']['reference'], 201901)
+        report = self.guard(201904, k=2)
+        self.assertEqual([i['code'] for i in report['issues']], ['GUARD_STALE_REFERENCE_ACCEPTED'])
+        self.assertEqual(self.guard(201905, k=2)['marks'], {})
+
+    def test_age_limit_config(self):
+        for bad in (0, -1, True, 2.0, '2'):
+            with self.assertRaises(ValueError):
+                validate_config(dict(ranges='ranges.csv', ranges_sha256=self.sha, max_reference_age=bad), self.folder)
+        self.load(201901)
+        self.load(201902, scale={'mcaja_ahorro': 1.5})
+        with self.assertRaises(ValueError):
+            run_guard(self.db, 201902, self.ranges, set(), expected_sha=self.sha, max_reference_age=0)
+        g = validate_config(dict(ranges='ranges.csv', ranges_sha256=self.sha, families='families.json',
+                                 families_sha256=self.families_sha, max_reference_age=2), self.folder)
+        self.assertEqual(g['max_reference_age'], 2)
+        without_k = dict(ranges_sha256=self.sha, families_sha256=self.families_sha)
+        self.assertEqual(contract_sha256(dict(without_k, max_reference_age=None)), contract_sha256(without_k))
+        self.assertNotEqual(contract_sha256(g), contract_sha256(without_k))
+        self.assertNotEqual(contract_sha256(dict(ranges_sha256=self.sha, max_reference_age=2)), self.sha)
+        cfg = json.loads((REPO / 'config/e2e_trial.json').read_text(encoding='utf-8'))['guard']
+        self.assertEqual(cfg['max_reference_age'], 2)   # fijado antes de medir (etapa 26)
 
     # ---------------------------------------------------------------- familias (etapa 21)
     def test_column_alone_in_its_family_takes_reference_and_absent_clients_keep_their_value(self):

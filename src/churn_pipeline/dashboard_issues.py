@@ -41,6 +41,8 @@ ISSUES = {
         'Revisar con el origen la columna. Los clientes que no estaban en el mes de referencia conservan el valor recibido. El conteo son los clientes reparados.', 'filas'),
     'GUARD_FAMILY_MOVED_NOT_REPAIRED': ('La columna cambió de forma anormal junto con otras de su familia de productos; parece un cambio real y la guardia no la tocó.',
         'Revisar si el cambio es del negocio (por ejemplo, la pandemia) o del origen de los datos.', 'columna'),
+    'GUARD_STALE_REFERENCE_ACCEPTED': ('La columna siguió con un cambio anormal (mezcla, ruido o escala) contra un último mes sano demasiado viejo; la guardia no la reparó y toma este mes como nuevo punto de partida.',
+        'Revisar si el cambio es del negocio o del origen. Desde el mes que viene, la columna se compara con este mes. El conteo son los meses entre este mes y la referencia vieja.', 'meses'),
     'GUARD_FAILED_NOT_REPAIRED': ('Falló la guardia de datos; el mes siguió como llegó, sin reparar.',
         'Revisar el reporte del nodo y los logs privados. Las columnas rotas pueden afectar los scores.', 'evento'),
     'REFRESH_FAILED_FALLBACK_PREVIOUS_REFRESH': ('El reentrenamiento de MAIN falló o pasó su tope de tiempo; MAIN puntuó con el reentrenado del mes anterior.',

@@ -36,6 +36,8 @@ otros rangos (para 201907, los recalculados sin 201907). Las dos, apagadas por d
 `--familias` (etapa 21, junto con `--guardia`) suma config/guard_families.json: la guardia
 repara también la columna que se movió sola en su familia, en los meses nuevos y en el
 mes de `--guardia-historia`.
+`--antiguedad` (etapa 26, junto con `--guardia`) suma el límite de antigüedad de la referencia
+con el k de config/e2e_trial.json (`max_reference_age`), el mismo que usa producción.
 
 Ejemplos (desde dmeyf2026/):
   .venv/bin/python experimentos/01_banco_2019/03_banco.py preparar \\
@@ -172,6 +174,9 @@ def preparar(a, p):
         if a.familias:
             familias = CONFIG / 'guard_families.json'
             cfg['guard'].update(families=str(familias), families_sha256=hashlib.sha256(familias.read_bytes()).hexdigest())
+        if a.antiguedad:   # etapa 26: el k de producción
+            k = json.loads((CONFIG / 'e2e_trial.json').read_text(encoding='utf-8'))['guard']['max_reference_age']
+            cfg['guard'].update(max_reference_age=k)
     escribir_json(root / 'workflow.json', cfg)
     load_workflow(root / 'workflow.json')
 
@@ -344,6 +349,7 @@ if __name__ == '__main__':
     pr.add_argument('--guardia-historia', type=int, metavar='MES', help='Correr la guardia sobre este mes de historia')
     pr.add_argument('--rangos-historia', type=Path, help='Rangos de la guardia para --guardia-historia')
     pr.add_argument('--familias', action='store_true', help='Con --guardia: reparar la columna que se movió sola en su familia (etapa 21)')
+    pr.add_argument('--antiguedad', action='store_true', help='Con --guardia: límite de antigüedad de la referencia, k de config/e2e_trial.json (etapa 26)')
     pc = sub.add_parser('procesar')
     pc.add_argument('mes')
     pc.add_argument('--paquete', action='append', metavar='ESTRATEGIA=CARPETA',
@@ -354,6 +360,8 @@ if __name__ == '__main__':
         ap.error('--guardia-historia y --rangos-historia van juntos')
     if a.comando == 'preparar' and a.familias and not a.guardia:
         ap.error('--familias va con --guardia')
+    if a.comando == 'preparar' and a.antiguedad and not a.guardia:
+        ap.error('--antiguedad va con --guardia')
     p = parametros(a.parametros)
     if a.comando == 'preparar' and a.guardia_historia and a.guardia_historia not in p['meses_historia']:
         ap.error(f'--guardia-historia {a.guardia_historia} no está en meses_historia')
