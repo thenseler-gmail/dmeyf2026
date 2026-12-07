@@ -13,10 +13,15 @@ G=experimentos/12_integrar_guardia; E=experimentos/21_familias_guardia
 export PYTHONPATH="$PWD/src"   # el código de este checkout, aunque el venv tenga instalado otro
 paso() { echo "$(date) empieza: $*"; /usr/bin/time -v "$@"; echo "$(date) termina OK"; }
 
-# 0. Lo que tiene que estar: el branch de la etapa, los datos del banco y lugar en disco.
-echo "branch: $(git branch --show-current) $(git rev-parse --short HEAD)"
-[ "$(git branch --show-current)" = "ezequiel/familias-guardia" ] || { echo "No es el branch de la etapa 21"; exit 1; }
-[ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "Hay cambios sin commit en el checkout"; exit 1; }
+# 0. Lo que tiene que estar: el código de la etapa (subido con codigo_21.tar.zst, sin .git), los
+#    datos del banco y lugar en disco.
+grep -q 'FAMILY_ALARMS' src/churn_pipeline/guard.py || { echo "El código no es el de la etapa 21"; exit 1; }
+$PY - <<'EOF' || { echo "Archivo de familias distinto del fijado en config/e2e_trial.json"; exit 1; }
+import hashlib, json, sys
+g = json.load(open('config/e2e_trial.json', encoding='utf-8'))['guard']
+sys.exit(0 if hashlib.sha256(open('config/' + g['families'], 'rb').read()).hexdigest() == g['families_sha256'] else 1)
+EOF
+echo "código: guard.py $(sha256sum src/churn_pipeline/guard.py | cut -c1-12), familias $(sha256sum config/guard_families.json | cut -c1-12)"
 for d in runs/fuente_main runs/banco_2019_csv runs/banco_2019_releases/banco-estatico-201903-06-v1 runs/refresco_2019_releases/sin90-estatico; do
     [ -e "$d" ] || { echo "Falta $d"; exit 1; }
 done
