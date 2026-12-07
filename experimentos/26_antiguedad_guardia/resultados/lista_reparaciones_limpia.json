@@ -1,0 +1,643 @@
+{
+  "escenario": "limpia",
+  "muestra": null,
+  "k": 2,
+  "ok": true,
+  "problemas": [],
+  "reparaciones_familia_hoy": [
+    "201907 mautoservicio",
+    "201907 mpayroll",
+    "201908 mcaja_ahorro_dolares",
+    "201908 mpayroll",
+    "201909 mpayroll",
+    "201909 mtransferencias_emitidas",
+    "201910 mpayroll"
+  ],
+  "reparaciones_familia_con_limite": [
+    "201907 mautoservicio",
+    "201907 mpayroll",
+    "201908 mcaja_ahorro_dolares",
+    "201908 mpayroll",
+    "201909 mtransferencias_emitidas"
+  ],
+  "falsas_hoy": [
+    "201907 mautoservicio",
+    "201907 mpayroll",
+    "201908 mcaja_ahorro_dolares",
+    "201908 mpayroll",
+    "201909 mpayroll",
+    "201909 mtransferencias_emitidas",
+    "201910 mpayroll"
+  ],
+  "falsas_con_limite": [
+    "201907 mautoservicio",
+    "201907 mpayroll",
+    "201908 mcaja_ahorro_dolares",
+    "201908 mpayroll",
+    "201909 mtransferencias_emitidas"
+  ],
+  "aceptadas": [
+    "201909 mpayroll",
+    "201910 minversion1_pesos"
+  ],
+  "cambios": {
+    "201907": {
+      "deja_de_reparar": [],
+      "pasa_a_reparar": [],
+      "aceptadas": [],
+      "marcas_solo_hoy": [],
+      "marcas_solo_con_limite": [],
+      "referencia_distinta": {}
+    },
+    "201908": {
+      "deja_de_reparar": [],
+      "pasa_a_reparar": [],
+      "aceptadas": [],
+      "marcas_solo_hoy": [],
+      "marcas_solo_con_limite": [],
+      "referencia_distinta": {}
+    },
+    "201909": {
+      "deja_de_reparar": [
+        "mpayroll"
+      ],
+      "pasa_a_reparar": [],
+      "aceptadas": [
+        "mpayroll"
+      ],
+      "marcas_solo_hoy": [],
+      "marcas_solo_con_limite": [],
+      "referencia_distinta": {}
+    },
+    "201910": {
+      "deja_de_reparar": [
+        "mpayroll"
+      ],
+      "pasa_a_reparar": [],
+      "aceptadas": [
+        "minversion1_pesos"
+      ],
+      "marcas_solo_hoy": [
+        "mpayroll"
+      ],
+      "marcas_solo_con_limite": [],
+      "referencia_distinta": {}
+    }
+  },
+  "filas_distintas_por_mes": {
+    "201909": 63237,
+    "201910": 63520
+  },
+  "meses_tabla_sin_cambio": [
+    "201908"
+  ],
+  "meses_control": [
+    "201908"
+  ],
+  "roturas_del_escenario": {},
+  "por_mes_hoy": {
+    "201907": {
+      "marcadas": 10,
+      "reparadas_ceros": [
+        "Master_fultimo_cierre",
+        "Visa_fultimo_cierre",
+        "cmobile_app_trx",
+        "tmobile_app"
+      ],
+      "reparadas_familia": {
+        "mautoservicio": {
+          "familia": "debito",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201906,
+          "distancia": 1,
+          "rota_a_proposito": false
+        },
+        "mpayroll": {
+          "familia": "haberes",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201906,
+          "distancia": 1,
+          "rota_a_proposito": false
+        }
+      },
+      "aceptadas": {},
+      "movidas_con_su_familia": {
+        "ccajas_consultas": {
+          "familia": "canales",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201906,
+          "rota_a_proposito": false
+        },
+        "ccajas_depositos": {
+          "familia": "canales",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201906,
+          "rota_a_proposito": false
+        },
+        "ccajas_extracciones": {
+          "familia": "canales",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201906,
+          "rota_a_proposito": false
+        },
+        "ccajas_otras": {
+          "familia": "canales",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201906,
+          "rota_a_proposito": false
+        }
+      },
+      "marcadas_sin_reparar": {},
+      "referencias": {
+        "Master_fultimo_cierre": 201906,
+        "Visa_fultimo_cierre": 201906,
+        "ccajas_consultas": 201906,
+        "ccajas_depositos": 201906,
+        "ccajas_extracciones": 201906,
+        "ccajas_otras": 201906,
+        "cmobile_app_trx": 201906,
+        "mautoservicio": 201906,
+        "mpayroll": 201906,
+        "tmobile_app": 201906
+      },
+      "segundos": 1.689
+    },
+    "201908": {
+      "marcadas": 4,
+      "reparadas_ceros": [],
+      "reparadas_familia": {
+        "mcaja_ahorro_dolares": {
+          "familia": "cuentas",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201907,
+          "distancia": 1,
+          "rota_a_proposito": false
+        },
+        "mpayroll": {
+          "familia": "haberes",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201906,
+          "distancia": 2,
+          "rota_a_proposito": false
+        }
+      },
+      "aceptadas": {},
+      "movidas_con_su_familia": {
+        "minversion1_pesos": {
+          "familia": "plazo_fijo_inversiones",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201907,
+          "rota_a_proposito": false
+        },
+        "mplazo_fijo_pesos": {
+          "familia": "plazo_fijo_inversiones",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201907,
+          "rota_a_proposito": false
+        }
+      },
+      "marcadas_sin_reparar": {},
+      "referencias": {
+        "mcaja_ahorro_dolares": 201907,
+        "minversion1_pesos": 201907,
+        "mpayroll": 201906,
+        "mplazo_fijo_pesos": 201907
+      },
+      "segundos": 1.34
+    },
+    "201909": {
+      "marcadas": 4,
+      "reparadas_ceros": [],
+      "reparadas_familia": {
+        "mpayroll": {
+          "familia": "haberes",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201906,
+          "distancia": 3,
+          "rota_a_proposito": false
+        },
+        "mtransferencias_emitidas": {
+          "familia": "transferencias",
+          "tipos": [
+            "mezcla"
+          ],
+          "referencia": 201908,
+          "distancia": 1,
+          "rota_a_proposito": false
+        }
+      },
+      "aceptadas": {},
+      "movidas_con_su_familia": {
+        "cinversion1": {
+          "familia": "plazo_fijo_inversiones",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201908,
+          "rota_a_proposito": false
+        },
+        "minversion1_pesos": {
+          "familia": "plazo_fijo_inversiones",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201907,
+          "rota_a_proposito": false
+        }
+      },
+      "marcadas_sin_reparar": {},
+      "referencias": {
+        "cinversion1": 201908,
+        "minversion1_pesos": 201907,
+        "mpayroll": 201906,
+        "mtransferencias_emitidas": 201908
+      },
+      "segundos": 1.204
+    },
+    "201910": {
+      "marcadas": 15,
+      "reparadas_ceros": [
+        "ccomisiones_otras",
+        "chomebanking_transacciones",
+        "mactivos_margen",
+        "mcomisiones",
+        "mcomisiones_otras",
+        "mpasivos_margen",
+        "mrentabilidad",
+        "mrentabilidad_annual"
+      ],
+      "reparadas_familia": {
+        "mpayroll": {
+          "familia": "haberes",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201906,
+          "distancia": 4,
+          "rota_a_proposito": false
+        }
+      },
+      "aceptadas": {},
+      "movidas_con_su_familia": {
+        "ccajas_consultas": {
+          "familia": "canales",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201909,
+          "rota_a_proposito": false
+        },
+        "ccajas_depositos": {
+          "familia": "canales",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201909,
+          "rota_a_proposito": false
+        },
+        "ccajas_extracciones": {
+          "familia": "canales",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201909,
+          "rota_a_proposito": false
+        },
+        "ccajas_otras": {
+          "familia": "canales",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201909,
+          "rota_a_proposito": false
+        },
+        "cinversion1": {
+          "familia": "plazo_fijo_inversiones",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201908,
+          "rota_a_proposito": false
+        },
+        "minversion1_pesos": {
+          "familia": "plazo_fijo_inversiones",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201907,
+          "rota_a_proposito": false
+        }
+      },
+      "marcadas_sin_reparar": {},
+      "referencias": {
+        "ccajas_consultas": 201909,
+        "ccajas_depositos": 201909,
+        "ccajas_extracciones": 201909,
+        "ccajas_otras": 201909,
+        "ccomisiones_otras": 201909,
+        "chomebanking_transacciones": 201909,
+        "cinversion1": 201908,
+        "mactivos_margen": 201909,
+        "mcomisiones": 201909,
+        "mcomisiones_otras": 201909,
+        "minversion1_pesos": 201907,
+        "mpasivos_margen": 201909,
+        "mpayroll": 201906,
+        "mrentabilidad": 201909,
+        "mrentabilidad_annual": 201909
+      },
+      "segundos": 1.119
+    }
+  },
+  "por_mes_con_limite": {
+    "201907": {
+      "marcadas": 10,
+      "reparadas_ceros": [
+        "Master_fultimo_cierre",
+        "Visa_fultimo_cierre",
+        "cmobile_app_trx",
+        "tmobile_app"
+      ],
+      "reparadas_familia": {
+        "mautoservicio": {
+          "familia": "debito",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201906,
+          "distancia": 1,
+          "rota_a_proposito": false
+        },
+        "mpayroll": {
+          "familia": "haberes",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201906,
+          "distancia": 1,
+          "rota_a_proposito": false
+        }
+      },
+      "aceptadas": {},
+      "movidas_con_su_familia": {
+        "ccajas_consultas": {
+          "familia": "canales",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201906,
+          "rota_a_proposito": false
+        },
+        "ccajas_depositos": {
+          "familia": "canales",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201906,
+          "rota_a_proposito": false
+        },
+        "ccajas_extracciones": {
+          "familia": "canales",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201906,
+          "rota_a_proposito": false
+        },
+        "ccajas_otras": {
+          "familia": "canales",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201906,
+          "rota_a_proposito": false
+        }
+      },
+      "marcadas_sin_reparar": {},
+      "referencias": {
+        "Master_fultimo_cierre": 201906,
+        "Visa_fultimo_cierre": 201906,
+        "ccajas_consultas": 201906,
+        "ccajas_depositos": 201906,
+        "ccajas_extracciones": 201906,
+        "ccajas_otras": 201906,
+        "cmobile_app_trx": 201906,
+        "mautoservicio": 201906,
+        "mpayroll": 201906,
+        "tmobile_app": 201906
+      },
+      "segundos": 1.224
+    },
+    "201908": {
+      "marcadas": 4,
+      "reparadas_ceros": [],
+      "reparadas_familia": {
+        "mcaja_ahorro_dolares": {
+          "familia": "cuentas",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201907,
+          "distancia": 1,
+          "rota_a_proposito": false
+        },
+        "mpayroll": {
+          "familia": "haberes",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201906,
+          "distancia": 2,
+          "rota_a_proposito": false
+        }
+      },
+      "aceptadas": {},
+      "movidas_con_su_familia": {
+        "minversion1_pesos": {
+          "familia": "plazo_fijo_inversiones",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201907,
+          "rota_a_proposito": false
+        },
+        "mplazo_fijo_pesos": {
+          "familia": "plazo_fijo_inversiones",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201907,
+          "rota_a_proposito": false
+        }
+      },
+      "marcadas_sin_reparar": {},
+      "referencias": {
+        "mcaja_ahorro_dolares": 201907,
+        "minversion1_pesos": 201907,
+        "mpayroll": 201906,
+        "mplazo_fijo_pesos": 201907
+      },
+      "segundos": 0.977
+    },
+    "201909": {
+      "marcadas": 4,
+      "reparadas_ceros": [],
+      "reparadas_familia": {
+        "mtransferencias_emitidas": {
+          "familia": "transferencias",
+          "tipos": [
+            "mezcla"
+          ],
+          "referencia": 201908,
+          "distancia": 1,
+          "rota_a_proposito": false
+        }
+      },
+      "aceptadas": {
+        "mpayroll": {
+          "familia": "haberes",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201906,
+          "antiguedad": 3,
+          "rota_a_proposito": false
+        }
+      },
+      "movidas_con_su_familia": {
+        "cinversion1": {
+          "familia": "plazo_fijo_inversiones",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201908,
+          "rota_a_proposito": false
+        },
+        "minversion1_pesos": {
+          "familia": "plazo_fijo_inversiones",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201907,
+          "rota_a_proposito": false
+        }
+      },
+      "marcadas_sin_reparar": {},
+      "referencias": {
+        "cinversion1": 201908,
+        "minversion1_pesos": 201907,
+        "mpayroll": 201906,
+        "mtransferencias_emitidas": 201908
+      },
+      "segundos": 0.927
+    },
+    "201910": {
+      "marcadas": 14,
+      "reparadas_ceros": [
+        "ccomisiones_otras",
+        "chomebanking_transacciones",
+        "mactivos_margen",
+        "mcomisiones",
+        "mcomisiones_otras",
+        "mpasivos_margen",
+        "mrentabilidad",
+        "mrentabilidad_annual"
+      ],
+      "reparadas_familia": {},
+      "aceptadas": {
+        "minversion1_pesos": {
+          "familia": "plazo_fijo_inversiones",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201907,
+          "antiguedad": 3,
+          "rota_a_proposito": false
+        }
+      },
+      "movidas_con_su_familia": {
+        "ccajas_consultas": {
+          "familia": "canales",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201909,
+          "rota_a_proposito": false
+        },
+        "ccajas_depositos": {
+          "familia": "canales",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201909,
+          "rota_a_proposito": false
+        },
+        "ccajas_extracciones": {
+          "familia": "canales",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201909,
+          "rota_a_proposito": false
+        },
+        "ccajas_otras": {
+          "familia": "canales",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201909,
+          "rota_a_proposito": false
+        },
+        "cinversion1": {
+          "familia": "plazo_fijo_inversiones",
+          "tipos": [
+            "escala"
+          ],
+          "referencia": 201908,
+          "rota_a_proposito": false
+        }
+      },
+      "marcadas_sin_reparar": {},
+      "referencias": {
+        "ccajas_consultas": 201909,
+        "ccajas_depositos": 201909,
+        "ccajas_extracciones": 201909,
+        "ccajas_otras": 201909,
+        "ccomisiones_otras": 201909,
+        "chomebanking_transacciones": 201909,
+        "cinversion1": 201908,
+        "mactivos_margen": 201909,
+        "mcomisiones": 201909,
+        "mcomisiones_otras": 201909,
+        "minversion1_pesos": 201907,
+        "mpasivos_margen": 201909,
+        "mrentabilidad": 201909,
+        "mrentabilidad_annual": 201909
+      },
+      "segundos": 1.095
+    }
+  },
+  "segundos": 174.4
+}

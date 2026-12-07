@@ -213,10 +213,11 @@ def main(argv=None):
                 g = cfg.get("guard") or {}
                 # Las familias (etapa 21) vienen de la configuración, también con --ranges (historia del banco).
                 report = run_guard(db, args.mes, ranges, plan_masks(plan), expected_sha=expected,
-                                   families_path=g.get("families"), families_sha=g.get("families_sha256"))
+                                   families_path=g.get("families"), families_sha=g.get("families_sha256"),
+                                   max_reference_age=g.get("max_reference_age"))  # etapa 26
                 if not report["already_guarded"]:
                     QualityStore(db, code_version=code_identity()).record(
-                        month=args.mes, node=GUARD_NODE, contract_sha256=contract_sha256(dict(ranges_sha256=report["ranges_sha256"], families_sha256=report.get("families_sha256"))), report=report,
+                        month=args.mes, node=GUARD_NODE, contract_sha256=contract_sha256(dict(ranges_sha256=report["ranges_sha256"], families_sha256=report.get("families_sha256"), max_reference_age=report.get("max_reference_age"))), report=report,
                         run_id="guard-cli:" + str(args.mes) + ":" + report["ranges_sha256"][:12])
             print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
             return 0

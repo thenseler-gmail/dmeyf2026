@@ -40,7 +40,8 @@
     "ranges": "guard_ranges.csv",
     "ranges_sha256": "4eddcd0b81b40678bbdd702c07bb8db81e6cd36907b7f5842b1964e6d0e76319",
     "families": "guard_families.json",
-    "families_sha256": "b054cab7a0d3c88556b48180fa483b8de61a5ebebaa0434e6b027158acb3ff59"
+    "families_sha256": "b054cab7a0d3c88556b48180fa483b8de61a5ebebaa0434e6b027158acb3ff59",
+    "max_reference_age": 2
   },
   "first_production_month": 202001,
   "economics": "evaluation_main.json"

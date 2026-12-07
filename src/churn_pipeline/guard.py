@@ -37,6 +37,15 @@ Qué mes cuenta como roto para elegir la referencia: las marcas que la guardia g
 (`broken_masks`). Por eso el estado tiene que armarse con la guardia activa desde el
 primer mes procesado.
 
+Límite de antigüedad de la referencia (etapa 26; solo si la configuración trae
+`max_reference_age` = k). Una marca con alarmas solo de mezcla, ruido o escala cuya
+referencia está a más de k meses (distancia real) no se repara y se acepta: la columna entra
+como llegó y ese mes deja de contar como roto para elegir la referencia de los meses
+siguientes (`ops.guard_accepted`). Así una columna marcada varios meses seguidos no queda
+congelada en un valor cada vez más viejo (en 2019, `mpayroll` en el junio del aguinaldo).
+Ese mes la marca sigue contando como compañera para la regla de familias. Las marcas de
+cero y de media columna no se aceptan nunca: `ceros_sube` no depende de la referencia.
+
 Todo en una transacción, una sola vez por mes (`ops.guard_runs`). Si algo falla, el mes
 queda como llegó y el workflow registra un aviso: la guardia nunca frena el pipeline.
 """
@@ -75,6 +84,10 @@ DDL = (
         month INTEGER NOT NULL, column_name VARCHAR NOT NULL, reference_month INTEGER NOT NULL,
         distance INTEGER NOT NULL, alarms VARCHAR NOT NULL, repaired BOOLEAN NOT NULL,
         signals JSON NOT NULL, PRIMARY KEY(month, column_name))''',
+    # Etapa 26: tabla aparte para no cambiar el esquema de guard_marks en bases ya creadas.
+    '''CREATE TABLE IF NOT EXISTS ops.guard_accepted (
+        month INTEGER NOT NULL, column_name VARCHAR NOT NULL, reference_month INTEGER NOT NULL,
+        PRIMARY KEY(month, column_name))''',
 )
 
 
@@ -143,15 +156,28 @@ def validate_config(guard, base):
         if not isinstance(guard.get('families'), str) or not re.fullmatch('[0-9a-f]{64}', guard.get('families_sha256', '')):
             raise ValueError('Familias de la guardia: fijar el archivo y su sha256')
         out['families'] = str((Path(base) / guard['families']).resolve())
+    if 'max_reference_age' in guard:
+        check_max_reference_age(guard['max_reference_age'])
     # Los archivos y sus sha256 se controlan al correr: si no coinciden, el nodo avisa y el mes sigue.
     return out
 
 
+def check_max_reference_age(value):
+    """k de la etapa 26: entero de al menos 1 (meses entre el mes y su referencia)."""
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise ValueError('Antigüedad máxima de la referencia de la guardia: un entero de al menos 1')
+    return value
+
+
 def contract_sha256(guard):
-    """Contrato del nodo para el registro de calidad: los rangos y, si hay, las familias."""
-    if not guard.get('families_sha256'):
+    """Contrato del nodo para el registro de calidad: los rangos y, si hay, las familias y el k."""
+    k = guard.get('max_reference_age')
+    if not guard.get('families_sha256') and k is None:
         return guard['ranges_sha256']
-    return hashlib.sha256((guard['ranges_sha256'] + guard['families_sha256']).encode()).hexdigest()
+    text = guard['ranges_sha256'] + (guard.get('families_sha256') or '')
+    if k is not None:
+        text += f':max_reference_age={k}'
+    return hashlib.sha256(text.encode()).hexdigest()
 
 
 def plan_masks(plan_path):
@@ -207,11 +233,22 @@ def clean(value):
 
 
 def broken_cells(db, month, masks):
-    """Celdas rotas anteriores a `month`: marcas de la guardia y máscaras de meses sin guardia."""
+    """Celdas rotas anteriores a `month`: marcas de la guardia (menos las aceptadas por antigüedad,
+    etapa 26) y máscaras de meses sin guardia."""
     guarded = {r[0] for r in db.execute('SELECT month FROM ops.guard_runs WHERE month < ?', [month]).fetchall()}
     marks = {(m, c) for m, c in db.execute('SELECT month, column_name FROM ops.guard_marks WHERE month < ?',
                                            [month]).fetchall()}
-    return marks | {(m, c) for m, c in masks if m < month and m not in guarded}
+    accepted = {(m, c) for m, c in db.execute('SELECT month, column_name FROM ops.guard_accepted WHERE month < ?',
+                                              [month]).fetchall()}
+    return (marks - accepted) | {(m, c) for m, c in masks if m < month and m not in guarded}
+
+
+def stale_marks(marks, month, max_reference_age):
+    """Etapa 26: marcas de solo mezcla, ruido o escala con la referencia a más de k meses (distancia real)."""
+    if max_reference_age is None:
+        return []
+    return sorted(c for c, m in marks.items() if m['alarms'] and set(m['alarms']) <= FAMILY_ALARMS
+                  and distance(month, m['reference']) > max_reference_age)
 
 
 def detect(db, month, ranges, columns, masks):
@@ -290,11 +327,14 @@ def repair_alone(db, month, marks, columns):
     return repaired, time.monotonic() - t
 
 
-def run_guard(db_path, month, ranges_path, masks, *, expected_sha=None, families_path=None, families_sha=None):
+def run_guard(db_path, month, ranges_path, masks, *, expected_sha=None, families_path=None, families_sha=None,
+              max_reference_age=None):
     """Corre la guardia sobre un mes ya cargado. Devuelve el reporte del nodo."""
     import duckdb
 
     started = time.monotonic()
+    if max_reference_age is not None:
+        check_max_reference_age(max_reference_age)
     ranges, range_columns, sha = load_ranges(ranges_path, expected_sha)
     family_of = None
     if families_path is not None:
@@ -321,9 +361,13 @@ def run_guard(db_path, month, ranges_path, masks, *, expected_sha=None, families
             columns = [c for c in present if c in set(range_columns)]
             marks, first, detect_seconds = detect(db, month, ranges, columns, masks)
             repaired, repair_seconds = repair(db, month, marks)
+            # Etapa 26: lo viejo no se repara y se acepta; sigue contando como compañera de familia este mes.
+            accepted = stale_marks(marks, month, max_reference_age)
             moved = []
             if family_of is not None:
                 alone, moved = family_choice(marks, family_of)
+                alone = [c for c in alone if c not in accepted]
+                moved = [c for c in moved if c not in accepted]
                 by_family, family_seconds = repair_alone(db, month, marks, alone)
                 repaired.update(by_family); repair_seconds += family_seconds
             now = datetime.now(timezone.utc).isoformat()
@@ -331,6 +375,9 @@ def run_guard(db_path, month, ranges_path, masks, *, expected_sha=None, families
                 db.executemany('INSERT INTO ops.guard_marks VALUES (?,?,?,?,?,?,?)', [
                     [month, c, m['reference'], m['distance'], ','.join(m['alarms']), c in repaired,
                      json.dumps(m['signals'], sort_keys=True)] for c, m in sorted(marks.items())])
+            if accepted:
+                db.executemany('INSERT INTO ops.guard_accepted VALUES (?,?,?)',
+                               [[month, c, marks[c]['reference']] for c in accepted])
             db.execute('INSERT INTO ops.guard_runs VALUES (?,?,?,?,?,?,?,?)',
                        [month, sha, first, len(marks), len(repaired), detect_seconds, repair_seconds, now])
             db.execute('COMMIT')
@@ -344,8 +391,10 @@ def run_guard(db_path, month, ranges_path, masks, *, expected_sha=None, families
     issues += [dict(code='GUARD_FAMILY_COLUMN_REPAIRED', severity='WARNING', column=c, count=repaired[c]['with_reference'])
                for c in sorted(repaired) if repaired[c].get('rule') == 'familia']
     issues += [dict(code='GUARD_FAMILY_MOVED_NOT_REPAIRED', severity='WARNING', column=c, count=1) for c in moved]
+    issues += [dict(code='GUARD_STALE_REFERENCE_ACCEPTED', severity='WARNING', column=c,
+                    count=distance(month, marks[c]['reference'])) for c in accepted]
     issues += [dict(code='GUARD_COLUMN_FLAGGED', severity='WARNING', column=c, count=1)
-               for c in sorted(marks) if c not in repaired and c not in moved]
+               for c in sorted(marks) if c not in repaired and c not in moved and c not in accepted]
     report = dict(month=month, status='VALID_WITH_WARNINGS' if issues else 'VALID', passed=True, issues=issues,
                   already_guarded=False, ranges_sha256=sha, first_month=first, rows=rows,
                   columns_checked=len(columns), columns_without_ranges=sorted(set(present) - set(range_columns)),
@@ -354,6 +403,10 @@ def run_guard(db_path, month, ranges_path, masks, *, expected_sha=None, families
                   seconds=round(time.monotonic() - started, 3))
     if family_of is not None:
         report.update(families_sha256=families_sha, family_moved_not_repaired=moved)
+    if max_reference_age is not None:
+        report.update(max_reference_age=max_reference_age,
+                      accepted={c: dict(reference=marks[c]['reference'], age=distance(month, marks[c]['reference']))
+                                for c in accepted})
     return report
 
 
