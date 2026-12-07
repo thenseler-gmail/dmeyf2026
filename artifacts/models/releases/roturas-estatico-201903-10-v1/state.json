@@ -1,0 +1,26 @@
+{
+  "signature": "aec21dea6f62fffe2a70bfd6b38b577d6cf2d6bdbf7b18639417d70213d8738f",
+  "models": [
+    {
+      "seed": 294103,
+      "file": "model_294103.txt",
+      "sha256": "8024b1d9739ebf830aa301ced72a35dac4968c12a528a29d551452c95a0d1214",
+      "seconds": 231.605,
+      "roundtrip_exact": true
+    },
+    {
+      "seed": 342929,
+      "file": "model_342929.txt",
+      "sha256": "71b984e459ced8c38758a2d84ea6ae65c8ec9811e7caae011d7d635c245ba90e",
+      "seconds": 235.491,
+      "roundtrip_exact": true
+    },
+    {
+      "seed": 161093,
+      "file": "model_161093.txt",
+      "sha256": "89747af20cb61daf0219424fd5111110abd2366b227c986c58f0fc8dc5b3c08b",
+      "seconds": 237.497,
+      "roundtrip_exact": true
+    }
+  ]
+}

@@ -484,7 +484,7 @@ class SharedMatrixWorkflowTests(unittest.TestCase):
             cfg = load_workflow(path)
             self.assertTrue(cfg['shared_matrix'])
             self.assertEqual(cfg['refresh']['max_seconds'], 700)
-            self.assertEqual(shared_matrix_builder(cfg)['id'], 'control_sin90')
+            self.assertEqual(shared_matrix_builder(cfg)['id'], 'modelo_roturas')
             path.write_text(json.dumps(dict(base, shared_matrix='si')))
             with self.assertRaises(ValueError): load_workflow(path)
             path.write_text(json.dumps(dict(base, shared_matrix=False)))

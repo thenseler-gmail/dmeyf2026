@@ -1,0 +1,24 @@
+{
+  "que_es": "Etapa 27: con los CSV limpios, el camino nuevo da los mismos modelos que sin90-estatico (paquete del banco)",
+  "nuevo": "roturas-control-201903-06-v1",
+  "banco": "sin90-estatico",
+  "mismos_meses": true,
+  "semillas": {
+    "161093": {
+      "nuevo": "27ed76288d48eaa536d59bc17d5e0f0cc0f1e15fcb7ae728822ad29c7497303f",
+      "banco": "27ed76288d48eaa536d59bc17d5e0f0cc0f1e15fcb7ae728822ad29c7497303f",
+      "identico": true
+    },
+    "294103": {
+      "nuevo": "162c2bd82375b5c2016944bfdad3efa343cd6fa2ad8f77fe930e5e32cc3ab229",
+      "banco": "162c2bd82375b5c2016944bfdad3efa343cd6fa2ad8f77fe930e5e32cc3ab229",
+      "identico": true
+    },
+    "342929": {
+      "nuevo": "0a309f7d28a333cb636d4a97919bbdd05cd5ae8d1dffe0ea55bccdf984f4051d",
+      "banco": "0a309f7d28a333cb636d4a97919bbdd05cd5ae8d1dffe0ea55bccdf984f4051d",
+      "identico": true
+    }
+  },
+  "ok": true
+}

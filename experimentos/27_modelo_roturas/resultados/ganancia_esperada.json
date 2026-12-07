@@ -1,0 +1,135 @@
+{
+  "peso": {
+    "rota": 0.75,
+    "limpia": 0.25
+  },
+  "contra": "control_sin90",
+  "numero_oficial": "sin_solapamiento",
+  "modelos": {
+    "sin_solapamiento": {
+      "esperada_promedio_M": 0.55,
+      "ic95_aproximado_M": [
+        -2.45,
+        3.55
+      ],
+      "por_mes_M": {
+        "201908": -2.48,
+        "201909": -0.0,
+        "201910": 4.12
+      },
+      "rota": {
+        "promedio_M": 0.3667,
+        "ic95_M": [
+          -3.301,
+          4.209
+        ],
+        "por_mes_M": {
+          "201908": -2.2,
+          "201909": -2.2,
+          "201910": 5.5
+        },
+        "semillas_a_favor": "2/3"
+      },
+      "limpia": {
+        "promedio_M": 1.1,
+        "ic95_M": [
+          -3.034,
+          5.335
+        ],
+        "por_mes_M": {
+          "201908": -3.3,
+          "201909": 6.6,
+          "201910": 0.0
+        },
+        "semillas_a_favor": "3/3"
+      }
+    },
+    "libre": {
+      "esperada_promedio_M": 0.09,
+      "ic95_aproximado_M": [
+        -4.42,
+        4.61
+      ],
+      "por_mes_M": {
+        "201908": 3.3,
+        "201909": -3.3,
+        "201910": 0.28
+      },
+      "rota": {
+        "promedio_M": 0.3667,
+        "ic95_M": [
+          -5.602,
+          5.894
+        ],
+        "por_mes_M": {
+          "201908": 4.4,
+          "201909": -4.4,
+          "201910": 1.1
+        },
+        "semillas_a_favor": "2/3"
+      },
+      "limpia": {
+        "promedio_M": -0.7333,
+        "ic95_M": [
+          -6.189,
+          4.517
+        ],
+        "por_mes_M": {
+          "201908": 0.0,
+          "201909": 0.0,
+          "201910": -2.2
+        },
+        "semillas_a_favor": "0/3"
+      }
+    }
+  },
+  "controles": {
+    "rota": [
+      {
+        "mes": 201908,
+        "release": "sin90-estatico",
+        "max_dif_promedio_vs_publicado": 5.551115123125783e-17,
+        "segundos_columnas": 56.6,
+        "filas": 131775
+      },
+      {
+        "mes": 201909,
+        "release": "sin90-estatico",
+        "max_dif_promedio_vs_publicado": 2.220446049250313e-16,
+        "segundos_columnas": 51.6,
+        "filas": 133419
+      },
+      {
+        "mes": 201910,
+        "release": "sin90-estatico",
+        "max_dif_promedio_vs_publicado": 2.7755575615628914e-17,
+        "segundos_columnas": 55.2,
+        "filas": 135633
+      }
+    ],
+    "limpia": [
+      {
+        "mes": 201908,
+        "release": "sin90-estatico",
+        "max_dif_promedio_vs_publicado": 1.1102230246251565e-16,
+        "segundos_columnas": 37.9,
+        "filas": 131775
+      },
+      {
+        "mes": 201909,
+        "release": "sin90-estatico",
+        "max_dif_promedio_vs_publicado": 1.1102230246251565e-16,
+        "segundos_columnas": 48.6,
+        "filas": 133419
+      },
+      {
+        "mes": 201910,
+        "release": "sin90-estatico",
+        "max_dif_promedio_vs_publicado": 5.551115123125783e-17,
+        "segundos_columnas": 56.7,
+        "filas": 135633
+      }
+    ]
+  },
+  "nota": "Esperada = 0,75 x rota + 0,25 x limpia, en M por mes, modelo nuevo - control_sin90. El número oficial es el modelo que nunca vio romperse las columnas del banco (cota baja); el libre es la cota alta. Intervalo aproximado: los dos bootstrap como independientes."
+}

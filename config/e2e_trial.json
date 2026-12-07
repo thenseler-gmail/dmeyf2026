@@ -21,9 +21,9 @@
       "comparison_only": false
     },
     {
-      "id": "control_sin90",
+      "id": "modelo_roturas",
       "plan": "features_paq_main.json",
-      "release": "../artifacts/models/releases/sin90-estatico-201903-10-v1",
+      "release": "../artifacts/models/releases/roturas-estatico-201903-10-v1",
       "comparison_only": true
     }
   ],
