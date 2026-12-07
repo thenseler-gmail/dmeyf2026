@@ -75,4 +75,22 @@ nohup setsid experimentos/23_provisorio_cadena/correr_vm.sh > corrida_23.log 2>&
 `01_comparar.py` lee lo que deja `procesar` y escribe los resultados en `resultados/`.
 
 ## Resultado y veredicto
-Se completa después de la corrida en la VM.
+Medido en la VM c2d-highmem-8, el 2026-12-07, con el 202007 sintético sobre la base de junio del ensayo:
+
+| | Antes (`tp3-pipeline`) | Ahora |
+|---|---:|---:|
+| Mes completo | 616,0 s | **611,4 s** |
+| Reentrenamiento de MAIN (`REFRESHED`, el mismo paquete) | 560,2 s | 555,2 s (termina en el segundo 589,1) |
+| CSV provisorio escrito | — | en el segundo **415,4** (21,4 s de puntuación) |
+| Puntajes, campañas y CSV para marketing | | **idénticos byte a byte** |
+
+- **Reentrenamiento cortado a 60 s:** el mes publicó MAIN reentrenado en 202006, que es el del provisorio. Lo reusó sin volver a puntuar y terminó en 357,7 s.
+- **Muestra de clientes de 202001–03:** idéntica en los tres meses con los dos caminos.
+- **Suites:** pasan las tres (159, 138 y 12 pruebas).
+- **Peor mes posible:** si el reentrenamiento llega a su tope de 700 s, se publica el provisorio y el mes queda en unos 756 s, con 144 s de margen contra los 900.
+
+**Veredicto: cumple el criterio de merge.** No cambia lo que se publica cuando no falla nada (ganancia igual) ni suma tiempo al mes. A cambio, el mes deja un CSV en los casos de falla que antes lo dejaban sin nada.
+
+Es una sola medición de un mes. El ensayo completo, después del último merge, mide los seis meses con este código.
+
+Archivos: `resultados/sintetico_vm_1.json`, `resultados/tope_corto_vm_1.json` y `resultados/identidad_muestra_vm_1.json`.
