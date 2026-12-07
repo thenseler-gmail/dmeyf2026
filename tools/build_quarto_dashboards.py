@@ -45,6 +45,9 @@ def native_page(html,name):
         page+=card('Detalle de alertas','<div class="dag-selection"><strong id="dagSelection"></strong><button id="dagReset" type="button" hidden>Ver todos los nodos</button></div><div class="controls"><label>Severidad<select id="severity"><option value="all">Warnings y errores</option><option value="WARNING">WARNING</option><option value="ERROR">ERROR</option></select></label><label>Buscar código, nodo o feature<input id="issueSearch" type="search" placeholder="CONSTANT_COLUMN"></label></div><p id="issueCoverage"></p><div class="tablewrap" id="warningDetails"></div>')
         page+='## Row\n\n'+card('Estado de los nodos','<div id="quality" class="tablewrap"></div>')
         page+=card('Imputación','<div id="imputation" class="tablewrap"></div>')
+        # Etapa 29: la exploración viene armada en HTML fijo entre marcadores; sin ellos, como antes.
+        exploration=re.search(r'<!--exploracion-->(.*?)<!--/exploracion-->',html,re.S)
+        if exploration:page+='## Row\n\n'+card('Exploración',exploration[1])
         page+='## Row\n\n'+card('Detalle técnico','<details><summary>Modelo y contrato</summary><div id="contract" class="tablewrap"></div></details><details><summary>Faltantes y scores</summary><div id="missing" class="tablewrap"></div><p>Scores de ranking, no probabilidades calibradas.</p><div id="technical" class="tablewrap"></div></details>')
     else:
         page+='## Row\n\n'

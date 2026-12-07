@@ -5,7 +5,7 @@ El pipeline resuelve las rutas de la configuración relativas al workflow.json
 (workflow.py, load_workflow). Como la copia vive en el runtime y no en config/, todas
 las rutas se escriben absolutas: plan, release (el instalado en el runtime, con el nombre
 que le da la configuración), esquema,
-política, economía, Quarto, y rangos y familias de la guardia. Nada más cambia. Al final se valida
+política, economía, Quarto, rangos y familias de la guardia, y la exploración del dashboard. Nada más cambia. Al final se valida
 con el mismo cargador que usa `procesar`.
 
 Uso (desde dmeyf2026/):
@@ -37,6 +37,8 @@ def configurar(root, origen):
             cfg['guard']['families'] = absoluta(cfg['guard']['families'])
     if cfg.get('imputation'):
         cfg['imputation']['artifact'] = absoluta(cfg['imputation']['artifact'])
+    if cfg.get('exploration'):   # etapa 29; sin esto el dashboard dice «Exploración no disponible»
+        cfg['exploration'] = absoluta(cfg['exploration'])
     destino = root / 'workflow.json'
     escribir_json(destino, cfg)
     return destino, cfg

@@ -44,5 +44,6 @@
     "max_reference_age": 2
   },
   "first_production_month": 202001,
-  "economics": "evaluation_main.json"
+  "economics": "evaluation_main.json",
+  "exploration": "exploracion.json"
 }
