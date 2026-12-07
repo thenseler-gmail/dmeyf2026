@@ -1,0 +1,555 @@
+{
+  "version": 1,
+  "actualizado": "2026-12-07",
+  "para_que_sirve": "Qué se probó para armar el pipeline, cuánto dio y por qué quedó o no. Una fila por idea medida, agrupadas por el problema que atacaban. Cada número cita el archivo de resultados del repo del que sale (campo fuentes); experimentos/28_contenido_exploracion/verificar_exploracion.py controla que coincidan.",
+  "glosario": {
+    "M": "Millones de pesos por mes. Ganancia de un mes = 1.072.500 por cada cliente BAJA+2 estimulado − 27.500 por cada otro cliente estimulado.",
+    "MAIN": "El modelo oficial de partida: LightGBM con 1.653 columnas de historia por cliente y 20 semillas, entrenado una sola vez con 201903–201910. Sale del trabajo práctico anterior del curso.",
+    "reentrenamiento": "Cada mes, el pipeline vuelve a entrenar MAIN con los 4 meses más recientes cuya clase ya se conoce. La clase de un mes se conoce dos meses después: al llegar 202007 se entrena con 202002–202005.",
+    "banco de 2019": "Simulación de producción con meses de 2019, que es lo único que la consigna permite usar para decidir. El pipeline procesa 201908, 201909 y 201910 como si fueran nuevos (los últimos meses de 2019 con clase conocida) y se compara la ganancia de los 4.500 envíos de cada mes contra lo que hacía el pipeline oficial en ese momento, con los mismos meses y las mismas semillas.",
+    "escenario roto y escenario limpio": "Roto: 201907 llega con 10 columnas en cero (hace de 202006) y 201908, 201909 y 201910 traen una rotura de cada tipo anunciado por la cátedra (columna en cero, media columna vacía, valores mezclados entre clientes, ruido, otra escala) entre las 30 columnas que más pesan en MAIN. Limpio: los meses como vienen. La ganancia esperada pesa 75 % el roto y 25 % el limpio, fijado antes de medir, porque la cátedra avisó que los meses de la clase vienen rotos.",
+    "guardia": "El paso del pipeline que compara cada columna del mes que entra con los meses anteriores, detecta las que llegan rotas, las repara con el último valor sano de cada cliente y deja el aviso en el reporte.",
+    "control_sin90": "El modelo de comparación anterior: MAIN fijo (sin reentrenamiento) entrenado con un bloque de 90 columnas vacío.",
+    "modelo_roturas": "El modelo de comparación actual: un modelo fijo entrenado con columnas rotas a propósito (etapa 27).",
+    "IC 95 %": "Intervalo del 95 % por remuestreo de clientes dentro de cada mes, pareado entre las dos versiones. No incluye la variación de un mes a otro: la precisión real es menor.",
+    "regla de merge": "Una idea se incorpora al pipeline si la ganancia esperada en el banco de 2019 es mayor que la del pipeline oficial (sin exigir significancia), el mes sigue entrando en 15 minutos y las pruebas pasan."
+  },
+  "problemas": [
+    {
+      "id": "modelo_viejo",
+      "orden": 1,
+      "titulo": "El modelo queda viejo",
+      "texto": "MAIN se entrenó una sola vez con 201903–201910. En clase puntúa 202007–202009: llega con 9 a 11 meses de atraso y con la pandemia en el medio."
+    },
+    {
+      "id": "columnas_rotas",
+      "orden": 2,
+      "titulo": "Columnas que llegan rotas",
+      "texto": "La cátedra rompe a propósito columnas de 202007–202009, y 202006 ya llega con columnas en cero. Una columna en cero hace que el modelo vea una caída en todos los clientes y la lea como señal de abandono. Sin defensa, el escenario roto cuesta 34,83 M por mes (etapa 05)."
+    },
+    {
+      "id": "a_quien_enviar",
+      "orden": 3,
+      "titulo": "A quién enviar el estímulo",
+      "texto": "Cada mes se estimula a los 4.500 clientes con puntaje más alto. Un BAJA+2 estimulado deja 1.072.500 y cualquier otro cliente estimulado cuesta 27.500: equivocarse cerca del envío 4.500 es donde se gana o se pierde."
+    },
+    {
+      "id": "entregar_siempre",
+      "orden": 4,
+      "titulo": "Entregar siempre, en menos de 15 minutos",
+      "texto": "Cada mes tiene que dejar la lista para marketing y el reporte en menos de 900 s, aunque falle el reentrenamiento o un modelo. Un mes sin entrega pierde unos 250 M."
+    }
+  ],
+  "estrategias": [
+    {
+      "id": "tp_main_optuna27",
+      "rol": "oficial",
+      "nombre": "Oficial: MAIN que se reentrena cada mes, con datos reparados",
+      "resumen": "Responde a las roturas reparando los datos antes de puntuar, y al atraso del modelo reentrenándolo cada mes.",
+      "detalle": "Cada mes la guardia revisa las columnas del mes que entra y repara las rotas con el último valor sano de cada cliente; después MAIN se reentrena con los últimos 4 meses con clase conocida (en 202007, con 202002–202005) y puntúa. Si el reentrenamiento no termina a tiempo, se publica el modelo del mes anterior, y antes de eso ya quedó escrita una lista provisoria. Es la única que decide los envíos.",
+      "etapas": [3, 7, 9, 12, 21, 26, 22, 23]
+    },
+    {
+      "id": "modelo_roturas",
+      "rol": "alternativa",
+      "nombre": "Alternativa: modelo fijo entrenado con columnas rotas a propósito",
+      "resumen": "Responde a las roturas con un modelo preparado para que falten datos, en lugar de repararlos.",
+      "detalle": "Se entrenó una sola vez con 201903–201910, rompiendo a propósito 5 columnas por mes (una de cada tipo anunciado por la cátedra) entre las 60 que más pesan, para que no dependa de ninguna en particular. Corre todos los meses junto a la oficial, se compara en el reporte y es el último recurso si fallan los modelos oficiales. No decide envíos.",
+      "etapas": [27]
+    }
+  ],
+  "ideas": [
+    {
+      "etapa": 3,
+      "titulo": "Reentrenar MAIN cada mes con los últimos 4 meses",
+      "problema": "modelo_viejo",
+      "tipo": "estrategia",
+      "como_se_midio": "Banco de 2019, solo con los meses limpios (todavía no existía el escenario roto). 3 semillas reentrenadas cada mes contra MAIN fijo de 20 semillas, mismos 4.500 envíos.",
+      "contra": "MAIN fijo",
+      "diferencia_M": 8.07,
+      "ic95_M": [2.77, 13.56],
+      "roto_M": null,
+      "limpio_M": null,
+      "otras_medidas": [],
+      "veredicto": [
+        "gana dinero, +8,07 M por mes. Pasa a la fase B (decisión del usuario, 2026-12-04).",
+        "cumple la regla de merge. Gana dinero (+8,07 M por mes en la fase A), el mes entra en 15 minutos y las pruebas pasan."
+      ],
+      "decision": "mergeada",
+      "resumen": "Entrenar de nuevo cada mes con los meses más recientes gana unos 8 M por mes.",
+      "detalle": "Al llegar 201909, el modelo se reentrena con 201904–201907 en lugar de quedarse con lo aprendido hasta 201906. En 201908 pierde 1,10 M (mismos meses, 3 semillas contra 20) y gana cuando la ventana se mueve: +16,50 en 201909 y +8,80 en 201910. Parte de la ganancia viene de 90 columnas que resumen toda la historia del cliente: sin ellas la diferencia baja a +1,47 M por mes. En clase la distancia entre lo entrenado y lo puntuado es mayor, así que el mecanismo juega más a favor.",
+      "fuentes": [
+        {"campo": "diferencia_M", "archivo": "experimentos/03_refresco/resultados/comparacion.json", "clave": "comparacion.diferencia_promedio_M"},
+        {"campo": "ic95_M.0", "archivo": "experimentos/03_refresco/resultados/comparacion.json", "clave": "comparacion.bootstrap_clientes.ic95_promedio_M.0"},
+        {"campo": "ic95_M.1", "archivo": "experimentos/03_refresco/resultados/comparacion.json", "clave": "comparacion.bootstrap_clientes.ic95_promedio_M.1"}
+      ]
+    },
+    {
+      "etapa": 5,
+      "titulo": "Cuánto cuestan los meses rotos",
+      "problema": "columnas_rotas",
+      "tipo": "medicion",
+      "como_se_midio": "Banco de 2019: el pipeline oficial de ese momento (MAIN reentrenado cada mes, sin guardia) con el escenario roto contra el mismo pipeline con el escenario limpio.",
+      "contra": "el mismo pipeline con los meses limpios",
+      "diferencia_M": -34.83,
+      "ic95_M": [-44.59, -25.86],
+      "roto_M": null,
+      "limpio_M": null,
+      "otras_medidas": [],
+      "veredicto": [
+        "es una medición, no decide un merge. En juego: 34,83 M por mes (13 % de la ganancia limpia, unos 105 M en los 3 meses de la clase). Es el techo de lo que puede recuperar una estrategia de seguro en este escenario."
+      ],
+      "decision": "medicion",
+      "resumen": "Sin defensa, las columnas rotas cuestan unos 35 M por mes: es lo que está en juego.",
+      "detalle": "Se rompieron a propósito 25 columnas entre las 30 que más pesan (201907–201910) con una herramienta que copia los CSV y deja un manifiesto de cada rotura. El pipeline no se frena y publica los tres meses, pero pierde 42,90 M en 201908, 31,90 en 201909 y 29,70 en 201910. Casi toda la pérdida está al puntuar el mes roto, no al reentrenar: por eso las defensas que siguen actúan sobre el mes que entra.",
+      "fuentes": [
+        {"campo": "diferencia_M", "archivo": "experimentos/05_costo_meses_rotos/resultados/costo_meses_rotos.json", "clave": "estrategias.oficial.diferencia_promedio_M"},
+        {"campo": "ic95_M.0", "archivo": "experimentos/05_costo_meses_rotos/resultados/costo_meses_rotos.json", "clave": "estrategias.oficial.ic95_promedio_M.0"},
+        {"campo": "ic95_M.1", "archivo": "experimentos/05_costo_meses_rotos/resultados/costo_meses_rotos.json", "clave": "estrategias.oficial.ic95_promedio_M.1"}
+      ]
+    },
+    {
+      "etapa": 6,
+      "titulo": "Detector de columnas rotas: cada cliente contra su mes anterior",
+      "problema": "columnas_rotas",
+      "tipo": "herramienta",
+      "como_se_midio": "Sobre roturas conocidas de 2019: el escenario de la clase (25 roturas), uno de confirmación con roturas más suaves (25) y los meses sanos 201908–201910, para contar falsas alarmas.",
+      "contra": "las roturas conocidas de cada escenario",
+      "diferencia_M": null,
+      "ic95_M": null,
+      "roto_M": null,
+      "limpio_M": null,
+      "otras_medidas": [
+        {"nombre": "roturas encontradas, escenario de la clase", "valor": 23, "unidad": "de 25", "decimales": 0},
+        {"nombre": "roturas encontradas, escenario de confirmación", "valor": 18, "unidad": "de 25", "decimales": 0},
+        {"nombre": "falsas alarmas en meses sanos", "valor": 16, "unidad": "de 442 celdas sanas", "decimales": 0}
+      ],
+      "veredicto": [
+        "es un paso previo y no decide dinero. Detecta las columnas en cero (25 de 26 entre A y B, incluidas las 10 de 201907, que hace de 202006) y las roturas del escenario de la clase. Se le escapan las suaves: 7 de 15 en B, en 201908–10. Queda en su branch, sin merge, hasta comparar con el detector de Clara con la misma vara (decisión del usuario, 2026-12-05)."
+      ],
+      "decision": "herramienta",
+      "resumen": "El pipeline puede darse cuenta solo de qué columnas llegan rotas, sobre todo las que llegan en cero.",
+      "detalle": "Para cada columna compara a cada cliente con su mes anterior: proporción de ceros y de vacíos, correlación, valores iguales y cociente de las medianas, contra rangos normales sacados de 2019. Encuentra casi todas las columnas en cero y tarda 0,6 s por mes. Se le escapan las roturas suaves (por ejemplo, una escala ×1,2). Es la base de la guardia.",
+      "fuentes": [
+        {"campo": "otras_medidas.0.valor", "archivo": "experimentos/06_detector_columnas/resultados/medicion_detector.json", "clave": "pruebas.A_escenario_clase.sinteticas.encontradas"},
+        {"campo": "otras_medidas.1.valor", "archivo": "experimentos/06_detector_columnas/resultados/medicion_detector.json", "clave": "pruebas.B_confirmacion.sinteticas.encontradas"},
+        {"campo": "otras_medidas.2.valor", "archivo": "experimentos/06_detector_columnas/resultados/medicion_detector.json", "clave": "pruebas.C_meses_sanos.falsas_alarmas.cantidad"}
+      ]
+    },
+    {
+      "etapa": 7,
+      "titulo": "Detector sin cascada: rangos normales según la distancia entre meses",
+      "problema": "columnas_rotas",
+      "tipo": "estrategia",
+      "como_se_midio": "Las mismas pruebas de la etapa 06. Se adopta si bajan las falsas alarmas sin perder roturas encontradas (fijado antes de medir).",
+      "contra": "el detector de la etapa 06",
+      "diferencia_M": null,
+      "ic95_M": null,
+      "roto_M": null,
+      "limpio_M": null,
+      "otras_medidas": [
+        {"nombre": "falsas alarmas (tres pruebas), antes", "valor": 53, "unidad": "alarmas", "decimales": 0},
+        {"nombre": "falsas alarmas (tres pruebas), después", "valor": 50, "unidad": "alarmas", "decimales": 0},
+        {"nombre": "roturas encontradas, antes y después", "valor": 69, "unidad": "roturas", "decimales": 0}
+      ],
+      "veredicto": [
+        "se adopta la versión por distancia. Queda en su branch (ezequiel/detector-cascada, encima de ezequiel/detector-columnas), sin merge hasta comparar con el detector de Clara."
+      ],
+      "decision": "mergeada",
+      "resumen": "Una columna rota ya no deja marcadas a las sanas en los meses siguientes.",
+      "detalle": "Si una columna se rompió en 201907, 201908 se compara con 201906, el último mes sano: dos meses de distancia. Con rangos sacados de meses consecutivos, eso marcaba en falso a columnas sanas mes tras mes (cascada). Con rangos propios para 2 y 3 meses de distancia, la cascada desaparece en las columnas que pesan. Quedó dentro de la guardia del pipeline.",
+      "fuentes": [
+        {"campo": "otras_medidas.0.valor", "archivo": "experimentos/07_detector_cascada/resultados/medicion_cascada.json", "clave": "totales.etapa_06.falsas_alarmas_ABC"},
+        {"campo": "otras_medidas.1.valor", "archivo": "experimentos/07_detector_cascada/resultados/medicion_cascada.json", "clave": "totales.por_distancia.falsas_alarmas_ABC"},
+        {"campo": "otras_medidas.2.valor", "archivo": "experimentos/07_detector_cascada/resultados/medicion_cascada.json", "clave": "totales.por_distancia.encontradas_ABD"}
+      ]
+    },
+    {
+      "etapa": 8,
+      "titulo": "Detector más fino para roturas suaves",
+      "problema": "columnas_rotas",
+      "tipo": "estrategia",
+      "como_se_midio": "Las pruebas de las etapas 06 y 07 más un escenario nuevo con roturas suaves. Se adopta si el peso en MAIN de las roturas que suma ver supera al peso de las falsas alarmas nuevas (fijado antes de medir).",
+      "contra": "el detector de la etapa 07",
+      "diferencia_M": null,
+      "ic95_M": null,
+      "roto_M": null,
+      "limpio_M": null,
+      "otras_medidas": [
+        {"nombre": "roturas encontradas en el escenario suave, antes", "valor": 18, "unidad": "de 25", "decimales": 0},
+        {"nombre": "roturas encontradas en el escenario suave, después", "valor": 21, "unidad": "de 25", "decimales": 0},
+        {"nombre": "falsas alarmas en meses sanos, antes", "valor": 16, "unidad": "de 442 celdas sanas", "decimales": 0},
+        {"nombre": "falsas alarmas en meses sanos, después", "valor": 51, "unidad": "de 442 celdas sanas", "decimales": 0},
+        {"nombre": "peso en MAIN de las roturas que suma ver", "valor": 8.23, "unidad": "%", "decimales": 2},
+        {"nombre": "peso en MAIN de las falsas alarmas nuevas", "valor": 15.91, "unidad": "%", "decimales": 2}
+      ],
+      "veredicto": [
+        "no se adopta. El branch ezequiel/detector-suaves queda con el experimento y su resultado negativo, sin merge. El escenario E ya se miró: no sirve para ajustar pisos."
+      ],
+      "decision": "cerrada",
+      "resumen": "Ver más roturas suaves triplicaba las falsas alarmas: no compensa.",
+      "detalle": "Los márgenes de cada señal pasaron a depender de cuánto varía sana cada columna. Ve más roturas suaves (21 de 25 en lugar de 18), pero las falsas alarmas en meses sanos pasan de 16 a 51, y pesan casi el doble en el modelo que lo que se gana. El límite está en estimar lo normal con solo 6 meses sanos de 2019. El experimento quedó en su branch, sin merge.",
+      "fuentes": [
+        {"campo": "otras_medidas.0.valor", "archivo": "experimentos/08_detector_suaves/resultados/medicion_suaves.json", "rama": "ezequiel/detector-suaves", "clave": "por_prueba.E_nuevo.etapa_07.simuladas"},
+        {"campo": "otras_medidas.1.valor", "archivo": "experimentos/08_detector_suaves/resultados/medicion_suaves.json", "rama": "ezequiel/detector-suaves", "clave": "por_prueba.E_nuevo.nueva.simuladas"},
+        {"campo": "otras_medidas.2.valor", "archivo": "experimentos/08_detector_suaves/resultados/medicion_suaves.json", "rama": "ezequiel/detector-suaves", "clave": "por_prueba.C_meses_sanos.etapa_07.falsas_alarmas"},
+        {"campo": "otras_medidas.3.valor", "archivo": "experimentos/08_detector_suaves/resultados/medicion_suaves.json", "rama": "ezequiel/detector-suaves", "clave": "por_prueba.C_meses_sanos.nueva.falsas_alarmas"},
+        {"campo": "otras_medidas.4.valor", "archivo": "experimentos/08_detector_suaves/resultados/medicion_suaves.json", "rama": "ezequiel/detector-suaves", "clave": "criterio.G"},
+        {"campo": "otras_medidas.5.valor", "archivo": "experimentos/08_detector_suaves/resultados/medicion_suaves.json", "rama": "ezequiel/detector-suaves", "clave": "criterio.L"}
+      ]
+    },
+    {
+      "etapa": 9,
+      "titulo": "Reparar las columnas en cero con el último valor sano de cada cliente",
+      "problema": "columnas_rotas",
+      "tipo": "estrategia",
+      "como_se_midio": "Banco de 2019, escenarios roto y limpio (75 % y 25 %), con los CSV reparados antes del pipeline.",
+      "contra": "el pipeline oficial de ese momento (sin reparar)",
+      "diferencia_M": 6.33,
+      "ic95_M": [1.79, 10.87],
+      "roto_M": 8.07,
+      "limpio_M": 1.1,
+      "otras_medidas": [],
+      "veredicto": [
+        "gana según la regla (ganancia esperada mayor que 0, cada mes en menos de 900 s, pruebas OK). Sigue la integración como nodo en src/, en el mismo branch, con su propia verificación: tiene que reproducir los puntajes de esta corrida."
+      ],
+      "decision": "mergeada",
+      "resumen": "Si una columna llega en cero, se usa el valor del mismo cliente en el último mes sano: gana unos 6 M por mes.",
+      "detalle": "Si en 201907 una columna llega en cero para todos, cada cliente recibe el valor que tenía en 201906, y el mes reparado queda guardado como historia para los meses siguientes. En el escenario roto estimula más BAJA+2 en los tres meses y recupera el 23 % de lo que costaban las roturas; en el limpio no daña (+1,10). No repara media columna, mezcla, ruido ni escala.",
+      "fuentes": [
+        {"campo": "diferencia_M", "archivo": "experimentos/09_reparar_ceros/resultados/ganancia_esperada.json", "clave": "estrategias.oficial.esperada.esperada_promedio_M"},
+        {"campo": "ic95_M.0", "archivo": "experimentos/09_reparar_ceros/resultados/ganancia_esperada.json", "clave": "estrategias.oficial.esperada.ic95_aproximado_M.0"},
+        {"campo": "ic95_M.1", "archivo": "experimentos/09_reparar_ceros/resultados/ganancia_esperada.json", "clave": "estrategias.oficial.esperada.ic95_aproximado_M.1"},
+        {"campo": "roto_M", "archivo": "experimentos/09_reparar_ceros/resultados/ganancia_esperada.json", "clave": "estrategias.oficial.rota.diferencia_promedio_M"},
+        {"campo": "limpio_M", "archivo": "experimentos/09_reparar_ceros/resultados/ganancia_esperada.json", "clave": "estrategias.oficial.limpia.diferencia_promedio_M"}
+      ]
+    },
+    {
+      "etapa": 10,
+      "titulo": "Ver también las columnas en cero que ya eran casi todo ceros",
+      "problema": "columnas_rotas",
+      "tipo": "estrategia",
+      "como_se_midio": "Banco de 2019, escenarios roto y limpio (75 % y 25 %).",
+      "contra": "la reparación de la etapa 09",
+      "diferencia_M": -1.93,
+      "ic95_M": [-4.56, 0.7],
+      "roto_M": -2.57,
+      "limpio_M": 0.0,
+      "otras_medidas": [],
+      "veredicto": [
+        "no se adopta. La señal funciona (ninguna falsa alarma), pero la columna que agrega no da dinero. Queda la versión de la etapa 09."
+      ],
+      "decision": "cerrada",
+      "resumen": "Detectar una columna en cero que ya tenía 96 % de ceros funciona, pero repararla no paga.",
+      "detalle": "Una señal nueva mira los valores distintos de cero para encontrar Visa_status en cero en 201907, la única rotura en cero que se le escapaba al detector. La encuentra sin falsas alarmas, pero repararla hace estimular 6 bajas reales menos en 201909: −1,93 M por mes, con un intervalo que incluye el 0.",
+      "fuentes": [
+        {"campo": "diferencia_M", "archivo": "experimentos/10_senal_no_ceros/resultados/ganancia_esperada.json", "clave": "estrategias.oficial.esperada.esperada_promedio_M"},
+        {"campo": "ic95_M.0", "archivo": "experimentos/10_senal_no_ceros/resultados/ganancia_esperada.json", "clave": "estrategias.oficial.esperada.ic95_aproximado_M.0"},
+        {"campo": "ic95_M.1", "archivo": "experimentos/10_senal_no_ceros/resultados/ganancia_esperada.json", "clave": "estrategias.oficial.esperada.ic95_aproximado_M.1"},
+        {"campo": "roto_M", "archivo": "experimentos/10_senal_no_ceros/resultados/ganancia_esperada.json", "clave": "estrategias.oficial.rota.diferencia_promedio_M"},
+        {"campo": "limpio_M", "archivo": "experimentos/10_senal_no_ceros/resultados/ganancia_esperada.json", "clave": "estrategias.oficial.limpia.diferencia_promedio_M"}
+      ]
+    },
+    {
+      "etapa": 11,
+      "titulo": "Llenar la media columna vacía",
+      "problema": "columnas_rotas",
+      "tipo": "estrategia",
+      "como_se_midio": "Banco de 2019, escenarios roto y limpio (75 % y 25 %), medida encima de la etapa 10.",
+      "contra": "la etapa 10",
+      "diferencia_M": 0.0,
+      "ic95_M": [-3.18, 3.18],
+      "roto_M": 0.0,
+      "limpio_M": 0.0,
+      "otras_medidas": [],
+      "veredicto": [
+        "no se adopta (la regla pide ganancia esperada mayor que 0). Se cierra el trabajo de reparación en la versión de la etapa 09 (decisión del usuario) y sigue su integración al pipeline."
+      ],
+      "decision": "cerrada",
+      "resumen": "Completar las celdas vacías de una columna a medio llenar no cambia a quién se estimula.",
+      "detalle": "Cuando la mitad de una columna llega vacía, se completa cada celda con el último valor sano del cliente. Cambian algunos clientes de la lista y el AUC sube apenas, pero se estimulan exactamente las mismas bajas reales en los tres meses: 0,00 M. El modelo ya tolera bien los vacíos.",
+      "fuentes": [
+        {"campo": "diferencia_M", "archivo": "experimentos/11_media_columna/resultados/ganancia_esperada.json", "clave": "estrategias.oficial.esperada.esperada_promedio_M"},
+        {"campo": "ic95_M.0", "archivo": "experimentos/11_media_columna/resultados/ganancia_esperada.json", "clave": "estrategias.oficial.esperada.ic95_aproximado_M.0"},
+        {"campo": "ic95_M.1", "archivo": "experimentos/11_media_columna/resultados/ganancia_esperada.json", "clave": "estrategias.oficial.esperada.ic95_aproximado_M.1"},
+        {"campo": "roto_M", "archivo": "experimentos/11_media_columna/resultados/ganancia_esperada.json", "clave": "estrategias.oficial.rota.diferencia_promedio_M"},
+        {"campo": "limpio_M", "archivo": "experimentos/11_media_columna/resultados/ganancia_esperada.json", "clave": "estrategias.oficial.limpia.diferencia_promedio_M"}
+      ]
+    },
+    {
+      "etapa": 12,
+      "titulo": "La guardia como paso del pipeline",
+      "problema": "columnas_rotas",
+      "tipo": "estrategia",
+      "como_se_midio": "Banco de 2019, escenarios roto y limpio: la guardia dentro del pipeline tiene que dar exactamente las mismas reparaciones, puntajes y listas que la etapa 09.",
+      "contra": "la etapa 09 (reparación fuera del pipeline)",
+      "diferencia_M": null,
+      "ic95_M": null,
+      "roto_M": null,
+      "limpio_M": null,
+      "otras_medidas": [
+        {"nombre": "ganancia de 201909 en el escenario roto, igual a la de la etapa 09", "valor": 252.45, "unidad": "M", "decimales": 2},
+        {"nombre": "reparaciones en el escenario roto", "valor": 24, "unidad": "columnas, sumando 201907–201910", "decimales": 0},
+        {"nombre": "tiempo de la guardia en 201908 del escenario roto", "valor": 1.5, "unidad": "s", "decimales": 1}
+      ],
+      "veredicto": [
+        "la guardia integrada al pipeline reproduce exactamente la etapa 09 (+6,33 M por mes esperado, medido en la 09), cuesta 1,5 s por mes y las pruebas pasan. Cumple la regla de merge. El merge a tp3-pipeline lo decide y lo hace el usuario."
+      ],
+      "decision": "mergeada",
+      "resumen": "La reparación de la etapa 09 corre dentro del mes, en 1,5 s.",
+      "detalle": "La cátedra pide que la reparación ocurra dentro de los 15 minutos y con el código del pipeline. La guardia es un paso propio que corre antes que todo lo que lee el mes, y deja en el reporte qué columnas marcó y cuáles reparó. Da las mismas listas para marketing, byte a byte, que la etapa 09, así que hereda sus +6,33 M por mes.",
+      "fuentes": [
+        {"campo": "otras_medidas.0.valor", "archivo": "experimentos/12_integrar_guardia/resultados/verificacion_vm.json", "clave": "escenarios.rota.estrategias.tp_main_optuna27.201909.ganancia_guardia_M"},
+        {"campo": "otras_medidas.1.valor", "archivo": "experimentos/12_integrar_guardia/resultados/verificacion_vm.json", "clave": "escenarios.rota.reparaciones"},
+        {"campo": "otras_medidas.2.valor", "archivo": "experimentos/12_integrar_guardia/resultados/verificacion_vm.json", "clave": "escenarios.rota.guardia_por_mes.201908.segundos"}
+      ]
+    },
+    {
+      "etapa": 21,
+      "titulo": "Reparar la columna que se movió sola en su familia",
+      "problema": "columnas_rotas",
+      "tipo": "estrategia",
+      "como_se_midio": "Banco de 2019, escenarios roto y limpio (75 % y 25 %).",
+      "contra": "el pipeline oficial con la guardia de la etapa 12",
+      "diferencia_M": 11.46,
+      "ic95_M": [4.93, 17.99],
+      "roto_M": 15.77,
+      "limpio_M": -1.47,
+      "otras_medidas": [],
+      "veredicto": [
+        "ganancia esperada de la oficial +11,46 M por mes, cada mes en menos de 900 s y las pruebas pasan. Cumple la regla de merge. El merge a tp3-pipeline lo hace el usuario."
+      ],
+      "decision": "mergeada",
+      "resumen": "Si una columna cambia de golpe y las de su mismo producto no, es una rotura y se repara: gana unos 11 M por mes.",
+      "detalle": "Una mezcla, un ruido o un cambio de escala puede ser rotura o un cambio real (por ejemplo, la pandemia). Se agrupan las columnas en 19 familias por producto (tarjeta Visa, Master, préstamos…): si solo una columna de la familia se movió, se repara con el último valor sano; si se movió la familia entera, se deja como llegó. En 201908 repara Master_status y mprestamos_personales y estimula 22 BAJA+2 más. Recupera el 57 % de lo que todavía costaban las roturas.",
+      "fuentes": [
+        {"campo": "diferencia_M", "archivo": "experimentos/21_familias_guardia/resultados/ganancia_esperada.json", "clave": "estrategias.oficial.esperada.esperada_promedio_M"},
+        {"campo": "ic95_M.0", "archivo": "experimentos/21_familias_guardia/resultados/ganancia_esperada.json", "clave": "estrategias.oficial.esperada.ic95_aproximado_M.0"},
+        {"campo": "ic95_M.1", "archivo": "experimentos/21_familias_guardia/resultados/ganancia_esperada.json", "clave": "estrategias.oficial.esperada.ic95_aproximado_M.1"},
+        {"campo": "roto_M", "archivo": "experimentos/21_familias_guardia/resultados/ganancia_esperada.json", "clave": "estrategias.oficial.rota.diferencia_promedio_M"},
+        {"campo": "limpio_M", "archivo": "experimentos/21_familias_guardia/resultados/ganancia_esperada.json", "clave": "estrategias.oficial.limpia.diferencia_promedio_M"}
+      ]
+    },
+    {
+      "etapa": 26,
+      "titulo": "Límite de antigüedad para el valor de reemplazo",
+      "problema": "columnas_rotas",
+      "tipo": "estrategia",
+      "como_se_midio": "Banco de 2019, escenarios roto y limpio (75 % y 25 %); el límite (2 meses) se fijó antes de medir y sin mirar 2020.",
+      "contra": "el pipeline oficial con la etapa 21",
+      "diferencia_M": 1.1,
+      "ic95_M": [-0.53, 2.73],
+      "roto_M": 1.47,
+      "limpio_M": 0.0,
+      "otras_medidas": [],
+      "veredicto": [
+        "ganancia esperada de la oficial +1,10 M por mes, cada mes en menos de 900 s y las tres suites pasan. Cumple la regla de merge. El merge a tp3-pipeline lo hace el usuario."
+      ],
+      "decision": "mergeada",
+      "resumen": "Una columna marcada varios meses seguidos deja de repararse con un valor viejo: gana 1,10 M por mes.",
+      "detalle": "mpayroll (sueldos) salta en junio por el aguinaldo. Con junio como referencia, julio a octubre parecían rotos y se reparaban con el sueldo de junio, congelado. Ahora, si el valor de reemplazo tiene más de 2 meses, la columna no se repara y ese mes pasa a ser la nueva referencia. En 201909 del escenario roto suma 4 BAJA+2 entre los enviados.",
+      "fuentes": [
+        {"campo": "diferencia_M", "archivo": "experimentos/26_antiguedad_guardia/resultados/ganancia_esperada.json", "clave": "estrategias.oficial.esperada.esperada_promedio_M"},
+        {"campo": "ic95_M.0", "archivo": "experimentos/26_antiguedad_guardia/resultados/ganancia_esperada.json", "clave": "estrategias.oficial.esperada.ic95_aproximado_M.0"},
+        {"campo": "ic95_M.1", "archivo": "experimentos/26_antiguedad_guardia/resultados/ganancia_esperada.json", "clave": "estrategias.oficial.esperada.ic95_aproximado_M.1"},
+        {"campo": "roto_M", "archivo": "experimentos/26_antiguedad_guardia/resultados/ganancia_esperada.json", "clave": "estrategias.oficial.rota.diferencia_promedio_M"},
+        {"campo": "limpio_M", "archivo": "experimentos/26_antiguedad_guardia/resultados/ganancia_esperada.json", "clave": "estrategias.oficial.limpia.diferencia_promedio_M"}
+      ]
+    },
+    {
+      "etapa": 27,
+      "titulo": "Modelo fijo entrenado con columnas rotas a propósito",
+      "problema": "columnas_rotas",
+      "tipo": "estrategia",
+      "como_se_midio": "Banco de 2019, escenarios roto y limpio (75 % y 25 %), con el modelo de la medición entrenado sin romper las 25 columnas que rompe el banco, para no inflar el resultado.",
+      "contra": "control_sin90 (el modelo de comparación anterior)",
+      "diferencia_M": 0.55,
+      "ic95_M": [-2.45, 3.55],
+      "roto_M": 0.37,
+      "limpio_M": 1.1,
+      "otras_medidas": [],
+      "veredicto": [
+        "cumple el criterio de merge (decisión 9). modelo_roturas reemplaza a control_sin90 como estrategia de comparación y como último escalón de la cadena. Es una alternativa distinta de la oficial, sin costo de tiempo y sin pérdida medible de dinero: esperada +0,55 M por mes contra control_sin90, empate. El merge lo hace el usuario."
+      ],
+      "decision": "alternativa",
+      "resumen": "Otra respuesta a las roturas: un modelo preparado para que falten datos. Empata con el anterior y queda como alternativa.",
+      "detalle": "En lugar de reparar, se entrena un modelo fijo rompiendo a propósito 5 columnas por mes (una de cada tipo de rotura) entre las 60 que más pesan, para que no dependa de ninguna. No pierde en los meses sanos (+1,10) y empata en los rotos (+0,37): la guardia ya repara casi todo lo que un modelo así podría aprovechar. Es la segunda estrategia del pipeline y se compara mes a mes en el reporte.",
+      "fuentes": [
+        {"campo": "diferencia_M", "archivo": "experimentos/27_modelo_roturas/resultados/ganancia_esperada.json", "clave": "modelos.sin_solapamiento.esperada_promedio_M"},
+        {"campo": "ic95_M.0", "archivo": "experimentos/27_modelo_roturas/resultados/ganancia_esperada.json", "clave": "modelos.sin_solapamiento.ic95_aproximado_M.0"},
+        {"campo": "ic95_M.1", "archivo": "experimentos/27_modelo_roturas/resultados/ganancia_esperada.json", "clave": "modelos.sin_solapamiento.ic95_aproximado_M.1"},
+        {"campo": "roto_M", "archivo": "experimentos/27_modelo_roturas/resultados/ganancia_esperada.json", "clave": "modelos.sin_solapamiento.rota.promedio_M"},
+        {"campo": "limpio_M", "archivo": "experimentos/27_modelo_roturas/resultados/ganancia_esperada.json", "clave": "modelos.sin_solapamiento.limpia.promedio_M"}
+      ]
+    },
+    {
+      "etapa": 13,
+      "titulo": "Promediar los puntajes de los dos modelos",
+      "problema": "a_quien_enviar",
+      "tipo": "estrategia",
+      "como_se_midio": "Banco de 2019, escenarios roto y limpio (75 % y 25 %), con las corridas de la etapa 12 y sin entrenar nada: puesto de cada cliente en cada modelo, 50 % y 50 %, mismos 4.500 envíos.",
+      "contra": "el pipeline oficial con la guardia de la etapa 12",
+      "diferencia_M": -0.27,
+      "ic95_M": [-3.88, 3.62],
+      "roto_M": 0.37,
+      "limpio_M": -2.2,
+      "otras_medidas": [],
+      "veredicto": [
+        "no gana dinero (esperada −0,27 M por mes); no se adopta como oficial. Cuesta 0 s, así que podría quedar como estrategia alternativa en el reporte (CLAUDE.md §0): lo decide el usuario."
+      ],
+      "decision": "cerrada",
+      "resumen": "Promediar el modelo oficial con el de comparación no gana: con los datos reparados, el oficial ya es mejor casi siempre.",
+      "detalle": "Sin la guardia, los dos modelos perdían en meses distintos (el fijo perdía menos en 201909, el reentrenado en 201910), y promediarlos parecía cubrir uno con otro. Con la guardia, el de comparación quedó por debajo del oficial en 5 de los 6 meses y el promedio solo gana en 201910. Tampoco quedó como alternativa: el reporte ya compara los dos modelos.",
+      "fuentes": [
+        {"campo": "diferencia_M", "archivo": "experimentos/13_promedio_puntajes/resultados/promedio.json", "clave": "ganancia_esperada_M"},
+        {"campo": "ic95_M.0", "archivo": "experimentos/13_promedio_puntajes/resultados/promedio.json", "clave": "ganancia_esperada_ic95_M.0"},
+        {"campo": "ic95_M.1", "archivo": "experimentos/13_promedio_puntajes/resultados/promedio.json", "clave": "ganancia_esperada_ic95_M.1"},
+        {"campo": "roto_M", "archivo": "experimentos/13_promedio_puntajes/resultados/promedio.json", "clave": "escenarios.rota.diferencia_media_M"},
+        {"campo": "limpio_M", "archivo": "experimentos/13_promedio_puntajes/resultados/promedio.json", "clave": "escenarios.limpia.diferencia_media_M"}
+      ]
+    },
+    {
+      "etapa": 17,
+      "titulo": "Enviar según la probabilidad calibrada (umbral de 2,5 %)",
+      "problema": "a_quien_enviar",
+      "tipo": "estrategia",
+      "como_se_midio": "Banco de 2019, escenarios roto y limpio (75 % y 25 %): cada mes calibrado con cada uno de los otros dos, con las corridas de la etapa 12.",
+      "contra": "4.500 envíos fijos",
+      "diferencia_M": -7.99,
+      "ic95_M": [-14.11, -2.15],
+      "roto_M": -9.81,
+      "limpio_M": -2.54,
+      "otras_medidas": [],
+      "veredicto": [
+        "(decisiones del usuario, 2026-12-06, las tres recomendadas):",
+        "1. No se adopta: la ganancia esperada es negativa.",
+        "2. No queda como alternativa: no es original (ya probada en Experimentos Colaborativos) y pierde en los dos escenarios.",
+        "3. La probabilidad calibrada no se muestra en el reporte: con errores de hasta 30 %, las BAJA+2 esperadas engañarían a negocio."
+      ],
+      "decision": "cerrada",
+      "resumen": "Decidir cuántos estímulos enviar con una probabilidad calibrada pierde unos 8 M por mes: los 4.500 fijos son más estables.",
+      "detalle": "El puntaje se convierte en probabilidad con un mes anterior y se estimula a todo cliente con más de 2,5 %, el punto en que el estímulo se paga solo. La calibración de un mes erra entre −29 % y +30 % en el siguiente, y los envíos saltan de 2.319 a 7.074. En un mes roto el nivel de los puntajes se corre: calibrar 201908 con 201909 manda 2.319 envíos y pierde 31,32 M. Los 4.500 fijos solo dependen del orden de los clientes.",
+      "fuentes": [
+        {"campo": "diferencia_M", "archivo": "experimentos/17_envios_calibrados/resultados/calibracion.json", "clave": "ganancia_esperada_M"},
+        {"campo": "ic95_M.0", "archivo": "experimentos/17_envios_calibrados/resultados/calibracion.json", "clave": "ganancia_esperada_ic95_M.0"},
+        {"campo": "ic95_M.1", "archivo": "experimentos/17_envios_calibrados/resultados/calibracion.json", "clave": "ganancia_esperada_ic95_M.1"},
+        {"campo": "roto_M", "archivo": "experimentos/17_envios_calibrados/resultados/calibracion.json", "clave": "escenarios.rota.diferencia_media_M"},
+        {"campo": "limpio_M", "archivo": "experimentos/17_envios_calibrados/resultados/calibracion.json", "clave": "escenarios.limpia.diferencia_media_M"}
+      ]
+    },
+    {
+      "etapa": 18,
+      "titulo": "Reordenar con un segundo modelo: ¿se va en dos meses o el que viene?",
+      "problema": "a_quien_enviar",
+      "tipo": "estrategia",
+      "como_se_midio": "Banco de 2019, escenarios roto y limpio (75 % y 25 %), con las corridas de la etapa 12 y los mismos 4.500 envíos.",
+      "contra": "el pipeline oficial con la guardia de la etapa 12",
+      "diferencia_M": -0.46,
+      "ic95_M": [-4.4, 3.74],
+      "roto_M": -0.37,
+      "limpio_M": -0.73,
+      "otras_medidas": [],
+      "veredicto": [
+        "(decisiones del usuario, 2026-12-06):",
+        "1. No se adopta: la ganancia esperada es negativa.",
+        "2. No queda como alternativa: pierde casi nada, pero integrarla en src/ lleva trabajo a 4 días de la entrega, y la medición ya queda documentada en el README.",
+        "3. Las ideas #20 y #21 se cierran sin medir: apuntan a los mismos BAJA+1 con otra señal, y el techo de cambiar BAJA+1 por los clientes siguientes del ranking es chico, porque esos clientes son casi todos CONTINUA."
+      ],
+      "decision": "cerrada",
+      "resumen": "Bajar en la lista a los que se van el mes que viene (y no en dos) casi no cambia la ganancia: entran clientes que no se iban a ir.",
+      "detalle": "Entre los 4.500 enviados hay más BAJA+1 (se van el mes que viene, el estímulo llega tarde) que BAJA+2. Un modelo chico entrenado solo con los que se fueron estima quién se va en dos meses y reordena la lista sin sacar a nadie. Saca de 3 a 15 BAJA+1 por mes, pero en su lugar entran casi siempre clientes que no se van, y perder un solo BAJA+2 cuesta 39 veces lo que ahorra sacar un BAJA+1.",
+      "fuentes": [
+        {"campo": "diferencia_M", "archivo": "experimentos/18_reordenar_baja1/resultados/reordenar.json", "clave": "ganancia_esperada_M"},
+        {"campo": "ic95_M.0", "archivo": "experimentos/18_reordenar_baja1/resultados/reordenar.json", "clave": "ganancia_esperada_ic95_M.0"},
+        {"campo": "ic95_M.1", "archivo": "experimentos/18_reordenar_baja1/resultados/reordenar.json", "clave": "ganancia_esperada_ic95_M.1"},
+        {"campo": "roto_M", "archivo": "experimentos/18_reordenar_baja1/resultados/reordenar.json", "clave": "escenarios.rota.diferencia_media_M"},
+        {"campo": "limpio_M", "archivo": "experimentos/18_reordenar_baja1/resultados/reordenar.json", "clave": "escenarios.limpia.diferencia_media_M"}
+      ]
+    },
+    {
+      "etapa": 19,
+      "titulo": "Cambiar de modelo según una regla escrita de antemano",
+      "problema": "entregar_siempre",
+      "tipo": "estrategia",
+      "como_se_midio": "Con las ganancias publicadas por la etapa 12 (banco de 2019, roto y limpio): qué habría pasado si el pipeline pasaba al modelo de comparación cuando la guardia repara mucho, o cuando ese modelo había ganado el último mes evaluado.",
+      "contra": "quedarse siempre con el modelo oficial",
+      "diferencia_M": -0.73,
+      "ic95_M": null,
+      "roto_M": null,
+      "limpio_M": null,
+      "otras_medidas": [
+        {"nombre": "pasar al modelo de comparación en 201910 del escenario roto (9 columnas reparadas)", "valor": -8.8, "unidad": "M", "decimales": 2},
+        {"nombre": "pasar al modelo de comparación en 201910 del escenario limpio (8 columnas reparadas)", "valor": -8.8, "unidad": "M", "decimales": 2}
+      ],
+      "veredicto": [
+        "La idea #4 (router) se cierra como cambio de modelo. Queda como posible línea informativa del reporte, junto con las #13 y #14 (decisión del usuario)"
+      ],
+      "decision": "cerrada",
+      "resumen": "Pasar al modelo de comparación cuando un mes viene roto pierde dinero: con los datos reparados, el oficial sigue siendo mejor.",
+      "detalle": "Se evaluaron dos reglas. Si la guardia repara muchas columnas, pasar al modelo de comparación: en 201910 pierde 8,80 M en los dos escenarios. Si el modelo de comparación ganó el último mes evaluado (en 201910 se conoce 201908), pasarse: −0,73 M por mes, con un solo dato. Lo que quedó de la idea es la cadena de respaldo de la etapa 23, que solo cambia de modelo cuando uno falla.",
+      "fuentes": [
+        {"campo": "diferencia_M", "archivo": "experimentos/13_promedio_puntajes/resultados/promedio.json", "formula": "(a - b) / 1000000 * 0.25 / 3", "valores": {"a": "escenarios.limpia.meses.201910.control_sin90.ganancia", "b": "escenarios.limpia.meses.201910.tp_main_optuna27.ganancia"}},
+        {"campo": "otras_medidas.0.valor", "archivo": "experimentos/13_promedio_puntajes/resultados/promedio.json", "formula": "(a - b) / 1000000", "valores": {"a": "escenarios.rota.meses.201910.control_sin90.ganancia", "b": "escenarios.rota.meses.201910.tp_main_optuna27.ganancia"}},
+        {"campo": "otras_medidas.1.valor", "archivo": "experimentos/13_promedio_puntajes/resultados/promedio.json", "formula": "(a - b) / 1000000", "valores": {"a": "escenarios.limpia.meses.201910.control_sin90.ganancia", "b": "escenarios.limpia.meses.201910.tp_main_optuna27.ganancia"}}
+      ]
+    },
+    {
+      "etapa": 22,
+      "titulo": "Armar las columnas del mes una sola vez, mientras se reentrena",
+      "problema": "entregar_siempre",
+      "tipo": "estrategia",
+      "como_se_midio": "202007 sintético (202006 roto a propósito) en la máquina de la nube del ensayo: mismos puntajes y listas, byte a byte, y el tiempo del mes.",
+      "contra": "el pipeline oficial de ese momento",
+      "diferencia_M": null,
+      "ic95_M": null,
+      "roto_M": null,
+      "limpio_M": null,
+      "otras_medidas": [
+        {"nombre": "mes completo, antes", "valor": 726.7, "unidad": "s", "decimales": 1},
+        {"nombre": "mes completo, después", "valor": 616.0, "unidad": "s", "decimales": 1}
+      ],
+      "veredicto": [
+        "cumple el criterio de merge. Idéntico byte a byte, REFRESHED, 616,0 s contra 726,7 s y las pruebas pasan. La ganancia es la misma por construcción. El tope de producción queda en 700 s (decisión 7): el reentrenamiento tiene 140 s de holgura sobre los 560 medidos, y si igual se corta, el peor mes queda en unos 756 s, con 144 s de margen. El merge lo hace el usuario."
+      ],
+      "decision": "mergeada",
+      "resumen": "El mes tarda casi 2 minutos menos, con la misma lista.",
+      "detalle": "Antes, cada modelo armaba por su cuenta las 1.653 columnas del mes después del reentrenamiento. Ahora se arman una sola vez, en paralelo con el reentrenamiento, y los dos modelos puntúan desde esa tabla. Para que no se pisen, el armado corre con menos prioridad. El mes baja de 726,7 a 616,0 s: más margen contra los 900 s.",
+      "fuentes": [
+        {"campo": "otras_medidas.0.valor", "archivo": "experimentos/22_columnas_una_vez/resultados/sintetico_vm_2.json", "clave": "mes_mas_lento_hoy_s"},
+        {"campo": "otras_medidas.1.valor", "archivo": "experimentos/22_columnas_una_vez/resultados/sintetico_vm_2.json", "clave": "mes_mas_lento_nuevo_s"}
+      ]
+    },
+    {
+      "etapa": 23,
+      "titulo": "Lista provisoria temprana y cadena de respaldo",
+      "problema": "entregar_siempre",
+      "tipo": "estrategia",
+      "como_se_midio": "202007 sintético en la máquina de la nube del ensayo, sin fallas (tiene que dar lo mismo) y con fallas forzadas (cada una tiene que publicar una lista con su aviso).",
+      "contra": "el pipeline oficial con la etapa 22",
+      "diferencia_M": null,
+      "ic95_M": null,
+      "roto_M": null,
+      "limpio_M": null,
+      "otras_medidas": [
+        {"nombre": "lista provisoria escrita a los", "valor": 415.4, "unidad": "s", "decimales": 1},
+        {"nombre": "mes completo", "valor": 611.4, "unidad": "s", "decimales": 1}
+      ],
+      "veredicto": [
+        "cumple el criterio de merge (decisión 5):",
+        "- idéntico sin fallas;",
+        "- fallas forzadas con CSV y aviso;",
+        "- REFRESHED en 555,2 s (600 o menos);",
+        "- mes de 611,4 s (650 o menos);",
+        "- provisorio 174 s antes del fin del reentrenamiento;",
+        "- suites OK."
+      ],
+      "decision": "mergeada",
+      "resumen": "Hacia el minuto 7 ya hay una lista válida para marketing, aunque después algo falle.",
+      "detalle": "Con las columnas ya armadas, el modelo reentrenado del mes anterior puntúa en segundos y deja una lista provisoria. Si el reentrenamiento del mes no termina o falla, se publica en orden: el reentrenado del mes anterior, MAIN fijo y, por último, el modelo de comparación, siempre con un aviso en el reporte. Sin fallas, la lista final es idéntica a la de antes.",
+      "fuentes": [
+        {"campo": "otras_medidas.0.valor", "archivo": "experimentos/23_provisorio_cadena/resultados/sintetico_vm_1.json", "clave": "meses.202007.nuevo.provisorio.escrito_en_s"},
+        {"campo": "otras_medidas.1.valor", "archivo": "experimentos/23_provisorio_cadena/resultados/sintetico_vm_1.json", "clave": "meses.202007.nuevo.segundos"}
+      ]
+    }
+  ]
+}
