@@ -1,4 +1,5 @@
 """Batched native inference, independent of campaign decisions and publication."""
+import copy
 import csv
 import math
 from numbers import Real
@@ -76,6 +77,52 @@ class NativeEnsemble:
         return (result / len(self.models)).tolist()
 
 
+class _ScoreWriter:
+    """Escribe los puntajes de cada lote y lleva el perfil. Común a score_month y score_matrix,
+    para que los dos caminos escriban el CSV byte a byte igual (etapa 22)."""
+
+    def __init__(self, writer):
+        self.writer, self.count, self.total, self.minimum, self.maximum = writer, 0, 0.0, None, None
+
+    def write(self, ids, predictions):
+        if len(predictions) != len(ids):
+            raise ValueError('Cobertura de scores incorrecta')
+        for client, value in zip(ids, predictions):
+            if (isinstance(value, bool) or not isinstance(value, Real)
+                    or not math.isfinite(value) or not 0 <= value <= 1):
+                raise ValueError('Score inválido')
+            value = float(value)
+            self.writer.writerow([client, value])
+            self.count += 1; self.total += value
+            self.minimum = value if self.minimum is None else min(self.minimum, value)
+            self.maximum = value if self.maximum is None else max(self.maximum, value)
+
+
+def _approve(validation, predictor, scores):
+    """Lo que la validación de la matriz agrega según el modelo que puntuó."""
+    comparison = predictor.manifest.get('comparison_only') is True
+    validation['model_contract_status'] = 'VERIFIED_ARTIFACTS_COMPARISON_ONLY' if comparison else 'VERIFIED'
+    validation['issues'].append(dict(code='TARGET_PROVENANCE_UNKNOWN' if comparison else 'UNCALIBRATED_WEIGHTED_SCORE',
+        severity='WARNING', column=None, count=1))
+    if scores.minimum == scores.maximum:
+        validation['issues'].append(dict(code='CONSTANT_SCORE', severity='WARNING',
+                                          column=None, count=1))
+    validation['status'] = 'VALID_WITH_WARNINGS'
+
+
+def _summary(month, plan, predictor, scores, validation, source_ingestions, input_treatment, started, output):
+    return dict(month=month, release_id=predictor.manifest['release_id'],
+        strategy=predictor.manifest['strategy'], manifest_sha256=predictor.manifest_sha256,
+        plan_sha256=plan.sha256, plan_version=plan.version,
+        model_count=len(predictor.manifest['models']), rows=scores.count,
+        score_semantics=predictor.manifest['target']['score_semantics'],
+        score_profile=dict(minimum=scores.minimum, maximum=scores.maximum, mean=scores.total/scores.count),
+        validation=validation, source_ingestions=source_ingestions,
+        input_treatment=input_treatment,
+        seconds=round(time.monotonic()-started, 6), output=str(output),
+        output_sha256=digest(output), campaign_generated=False)
+
+
 def score_month(reader, month, plan, predictor, output, *, batch_size=4096, sink_factory=None):
     """Revalidate and score the same DB snapshot; publish only a complete CSV.
 
@@ -91,7 +138,6 @@ def score_month(reader, month, plan, predictor, output, *, batch_size=4096, sink
         raise ValueError('La salida no puede reemplazar la base')
     started = time.monotonic()
     temporary = output.with_name('.' + output.name + '.' + uuid.uuid4().hex + '.tmp')
-    count, total, minimum, maximum = 0, 0.0, None, None
     try:
         with reader.rows(month, plan, allow_missing_history=False) as (cursor, source):
             if source['missing_history_months']:
@@ -103,27 +149,17 @@ def score_month(reader, month, plan, predictor, output, *, batch_size=4096, sink
             with temporary.open('x', encoding='utf-8', newline='') as handle:
                 writer = csv.writer(handle)
                 writer.writerow(['numero_de_cliente', 'score'])
+                scores = _ScoreWriter(writer)
                 batch = []
 
                 def flush():
-                    nonlocal count, total, minimum, maximum
                     if sink is None:
                         predictions = list(predictor.predict([row[1:] for row in batch]))
                     else:
                         matrix = predictor.numpy.asarray([row[1:] for row in batch], dtype=predictor.numpy.float32)
                         predictions = list(predictor.predict(matrix))
                         sink.add([row[0] for row in batch], matrix)
-                    if len(predictions) != len(batch):
-                        raise ValueError('Cobertura de scores incorrecta')
-                    for row, value in zip(batch, predictions):
-                        if (isinstance(value, bool) or not isinstance(value, Real)
-                                or not math.isfinite(value) or not 0 <= value <= 1):
-                            raise ValueError('Score inválido')
-                        value = float(value)
-                        writer.writerow([row[0], value])
-                        count += 1; total += value
-                        minimum = value if minimum is None else min(minimum, value)
-                        maximum = value if maximum is None else max(maximum, value)
+                    scores.write([row[0] for row in batch], predictions)
                     batch.clear()
 
                 for row in cursor:
@@ -137,28 +173,57 @@ def score_month(reader, month, plan, predictor, output, *, batch_size=4096, sink
                 if batch:
                     flush()
                 validation = validator.finish()
-                if not validation['eligible_for_model_validation'] or count != source['rows']:
+                if not validation['eligible_for_model_validation'] or scores.count != source['rows']:
                     raise MatrixValidationError(dict(month=month, plan_sha256=plan.sha256,
                         validation=validation, output=None, campaign_generated=False))
-                comparison = predictor.manifest.get('comparison_only') is True
-                validation['model_contract_status'] = 'VERIFIED_ARTIFACTS_COMPARISON_ONLY' if comparison else 'VERIFIED'
-                validation['issues'].append(dict(code='TARGET_PROVENANCE_UNKNOWN' if comparison else 'UNCALIBRATED_WEIGHTED_SCORE',
-                    severity='WARNING', column=None, count=1))
-                if minimum == maximum:
-                    validation['issues'].append(dict(code='CONSTANT_SCORE', severity='WARNING',
-                                                      column=None, count=1))
-                validation['status'] = 'VALID_WITH_WARNINGS'
+                if sink is not None and hasattr(sink, 'keep_validation'):
+                    sink.keep_validation(copy.deepcopy(validation))   # la tabla viaja con su validación (etapa 22)
+                _approve(validation, predictor, scores)
                 handle.flush(); os.fsync(handle.fileno())
             os.replace(temporary, output)
-        return dict(month=month, release_id=predictor.manifest['release_id'],
-            strategy=predictor.manifest['strategy'], manifest_sha256=predictor.manifest_sha256,
-            plan_sha256=plan.sha256, plan_version=plan.version,
-            model_count=len(predictor.manifest['models']), rows=count,
-            score_semantics=predictor.manifest['target']['score_semantics'],
-            score_profile=dict(minimum=minimum, maximum=maximum, mean=total/count),
-            validation=validation, source_ingestions=source['source_ingestions'],
-            input_treatment=source.get('input_treatment',{'mode':'native_missing'}),
-            seconds=round(time.monotonic()-started, 6), output=str(output),
-            output_sha256=digest(output), campaign_generated=False)
+        return _summary(month, plan, predictor, scores, validation, source['source_ingestions'],
+                        source.get('input_treatment',{'mode':'native_missing'}), started, output)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def score_matrix(ids, matrix, month, plan, predictor, output, *, validation, source_ingestions,
+                 input_treatment=None, batch_size=4096):
+    """Puntúa desde las columnas ya armadas y validadas del mes (etapa 22).
+
+    `ids` y `matrix` son los que guardó MatrixSink mientras se puntuaba el otro modelo con el
+    mismo plan; `validation` es el dictamen de esa matriz, antes de lo que agrega cada modelo.
+    Mismos lotes y misma escritura que score_month: el CSV sale idéntico byte a byte."""
+    parse_month(f'{month}.csv')
+    if type(batch_size) is not int or not 1 <= batch_size <= 100000:
+        raise ValueError('batch_size debe estar entre 1 y 100000')
+    if predictor.plan_sha256 != plan.sha256:
+        raise ValueError('Plan incompatible con el release')
+    np = predictor.numpy
+    if matrix.ndim != 2 or matrix.shape != (len(ids), len(plan.columns)):
+        raise ValueError('Columnas guardadas con otra forma que el plan')
+    validation = copy.deepcopy(validation)
+    if not validation.get('eligible_for_model_validation') or validation.get('rows') != len(ids):
+        raise MatrixValidationError(dict(month=month, plan_sha256=plan.sha256,
+            validation=validation, output=None, campaign_generated=False))
+    output = Path(output).resolve()
+    started = time.monotonic()
+    temporary = output.with_name('.' + output.name + '.' + uuid.uuid4().hex + '.tmp')
+    try:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with temporary.open('x', encoding='utf-8', newline='') as handle:
+            writer = csv.writer(handle)
+            writer.writerow(['numero_de_cliente', 'score'])
+            scores = _ScoreWriter(writer)
+            for start in range(0, len(ids), batch_size):
+                block = np.asarray(matrix[start:start + batch_size], dtype=np.float32)
+                scores.write([int(x) for x in ids[start:start + batch_size]], list(predictor.predict(block)))
+            if scores.count != len(ids) or scores.count < 1:
+                raise ValueError('Cobertura de scores incorrecta')
+            _approve(validation, predictor, scores)
+            handle.flush(); os.fsync(handle.fileno())
+        os.replace(temporary, output)
+        return _summary(month, plan, predictor, scores, validation, source_ingestions,
+                        input_treatment or {'mode': 'native_missing'}, started, output)
     finally:
         temporary.unlink(missing_ok=True)

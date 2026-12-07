@@ -1,0 +1,103 @@
+{
+  "ok": true,
+  "hoy": "runs/c22_hoy",
+  "nuevo": "runs/c22_nuevo",
+  "oficial": "tp_main_optuna27",
+  "meses": {
+    "202007": {
+      "controles": {
+        "publicados": true,
+        "puntajes_identicos": true,
+        "campanas_identicas": true,
+        "marketing_identico": true,
+        "mismo_reentrenamiento": true,
+        "oficial_desde_la_tabla": true
+      },
+      "hoy": {
+        "estado": "TRIAL_COMPLETED",
+        "segundos": 726.7,
+        "llegada_a_publicacion_s": 726.7,
+        "dentro_de_900": true,
+        "reentrenamiento": {
+          "origen": "REFRESHED",
+          "release": "refresco-202007-ca0dfd6d25",
+          "segundos": 416.809
+        },
+        "puntajes": {
+          "tp_main_optuna27": {
+            "sha256": "138fb1deb450a8a655de5d9279adf36787169c17d738efc21711a4ad12e38bea",
+            "segundos": 240.900326,
+            "tabla": null
+          },
+          "control_sin90": {
+            "sha256": "d5f7e7eab3beb3ac0933a3b40d33eb8e70b962a197a2eb3a88c09b2966b238ab",
+            "segundos": 242.457321,
+            "tabla": null
+          }
+        },
+        "campanas": {
+          "tp_main_optuna27": "2f392a4dbf0137fe14572417bc8865158cdef6320aca5a13c322e71cf557a6e1",
+          "control_sin90": "17328087b73e1b9140602ca43df2d025f0af5f9878d244593cf36449979fd21d"
+        },
+        "marketing": "2f392a4dbf0137fe14572417bc8865158cdef6320aca5a13c322e71cf557a6e1",
+        "columnas_guardadas": [
+          {
+            "strategy": "tp_main_optuna27",
+            "month": 202007,
+            "rows": 152712,
+            "bytes": 1009731872,
+            "pruned": [
+              202002
+            ],
+            "saved": true,
+            "seconds": 5.823
+          }
+        ]
+      },
+      "nuevo": {
+        "estado": "TRIAL_COMPLETED",
+        "segundos": 616.0,
+        "llegada_a_publicacion_s": 616.0,
+        "dentro_de_900": true,
+        "reentrenamiento": {
+          "origen": "REFRESHED",
+          "release": "refresco-202007-ca0dfd6d25",
+          "segundos": 560.205
+        },
+        "puntajes": {
+          "tp_main_optuna27": {
+            "sha256": "138fb1deb450a8a655de5d9279adf36787169c17d738efc21711a4ad12e38bea",
+            "segundos": 5.225103,
+            "tabla": "SHARED"
+          },
+          "control_sin90": {
+            "sha256": "d5f7e7eab3beb3ac0933a3b40d33eb8e70b962a197a2eb3a88c09b2966b238ab",
+            "segundos": 379.167078,
+            "tabla": null
+          }
+        },
+        "campanas": {
+          "tp_main_optuna27": "2f392a4dbf0137fe14572417bc8865158cdef6320aca5a13c322e71cf557a6e1",
+          "control_sin90": "17328087b73e1b9140602ca43df2d025f0af5f9878d244593cf36449979fd21d"
+        },
+        "marketing": "2f392a4dbf0137fe14572417bc8865158cdef6320aca5a13c322e71cf557a6e1",
+        "columnas_guardadas": [
+          {
+            "strategy": "tp_main_optuna27",
+            "month": 202007,
+            "rows": 152712,
+            "bytes": 1009731872,
+            "pruned": [
+              202002
+            ],
+            "saved": true,
+            "seconds": 5.85
+          }
+        ]
+      },
+      "segundos_ahorrados": 110.7
+    }
+  },
+  "mes_mas_lento_hoy_s": 726.7,
+  "mes_mas_lento_nuevo_s": 616.0
+}
