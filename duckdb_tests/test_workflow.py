@@ -197,7 +197,9 @@ class WorkflowTests(unittest.TestCase):
                 sanitized=result['sanitized']
                 self.assertEqual(sanitized['absent_columns'],['mcuentas_saldo'])
                 self.assertEqual((sanitized['rows_written'],sanitized['duplicates_dropped']),(3,1))
-                self.assertEqual(sanitized['rows_dropped']['cantidad_de_campos'],1)
+                # Etapa 30: en esta base el cliente y el mes no están en las 5 primeras columnas: la fila
+                # cortada no se puede leer y se descarta como antes.
+                self.assertEqual((sanitized['rows_dropped']['cantidad_de_campos'],sanitized['rows_kept_empty']),(1,0))
                 self.assertEqual(sanitized['values_blanked'],{'mcomisiones':1})
                 self.assertEqual(sanitized['original_errors'],['MISSING_COLUMN'])   # sin la columna no se leen las filas
                 folder=Path(json.loads((root/'output/churn_202001.ready.json').read_text())['receipt']).parent

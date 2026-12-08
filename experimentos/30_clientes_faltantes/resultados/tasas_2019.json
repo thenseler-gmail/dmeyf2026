@@ -1,0 +1,64 @@
+{
+  "regla": "presencia en m+1 y m+2 (refresh.labels)",
+  "meses": [
+    {
+      "mes": 201901,
+      "filas": 123916,
+      "baja1": 647,
+      "baja2": 697,
+      "tasa_positivos": 0.010846
+    },
+    {
+      "mes": 201902,
+      "filas": 125020,
+      "baja1": 700,
+      "baja2": 696,
+      "tasa_positivos": 0.011166
+    },
+    {
+      "mes": 201903,
+      "filas": 125622,
+      "baja1": 700,
+      "baja2": 774,
+      "tasa_positivos": 0.011734
+    },
+    {
+      "mes": 201904,
+      "filas": 126116,
+      "baja1": 776,
+      "baja2": 575,
+      "tasa_positivos": 0.010712
+    },
+    {
+      "mes": 201905,
+      "filas": 126763,
+      "baja1": 576,
+      "baja2": 658,
+      "tasa_positivos": 0.009735
+    },
+    {
+      "mes": 201906,
+      "filas": 128370,
+      "baja1": 665,
+      "baja2": 589,
+      "tasa_positivos": 0.009769
+    },
+    {
+      "mes": 201907,
+      "filas": 129853,
+      "baja1": 595,
+      "baja2": 656,
+      "tasa_positivos": 0.009634
+    },
+    {
+      "mes": 201908,
+      "filas": 131775,
+      "baja1": 659,
+      "baja2": 543,
+      "tasa_positivos": 0.009122
+    }
+  ],
+  "maximo": 0.011734,
+  "factor": 1.5,
+  "umbral": 0.0176
+}

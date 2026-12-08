@@ -12,7 +12,9 @@ Qué se hace:
     se descartan las columnas sin nombre, las repetidas (queda la primera), las de clase y las
     que no están en el contrato;
   - una columna numérica que falta va vacía (y la guardia la repara con el último valor sano);
-  - se descarta la fila con otra cantidad de campos, con el cliente inválido o con otro mes;
+  - una fila con otra cantidad de campos conserva al cliente sin datos del mes si el cliente y el
+    mes se leen (etapa 30: un cliente que falta parece una baja); si no, se descarta;
+  - se descarta la fila con el cliente inválido o con otro mes;
   - un `foto_mes` ilegible toma el mes del nombre del archivo;
   - de un cliente repetido queda la fila con más valores (si empatan, la primera);
   - una celda no numérica, infinita o más grande que MAX_ABS_VALUE queda vacía;
@@ -111,6 +113,25 @@ def clean_value(text, missing, decimal_comma):
     return text, True, False
 
 
+def kept_client(values, client_at, month_at, month, decimal_comma, schema):
+    """Etapa 30: el cliente de una fila con otra cantidad de campos, o None si no se puede confiar.
+
+    Se conserva solo si el cliente se lee y, cuando el archivo trae `foto_mes`, el mes se lee y es
+    el del archivo: con los campos corridos, un mes correcto en su lugar indica que el principio de
+    la fila está entero."""
+    if client_at >= len(values):
+        return None
+    client = integer_key(key_text(values[client_at], decimal_comma), schema.max_client_id)
+    if client is None:
+        return None
+    if month_at is not None:
+        if month_at >= len(values):
+            return None
+        if integer_key(key_text(values[month_at], decimal_comma), 999912) != month:
+            return None
+    return client
+
+
 def sanitize_csv(source, target, month, schema):
     """Escribe la copia saneada en `target` y devuelve el resumen. Lanza CannotSanitize."""
     started = time.monotonic()
@@ -122,7 +143,7 @@ def sanitize_csv(source, target, month, schema):
     numeric = schema.numeric_columns
     dropped_rows = dict(cantidad_de_campos=0, cliente_invalido=0, otro_mes=0)
     blanked = {}
-    month_from_name = comma_fixed = read = 0
+    month_from_name = comma_fixed = read = kept_empty = 0
     best = {}   # cliente -> (valores observados, -orden en la copia intermedia)
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='.saneado-', dir=target.parent) as directory:
@@ -146,7 +167,17 @@ def sanitize_csv(source, target, month, schema):
                         continue
                     read += 1
                     if len(values) != len(header):
-                        dropped_rows['cantidad_de_campos'] += 1; continue
+                        # Etapa 30: si el cliente y el mes se leen, el cliente queda sin datos del mes en
+                        # lugar de desaparecer (un cliente que falta parece una baja en la clase).
+                        client = kept_client(values, client_at, month_at, month, decimal_comma, schema)
+                        if client is None:
+                            dropped_rows['cantidad_de_campos'] += 1; continue
+                        writer.writerow([str(client), str(month), *([''] * len(numeric))])
+                        kept_empty += 1
+                        if client not in best:
+                            best[client] = (0, order)
+                        order += 1
+                        continue
                     client = integer_key(key_text(values[client_at], decimal_comma), schema.max_client_id)
                     if client is None:
                         dropped_rows['cliente_invalido'] += 1; continue
@@ -199,6 +230,7 @@ def sanitize_csv(source, target, month, schema):
         status='SANITIZED', encoding=encoding, delimiter=delimiter, decimal_comma_fixed=comma_fixed,
         header_renamed=renamed, columns_dropped=[dict(reason=r, column=c) for r, c in dropped_columns],
         absent_columns=absent, rows_read=read, rows_written=written, rows_dropped=dropped_rows,
+        rows_kept_empty=kept_empty,
         duplicates_dropped=duplicates, month_from_filename=month_from_name, values_blanked=blanked,
         empty_rows_kept=empty_rows, seconds=round(time.monotonic() - started, 3))
 
@@ -222,6 +254,8 @@ def sanitize_issues(summary):
     for reason, count in summary['rows_dropped'].items():
         if count:
             issues.append(Issue('INPUT_ROWS_DROPPED', 'WARNING', reason, count))
+    if summary.get('rows_kept_empty'):
+        issues.append(Issue('INPUT_ROWS_KEPT_EMPTY', 'WARNING', None, summary['rows_kept_empty']))
     if summary['duplicates_dropped']:
         issues.append(Issue('INPUT_DUPLICATE_DROPPED', 'WARNING', None, summary['duplicates_dropped']))
     if summary['month_from_filename']:

@@ -126,6 +126,128 @@ class RefreshTrainingTests(unittest.TestCase):
         installed = install(self.tmp / 'a', self.root, PLAN)
         self.assertEqual(verify(installed, PLAN)['refresh']['scores_month'], 202005)
 
+    # ---------------------------------------------------------------- etapa 30
+    def drop_clients(self, month, share):
+        """A `month` le falta una parte de sus clientes, como si el archivo hubiera llegado incompleto."""
+        con = duckdb.connect(str(self.db))
+        ids = self.ids[month][::max(1, round(1 / share))].tolist()
+        con.execute(f'DELETE FROM core.clientes_mes WHERE foto_mes=? AND numero_de_cliente IN ({",".join(map(str, ids))})', [month])
+        con.execute('UPDATE ops.ingestions SET rows=rows-? WHERE month=?', [len(ids), month])
+        con.close()
+
+    def save_202004(self):
+        """Las columnas de 202004, para una ventana de 4 meses que puntúa 202006."""
+        np = self.np
+        ids = self.ids[202004]
+        sink = rf.MatrixSink(self.root, 202004, self.plan, len(ids))
+        sink.add(ids, np.random.default_rng(4).normal(size=(len(ids), len(self.plan.columns))).astype(np.float32))
+        sink.save(self.ingestions[202004])
+
+    def train(self, name, month=202005, **changes):
+        refresh = dict(self.cfg['refresh'], **changes)
+        rf.train_package(self.db, self.root, month, str(PLAN), refresh, 'test_main', self.tmp / name)
+        return (json.loads((self.tmp / name / 'manifest.json').read_text()),
+                json.loads((self.tmp / name / rf.LABEL_CHECK_FILE).read_text()))
+
+    def test_check_labels_keeps_months_up_to_the_rate(self):
+        np = self.np
+        parts = [(m, None, None, np.array(c), None) for m, c in (
+            (1, ['CONTINUA'] * 98 + ['BAJA+1', 'BAJA+2']), (2, ['CONTINUA'] * 97 + ['BAJA+2'] * 3), (3, []))]
+        kept, check = rf.check_labels(parts, 0.02)
+        self.assertEqual([p[0] for p in kept], [1, 3])
+        self.assertEqual([(c['positives'], c['positive_rate'], c['suspect'], c['excluded']) for c in check],
+                         [(2, 0.02, False, False), (3, 0.03, True, True), (0, 0.0, False, False)])
+        self.assertEqual([p[0] for p in rf.check_labels(parts, None)[0]], [1, 2, 3])
+        # Solo aviso: el mes sospechoso se entrena igual.
+        kept, check = rf.check_labels(parts, None, warn_rate=0.02)
+        self.assertEqual([p[0] for p in kept], [1, 2, 3])
+        self.assertEqual([(c['suspect'], c['excluded']) for c in check], [(False, False), (True, False), (False, False)])
+
+    def test_threshold_is_validated(self):
+        base = dict(strategy='test_main')
+        strategies = [dict(id='test_main', comparison_only=False)]
+        self.assertIsNone(rf.validate_config(base, strategies, 'test_main')['max_positive_rate'])
+        self.assertEqual(rf.validate_config(dict(base, max_positive_rate=0.0176), strategies, 'test_main')['max_positive_rate'], 0.0176)
+        self.assertIsNone(rf.validate_config(base, strategies, 'test_main')['exclude_positive_rate'])
+        for key in ('max_positive_rate', 'exclude_positive_rate'):
+            for bad in (0, 1, -0.1, '0.02', True):
+                with self.assertRaises(ValueError):
+                    rf.validate_config(dict(base, **{key: bad}), strategies, 'test_main')
+        with self.assertRaises(ValueError):   # sacar el mes desde menos que el aviso no tiene sentido
+            rf.validate_config(dict(base, max_positive_rate=0.1, exclude_positive_rate=0.05), strategies, 'test_main')
+
+    def test_normal_months_train_the_same_package_with_the_check(self):
+        # Las bajas de la base sintética son ~10 % por mes: con un umbral de 20 % no se activa.
+        before, _ = self.train('sin', window_months=3)
+        after, check = self.train('con', window_months=3, max_positive_rate=0.2, exclude_positive_rate=0.2)
+        self.assertEqual(after['release_id'], before['release_id'])
+        self.assertEqual([m['sha256'] for m in after['models']], [m['sha256'] for m in before['models']])
+        self.assertEqual(after['training_months'], [202001, 202002, 202003])
+        self.assertNotIn('excluded_months', after['refresh'])
+        self.assertFalse(any(c['excluded'] for c in check['months']))
+
+    def test_month_with_missing_clients_leaves_its_two_label_months_out(self):
+        # A 202005 le falta un 25 % de los clientes: la clase de 202003 (BAJA+2) y la de 202004
+        # (BAJA+1) se llenan de bajas falsas. Las de 202001 y 202002 no dependen de 202005.
+        self.save_202004(); self.drop_clients(202005, 0.25)
+        manifest, check = self.train('roto', month=202006, window_months=4, exclude_positive_rate=0.2)
+        self.assertEqual(manifest['training_months'], [202001, 202002])
+        self.assertEqual(manifest['refresh']['excluded_months'], [202003, 202004])
+        self.assertEqual(manifest['training_rows'], len(self.ids[202001]) + len(self.ids[202002]))
+        self.assertEqual([c['excluded'] for c in check['months']], [False, False, True, True])
+        self.assertGreater(check['months'][2]['positive_rate'], 0.2)
+        installed = install(self.tmp / 'roto', self.root, PLAN)
+        self.assertEqual(verify(installed, PLAN)['training_months'], [202001, 202002])
+        # Sin el control, esas bajas falsas se entrenan.
+        unchecked, _ = self.train('sin_control', month=202006, window_months=4)
+        self.assertEqual(unchecked['training_months'], [202001, 202002, 202003, 202004])
+
+    def test_run_refresh_reports_the_excluded_month_and_falls_back_if_none_is_left(self):
+        self.save_202004(); self.drop_clients(202005, 0.25)
+        cfg = dict(self.cfg, refresh=dict(self.cfg['refresh'], window_months=4, exclude_positive_rate=0.2))
+        report, error = rf.run_refresh(self.db, self.root, 202006, cfg)
+        self.assertIsNone(error)
+        self.assertEqual((report['source'], report['status']), ('REFRESHED', 'VALID_WITH_WARNINGS'))
+        self.assertEqual(report['training_months'], [202001, 202002])
+        self.assertEqual(report['excluded_months'], [202003, 202004])
+        self.assertEqual([i['code'] for i in report['issues']], ['REFRESH_MONTH_LABELS_EXCLUDED'])
+        self.assertEqual(report['issues'][0]['count'], 2)
+        # Con la ventana de 2 meses (202003 y 202004) no queda ninguno: respaldo, con los dos avisos.
+        cfg = dict(self.cfg, refresh=dict(self.cfg['refresh'], exclude_positive_rate=0.2))
+        report, error = rf.run_refresh(self.db, self.root, 202006, cfg)
+        self.assertIsInstance(error, RuntimeError)   # el hijo termina con error; el motivo queda en el control
+        self.assertEqual(report['source'], 'STATIC')   # el reentrenado de 202006 no sirve para 202006
+        self.assertEqual([i['code'] for i in report['issues']],
+                         ['REFRESH_FAILED_FALLBACK_STATIC', 'REFRESH_MONTH_LABELS_EXCLUDED'])
+
+    def test_warning_only_trains_every_month_and_reports_the_suspects(self):
+        # Solo aviso: con las bajas falsas, el paquete es el mismo que sin control, y el reporte marca los meses.
+        self.save_202004(); self.drop_clients(202005, 0.25)
+        plain, _ = self.train('sin_control', month=202006, window_months=4)
+        warned, check = self.train('aviso', month=202006, window_months=4, max_positive_rate=0.2)
+        self.assertEqual(warned['release_id'], plain['release_id'])
+        self.assertEqual([m['sha256'] for m in warned['models']], [m['sha256'] for m in plain['models']])
+        self.assertEqual([(c['suspect'], c['excluded']) for c in check['months']],
+                         [(False, False), (False, False), (True, False), (True, False)])
+        cfg = dict(self.cfg, refresh=dict(self.cfg['refresh'], window_months=4, max_positive_rate=0.2))
+        report, error = rf.run_refresh(self.db, self.root, 202006, cfg)
+        self.assertIsNone(error)
+        self.assertEqual((report['source'], report['status']), ('REFRESHED', 'VALID_WITH_WARNINGS'))
+        self.assertEqual(report['training_months'], [202001, 202002, 202003, 202004])
+        self.assertEqual(report['suspect_months'], [202003, 202004])
+        self.assertNotIn('excluded_months', report)
+        self.assertEqual([(i['code'], i['count']) for i in report['issues']], [('REFRESH_MONTH_LABELS_SUSPECT', 2)])
+
+    def test_contract_changes_only_with_the_check(self):
+        cfg = dict(self.cfg, refresh=dict(self.cfg['refresh'], max_seconds=1))
+        plain, _ = rf.run_refresh(self.db, self.root, 202005, cfg)
+        cfg = dict(self.cfg, refresh=dict(self.cfg['refresh'], max_seconds=1, max_positive_rate=0.2))
+        checked, _ = rf.run_refresh(self.db, self.root, 202005, cfg)
+        expected = hashlib.sha256(canonical(dict(window_months=2, seeds=2, label_rule=rf.LABEL_RULE,
+                                                 num_boost_round=3)).encode()).hexdigest()
+        self.assertEqual(plain['contract_sha256'], expected)   # sin control, el contrato de antes
+        self.assertNotEqual(checked['contract_sha256'], expected)
+
     def test_passive_waiting_trains_the_same_package(self):
         # Etapa 22: OMP_WAIT_POLICY=PASSIVE cambia cómo esperan los hilos, no el modelo.
         cfg = dict(self.cfg, refresh=dict(self.cfg['refresh'], threads=2))
