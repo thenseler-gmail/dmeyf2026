@@ -6,6 +6,11 @@ import math
 from .schema import SchemaError
 from ..reception.domain import InvalidInput, parse_month
 
+# Etapa 25: un valor crudo más grande que esto en valor absoluto se rechaza (y el saneado lo vacía).
+# El máximo de 2019 y 2020 es 5,4e8. Con 1e20, ninguna columna derivada de MAIN puede pasar el
+# límite de float32 (3,4e38): los cocientes dividen por más de 1e-12 y no hay productos.
+MAX_ABS_VALUE = 1e20
+
 
 @dataclass
 class NumericProfile:
@@ -30,6 +35,9 @@ class NumericProfile:
         if not math.isfinite(value):
             self.invalid += 1
             return "invalid"
+        if abs(value) > MAX_ABS_VALUE:
+            self.invalid += 1
+            return "out_of_range"
         self.observed += 1
         self.zeros += value == 0
         self.minimum = value if self.minimum is None else min(self.minimum, value)

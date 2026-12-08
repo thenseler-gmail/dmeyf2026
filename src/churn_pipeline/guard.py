@@ -46,6 +46,11 @@ congelada en un valor cada vez más viejo (en 2019, `mpayroll` en el junio del a
 Ese mes la marca sigue contando como compañera para la regla de familias. Las marcas de
 cero y de media columna no se aceptan nunca: `ceros_sube` no depende de la referencia.
 
+Columnas que faltaban en el CSV (etapa 25; solo si el saneado de la entrada las completó vacías y
+las pasa en `absent_columns`). Llevan la alarma `columna_ausente` y se reparan como una columna en
+cero: cada cliente recibe su valor en la referencia. No cuentan para la regla de familias ni para
+el límite de antigüedad. En un mes sin saneado la lista está vacía y nada cambia.
+
 Todo en una transacción, una sola vez por mes (`ops.guard_runs`). Si algo falla, el mes
 queda como llegó y el workflow registra un aviso: la guardia nunca frena el pipeline.
 """
@@ -70,8 +75,10 @@ MIN_APPLICABLE = 0.02
 STRETCH_RATIO = 1.2
 
 ALARM_TYPE = dict(ceros_sube='cero', vacios_sube='media_columna', corr_baja='mezcla',
-                  iguales_baja='ruido', ceros_baja='ruido', cociente_fuera='escala')
+                  iguales_baja='ruido', ceros_baja='ruido', cociente_fuera='escala',
+                  columna_ausente='columna_ausente')
 REPAIR_ALARM = 'ceros_sube'
+ABSENT_ALARM = 'columna_ausente'   # etapa 25: la columna faltaba en el CSV y el saneado la completó vacía
 FAMILY_ALARMS = frozenset({'corr_baja', 'iguales_baja', 'ceros_baja', 'cociente_fuera'})
 
 DDL = (
@@ -251,8 +258,9 @@ def stale_marks(marks, month, max_reference_age):
                   and distance(month, m['reference']) > max_reference_age)
 
 
-def detect(db, month, ranges, columns, masks):
-    """Marcas del mes: {columna: dict(referencia, distancia, alarmas, señales)} y segundos."""
+def detect(db, month, ranges, columns, masks, absent=()):
+    """Marcas del mes: {columna: dict(referencia, distancia, alarmas, señales)} y segundos.
+    `absent`: columnas que faltaban en el CSV (etapa 25); siempre se marcan."""
     first = db.execute('SELECT min(foto_mes) FROM core.clientes_mes').fetchone()[0]
     broken = broken_cells(db, month, masks)
     by_reference = {}
@@ -270,6 +278,8 @@ def detect(db, month, ranges, columns, masks):
         d = min(distance(month, r), MAX_DISTANCE)
         for c, s in signals(db, month, r, cols).items():
             found = alarms(s, ranges[(c, d)])
+            if c in absent:
+                found = [*found, ABSENT_ALARM]
             if found:
                 marks[c] = dict(reference=r, distance=d, alarms=found,
                                 types=sorted({ALARM_TYPE[x] for x in found}),
@@ -281,7 +291,7 @@ def repair(db, month, marks):
     """Columnas en cero: valor del cliente en la referencia; vacío si no estaba. Devuelve lo cambiado."""
     by_reference = {}
     for c, m in sorted(marks.items()):
-        if REPAIR_ALARM in m['alarms']:
+        if REPAIR_ALARM in m['alarms'] or ABSENT_ALARM in m['alarms']:
             by_reference.setdefault(m['reference'], []).append(c)
     t = time.monotonic()
     repaired = {}
@@ -328,7 +338,7 @@ def repair_alone(db, month, marks, columns):
 
 
 def run_guard(db_path, month, ranges_path, masks, *, expected_sha=None, families_path=None, families_sha=None,
-              max_reference_age=None):
+              max_reference_age=None, absent_columns=()):
     """Corre la guardia sobre un mes ya cargado. Devuelve el reporte del nodo."""
     import duckdb
 
@@ -359,7 +369,8 @@ def run_guard(db_path, month, ranges_path, masks, *, expected_sha=None, families
                 "SELECT column_name FROM information_schema.columns WHERE table_schema = 'core' "
                 "AND table_name = 'clientes_mes' ORDER BY ordinal_position").fetchall() if r[0] not in KEYS]
             columns = [c for c in present if c in set(range_columns)]
-            marks, first, detect_seconds = detect(db, month, ranges, columns, masks)
+            absent = set(absent_columns) & set(columns)
+            marks, first, detect_seconds = detect(db, month, ranges, columns, masks, absent)
             repaired, repair_seconds = repair(db, month, marks)
             # Etapa 26: lo viejo no se repara y se acepta; sigue contando como compañera de familia este mes.
             accepted = stale_marks(marks, month, max_reference_age)
@@ -387,7 +398,9 @@ def run_guard(db_path, month, ranges_path, masks, *, expected_sha=None, families
     finally:
         db.close()
     issues = [dict(code='GUARD_ZERO_COLUMN_REPAIRED', severity='WARNING', column=c, count=rows)
-              for c in sorted(repaired) if repaired[c].get('rule') != 'familia']
+              for c in sorted(repaired) if repaired[c].get('rule') != 'familia' and c not in absent]
+    issues += [dict(code='GUARD_MISSING_COLUMN_REPAIRED', severity='WARNING', column=c, count=repaired[c]['with_value'])
+               for c in sorted(repaired) if c in absent]
     issues += [dict(code='GUARD_FAMILY_COLUMN_REPAIRED', severity='WARNING', column=c, count=repaired[c]['with_reference'])
                for c in sorted(repaired) if repaired[c].get('rule') == 'familia']
     issues += [dict(code='GUARD_FAMILY_MOVED_NOT_REPAIRED', severity='WARNING', column=c, count=1) for c in moved]

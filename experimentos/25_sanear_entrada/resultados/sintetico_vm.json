@@ -1,0 +1,133 @@
+{
+  "ok": true,
+  "base": "runs/c25_hoy",
+  "nuevo": "runs/c25_nuevo",
+  "tope_mes": null,
+  "tope_reentrenamiento": null,
+  "meses": {
+    "202007": {
+      "controles": {
+        "publicados": true,
+        "puntajes_identicos": true,
+        "campanas_identicas": true,
+        "marketing_identico": true,
+        "mismo_reentrenamiento": true,
+        "provisorio_escrito": true,
+        "sin_avisos_de_respaldo": true
+      },
+      "base": {
+        "estado": "TRIAL_COMPLETED",
+        "segundos": 658.4,
+        "llegada_a_publicacion_s": 658.4,
+        "dentro_de_900": true,
+        "reentrenamiento": {
+          "origen": "REFRESHED",
+          "release": "refresco-202007-ca0dfd6d25",
+          "segundos": 596.096,
+          "termina_en_s": 634.482
+        },
+        "armado": {
+          "status": "BUILT",
+          "error_type": null,
+          "seconds": 362.104,
+          "matrix_saved": true
+        },
+        "provisorio": {
+          "estado": "WRITTEN",
+          "release": "refresco-202006-5a21b530cd",
+          "origen": "PREVIOUS_REFRESH",
+          "segundos": 22.839,
+          "escrito_en_s": 429.176
+        },
+        "publicado": {
+          "strategy": "tp_main_optuna27",
+          "release_id": "refresco-202007-ca0dfd6d25",
+          "source": "REFRESHED"
+        },
+        "cadena": [
+          {
+            "source": "REFRESHED",
+            "release_id": "refresco-202007-ca0dfd6d25",
+            "status": "PUBLISHED",
+            "mode": "SHARED"
+          }
+        ],
+        "avisos": [],
+        "puntajes": {
+          "tp_main_optuna27": {
+            "sha256": "41c9979bf623c8a8904b46c0f7b580639d4b18397e9eace8c002e9bc7aa58f22",
+            "segundos": 5.290949,
+            "modo": "SHARED"
+          },
+          "modelo_roturas": {
+            "sha256": "4835f6dc3b8f0aa476de2647450d5b0d37c0014996779838eaa12efef33350c9",
+            "segundos": 21.054034,
+            "modo": "BUILT"
+          }
+        },
+        "campanas": {
+          "tp_main_optuna27": "47b464d70aa5e187fcfd0d77ba74958dc0ee816561e8732d6ed2f294163b95db",
+          "modelo_roturas": "02fb9e441c8ce4f454a21397593a92df422031ed1b5cd21b1ddfe09a55eafa5a"
+        },
+        "marketing": "47b464d70aa5e187fcfd0d77ba74958dc0ee816561e8732d6ed2f294163b95db"
+      },
+      "nuevo": {
+        "estado": "TRIAL_COMPLETED",
+        "segundos": 665.5,
+        "llegada_a_publicacion_s": 665.5,
+        "dentro_de_900": true,
+        "reentrenamiento": {
+          "origen": "REFRESHED",
+          "release": "refresco-202007-ca0dfd6d25",
+          "segundos": 595.041,
+          "termina_en_s": 643.001
+        },
+        "armado": {
+          "status": "BUILT",
+          "error_type": null,
+          "seconds": 364.729,
+          "matrix_saved": true
+        },
+        "provisorio": {
+          "estado": "WRITTEN",
+          "release": "refresco-202006-5a21b530cd",
+          "origen": "PREVIOUS_REFRESH",
+          "segundos": 21.98,
+          "escrito_en_s": 440.492
+        },
+        "publicado": {
+          "strategy": "tp_main_optuna27",
+          "release_id": "refresco-202007-ca0dfd6d25",
+          "source": "REFRESHED"
+        },
+        "cadena": [
+          {
+            "source": "REFRESHED",
+            "release_id": "refresco-202007-ca0dfd6d25",
+            "status": "PUBLISHED",
+            "mode": "SHARED"
+          }
+        ],
+        "avisos": [],
+        "puntajes": {
+          "tp_main_optuna27": {
+            "sha256": "41c9979bf623c8a8904b46c0f7b580639d4b18397e9eace8c002e9bc7aa58f22",
+            "segundos": 5.25573,
+            "modo": "SHARED"
+          },
+          "modelo_roturas": {
+            "sha256": "4835f6dc3b8f0aa476de2647450d5b0d37c0014996779838eaa12efef33350c9",
+            "segundos": 20.813875,
+            "modo": "BUILT"
+          }
+        },
+        "campanas": {
+          "tp_main_optuna27": "47b464d70aa5e187fcfd0d77ba74958dc0ee816561e8732d6ed2f294163b95db",
+          "modelo_roturas": "02fb9e441c8ce4f454a21397593a92df422031ed1b5cd21b1ddfe09a55eafa5a"
+        },
+        "marketing": "47b464d70aa5e187fcfd0d77ba74958dc0ee816561e8732d6ed2f294163b95db"
+      },
+      "segundos_de_diferencia": 7.1
+    }
+  }
+}

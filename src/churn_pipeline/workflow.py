@@ -481,8 +481,10 @@ def process_month(source,root,config,*,arrival_at=None):
             return p
         try:
             t=time.monotonic()
-            validated=validate_received(receipt,schema,quality_store=quality)
-            ingested=DuckDBIngestor(db,schema).load(receipt,validated.report)
+            # Etapa 25: si el CSV tiene un error de formato, se carga una copia saneada (con avisos).
+            validated=validate_received(receipt,schema,quality_store=quality,sanitize=True)
+            ingested=DuckDBIngestor(db,schema).load(receipt,validated.report,source=validated.source)
+            absent=validated.source.absent_columns if validated.source else ()
             ingestion_seconds=time.monotonic()-t
             guarded=None
             if cfg.get('guard'):
@@ -494,7 +496,8 @@ def process_month(source,root,config,*,arrival_at=None):
                     # Familias (etapa 21): si están, repara también la columna que se movió sola en su familia.
                     guarded=run_guard(db,month,g['ranges'],plan_masks(official_plan),expected_sha=g['ranges_sha256'],
                                       families_path=g.get('families'),families_sha=g.get('families_sha256'),
-                                      max_reference_age=g.get('max_reference_age'))  # etapa 26
+                                      max_reference_age=g.get('max_reference_age'),  # etapa 26
+                                      absent_columns=absent)  # etapa 25
                 except Exception as error:
                     guarded=failure_report(month,error,time.monotonic()-t)
                 record(GUARD_NODE,contract_sha256(g),guarded,'guard')
@@ -661,6 +664,8 @@ def process_month(source,root,config,*,arrival_at=None):
                 backup=None if backup is None else {k:backup.get(k) for k in ('issues','chain','provisional','comparison','build','refresh_finished_after_seconds')},
                 campaign_generated=True,production_approved=False,
                 pending=['final_send_policy','BASE_EQ_target_provenance','imputation_definition','real_quality_evaluation'])
+            if validated.source is not None:   # etapa 25: solo si hubo saneado; un mes válido no cambia
+                summary['sanitized']=json.loads(validated.source.summary_path.read_text(encoding='utf-8'))
             manifest=bundle/'receipt.json'; write_report(manifest,summary)
             verify_publication(manifest)
             # Expose conventional paths only after all immutable bundle files verify.

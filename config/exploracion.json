@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-07",
+  "actualizado": "2026-12-08",
   "para_que_sirve": "Qué se probó para armar el pipeline, cuánto dio y por qué quedó o no. Una fila por idea medida, agrupadas por el problema que atacaban. Cada número cita el archivo de resultados del repo del que sale (campo fuentes); experimentos/28_contenido_exploracion/verificar_exploracion.py controla que coincidan.",
   "glosario": {
     "M": "Millones de pesos por mes. Ganancia de un mes = 1.072.500 por cada cliente BAJA+2 estimulado − 27.500 por cada otro cliente estimulado.",
@@ -46,8 +46,8 @@
       "rol": "oficial",
       "nombre": "Oficial: MAIN que se reentrena cada mes, con datos reparados",
       "resumen": "Responde a las roturas reparando los datos antes de puntuar, y al atraso del modelo reentrenándolo cada mes.",
-      "detalle": "Cada mes la guardia revisa las columnas del mes que entra y repara las rotas con el último valor sano de cada cliente; después MAIN se reentrena con los últimos 4 meses con clase conocida (en 202007, con 202002–202005) y puntúa. Si el reentrenamiento no termina a tiempo, se publica el modelo del mes anterior, y antes de eso ya quedó escrita una lista provisoria. Es la única que decide los envíos.",
-      "etapas": [3, 7, 9, 12, 21, 26, 22, 23]
+      "detalle": "Cada mes la guardia revisa las columnas del mes que entra y repara las rotas con el último valor sano de cada cliente; después MAIN se reentrena con los últimos 4 meses con clase conocida (en 202007, con 202002–202005) y puntúa. Si el reentrenamiento no termina a tiempo, se publica el modelo del mes anterior, y antes de eso ya quedó escrita una lista provisoria. Si el CSV llega con formato inválido, se carga una copia arreglada, con avisos, en lugar de perder el mes. Es la única que decide los envíos.",
+      "etapas": [3, 7, 9, 12, 21, 26, 22, 23, 25]
     },
     {
       "id": "modelo_roturas",
@@ -549,6 +549,37 @@
       "fuentes": [
         {"campo": "otras_medidas.0.valor", "archivo": "experimentos/23_provisorio_cadena/resultados/sintetico_vm_1.json", "clave": "meses.202007.nuevo.provisorio.escrito_en_s"},
         {"campo": "otras_medidas.1.valor", "archivo": "experimentos/23_provisorio_cadena/resultados/sintetico_vm_1.json", "clave": "meses.202007.nuevo.segundos"}
+      ]
+    },
+    {
+      "etapa": 25,
+      "titulo": "Arreglar el CSV con formato inválido en lugar de rechazar el mes",
+      "problema": "entregar_siempre",
+      "tipo": "estrategia",
+      "como_se_midio": "202007 sintético en la máquina de la nube del ensayo: con el CSV válido tiene que dar lo mismo; con el formato roto a propósito (falta una columna, 10 filas incompletas, 20 clientes repetidos y un valor que no entra en los modelos) tiene que publicar dentro de los 900 s. Además, 202001–03 con CSV válidos y 11 roturas sobre 201910 en la Mac.",
+      "contra": "el pipeline oficial con las etapas 22, 23, 26 y 27",
+      "diferencia_M": null,
+      "ic95_M": null,
+      "roto_M": null,
+      "limpio_M": null,
+      "otras_medidas": [
+        {"nombre": "mes completo con el formato roto", "valor": 675.9, "unidad": "s", "decimales": 1},
+        {"nombre": "segundos que suma el arreglo al mes", "valor": 10.4, "unidad": "s", "decimales": 1}
+      ],
+      "veredicto": [
+        "cumple el criterio de merge:",
+        "- CSV válido: idéntico byte a byte (202007 sintético y 202001–03);",
+        "- formato roto: publica en 675,9 s, con sus avisos, y la guardia repara la columna que faltaba;",
+        "- lo que no se puede arreglar se rechaza como antes;",
+        "- suma 10,4 s al mes roto y 0 s al válido;",
+        "- suites OK."
+      ],
+      "decision": "mergeada",
+      "resumen": "Un CSV con formato inválido ya no deja el mes sin lista: se arregla una copia y se avisa qué se cambió.",
+      "detalle": "Antes, una columna que faltaba, un cliente repetido o una fila incompleta hacían rechazar el mes entero a los pocos segundos, sin lista: unos 250 M perdidos. Un valor demasiado grande pasaba la validación y tiraba el mes más tarde, ya avanzado. Ahora, si el CSV no pasa la validación, se arma una copia arreglada: se descartan las filas que no se pueden leer, de cada cliente repetido queda una fila, las celdas inválidas o demasiado grandes quedan vacías, y la columna que falta la repara la guardia con el último valor sano de cada cliente. Cada arreglo deja un aviso. Con un CSV válido el camino es el de siempre; lo que no se puede arreglar (sin número de cliente, o el archivo de otro mes) se rechaza como antes.",
+      "fuentes": [
+        {"campo": "otras_medidas.0.valor", "archivo": "experimentos/25_sanear_entrada/resultados/formato_vm.json", "clave": "segundos.roto"},
+        {"campo": "otras_medidas.1.valor", "archivo": "experimentos/25_sanear_entrada/resultados/formato_vm.json", "clave": "segundos.diferencia_mes"}
       ]
     }
   ]

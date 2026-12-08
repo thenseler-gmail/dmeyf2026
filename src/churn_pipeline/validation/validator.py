@@ -61,7 +61,9 @@ def inspect_metadata(metadata, month, schema, issues):
         issues.add("SOURCE_FRESHNESS_UNKNOWN", "WARNING")
 
 
-def validate_csv(path, month, schema, *, metadata=None, previous=None):
+def validate_csv(path, month, schema, *, metadata=None, previous=None, allow_empty_rows=False):
+    """allow_empty_rows (etapa 25, solo para la copia saneada): una fila sin ningún valor numérico
+    es un aviso y no un error; el cliente igual tiene sus columnas de meses anteriores."""
     parse_month(f"{month}.csv")
     check_reference(previous, month, schema)
     path = Path(path)
@@ -133,8 +135,10 @@ def validate_csv(path, month, schema, *, metadata=None, previous=None):
                             observed += result == "observed"
                             if result == "invalid":
                                 issues.add("INVALID_NUMERIC", column=column, line=line)
+                            elif result == "out_of_range":
+                                issues.add("VALUE_OUT_OF_RANGE", column=column, line=line)
                         if observed == 0:
-                            issues.add("NO_OBSERVED_FEATURES", line=line)
+                            issues.add("NO_OBSERVED_FEATURES", "WARNING" if allow_empty_rows else "ERROR", line=line)
                     if report.rows == 0:
                         issues.add("EMPTY_INPUT")
     except (csv.Error, UnicodeError):

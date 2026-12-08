@@ -1,0 +1,110 @@
+{
+  "ok": true,
+  "mes": 202007,
+  "controles": {
+    "publicado": true,
+    "dentro_de_900": true,
+    "copia_arreglada": true,
+    "columna_completada": true,
+    "repetidos_descartados": true,
+    "filas_cortadas_descartadas": true,
+    "valor_vaciado": true,
+    "guardia_reparo_la_columna": true
+  },
+  "segundos": {
+    "limpio": 665.5,
+    "roto": 675.9,
+    "diferencia_mes": 10.4,
+    "validacion_y_carga_limpio": 29.5,
+    "validacion_y_carga_roto": 40.9,
+    "diferencia_validacion_y_carga": 11.4,
+    "saneado": 11.045
+  },
+  "saneado": {
+    "absent_columns": [
+      "mcuentas_saldo"
+    ],
+    "rows_read": 152732,
+    "rows_written": 152702,
+    "rows_dropped": {
+      "cantidad_de_campos": 10,
+      "cliente_invalido": 0,
+      "otro_mes": 0
+    },
+    "duplicates_dropped": 20,
+    "values_blanked": {
+      "Visa_mconsumospesos": 1
+    },
+    "empty_rows_kept": 0,
+    "original_errors": [
+      "MISSING_COLUMN"
+    ]
+  },
+  "guardia": {
+    "columna": "mcuentas_saldo",
+    "marca": {
+      "reference": 202005,
+      "distance": 2,
+      "alarms": [
+        "vacios_sube",
+        "columna_ausente"
+      ],
+      "types": [
+        "columna_ausente",
+        "media_columna"
+      ],
+      "signals": {
+        "ceros": 0.0,
+        "vacios": 1.0,
+        "corr": null,
+        "iguales": null,
+        "cociente": null
+      },
+      "repaired": true
+    },
+    "reparadas": [
+      "Master_status",
+      "active_quarter",
+      "catm_trx",
+      "catm_trx_other",
+      "ccajas_consultas",
+      "ccajas_depositos",
+      "ccajas_extracciones",
+      "ccajas_transacciones",
+      "ccallcenter_transacciones",
+      "ccomisiones_otras",
+      "cextraccion_autoservicio",
+      "chomebanking_transacciones",
+      "cmobile_app_trx",
+      "cpayroll2_trx",
+      "cprestamos_hipotecarios",
+      "cproductos",
+      "ctarjeta_debito_transacciones",
+      "ctarjeta_master_transacciones",
+      "ctarjeta_visa_transacciones",
+      "internet",
+      "mactivos_margen",
+      "matm",
+      "matm_other",
+      "mautoservicio",
+      "mcaja_ahorro",
+      "mcomisiones",
+      "mcomisiones_otras",
+      "mcuentas_saldo",
+      "mextraccion_autoservicio",
+      "mpasivos_margen",
+      "mrentabilidad",
+      "mrentabilidad_annual",
+      "mtarjeta_master_consumo",
+      "mtarjeta_visa_consumo",
+      "tcallcenter",
+      "thomebanking",
+      "tmobile_app"
+    ]
+  },
+  "publicado": {
+    "strategy": "tp_main_optuna27",
+    "release_id": "refresco-202007-cb207f73ab",
+    "source": "REFRESHED"
+  }
+}

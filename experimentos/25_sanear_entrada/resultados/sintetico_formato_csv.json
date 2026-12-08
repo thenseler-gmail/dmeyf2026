@@ -1,0 +1,1 @@
+{"origen": "runs/ensayo_2020_csv/sintetico/202007.csv", "destino": "runs/ensayo_2020_csv/sintetico_formato/202007.csv", "formato": {"valor_fuera_de_float32": {"columna": "Visa_mconsumospesos", "celdas": 1}, "clientes_repetidos": 20, "filas_cortadas": 10, "columna_faltante": "mcuentas_saldo"}, "sha256": "f93f24b33241f27a5af1eb26a0d3fdf101f8f7205d301e3f0ef6c28e36081127"}

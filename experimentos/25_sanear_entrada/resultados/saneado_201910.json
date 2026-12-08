@@ -1,0 +1,485 @@
+{
+  "source": "201910.csv",
+  "rows": 135633,
+  "machine": "arm64",
+  "python": "3.14.7",
+  "cases": {
+    "valido": {
+      "strict_seconds": 7.19,
+      "strict_errors": [],
+      "strict_rows": 135633,
+      "outcome": "VALIDO_SIN_SANEAR",
+      "added_seconds": 0.0
+    },
+    "columna_faltante": {
+      "strict_seconds": 0.03,
+      "strict_errors": [
+        "MISSING_COLUMN"
+      ],
+      "strict_rows": 0,
+      "outcome": "SANEADO_SE_CARGA",
+      "copy_errors": [],
+      "rows_loaded": 135633,
+      "sanitize_seconds": 5.58,
+      "copy_validation_seconds": 7.12,
+      "added_seconds": 12.7,
+      "warnings": [
+        [
+          "INPUT_COLUMN_COMPLETED",
+          "mcuentas_saldo"
+        ],
+        [
+          "INPUT_SANITIZED",
+          ""
+        ]
+      ],
+      "summary": {
+        "encoding": "utf-8-sig",
+        "delimiter": ",",
+        "decimal_comma_fixed": 0,
+        "header_renamed": 0,
+        "absent_columns": [
+          "mcuentas_saldo"
+        ],
+        "rows_read": 135633,
+        "rows_written": 135633,
+        "rows_dropped": {
+          "cantidad_de_campos": 0,
+          "cliente_invalido": 0,
+          "otro_mes": 0
+        },
+        "duplicates_dropped": 0,
+        "month_from_filename": 0,
+        "empty_rows_kept": 0,
+        "values_blanked": {},
+        "columns_dropped": []
+      }
+    },
+    "valor_1e39": {
+      "strict_seconds": 7.15,
+      "strict_errors": [
+        "VALUE_OUT_OF_RANGE"
+      ],
+      "strict_rows": 135633,
+      "outcome": "SANEADO_SE_CARGA",
+      "copy_errors": [],
+      "rows_loaded": 135633,
+      "sanitize_seconds": 5.46,
+      "copy_validation_seconds": 7.14,
+      "added_seconds": 12.6,
+      "warnings": [
+        [
+          "INPUT_SANITIZED",
+          ""
+        ],
+        [
+          "INPUT_VALUE_BLANKED",
+          "mcomisiones"
+        ]
+      ],
+      "summary": {
+        "encoding": "utf-8-sig",
+        "delimiter": ",",
+        "decimal_comma_fixed": 0,
+        "header_renamed": 0,
+        "absent_columns": [],
+        "rows_read": 135633,
+        "rows_written": 135633,
+        "rows_dropped": {
+          "cantidad_de_campos": 0,
+          "cliente_invalido": 0,
+          "otro_mes": 0
+        },
+        "duplicates_dropped": 0,
+        "month_from_filename": 0,
+        "empty_rows_kept": 0,
+        "values_blanked": {
+          "mcomisiones": 1
+        },
+        "columns_dropped": []
+      }
+    },
+    "texto_en_numero": {
+      "strict_seconds": 7.15,
+      "strict_errors": [
+        "INVALID_NUMERIC"
+      ],
+      "strict_rows": 135633,
+      "outcome": "SANEADO_SE_CARGA",
+      "copy_errors": [],
+      "rows_loaded": 135633,
+      "sanitize_seconds": 5.57,
+      "copy_validation_seconds": 7.14,
+      "added_seconds": 12.7,
+      "warnings": [
+        [
+          "INPUT_SANITIZED",
+          ""
+        ],
+        [
+          "INPUT_VALUE_BLANKED",
+          "ctrx_quarter"
+        ]
+      ],
+      "summary": {
+        "encoding": "utf-8-sig",
+        "delimiter": ",",
+        "decimal_comma_fixed": 0,
+        "header_renamed": 0,
+        "absent_columns": [],
+        "rows_read": 135633,
+        "rows_written": 135633,
+        "rows_dropped": {
+          "cantidad_de_campos": 0,
+          "cliente_invalido": 0,
+          "otro_mes": 0
+        },
+        "duplicates_dropped": 0,
+        "month_from_filename": 0,
+        "empty_rows_kept": 0,
+        "values_blanked": {
+          "ctrx_quarter": 100
+        },
+        "columns_dropped": []
+      }
+    },
+    "filas_cortadas": {
+      "strict_seconds": 7.14,
+      "strict_errors": [
+        "WRONG_FIELD_COUNT"
+      ],
+      "strict_rows": 135633,
+      "outcome": "SANEADO_SE_CARGA",
+      "copy_errors": [],
+      "rows_loaded": 135623,
+      "sanitize_seconds": 5.43,
+      "copy_validation_seconds": 7.14,
+      "added_seconds": 12.57,
+      "warnings": [
+        [
+          "INPUT_ROWS_DROPPED",
+          "cantidad_de_campos"
+        ],
+        [
+          "INPUT_SANITIZED",
+          ""
+        ]
+      ],
+      "summary": {
+        "encoding": "utf-8-sig",
+        "delimiter": ",",
+        "decimal_comma_fixed": 0,
+        "header_renamed": 0,
+        "absent_columns": [],
+        "rows_read": 135633,
+        "rows_written": 135623,
+        "rows_dropped": {
+          "cantidad_de_campos": 10,
+          "cliente_invalido": 0,
+          "otro_mes": 0
+        },
+        "duplicates_dropped": 0,
+        "month_from_filename": 0,
+        "empty_rows_kept": 0,
+        "values_blanked": {},
+        "columns_dropped": []
+      }
+    },
+    "clientes_repetidos": {
+      "strict_seconds": 7.16,
+      "strict_errors": [
+        "CONFLICTING_DUPLICATE_CLIENT",
+        "EXACT_DUPLICATE_CLIENT"
+      ],
+      "strict_rows": 135733,
+      "outcome": "SANEADO_SE_CARGA",
+      "copy_errors": [],
+      "rows_loaded": 135633,
+      "sanitize_seconds": 5.46,
+      "copy_validation_seconds": 7.16,
+      "added_seconds": 12.62,
+      "warnings": [
+        [
+          "INPUT_DUPLICATE_DROPPED",
+          ""
+        ],
+        [
+          "INPUT_SANITIZED",
+          ""
+        ]
+      ],
+      "summary": {
+        "encoding": "utf-8-sig",
+        "delimiter": ",",
+        "decimal_comma_fixed": 0,
+        "header_renamed": 0,
+        "absent_columns": [],
+        "rows_read": 135733,
+        "rows_written": 135633,
+        "rows_dropped": {
+          "cantidad_de_campos": 0,
+          "cliente_invalido": 0,
+          "otro_mes": 0
+        },
+        "duplicates_dropped": 100,
+        "month_from_filename": 0,
+        "empty_rows_kept": 0,
+        "values_blanked": {},
+        "columns_dropped": []
+      }
+    },
+    "fila_sin_datos": {
+      "strict_seconds": 7.17,
+      "strict_errors": [
+        "NO_OBSERVED_FEATURES"
+      ],
+      "strict_rows": 135633,
+      "outcome": "SANEADO_SE_CARGA",
+      "copy_errors": [],
+      "rows_loaded": 135633,
+      "sanitize_seconds": 5.44,
+      "copy_validation_seconds": 7.14,
+      "added_seconds": 12.58,
+      "warnings": [
+        [
+          "INPUT_EMPTY_ROWS_KEPT",
+          ""
+        ],
+        [
+          "INPUT_SANITIZED",
+          ""
+        ]
+      ],
+      "summary": {
+        "encoding": "utf-8-sig",
+        "delimiter": ",",
+        "decimal_comma_fixed": 0,
+        "header_renamed": 0,
+        "absent_columns": [],
+        "rows_read": 135633,
+        "rows_written": 135633,
+        "rows_dropped": {
+          "cantidad_de_campos": 0,
+          "cliente_invalido": 0,
+          "otro_mes": 0
+        },
+        "duplicates_dropped": 0,
+        "month_from_filename": 0,
+        "empty_rows_kept": 1,
+        "values_blanked": {},
+        "columns_dropped": []
+      }
+    },
+    "encabezado_y_clase": {
+      "strict_seconds": 0.02,
+      "strict_errors": [
+        "INVALID_HEADER",
+        "MISSING_COLUMN",
+        "TARGET_IN_INPUT"
+      ],
+      "strict_rows": 0,
+      "outcome": "SANEADO_SE_CARGA",
+      "copy_errors": [],
+      "rows_loaded": 135633,
+      "sanitize_seconds": 5.48,
+      "copy_validation_seconds": 7.14,
+      "added_seconds": 12.62,
+      "warnings": [
+        [
+          "INPUT_COLUMN_DROPPED",
+          "clase_ternaria"
+        ],
+        [
+          "INPUT_HEADER_FIXED",
+          ""
+        ],
+        [
+          "INPUT_SANITIZED",
+          ""
+        ]
+      ],
+      "summary": {
+        "encoding": "utf-8-sig",
+        "delimiter": ",",
+        "decimal_comma_fixed": 0,
+        "header_renamed": 2,
+        "absent_columns": [],
+        "rows_read": 135633,
+        "rows_written": 135633,
+        "rows_dropped": {
+          "cantidad_de_campos": 0,
+          "cliente_invalido": 0,
+          "otro_mes": 0
+        },
+        "duplicates_dropped": 0,
+        "month_from_filename": 0,
+        "empty_rows_kept": 0,
+        "values_blanked": {},
+        "columns_dropped": [
+          "clase"
+        ]
+      }
+    },
+    "latin1_punto_y_coma": {
+      "strict_seconds": 0.02,
+      "strict_errors": [
+        "MISSING_COLUMN"
+      ],
+      "strict_rows": 0,
+      "outcome": "SANEADO_SE_CARGA",
+      "copy_errors": [],
+      "rows_loaded": 135633,
+      "sanitize_seconds": 7.24,
+      "copy_validation_seconds": 7.2,
+      "added_seconds": 14.44,
+      "warnings": [
+        [
+          "INPUT_READ_FALLBACK",
+          "coma_decimal"
+        ],
+        [
+          "INPUT_READ_FALLBACK",
+          "separador_punto_y_coma"
+        ],
+        [
+          "INPUT_SANITIZED",
+          ""
+        ]
+      ],
+      "summary": {
+        "encoding": "utf-8-sig",
+        "delimiter": ";",
+        "decimal_comma_fixed": 2583195,
+        "header_renamed": 0,
+        "absent_columns": [],
+        "rows_read": 135633,
+        "rows_written": 135633,
+        "rows_dropped": {
+          "cantidad_de_campos": 0,
+          "cliente_invalido": 0,
+          "otro_mes": 0
+        },
+        "duplicates_dropped": 0,
+        "month_from_filename": 0,
+        "empty_rows_kept": 0,
+        "values_blanked": {},
+        "columns_dropped": []
+      }
+    },
+    "filas_de_otro_mes": {
+      "strict_seconds": 7.2,
+      "strict_errors": [
+        "WRONG_MONTH"
+      ],
+      "strict_rows": 135633,
+      "outcome": "SANEADO_SE_CARGA",
+      "copy_errors": [],
+      "rows_loaded": 135613,
+      "sanitize_seconds": 5.44,
+      "copy_validation_seconds": 7.17,
+      "added_seconds": 12.61,
+      "warnings": [
+        [
+          "INPUT_ROWS_DROPPED",
+          "otro_mes"
+        ],
+        [
+          "INPUT_SANITIZED",
+          ""
+        ]
+      ],
+      "summary": {
+        "encoding": "utf-8-sig",
+        "delimiter": ",",
+        "decimal_comma_fixed": 0,
+        "header_renamed": 0,
+        "absent_columns": [],
+        "rows_read": 135633,
+        "rows_written": 135613,
+        "rows_dropped": {
+          "cantidad_de_campos": 0,
+          "cliente_invalido": 0,
+          "otro_mes": 20
+        },
+        "duplicates_dropped": 0,
+        "month_from_filename": 0,
+        "empty_rows_kept": 0,
+        "values_blanked": {},
+        "columns_dropped": []
+      }
+    },
+    "todas_juntas": {
+      "strict_seconds": 0.02,
+      "strict_errors": [
+        "MISSING_COLUMN"
+      ],
+      "strict_rows": 0,
+      "outcome": "SANEADO_SE_CARGA",
+      "copy_errors": [],
+      "rows_loaded": 135623,
+      "sanitize_seconds": 5.43,
+      "copy_validation_seconds": 7.11,
+      "added_seconds": 12.54,
+      "warnings": [
+        [
+          "INPUT_COLUMN_COMPLETED",
+          "mcuentas_saldo"
+        ],
+        [
+          "INPUT_DUPLICATE_DROPPED",
+          ""
+        ],
+        [
+          "INPUT_EMPTY_ROWS_KEPT",
+          ""
+        ],
+        [
+          "INPUT_ROWS_DROPPED",
+          "cantidad_de_campos"
+        ],
+        [
+          "INPUT_SANITIZED",
+          ""
+        ],
+        [
+          "INPUT_VALUE_BLANKED",
+          "mcomisiones"
+        ]
+      ],
+      "summary": {
+        "encoding": "utf-8-sig",
+        "delimiter": ",",
+        "decimal_comma_fixed": 0,
+        "header_renamed": 0,
+        "absent_columns": [
+          "mcuentas_saldo"
+        ],
+        "rows_read": 135683,
+        "rows_written": 135623,
+        "rows_dropped": {
+          "cantidad_de_campos": 10,
+          "cliente_invalido": 0,
+          "otro_mes": 0
+        },
+        "duplicates_dropped": 50,
+        "month_from_filename": 0,
+        "empty_rows_kept": 1,
+        "values_blanked": {
+          "mcomisiones": 1
+        },
+        "columns_dropped": []
+      }
+    },
+    "archivo_de_otro_mes": {
+      "strict_seconds": 7.21,
+      "strict_errors": [
+        "WRONG_MONTH"
+      ],
+      "strict_rows": 135633,
+      "outcome": "RECHAZADO_COMO_HOY",
+      "reason": "OTHER_MONTH_FILE",
+      "added_seconds": 0.65
+    }
+  },
+  "valid_copy_loads_identical_rows": true
+}

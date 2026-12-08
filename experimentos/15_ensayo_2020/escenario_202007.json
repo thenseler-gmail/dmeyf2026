@@ -11,5 +11,16 @@
   },
   "meses": {
     "202007": ["cero", "media_columna", "mezcla", "ruido", "escala"]
+  },
+  "formato": {
+    "_que_es": "Etapa 25: roturas de formato sobre el sintético, después de las cinco roturas de datos. Prueban que la copia arreglada del CSV entra en los 15 minutos con todo lo demás. Fijadas antes de correr.",
+    "columna_faltante": "mcuentas_saldo",
+    "filas_cortadas": 10,
+    "clientes_repetidos": 20,
+    "valor_fuera_de_float32": {
+      "columna": "Visa_mconsumospesos",
+      "celdas": 1,
+      "valor": "1e39"
+    }
   }
 }

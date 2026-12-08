@@ -7,6 +7,9 @@
 2. Arma el mes sintético en <csv>/sintetico/<mes>.csv: el CSV de 202006 con foto_mes
    cambiado y roto con la herramienta de la etapa 04 (escenario_202007.json). Se
    procesa solo en una copia de la base (correr_vm.sh).
+   Etapa 25: si el escenario trae "formato", después rompe también el formato del CSV
+   (columna que falta, filas cortadas, clientes repetidos, un valor fuera de float32);
+   --sin-formato arma el sintético de antes.
 3. Escribe <csv>/manifiesto.json y resultados/csv.json: filas y sha256 de cada CSV y
    las roturas del sintético (columnas y fracciones, sin datos de clientes).
 
@@ -15,7 +18,10 @@ Uso (desde dmeyf2026/):
   .venv/bin/python experimentos/15_ensayo_2020/00_preparar_csv.py --meses 202006 --csv /tmp/x   (prueba)
 """
 import argparse
+import csv
 import importlib.util
+import json
+import random
 import sys
 import time
 from pathlib import Path
@@ -83,7 +89,41 @@ def cambiar_mes(origen, destino, desde, hasta):
     return filas
 
 
-def sintetico(p, destino):
+def romper_formato(path, formato, semilla):
+    """Etapa 25: rompe el formato del CSV en el lugar. Devuelve lo hecho, sin datos de clientes."""
+    with path.open(newline='', encoding='utf-8') as f:
+        filas = list(csv.reader(f))
+    encabezado, cuerpo = filas[0], filas[1:]
+    azar = random.Random(semilla)
+    hecho = {}
+    valor = formato.get('valor_fuera_de_float32')
+    if valor:
+        at = encabezado.index(valor['columna'])
+        for i in azar.sample(range(len(cuerpo)), valor['celdas']):
+            cuerpo[i][at] = valor['valor']
+        hecho['valor_fuera_de_float32'] = dict(columna=valor['columna'], celdas=valor['celdas'])
+    # Las filas cortadas salen de clientes que no se repiten: así cada rotura se cuenta sola.
+    repetir = azar.sample(range(len(cuerpo)), formato.get('clientes_repetidos') or 0)
+    libres = sorted(set(range(len(cuerpo))) - set(repetir))
+    repetidas = [list(cuerpo[i]) for i in repetir]
+    for i in azar.sample(libres, formato.get('filas_cortadas') or 0):
+        cuerpo[i] = cuerpo[i][:len(cuerpo[i]) // 2]
+    cuerpo += repetidas
+    if repetidas:
+        hecho['clientes_repetidos'] = len(repetidas)
+    if formato.get('filas_cortadas'):
+        hecho['filas_cortadas'] = formato['filas_cortadas']
+    if formato.get('columna_faltante'):
+        at = encabezado.index(formato['columna_faltante'])
+        encabezado = encabezado[:at] + encabezado[at + 1:]
+        cuerpo = [r[:at] + r[at + 1:] if len(r) > at else r for r in cuerpo]
+        hecho['columna_faltante'] = formato['columna_faltante']
+    with path.open('w', newline='', encoding='utf-8') as f:
+        csv.writer(f, lineterminator='\n').writerows([encabezado, *cuerpo])
+    return hecho
+
+
+def sintetico(p, destino, con_formato=True):
     """El mes sintético: copia del mes `desde` con foto_mes cambiado y roto con el escenario."""
     s = p['sintetico']
     escenario = leer_escenario(s['escenario'])
@@ -110,11 +150,14 @@ def sintetico(p, destino):
             sin_efecto += nuevas
     finally:
         limpio.unlink(missing_ok=True)
+    formato = json.loads(Path(s['escenario']).read_text(encoding='utf-8')).get('formato') if con_formato else None
+    hecho_formato = romper_formato(carpeta / f'{s["mes"]}.csv', formato, escenario['semilla']) if formato else None
     roturas = [dict(mes=r['mes'], tipo=r['tipo'], columna=r['columna'], rango=rango[r['columna']]['rango'],
                     importancia_pct=rango[r['columna']]['importancia_pct'], filas_cambiadas=r['filas_cambiadas'],
                     antes=r['antes'], despues=r['despues']) for r in hechas]
     return dict(mes=s['mes'], desde=s['desde'], filas=filas, escenario=s['escenario'].name,
-                semilla=escenario['semilla'], excluidas_sin_efecto=sin_efecto, roturas=roturas)
+                semilla=escenario['semilla'], excluidas_sin_efecto=sin_efecto, roturas=roturas,
+                formato=hecho_formato)
 
 
 def main():
@@ -123,6 +166,7 @@ def main():
     ap.add_argument('--meses', type=int, nargs='+', help='Solo estos meses (para probar)')
     ap.add_argument('--csv', type=Path, help='Otra carpeta de salida (para probar)')
     ap.add_argument('--sin-sintetico', action='store_true')
+    ap.add_argument('--sin-formato', action='store_true', help='El sintético sin las roturas de formato (como antes de la etapa 25)')
     ap.add_argument('--sin-control-filas', action='store_true', help='Dataset reducido (pruebas): no controla las filas de 2019')
     a = ap.parse_args()
     p = parametros(a.parametros)
@@ -133,7 +177,7 @@ def main():
 
     cuentas = partir(p['dataset'], destino, meses, not a.sin_control_filas)
     hacer_sintetico = not a.sin_sintetico and p['sintetico']['desde'] in meses
-    roto = sintetico(p, destino) if hacer_sintetico else None
+    roto = sintetico(p, destino, not a.sin_formato) if hacer_sintetico else None
 
     manifiesto = dict(dataset=p['dataset'].name,
                       meses={str(m): dict(filas=cuentas[m], sha256=sha256(destino / f'{m}.csv')) for m in meses})
@@ -151,6 +195,8 @@ def main():
         for r in roto['roturas']:
             print(f'  {r["tipo"]:<14} {r["columna"]:<36} rango {r["rango"]:>2}  {r["importancia_pct"]:>6.2f} %'
                   f'  {r["filas_cambiadas"]} filas')
+    if roto and roto.get('formato'):
+        print(f'  formato: {roto["formato"]}')
     print(f'Listo en {time.monotonic() - empezo:.0f} s -> {destino}')
 
 
