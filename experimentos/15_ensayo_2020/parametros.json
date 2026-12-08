@@ -15,6 +15,9 @@
   "meses_ensayo": [202001, 202002, 202003, 202004, 202005, 202006],
   "meses_columnas_historia": [201910, 201911, 201912],
 
+  "_disco": "GB libres que tiene que haber al arrancar; si no, el guion corta en el primer minuto. La base de junio pesó 8,1 GB en la VM (etapa 24): la base y sus dos copias, más lo que suma procesar el 202007 en cada copia (unos 1,5 GB), más 4 GB de margen.",
+  "disco_necesario_gb": 32,
+
   "_sintetico": "Se procesa solo en una copia de la base: el CSV de 202006 con foto_mes 202007 y roto con la herramienta de la etapa 04.",
   "sintetico": {"mes": 202007, "desde": 202006, "escenario": "escenario_202007.json"}
 }
