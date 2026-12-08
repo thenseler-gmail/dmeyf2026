@@ -112,7 +112,8 @@ for m in $ENSAYO; do
     echo "$(date) empieza $m"
     cronometrar "$RT/logs/tiempo_$m.txt" $PY -m churn_pipeline procesar "$CSV/$m.csv" --root "$RT" \
         --config "$RT/workflow.json" > "$RT/logs/procesar_$m.json"
-    $PY $E/02_leer_resultados.py "${OPC[@]+"${OPC[@]}"}" --mes "$m"
+    # La línea del mes es solo para leer: si falla, avisa y el ensayo sigue.
+    $PY $E/02_leer_resultados.py "${OPC[@]+"${OPC[@]}"}" --mes "$m" || echo "LA LECTURA DE $m FALLÓ (el ensayo sigue)"
 done
 
 # 7. El sintético, en una copia: la base de junio (la que se lleva a clase) no se toca.
@@ -122,7 +123,7 @@ paso $PY $E/01_configurar.py "${OPC[@]+"${OPC[@]}"}" --root "$RTS"
 echo "$(date) empieza $SINT sintético (copia)"
 cronometrar "$RTS/logs/tiempo_$SINT.txt" $PY -m churn_pipeline procesar "$CSV/sintetico/$SINT.csv" --root "$RTS" \
     --config "$RTS/workflow.json" > "$RTS/logs/procesar_$SINT.json"
-$PY $E/02_leer_resultados.py "${OPC[@]+"${OPC[@]}"}" --mes "$SINT" --sintetico
+$PY $E/02_leer_resultados.py "${OPC[@]+"${OPC[@]}"}" --mes "$SINT" --sintetico || echo "LA LECTURA DE $SINT FALLÓ (el ensayo sigue)"
 $PY $E/comun_ensayo.py --huella "$RT" > "$CTRL/huella_despues.json"
 if cmp -s "$CTRL/huella_antes.json" "$CTRL/huella_despues.json"; then
     echo "base de junio intacta"
