@@ -1,7 +1,8 @@
 #!/bin/bash
 # Etapa 15: primer ensayo de producción 202001-06 desde una base vacía, con el tp3-pipeline
 # actual (reentrenamiento mensual + guardia de datos), mes por mes y cronometrado. Después,
-# en una COPIA de la base, un 202007 sintético roto. Al terminar, bien o mal: lee los
+# en una COPIA de la base, un 202007 sintético roto, y en otra copia el mismo mes con el
+# reentrenamiento forzado a no terminar (etapa 24: el mes no pasa los 900 s). Al terminar, bien o mal: lee los
 # resultados, arma el tar de evidencia (sin datos de clientes) y apaga la VM.
 #
 # Antes de lanzarlo: los CSV de 00_preparar_csv.py en runs/ensayo_2020_csv y runs/fuente_main
@@ -15,6 +16,8 @@ cd "$(dirname "$0")/../.."
 PY=.venv/bin/python; E=experimentos/15_ensayo_2020
 OPC=(); [ -n "${PARAMETROS:-}" ] && OPC=(--parametros "$PARAMETROS")
 eval "$($PY $E/comun_ensayo.py "${OPC[@]+"${OPC[@]}"}" --bash)"
+RTF="${RTS%/}_lento"   # etapa 24: copia para el mes forzado a ir lento
+unset CHURN_DEMORA_PRUEBA
 
 paso() { echo "$(date) empieza: $*"; "$@"; echo "$(date) termina OK"; }
 if /usr/bin/time -v true > /dev/null 2>&1; then GNU_TIME=1; else GNU_TIME=; fi
@@ -27,7 +30,7 @@ evidencia() {   # lo que vuelve a la Mac: logs, reportes, dashboards y recibos; 
     local lista=$CTRL/evidencia.txt
     mkdir -p "$CTRL"
     {
-        for d in "$RT" "$RTS"; do
+        for d in "$RT" "$RTS" "$RTF"; do
             [ -d "$d" ] || continue
             for sub in logs reports dashboards workflow.json; do [ -e "$d/$sub" ] && echo "$d/$sub"; done
             find "$d/artifacts/publications" -name receipt.json 2> /dev/null || true
@@ -83,7 +86,7 @@ for par in $RELEASES; do cp "${par%%:*}/manifest.json" "$CTRL/manifest_$(basenam
 
 # 3. Insumos: los CSV son los del manifiesto y los releases están. El ensayo es desde cero.
 paso $PY $E/comun_ensayo.py "${OPC[@]+"${OPC[@]}"}" --verificar
-if [ -e "$RT" ] || [ -e "$RTS" ]; then echo "Ya existe $RT o $RTS: el ensayo arranca de una base vacía"; exit 1; fi
+if [ -e "$RT" ] || [ -e "$RTS" ] || [ -e "$RTF" ]; then echo "Ya existe $RT, $RTS o $RTF: el ensayo arranca de una base vacía"; exit 1; fi
 mkdir -p "$RT/logs"
 
 # 4. Base vacía, los dos releases y la configuración (config/e2e_trial.json con rutas absolutas).
@@ -126,4 +129,16 @@ if cmp -s "$CTRL/huella_antes.json" "$CTRL/huella_despues.json"; then
 else
     echo "LA BASE DE JUNIO CAMBIÓ al procesar el sintético"; exit 1
 fi
+
+# 8. Etapa 24: el mismo sintético con el reentrenamiento forzado a no terminar (una demora de prueba
+#    que solo existe en esta corrida). Tiene que publicar en 900 s o menos, con lista, reporte y aviso.
+cp -a "$RT" "$RTF"   # la base de junio, ya comprobada intacta
+paso $PY $E/01_configurar.py "${OPC[@]+"${OPC[@]}"}" --root "$RTF"
+echo "$(date) empieza $SINT sintético con el reentrenamiento demorado (copia)"
+cronometrar "$RTF/logs/tiempo_$SINT.txt" env CHURN_DEMORA_PRUEBA=reentrenamiento=900 $PY -m churn_pipeline procesar \
+    "$CSV/sintetico/$SINT.csv" --root "$RTF" --config "$RTF/workflow.json" > "$RTF/logs/procesar_$SINT.json" \
+    || echo "EL MES FORZADO TERMINÓ CON ERROR"
+$PY experimentos/24_tope_900/01_controlar.py forzado --root "$RTF" --mes "$SINT" --espera REFRESH_CUT_MONTH_TIME \
+    --salida "$CTRL/mes_forzado.json" || echo "EL MES FORZADO NO CUMPLE (ver $CTRL/mes_forzado.json)"
+rm -rf "$RTF/state"
 echo "$(date) TODO OK"

@@ -9,7 +9,8 @@ instala el paquete y MAIN puntúa t con él.
   la carga inicial (save_history_matrix, orden `guardar-columnas`).
 - Clase: presencia del cliente en m+1 y m+2 (la misma regla que evaluation.py).
   Para m <= t-2 esos meses ya están cargados cuando llega t.
-- El entrenamiento corre en un proceso aparte con tope de tiempo. Si falla o no
+- El entrenamiento corre en un proceso aparte con tope de tiempo: el menor entre
+  `max_seconds` y lo que queda del mes antes de su cierre (etapa 24). Si falla o no
   termina, MAIN puntúa con el paquete refrescado más reciente y, si no hay, con el
   estático. El pipeline nunca se frena por el refresco.
 """
@@ -298,6 +299,8 @@ def train_package(db_path, root, month, plan_path, refresh, strategy_id, out_dir
 
 
 def _child(db_path, root, month, plan_path, refresh, strategy_id, out_dir, passive=False):
+    from .demoras_prueba import wait
+    wait('reentrenamiento')   # etapa 24: solo en pruebas; en producción no hace nada
     if passive:
         # Etapa 22: si otro proceso usa la máquina a la vez, los hilos de LightGBM esperan
         # durmiendo y no girando. No cambia el modelo, solo cómo esperan los hilos.
@@ -329,8 +332,19 @@ def fallback_release(root, strategy, month):
     return (str(fallback[1]), 'PREVIOUS_REFRESH') if fallback else (strategy['release'], 'STATIC')
 
 
-def run_refresh(db_path, root, month, cfg, *, passive=False):
-    """Entrena e instala el paquete del mes, o elige el respaldo. Nunca lanza por el refresco."""
+def refresh_limit(max_seconds, deadline, now=None):
+    """Etapa 24: el tope del reentrenamiento es el menor entre `max_seconds` y lo que queda hasta
+    `deadline` (el reloj del mes menos la reserva de cierre, en time.monotonic). Sin deadline,
+    `max_seconds`. Devuelve (segundos, True si lo puso el reloj del mes)."""
+    if deadline is None: return float(max_seconds), False
+    left = deadline - (time.monotonic() if now is None else now)
+    return (max(0.0, left), True) if left < max_seconds else (float(max_seconds), False)
+
+
+def run_refresh(db_path, root, month, cfg, *, passive=False, deadline=None):
+    """Entrena e instala el paquete del mes, o elige el respaldo. Nunca lanza por el refresco.
+
+    deadline (etapa 24): hasta cuándo puede correr, en time.monotonic; lo pone el reloj del mes."""
     refresh = cfg['refresh']
     strategy = next(s for s in cfg['strategies'] if s['id'] == refresh['strategy'])
     static = strategy['release']
@@ -338,18 +352,24 @@ def run_refresh(db_path, root, month, cfg, *, passive=False):
     report = dict(month=month, strategy=strategy['id'], window=months, seeds=refresh['seeds'],
                   max_seconds=refresh['max_seconds'], static_release=Path(static).name)
     started = time.monotonic()
+    limit, by_month_clock = refresh_limit(refresh['max_seconds'], deadline, started)
+    report.update(limit_seconds=round(limit, 3), limit_from_month_clock=by_month_clock)
     work = Path(root) / 'artifacts/models/refresh_work'; work.mkdir(parents=True, exist_ok=True)
     temp = Path(tempfile.mkdtemp(prefix=f'{month}-', dir=work))
-    error = None
+    error = None; cut = False
     try:
+        if limit <= 0:
+            cut = True
+            raise TimeoutError('No queda tiempo del mes para reentrenar')
         ctx = multiprocessing.get_context('spawn')
         child = ctx.Process(target=_child, args=(str(db_path), str(root), month, strategy['plan'],
                                                  refresh, strategy['id'], str(temp), passive))
-        child.start(); child.join(refresh['max_seconds'])
+        child.start(); child.join(limit)
         if child.is_alive():
+            cut = True
             child.terminate(); child.join(10)
             if child.is_alive(): child.kill(); child.join()
-            raise TimeoutError(f'El refresco superó el tope de {refresh["max_seconds"]} s')
+            raise TimeoutError(f'El refresco superó el tope de {limit:.0f} s')
         if child.exitcode != 0:
             raise RuntimeError(f'El proceso del refresco terminó con código {child.exitcode}')
         installed = install(temp, root, strategy['plan'])
@@ -367,6 +387,8 @@ def run_refresh(db_path, root, month, cfg, *, passive=False):
                       release_id=Path(release).name, source=source, error_type=type(exc).__name__,
                       error=str(exc)[:300],
                       issues=[dict(code='REFRESH_FAILED_FALLBACK_' + source, severity='WARNING', count=1)])
+        if cut and by_month_clock:   # etapa 24: lo cortó el reloj del mes, no su tope propio
+            report['issues'].append(dict(code='REFRESH_CUT_MONTH_TIME', severity='WARNING', count=1))
     finally:
         shutil.rmtree(temp, ignore_errors=True)
     report['seconds'] = round(time.monotonic() - started, 3)

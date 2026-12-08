@@ -19,6 +19,15 @@ def _die(value):
     import os; os._exit(3)
 def _sleep(value):
     import time; time.sleep(value)
+# Etapa 24: el hijo manda un parcial y después se demora, muere o termina.
+def _partial_then_sleep(value):
+    import time; wf.send_partial({'parcial':1}); time.sleep(value)
+def _partial_then_die(value):
+    import os; wf.send_partial({'parcial':1}); os._exit(3)
+def _partial_then_return(value):
+    wf.send_partial({'parcial':1}); return {'final':value}
+def _big_partial_then_work(value):
+    import time; wf.send_partial({'grande':b'x'*value}); time.sleep(1); return {'termino_en':time.monotonic()}
 
 
 @unittest.skipUnless(importlib.util.find_spec('lightgbm') and importlib.util.find_spec('numpy'),'Requires native inference extra')
@@ -49,8 +58,18 @@ class WorkflowTests(unittest.TestCase):
     def test_two_models_to_marketing_and_both_dashboards_then_replay(self):
         self.exercise_workflow(quarto=True)
 
-    def test_failed_presentation_does_not_publish_month_or_replace_web(self):
+    def test_month_over_time_publishes_list_and_report_with_a_warning(self):
+        # Etapa 24: el archivo llegó hace 1000 s (por ejemplo, un reintento). Antes fallaba en Quarto;
+        # ahora los cortes cuentan desde este intento y el mes se publica, marcado fuera de tiempo.
+        self.exercise_workflow(quarto=True,late_arrival=True)
+
+    def test_failed_presentation_publishes_the_plain_pages_with_a_warning(self):
+        # Etapa 24: antes el mes fallaba sin reporte; ahora salen las mismas páginas sin Quarto.
         self.exercise_workflow(quarto=True,render_failure=True)
+
+    def test_no_time_for_quarto_publishes_the_plain_pages(self):
+        with patch.object(wf,'PRESENTATION_MIN_SECONDS',10**6):
+            self.exercise_workflow(quarto=True,render_failure='sin_tiempo')
 
     def test_missing_imputer_warns_and_publishes_with_the_same_models(self):
         self.exercise_workflow(missing_imputer=True)
@@ -102,7 +121,7 @@ class WorkflowTests(unittest.TestCase):
         with file.open('w',newline='') as f: csv.writer(f).writerows(rows)
 
     def exercise_workflow(self,missing_imputer=False,failed_reader=False,quarto=False,render_failure=False,guard=None,
-                          comparison_failure=False,exploration=None,broken_input=None):
+                          comparison_failure=False,exploration=None,broken_input=None,late_arrival=False):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); project=Path(__file__).resolve().parents[1]
             plan=project/'config/features_b0.json'; schema=project/'config/validation.json'
@@ -176,22 +195,27 @@ class WorkflowTests(unittest.TestCase):
                         target.write_bytes((source/(name+'.html')).read_bytes()+b'<!-- Quarto presentation -->')
                         artifacts[name]=dict(path=str(target),sha256=digest(target))
                     return artifacts,dict(status='RENDERED',seconds=.1)
+                arrival={}
+                if late_arrival:
+                    from datetime import datetime,timedelta,timezone
+                    arrival['arrival_at']=(datetime.now(timezone.utc)-timedelta(seconds=1000)).isoformat()
                 with patch('churn_pipeline.workflow.render_presentation',side_effect=fake_quarto) as renderer:
-                    if render_failure:
-                        web=root/'web';web.mkdir();(web/'current.json').write_text('previous verified publication')
-                        with self.assertRaises(TimeoutError):process_month(file,root,config)
-                        self.assertEqual((web/'current.json').read_text(),'previous verified publication')
-                        self.assertFalse((root/'output/churn_202001.ready.json').exists())
-                        # Etapa 23: la campaña oficial ya registrada queda en output/, con el marcador.
-                        official=next((root/'artifacts/campaigns').glob('*/test_main.csv'))
-                        self.assertEqual((root/'output/churn_202001.csv').read_bytes(),official.read_bytes())
-                        marker=json.loads((root/'output/churn_202001.provisorio.json').read_text())
-                        self.assertEqual((marker['state'],marker['list_state']),('MONTH_FAILED','OFFICIAL_NOT_VERIFIED'))
-                        with duckdb.connect(str(root/'state/churn.duckdb'),read_only=True) as db:
-                            self.assertEqual(db.execute('SELECT count(*) FROM ops.publications').fetchone()[0],0)
-                        return
-                    result=process_month(file,root,config)
-                    self.assertEqual(renderer.call_count,int(quarto))
+                    result=process_month(file,root,config,**arrival)
+                    self.assertEqual(renderer.call_count,int(quarto and render_failure!='sin_tiempo'))
+                if late_arrival:
+                    self.assertFalse(result['within_budget']); self.assertGreater(result['arrival_to_artifacts_seconds'],900)
+                    self.assertEqual(result['presentation']['status'],'RENDERED')
+                    with duckdb.connect(str(root/'state/churn.duckdb'),read_only=True) as db:
+                        codes=db.execute("SELECT code FROM marts.validation_issues_latest WHERE month=202001 AND node='09C_CIERRE'").fetchall()
+                    self.assertEqual(codes,[('MONTH_OVER_TIME',)])
+                if render_failure:
+                    # Etapa 24: el mes se publica con las páginas sin Quarto y un aviso que se ve este mismo mes.
+                    expected=('SKIPPED_NO_TIME',None) if render_failure=='sin_tiempo' else ('FAILED','TimeoutError')
+                    self.assertEqual((result['presentation']['status'],result['presentation'].get('error_type')),expected)
+                    self.assertIn('sin el diseño de Quarto',(root/'dashboards/warnings.html').read_text(encoding='utf-8'))
+                    with duckdb.connect(str(root/'state/churn.duckdb'),read_only=True) as db:
+                        codes=db.execute("SELECT node,code FROM marts.validation_issues_latest WHERE month=202001 AND node='09C_CIERRE'").fetchall()
+                    self.assertEqual(codes,[('09C_CIERRE','PRESENTATION_PLAIN_PAGES')])
             self.assertEqual(result['status'],'TRIAL_COMPLETED')
             if broken_input:
                 sanitized=result['sanitized']
@@ -248,7 +272,7 @@ class WorkflowTests(unittest.TestCase):
                 text=(root/'dashboards'/f'{name}.html').read_text(encoding='utf-8')
                 self.assertIn('test_main',text)
                 if not comparison_failure: self.assertIn('test_base',text)
-                if quarto:self.assertIn('Quarto presentation',text)
+                self.assertEqual('Quarto presentation' in text,bool(quarto) and not render_failure)
                 self.assertEqual('Exploración no disponible: no se encontró el archivo' in text,bool(exploration) and name=='data_science')
             self.assertTrue((root/'web/current.json').is_file())
             verify_publication(result['receipt_path'])
@@ -282,6 +306,31 @@ class ChildProcessTests(unittest.TestCase):
         child=wf.start_child(_sleep,60)
         with self.assertRaises(TimeoutError): wf.wait_child(child,2)
         self.assertFalse(child[0].is_alive())
+
+    # Etapa 24: lo que el armado ya mandó sirve si después no termina a tiempo.
+    def test_late_child_returns_its_partial(self):
+        child=wf.start_child(_partial_then_sleep,60)
+        self.assertEqual(wf.wait_child(child,3,accept_partial=True),{'parcial':1})
+        self.assertFalse(child[0].is_alive())
+
+    def test_late_child_without_accepting_partial_still_times_out(self):
+        with self.assertRaises(TimeoutError): wf.wait_child(wf.start_child(_partial_then_sleep,60),3)
+
+    def test_dead_child_after_partial_returns_it(self):
+        self.assertEqual(wf.wait_child(wf.start_child(_partial_then_die,None),60,accept_partial=True),
+                         {'parcial':1,'comparison_error':'ChildDied'})
+
+    def test_big_partial_does_not_stop_the_child_while_nobody_reads(self):
+        # 8 MB no entran en el canal: sin el hilo, el hijo quedaría frenado hasta que el padre lea
+        # (en producción, hasta que termina el reentrenamiento) y la comparación correría después.
+        import time
+        child=wf.start_child(_big_partial_then_work,8*1024*1024)
+        time.sleep(6); leido=time.monotonic()
+        result=wf.wait_child(child,60,accept_partial=True)
+        self.assertIn('termino_en',result); self.assertLess(result['termino_en'],leido-2)
+
+    def test_final_result_wins_over_partial(self):
+        self.assertEqual(wf.wait_child(wf.start_child(_partial_then_return,7),60,accept_partial=True),{'final':7})
 
 
 if __name__=='__main__': unittest.main()

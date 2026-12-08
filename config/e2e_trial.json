@@ -33,7 +33,7 @@
     "seeds": 3,
     "num_boost_round": 451,
     "threads": 8,
-    "max_seconds": 700,
+    "max_seconds": 900,
     "prune_matrices": true
   },
   "guard": {

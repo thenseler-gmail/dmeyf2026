@@ -59,6 +59,15 @@ ISSUES = {
         'Revisar el reporte del nodo 06P o 06 (tipo de fallo). Este mes no hay comparación en el reporte.', 'evento'),
     'PROVISIONAL_FAILED': ('No se pudo escribir el CSV provisorio; el mes siguió y publicó la campaña oficial al final.',
         'Revisar el reporte del nodo 06P. Si el mes hubiera fallado después, no habría quedado lista en output.', 'evento'),
+    # Etapa 24: el mes no pasa los 15 minutos; lo que se recortó para lograrlo.
+    'REFRESH_CUT_MONTH_TIME': ('El reentrenamiento se cortó para que el mes no pase los 15 minutos; MAIN puntuó con el modelo de respaldo (ver el aviso del reentrenamiento).',
+        'Revisar el reporte del nodo 04: cuánto tiempo le quedaba al reentrenamiento y cuánto tardaron los pasos anteriores.', 'evento'),
+    'COMPARISON_SKIPPED_NO_TIME': ('No quedaba tiempo para el modelo de comparación; la campaña oficial se publicó sola.',
+        'Revisar el reporte del nodo 06P. Este mes no hay comparación en el reporte.', 'evento'),
+    'PRESENTATION_PLAIN_PAGES': ('El reporte se publicó sin el diseño de Quarto, con el mismo contenido, para no pasar los 15 minutos o porque Quarto falló.',
+        'Revisar el reporte del nodo 09C (estado de Quarto y segundos que le quedaban).', 'evento'),
+    'MONTH_OVER_TIME': ('El mes pasó los 15 minutos desde la llegada del archivo; la lista y el reporte se publicaron igual.',
+        'Revisar los tiempos del mes en el reporte del nodo 09C y en la página de Data Science.', 'evento'),
     # Etapa 25: el CSV llegó con un formato que no se podía cargar y el pipeline cargó una copia arreglada.
     'VALUE_OUT_OF_RANGE': ('El archivo trae valores absurdamente grandes (más de 10 elevado a 20) en esta columna.',
         'El pipeline intenta una copia arreglada con esas celdas vacías. Revisar con el origen de los datos.', 'celdas'),

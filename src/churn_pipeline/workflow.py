@@ -12,7 +12,7 @@ from .features import DuckDBFeatureReader,load_plan
 from .ingestion import DuckDBIngestor
 from .pipeline import validate_received
 from .preprocessing import preserve_missing
-from .quality import QualityStore,MATRIX_NODE,SCORE_NODE,PERSIST_NODE,PROVISIONAL_NODE
+from .quality import QualityStore,MATRIX_NODE,SCORE_NODE,PERSIST_NODE,PROVISIONAL_NODE,CLOSING_NODE
 from .reception.domain import Status,parse_month,metadata_hash
 from .reception.files import FileStore,stable_copy
 from .releases import canonical,digest
@@ -27,9 +27,16 @@ MISSING_NODE='03B_IMPUTACION'
 SHARED_BUILDER_THREADS=2
 SHARED_BUILDER_NICE=10
 # Etapa 23: la cadena de la oficial solo intenta un escalón si entra antes del cierre del mes.
-CLOSING_RESERVE_SECONDS=120      # cierre medido en unos 37 s, más Quarto, que tiene hasta 60 s
+# Etapa 24: la misma reserva corta el reentrenamiento y la espera del armado. Cierre medido en la VM
+# (202007 sintético): unos 24 s, con Quarto en 7-8 s; si se corta el reentrenamiento, hasta 10 s más.
+CLOSING_RESERVE_SECONDS=90
+COMPARISON_MIN_SECONDS=15        # con menos tiempo, la comparación no se guarda (la oficial ya está)
+PRESENTATION_TAIL_SECONDS=10     # lo que queda después de Quarto: recibo, copias y publicación (<1 s medido)
+PRESENTATION_MIN_SECONDS=10      # Quarto tarda 7-8 s en la VM: con menos, ni se intenta
+REPAGE_MIN_SECONDS=6             # rearmar las páginas sin Quarto con su aviso: unos 3 s en la VM
 SECONDS_PER_SEED_FROM_TABLE=3    # puntuar desde la tabla: 5 s con 3 semillas y 40 s con 20 (VM, etapa 22)
 OWN_SCORING_SECONDS=300          # rearmar las columnas y puntuar: unos 240 s en la VM (etapa 15)
+OFFICIAL_MARGIN_SECONDS=5        # entre el fin de la espera del armado y la cadena: cortar el hijo y registrar
 SEND_NODE='08_ESTRATEGIA_ENVIO'
 DASHBOARD_NODE='09_DASHBOARDS'
 
@@ -279,6 +286,11 @@ def build_worker(args):
         built['matrix_cache']=dict(saved=False,error_type=type(error).__name__)
     built['provisional']=write_provisional(root,month,main,plan,sink.ids,sink.matrix,validation,source,
                                            threads,run_id,code_version,policy,started)
+    # Etapa 24: la tabla y el provisorio llegan antes de la comparación. Si la comparación no termina
+    # a tiempo, el mes sigue con esto (sin comparación).
+    send_partial(dict(built,comparison=None,comparison_error='TimeoutError'))
+    from .demoras_prueba import wait
+    wait('armado')   # solo en pruebas
     try:
         built['comparison']=score_columns(root,month,builder,plan,sink.ids,sink.matrix,validation,source,
                                           threads,run_id+'_'+builder['id'],code_version)
@@ -294,11 +306,30 @@ class ChildFailed(RuntimeError):
         super().__init__(error_type+(': '+detail if detail else '')); self.error_type=error_type
 
 
+_PARTIAL=[None]
+PARTIAL_GRACE_SECONDS=2   # al cortar con un parcial en mano: por si el resultado final ya viene en camino
+
+
+def send_partial(value):
+    """Etapa 24: desde el proceso hijo, un resultado parcial que el padre usa si el hijo no termina.
+    Se manda desde un hilo: el canal se llena con un mensaje grande y el padre recién lee al terminar
+    el reentrenamiento; el hijo sigue con su trabajo mientras tanto. Fuera de un proceso vigilado
+    (modo en serie) no hace nada."""
+    if _PARTIAL[0] is not None: _PARTIAL[0](value)
+
+
 def _child_entry(target,args,conn):
+    import threading
+    senders=[]
+    def partial(value):
+        sender=threading.Thread(target=conn.send,args=(('partial',value),),daemon=True)
+        sender.start(); senders.append(sender)
+    _PARTIAL[0]=partial
     try:
         message=('ok',target(args))
     except BaseException as error:   # solo el tipo: el texto puede traer datos de clientes
         message=('error',type(error).__name__)
+    for sender in senders: sender.join()   # el parcial sale entero antes que el final: no se mezclan
     try:
         conn.send(message)
     finally:
@@ -322,11 +353,15 @@ def stop_child(child):
     receiver.close()
 
 
-def wait_child(child,timeout):
+def wait_child(child,timeout,*,accept_partial=False):
     """El resultado del hijo. Si lanza: ChildFailed con su tipo. Si muere sin responder (por
     ejemplo, por falta de memoria): ChildFailed('ChildDied') apenas se nota, no al agotar el
-    tiempo. Si se pasa del tiempo: lo termina y lanza TimeoutError."""
-    process,receiver=child; deadline=time.monotonic()+max(0.0,timeout); message=None
+    tiempo. Si se pasa del tiempo: lo termina y lanza TimeoutError.
+
+    accept_partial (etapa 24): si el hijo mandó un resultado parcial (send_partial) y después se
+    pasa del tiempo o muere, devuelve ese parcial en lugar de lanzar."""
+    process,receiver=child; deadline=time.monotonic()+max(0.0,timeout); message=None; partial=None
+    timed_out=False
     try:
         while True:
             left=deadline-time.monotonic()
@@ -337,13 +372,22 @@ def wait_child(child,timeout):
             if ready:
                 try: message=receiver.recv()
                 except EOFError: message=None
+                if message is not None and message[0]=='partial':
+                    partial=message[1]; message=None; continue
                 break
             if left<=0:
-                stop_child(child); raise TimeoutError('El proceso hijo superó su tiempo')
-        process.join(10)
+                if accept_partial and partial is not None and receiver.poll(PARTIAL_GRACE_SECONDS):
+                    continue   # el final llegó en la gracia: se lee en la vuelta siguiente
+                timed_out=True; break
+        if not timed_out: process.join(10)
     finally:
         stop_child(child)
+    if timed_out:
+        if accept_partial and partial is not None: return partial
+        raise TimeoutError('El proceso hijo superó su tiempo')
     if message is None:
+        if accept_partial and partial is not None:
+            return dict(partial,comparison_error='ChildDied')
         raise ChildFailed('ChildDied',f'código de salida {process.exitcode}')
     if message[0]=='error':
         raise ChildFailed(message[1])
@@ -355,6 +399,15 @@ def _seed_count(release):
         return len(json.loads((Path(release)/'manifest.json').read_text(encoding='utf-8'))['models'])
     except Exception:
         return 20
+
+
+def build_wait_until(closing,refreshed):
+    """Etapa 24: hasta cuándo se espera al armado. Si el reentrenamiento del mes terminó, la espera deja
+    lugar para puntuarlo desde la tabla antes del cierre: si no, la cadena caería al reentrenado anterior
+    por esperar una comparación que tampoco se guardaría (VM, escenario del armado)."""
+    if refreshed.get('source')!='REFRESHED': return closing
+    return (closing-SECONDS_PER_SEED_FROM_TABLE*_seed_count(refreshed['release'])
+            -PARTIAL_GRACE_SECONDS-OFFICIAL_MARGIN_SECONDS)
 
 
 def official_with_backup(cfg,db,root,month,main,static_release,refreshed,built,build_error,threads,
@@ -419,7 +472,9 @@ def official_with_backup(cfg,db,root,month,main,static_release,refreshed,built,b
     else:
         raise RuntimeError('Ningún escalón de la cadena pudo puntuar la oficial')
     if comparison is None:
-        issues.append(dict(code='COMPARISON_FAILED',severity='WARNING',count=1))
+        # Etapa 24: si la comparación no terminó a tiempo, el aviso lo dice; si falló, como antes.
+        timed_out=built.get('comparison_error')=='TimeoutError'
+        issues.append(dict(code='COMPARISON_SKIPPED_NO_TIME' if timed_out else 'COMPARISON_FAILED',severity='WARNING',count=1))
     if provisional.get('status')!='WRITTEN':
         issues.append(dict(code='PROVISIONAL_FAILED',severity='WARNING',count=1))
     results=[official]+([comparison] if comparison is not None and comparison is not official else [])
@@ -429,7 +484,8 @@ def official_with_backup(cfg,db,root,month,main,static_release,refreshed,built,b
         published=published,chain=steps,
         provisional={k:v for k,v in provisional.items() if k!='scored'},
         comparison=dict(strategy=(comparison or {}).get('strategy'),
-                        status='SCORED' if comparison is not None else 'FAILED',
+                        status='SCORED' if comparison is not None else
+                               'SKIPPED_NO_TIME' if built.get('comparison_error')=='TimeoutError' else 'FAILED',
                         error_type=None if comparison is not None else (built.get('comparison_error') or build_error)),
         build=dict(status='BUILT' if built else 'FAILED',error_type=build_error,seconds=built.get('build_seconds'),
                    matrix_saved=table_saved),
@@ -440,6 +496,45 @@ def official_with_backup(cfg,db,root,month,main,static_release,refreshed,built,b
 def backup_contract():
     return metadata_hash(dict(node=PROVISIONAL_NODE,closing_reserve=CLOSING_RESERVE_SECONDS,
                               seconds_per_seed=SECONDS_PER_SEED_FROM_TABLE,own_scoring=OWN_SCORING_SECONDS))
+
+
+def skip_comparison(scored,backup,deadline):
+    """Etapa 24: si quedan menos de COMPARISON_MIN_SECONDS, la comparación no se guarda. La oficial
+    (la que publicó la cadena) sigue. Modifica scored y backup en el lugar."""
+    if deadline-time.monotonic()>=COMPARISON_MIN_SECONDS: return
+    official=backup['published']['strategy']
+    dropped=[r['strategy'] for r in scored if r['strategy']!=official]
+    if not dropped: return
+    scored[:]=[r for r in scored if r['strategy']==official]
+    backup['issues'].append(dict(code='COMPARISON_SKIPPED_NO_TIME',severity='WARNING',count=1))
+    backup.update(status='VALID_WITH_WARNINGS',comparison=dict(strategy=dropped[0],status='SKIPPED_NO_TIME',error_type=None))
+
+
+def presentation_or_plain(bundle,settings,deadline,plain):
+    """Etapa 24: Quarto con el tiempo que queda menos la cola del cierre. Devuelve las páginas
+    (las de Quarto o las sin Quarto) y el estado. Nunca lanza."""
+    from .demoras_prueba import seconds as test_delay
+    t=time.monotonic(); remaining=deadline-t-PRESENTATION_TAIL_SECONDS
+    if remaining<PRESENTATION_MIN_SECONDS:
+        return plain,dict(status='SKIPPED_NO_TIME',remaining_seconds=round(remaining,3),seconds=0.0)
+    try:
+        delay=test_delay('quarto')   # solo en pruebas: Quarto lento, con el mismo tope que el real
+        if delay:
+            time.sleep(min(delay,remaining))
+            if delay>=remaining: raise TimeoutError('Presupuesto de render agotado')
+        pages,result=render_presentation(bundle,bundle,settings,remaining-(time.monotonic()-t))
+        return pages,result
+    except Exception as error:   # solo el tipo: el texto puede traer rutas o datos
+        return plain,dict(status='FAILED',error_type=type(error).__name__,remaining_seconds=round(remaining,3),
+                          seconds=round(time.monotonic()-t,3))
+
+
+def closing_contract():
+    return metadata_hash(dict(node=CLOSING_NODE,tail=PRESENTATION_TAIL_SECONDS,minimum=PRESENTATION_MIN_SECONDS))
+
+
+def closing_report(month,issues,**fields):
+    return dict(month=month,status='VALID_WITH_WARNINGS',passed=True,issues=list(issues),**fields)
 
 
 def verify_publication(path):
@@ -466,6 +561,10 @@ def process_month(source,root,config,*,arrival_at=None):
             return original_clock()
         reception.clock=clock
     started=time.monotonic()
+    # Etapa 24: un solo reloj para los cortes del mes, desde que arranca este intento. Lo que se
+    # informa (within_budget) sigue contando desde la primera llegada del archivo.
+    deadline=started+cfg['timeout_seconds']
+    closing=deadline-CLOSING_RESERVE_SECONDS   # nada largo puede seguir corriendo después de esto
     with reception.session(source) as receipt:
         if receipt.status==Status.ALREADY_PUBLISHED:
             previous=verify_publication(receipt.publication.reference)
@@ -511,14 +610,16 @@ def process_month(source,root,config,*,arrival_at=None):
             else:
                 missing=preserve_missing(); missing.update(month=month,seconds=0.0)
             record(MISSING_NODE,missing['policy_sha256'],missing,'missing')
-            refreshed=None; scored=None; backup=None
+            from .demoras_prueba import wait as test_delay
+            test_delay('ingesta')   # etapa 24: solo en pruebas
+            refreshed=None; scored=None; backup=None; closing_issues=[]
             builder=shared_matrix_builder(cfg)
             if cfg.get('refresh'):
                 from .refresh import REFRESH_NODE,run_refresh,shift_month
                 rc=cfg['refresh']; main=next(s for s in cfg['strategies'] if s['id']==rc['strategy'])
                 prune_before=shift_month(month,-rc['window_months']) if rc['prune_matrices'] else None
                 if builder is None:
-                    refreshed,_=run_refresh(db,root,month,cfg)
+                    refreshed,_=run_refresh(db,root,month,cfg,deadline=closing)
                     main['release']=refreshed['release']
                     main['matrix_cache']=dict(prune_before=prune_before)
                     record(REFRESH_NODE,refreshed['contract_sha256'],refreshed,'refresh')
@@ -536,19 +637,22 @@ def process_month(source,root,config,*,arrival_at=None):
                     if cfg['parallel']:
                         child=start_child(build_worker,bargs)
                         try:
-                            refreshed,_=run_refresh(db,root,month,cfg,passive=True)
-                            left=cfg['timeout_seconds']-(time.monotonic()-started)
-                            if left<=0: raise TimeoutError('Presupuesto mensual agotado antes de modelos')
+                            refreshed,_=run_refresh(db,root,month,cfg,passive=True,deadline=closing)
+                            if deadline-time.monotonic()<=0: raise TimeoutError('Presupuesto mensual agotado antes de modelos')
                             try:
-                                built=wait_child(child,left)
+                                # Etapa 24: el armado se espera hasta el cierre (menos lo que tarda puntuar
+                                # el reentrenado del mes), no hasta los 900 s. Si no terminó, sirve lo que
+                                # ya mandó (la tabla y el provisorio).
+                                built=wait_child(child,build_wait_until(closing,refreshed)-time.monotonic(),
+                                                 accept_partial=True)
                             except ChildFailed as error:   # el armado falló o murió: se sabe enseguida
                                 build_error=error.error_type
-                            except TimeoutError as error:
-                                raise TimeoutError('Presupuesto de scoring agotado') from error
+                            except TimeoutError:   # no llegó ni la tabla: la cadena ve si entra rearmar
+                                build_error='TimeoutError'
                         finally:
                             stop_child(child)
                     else:
-                        refreshed,_=run_refresh(db,root,month,cfg)
+                        refreshed,_=run_refresh(db,root,month,cfg,deadline=closing)
                         if cfg['timeout_seconds']-(time.monotonic()-started)<=0:
                             raise TimeoutError('Presupuesto mensual agotado antes de modelos')
                         try:
@@ -563,6 +667,7 @@ def process_month(source,root,config,*,arrival_at=None):
                     scored,backup=official_with_backup(cfg,db,root,month,main,static_release,refreshed,built,
                                                        build_error,threads,run_id,code,started,prune_before)
                     backup['refresh_finished_after_seconds']=refresh_done   # para ver si el provisorio llegó antes
+                    skip_comparison(scored,backup,deadline)
                     record(PROVISIONAL_NODE,backup_contract(),backup,'provisional')
             if scored is None:   # cada estrategia arma sus columnas (sin reentrenamiento o con shared_matrix=false)
                 args=[(str(db),str(root),month,s,cfg['worker_threads'],run_id+'_'+s['id'],code) for s in cfg['strategies']]
@@ -632,16 +737,20 @@ def process_month(source,root,config,*,arrival_at=None):
             matured=evaluate_matured(db,root/'feedback',json.loads(economics_path.read_text())) if economics_path.exists() else []
             bundle=root/'artifacts/publications'/run_id; bundle.mkdir(parents=True)
             marketing=bundle/f'churn_{month}.csv'; shutil.copyfile(official['output'],marketing)
-            dashboards=render(db,bundle,month=month,official_strategy=cfg['official_strategy'],elapsed_seconds=time.monotonic()-started,
-                              exploration=cfg.get('exploration'))
+            def pages():
+                return render(db,bundle,month=month,official_strategy=cfg['official_strategy'],
+                              elapsed_seconds=time.monotonic()-started,exploration=cfg.get('exploration'))
+            dashboards=pages()
             presentation=None
             if cfg['presentation']:
-                first=datetime.fromisoformat(receipt.first_arrival_at)
-                remaining=min(cfg['timeout_seconds']-(time.monotonic()-started),
-                    cfg['timeout_seconds']-(datetime.now(timezone.utc)-first).total_seconds())
-                dashboards,presentation=render_presentation(bundle,bundle,cfg['presentation'],remaining)
-                if (datetime.now(timezone.utc)-first).total_seconds()>cfg['timeout_seconds']:
-                    raise TimeoutError('Presupuesto agotado al generar presentación')
+                # Etapa 24: Quarto usa lo que queda del mes. Si no entra, falla o se pasa, se publican
+                # las mismas páginas sin Quarto, con un aviso, en lugar de perder el reporte.
+                dashboards,presentation=presentation_or_plain(bundle,cfg['presentation'],deadline,dashboards)
+                if presentation['status']!='RENDERED':
+                    closing_issues.append(dict(code='PRESENTATION_PLAIN_PAGES',severity='WARNING',count=1))
+                    record(CLOSING_NODE,closing_contract(),closing_report(month,closing_issues,presentation=presentation),'closing')
+                    if deadline-time.monotonic()>=REPAGE_MIN_SECONDS:
+                        dashboards=pages()   # el aviso entra en las páginas de este mes
             record(DASHBOARD_NODE,metadata_hash(dict(month=month,config=reception.config_version)),
                    dict(status='VALID',passed=True,issues=[],month=month,artifacts=dashboards),'dashboards')
             artifacts=dict(marketing=dict(path=str(marketing),sha256=digest(marketing)),**dashboards)
@@ -677,6 +786,11 @@ def process_month(source,root,config,*,arrival_at=None):
                 target.parent.mkdir(parents=True,exist_ok=True)
                 tmp=target.with_name('.'+target.name+'.'+run_id)
                 shutil.copyfile(original,tmp); os.replace(tmp,target)
+            if not summary['within_budget']:
+                # Etapa 24: publica igual (lista y reporte) y lo deja dicho; el reporte del mes que viene lo muestra.
+                closing_issues.append(dict(code='MONTH_OVER_TIME',severity='WARNING',count=1))
+                record(CLOSING_NODE,closing_contract(),closing_report(month,closing_issues,presentation=presentation,
+                       seconds=summary['arrival_to_artifacts_seconds']),'closing_time')
             reception.registry.record_publication(receipt,published_at=finished.isoformat(),reference=str(manifest))
             publish_web(root,manifest)
             write_report(root/'output'/f'churn_{month}.ready.json',dict(receipt=str(manifest),sha256=digest(manifest)))

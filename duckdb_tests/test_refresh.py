@@ -160,6 +160,35 @@ class RefreshTrainingTests(unittest.TestCase):
         self.assertEqual(list((self.root / 'artifacts/models/refresh_work').iterdir()), [])
         self.assertEqual(list((self.root / 'artifacts/models/releases').glob('refresco-*')) if (self.root / 'artifacts/models/releases').exists() else [], [])
 
+    def test_month_clock_cuts_the_refresh_before_its_own_cap(self):
+        # Etapa 24: el tope propio es de 300 s, pero al mes le quedan 2 s antes del cierre.
+        import time
+        cfg = dict(self.cfg, refresh=dict(self.cfg['refresh'], num_boost_round=5000))
+        t = time.monotonic()
+        report, error = rf.run_refresh(self.db, self.root, 202005, cfg, deadline=time.monotonic() + 2)
+        self.assertLess(time.monotonic() - t, 30)
+        self.assertIsInstance(error, TimeoutError)
+        self.assertEqual(report['source'], 'STATIC')
+        self.assertTrue(report['limit_from_month_clock']); self.assertLessEqual(report['limit_seconds'], 2)
+        self.assertEqual([i['code'] for i in report['issues']], ['REFRESH_FAILED_FALLBACK_STATIC', 'REFRESH_CUT_MONTH_TIME'])
+        self.assertEqual(list((self.root / 'artifacts/models/refresh_work').iterdir()), [])
+
+    def test_no_time_left_does_not_start_the_refresh(self):
+        import time
+        with patch('multiprocessing.context.SpawnContext.Process', side_effect=AssertionError('no tiene que arrancar')):
+            report, error = rf.run_refresh(self.db, self.root, 202005, self.cfg, deadline=time.monotonic() - 1)
+        self.assertIsInstance(error, TimeoutError)
+        self.assertEqual((report['source'], report['limit_seconds']), ('STATIC', 0.0))
+        self.assertIn('REFRESH_CUT_MONTH_TIME', [i['code'] for i in report['issues']])
+
+    def test_own_cap_still_rules_when_the_month_has_time(self):
+        import time
+        self.assertEqual(rf.refresh_limit(300, None), (300.0, False))
+        self.assertEqual(rf.refresh_limit(300, 1000.0, now=100.0), (300.0, False))
+        self.assertEqual(rf.refresh_limit(900, 1000.0, now=100.0), (900.0, False))
+        self.assertEqual(rf.refresh_limit(900, 800.0, now=50.0), (750.0, True))   # producción: arranque a los 50 s
+        self.assertEqual(rf.refresh_limit(900, 800.0, now=900.0), (0.0, True))
+
     def test_prune_keeps_only_months_that_still_enter_a_window(self):
         ids = self.ids[202004]
         sink = rf.MatrixSink(self.root, 202004, self.plan, len(ids), prune_before=202003)
@@ -262,8 +291,8 @@ class SharedMatrixWorkflowTests(unittest.TestCase):
     provisorio y puntúa la comparación; la oficial puntúa con su cadena de respaldo. Sin fallas,
     los mismos puntajes, campañas y CSV que antes. Con una falla, el mes publica igual."""
 
-    def month(self, *, parallel, shared, patches=(), prepare=None, expect=None):
-        import csv, io
+    def month(self, *, parallel, shared, patches=(), prepare=None, expect=None, timeout=900, delays=None):
+        import csv, io, os
         from contextlib import ExitStack, redirect_stdout, redirect_stderr
         from churn_pipeline.cli import main
         from churn_pipeline.workflow import process_month
@@ -274,7 +303,7 @@ class SharedMatrixWorkflowTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup); root = Path(tmp.name)
         cfg = dict(mode='END_TO_END_TRIAL', official_strategy='test_main', schema=str(PROJECT / 'config/validation.json'),
                    policy=str(PROJECT / 'config/send_main_legacy_trial.json'), parallel=parallel, worker_threads=1,
-                   timeout_seconds=900, shared_matrix=shared, strategies=[
+                   timeout_seconds=timeout, shared_matrix=shared, strategies=[
                        dict(id='test_main', comparison_only=False, plan=str(PLAN),
                             release=str(trained_release(root / 'estatico-main', PLAN, strategy='test_main', seed=1))),
                        dict(id='test_base', comparison_only=True, plan=str(PLAN),
@@ -294,6 +323,7 @@ class SharedMatrixWorkflowTests(unittest.TestCase):
                 command(['cargar', str(file), '--root', str(root), '--engine', 'duckdb', '--schema', cfg['schema']])
         with ExitStack() as stack:
             for target, effect in patches: stack.enter_context(patch(target, side_effect=effect))
+            if delays: stack.enter_context(patch.dict(os.environ, {'CHURN_DEMORA_PRUEBA': delays}))   # etapa 24
             if expect:
                 with self.assertRaises(expect): process_month(file, root, config)
                 return None, root, None, None, None
@@ -467,6 +497,72 @@ class SharedMatrixWorkflowTests(unittest.TestCase):
         self.assertEqual((marker['state'], marker['list_state'], marker['error_type']), ('MONTH_FAILED', 'PROVISIONAL', 'RuntimeError'))
         self.assertFalse((root / 'output/churn_202001.ready.json').exists())
 
+    # ---------------------------------------------------------------- etapa 24: el reloj del mes
+    # Con 120 s de mes y 90 de reserva, el cierre llega a los 30 s del arranque.
+    def issues_of(self, root):
+        con = duckdb.connect(str(root / 'state/churn.duckdb'), read_only=True)
+        rows = con.execute("SELECT node, code FROM marts.validation_issues_latest WHERE month=202001").fetchall()
+        con.close()
+        return rows
+
+    def assert_in_time(self, result, root, timeout=120):
+        self.assertEqual(result['status'], 'TRIAL_COMPLETED')
+        self.assertLessEqual(result['seconds'], timeout); self.assertTrue(result['within_budget'])
+        self.assertTrue((root / 'output/churn_202001.ready.json').exists())
+        self.assertFalse((root / 'output/churn_202001.provisorio.json').exists())
+
+    def test_slow_refresh_is_cut_by_the_month_clock(self):
+        before = self.month(parallel=True, shared=False)
+        now = self.month(parallel=True, shared=True, timeout=120, delays='reentrenamiento=300')
+        self.assert_in_time(now[0], now[1])
+        self.assertEqual(now[0]['refresh']['error_type'], 'TimeoutError')
+        self.assertLess(now[0]['refresh']['seconds'], 45)   # cortado al cierre, no a los 120 s de su tope
+        self.assertIn(('04_REFRESCO', 'REFRESH_CUT_MONTH_TIME'), self.issues_of(now[1]))
+        self.assertEqual(now[0]['published'], dict(strategy='test_main', release_id='estatico-main', source='STATIC'))
+        self.assertEqual(now[4], before[4])   # el fijo, como publica hoy este mes en las pruebas
+        self.assertIn('se cortó para que el mes no pase los 15 minutos', (now[1] / 'dashboards/warnings.html').read_text(encoding='utf-8'))
+
+    def test_slow_comparison_publishes_the_official_from_what_the_build_sent(self):
+        before = self.month(parallel=True, shared=False)
+        now = self.month(parallel=True, shared=True, timeout=120, delays='armado=300')
+        self.assert_in_time(now[0], now[1])
+        self.assertEqual(now[0]['strategies'], ['test_main'])
+        self.assertEqual(now[0]['backup']['comparison']['status'], 'SKIPPED_NO_TIME')
+        self.assertEqual([i['code'] for i in now[0]['backup']['issues']], ['COMPARISON_SKIPPED_NO_TIME'])
+        self.assertEqual(now[0]['backup']['chain'][0]['mode'], 'PROVISIONAL')
+        self.assertEqual(now[2]['estatico-main'], before[2]['estatico-main']); self.assertEqual(now[4], before[4])
+        self.assertEqual(self.delivered(now[1]), [('test_main', True)])
+        self.assertIn('No quedaba tiempo para el modelo de comparación', (now[1] / 'dashboards/warnings.html').read_text(encoding='utf-8'))
+
+    def refreshed_ok(self, root, cfg):
+        """Un reentrenado del mes que carga bien (en las pruebas, el reentrenamiento real no publica)."""
+        self.good_now = trained_release(root / 'artifacts/models/releases/refresco-202001-test', PLAN,
+                                        strategy='test_main', seed=5, scores_month=202001)
+
+    def fake_good_refresh(self, db, root, month, cfg, **kw):
+        return dict(month=month, strategy='test_main', status='VALID', passed=True, issues=[], source='REFRESHED',
+                    release=str(self.good_now), release_id=self.good_now.name, seconds=0.1,
+                    training_months=[201911], contract_sha256='0' * 64), None
+
+    def test_slow_comparison_still_publishes_the_refreshed_official(self):
+        # VM, escenario del armado: la espera del armado hasta el cierre dejaba sin tiempo al reentrenado del
+        # mes, y se publicaba el provisorio. Ahora la espera deja lugar para puntuarlo desde la tabla.
+        now = self.month(parallel=True, shared=True, timeout=120, delays='armado=300', prepare=self.refreshed_ok,
+                         patches=[('churn_pipeline.refresh.run_refresh', self.fake_good_refresh)])
+        self.assert_in_time(now[0], now[1])
+        self.assertEqual(now[0]['published'], dict(strategy='test_main', release_id='refresco-202001-test', source='REFRESHED'))
+        self.assertEqual([(s['source'], s['status'], s['mode']) for s in now[0]['backup']['chain']],
+                         [('REFRESHED', 'PUBLISHED', 'SHARED')])
+        self.assertEqual(now[0]['backup']['comparison']['status'], 'SKIPPED_NO_TIME')
+        self.assertEqual([i['code'] for i in now[0]['backup']['issues']], ['COMPARISON_SKIPPED_NO_TIME'])
+        self.assertEqual(now[0]['strategies'], ['test_main'])
+
+    def test_slow_ingestion_leaves_less_time_to_the_refresh(self):
+        now = self.month(parallel=True, shared=True, timeout=120, delays='ingesta=15,reentrenamiento=300')
+        self.assert_in_time(now[0], now[1])
+        self.assertLess(now[0]['refresh']['seconds'], 25)   # lo que quedaba después de los 15 s de ingesta
+        self.assertIn(('04_REFRESCO', 'REFRESH_CUT_MONTH_TIME'), self.issues_of(now[1]))
+
     def test_config_switch_must_be_boolean(self):
         from churn_pipeline.workflow import shared_matrix_builder
         with tempfile.TemporaryDirectory() as tmp:
@@ -483,7 +579,7 @@ class SharedMatrixWorkflowTests(unittest.TestCase):
             path.write_text(json.dumps(base))
             cfg = load_workflow(path)
             self.assertTrue(cfg['shared_matrix'])
-            self.assertEqual(cfg['refresh']['max_seconds'], 700)
+            self.assertEqual(cfg['refresh']['max_seconds'], 900)   # etapa 24: manda el reloj del mes
             self.assertEqual(shared_matrix_builder(cfg)['id'], 'modelo_roturas')
             path.write_text(json.dumps(dict(base, shared_matrix='si')))
             with self.assertRaises(ValueError): load_workflow(path)
