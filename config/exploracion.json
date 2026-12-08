@@ -85,6 +85,65 @@
       ]
     },
     {
+      "etapa": 30,
+      "titulo": "Que un cliente que falta en el archivo no cuente como baja",
+      "problema": "modelo_viejo",
+      "tipo": "estrategia",
+      "como_se_midio": "Escenario de 2019 en la Mac: se puntúa 201910 con la ventana 201905–201908, y a 201909 le falta un 5 % o un 25 % de sus clientes, que aparecen como bajas falsas en 201907 y 201908. Tres modelos con la receta de producción y 1 semilla: con la clase verdadera, con las bajas falsas, y sin los meses sospechosos. 4.500 envíos.",
+      "contra": "reentrenar con las bajas falsas (lo que hacía el pipeline)",
+      "diferencia_M": null,
+      "ic95_M": null,
+      "roto_M": null,
+      "limpio_M": null,
+      "otras_medidas": [
+        {
+          "nombre": "sacar los meses sospechosos, con un 25 % de clientes faltantes",
+          "valor": 7.7,
+          "unidad": "M",
+          "decimales": 1
+        },
+        {
+          "nombre": "sacar los meses sospechosos, con un 5 % de clientes faltantes",
+          "valor": -8.8,
+          "unidad": "M",
+          "decimales": 1
+        },
+        {
+          "nombre": "bajas falsas contra la clase verdadera, con un 25 % de clientes faltantes",
+          "valor": -20.9,
+          "unidad": "M",
+          "decimales": 1
+        }
+      ],
+      "veredicto": [
+        "cumple el criterio de merge en la Mac:",
+        "- en un mes normal el modelo reentrenado es el mismo byte a byte;",
+        "- desde 1,76 % de positivos avisa; desde 16,5 % saca el mes, el cruce estimado entre perder y ganar;",
+        "- 1 semilla y un mes: el cruce es aproximado;",
+        "- el 202007 sintético y las suites completas se comprueban en el ensayo final."
+      ],
+      "decision": "mergeada",
+      "resumen": "Un archivo al que le faltan clientes ya no llena de bajas falsas el reentrenamiento: se avisa, y si faltan muchos, el mes afectado no se usa.",
+      "detalle": "La clase del reentrenamiento sale de la presencia: el cliente que no aparece en los dos meses siguientes cuenta como baja. Si al archivo de un mes le faltan clientes, esos clientes parecen bajas en los dos meses anteriores, y el error dura los tres meses de la clase. Ahora se mira la tasa de bajas de cada mes del entrenamiento (en 2019 nunca pasó de 1,17 %). Desde 1,76 % el reporte avisa que la clase y la ganancia de ese mes no son confiables. Desde 16,5 %, el mes además sale del entrenamiento. En 2019, con un 5 % de faltantes, sacar el mes costó más (−8,8 M) que entrenar con las bajas falsas; con un 25 %, sacarlo ganó +7,7 M. Además, el arreglo de la entrada ya no descarta una fila cortada si se leen el cliente y el mes: el cliente queda sin datos del mes y se puntúa con su historia.",
+      "fuentes": [
+        {
+          "campo": "otras_medidas.0.valor",
+          "archivo": "experimentos/30_clientes_faltantes/resultados/escenario_2019_25.json",
+          "clave": "diferencias_m.control_menos_roto"
+        },
+        {
+          "campo": "otras_medidas.1.valor",
+          "archivo": "experimentos/30_clientes_faltantes/resultados/escenario_2019.json",
+          "clave": "diferencias_m.control_menos_roto"
+        },
+        {
+          "campo": "otras_medidas.2.valor",
+          "archivo": "experimentos/30_clientes_faltantes/resultados/escenario_2019_25.json",
+          "clave": "diferencias_m.roto_menos_limpio"
+        }
+      ]
+    },
+    {
       "etapa": 5,
       "titulo": "Cuánto cuestan los meses rotos",
       "problema": "columnas_rotas",
