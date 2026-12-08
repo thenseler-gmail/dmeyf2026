@@ -76,6 +76,18 @@ def importancia_main():
     return {r['variable']: r['importancia_pct'] for r in leer_importancia()}
 
 
+def control_clase(check):
+    """Etapa 30: tasa de positivos de cada mes de la ventana y qué hizo el control (None si no corrió)."""
+    if not check:
+        return None
+    pct = lambda x: None if x is None else round(100 * x, 2)
+    return dict(aviso_desde_pct=pct(check.get('max_positive_rate')),
+                afuera_desde_pct=pct(check.get('exclude_positive_rate')),
+                meses=[dict(mes=c['month'], positivos_pct=pct(c['positive_rate']),
+                            sospechoso=c.get('suspect', False), afuera=c.get('excluded', False))
+                       for c in check.get('months', [])])
+
+
 def mes(root, m, imp):
     root = Path(root)
     resumen = leer(root / 'logs' / f'procesar_{m}.json')
@@ -101,7 +113,9 @@ def mes(root, m, imp):
              peso_main_reparadas_pct=round(sum(imp.get(c, 0) for c in reparadas), 2),
              peso_main_marcadas_sin_reparar_pct=round(sum(imp.get(c, 0) for c in marcas if c not in reparadas), 2),
              marcadas_sin_reparar={c: v['types'] for c, v in marcas.items() if c not in reparadas},
-             reparadas_detalle={c: dict(referencia=v['reference'], con_valor=v['with_value'],
+             # Etapa 21: la reparación por familia anota `with_reference` y `rule`; la de ceros, `with_value`.
+             reparadas_detalle={c: dict(referencia=v['reference'], regla=v.get('rule', 'ceros'),
+                                        con_valor=v.get('with_value', v.get('with_reference')),
                                         peso_main_pct=imp.get(c, 0)) for c, v in reparadas.items()},
              segundos=guardia.get('seconds'))
 
@@ -110,7 +124,8 @@ def mes(root, m, imp):
     rf = dict(origen=refresco.get('source'), release=refresco.get('release_id'), ventana=refresco.get('window'),
               meses_entrenamiento=refresco.get('training_months'), filas=refresco.get('training_rows'),
               error_type=refresco.get('error_type'), error=refresco.get('error'),
-              segundos=refresco.get('seconds'), segundos_por_semilla=t_ref.get('seconds_per_seed'))
+              segundos=refresco.get('seconds'), segundos_por_semilla=t_ref.get('seconds_per_seed'),
+              control_clase=control_clase(refresco.get('label_check')))
 
     nodos = dict(ingesta=resumen.get('ingestion_seconds'), guardia=guardia.get('seconds'),
                  faltantes=(reportes.get('missing') or {}).get('seconds'), reentrenamiento=refresco.get('seconds'))
@@ -166,9 +181,17 @@ def linea(r):
         return f'{r["mes"]}: {r["estado"]} {r.get("fallo") or ""}'
     g, rf = r['guardia'], r['reentrenamiento']
     mem = (r.get('tiempo_proceso') or {}).get('memoria_max_gb')
+    familia = sum(1 for v in g['reparadas_detalle'].values() if v['regla'] == 'familia')
+    cc = rf.get('control_clase')
+    clase = ''
+    if cc and cc['meses']:
+        clase = (f' | clase: positivos {", ".join(f"{c["mes"]} {c["positivos_pct"]} %" for c in cc["meses"])}'
+                 f' (aviso desde {cc["aviso_desde_pct"]} %); sospechosos {sum(c["sospechoso"] for c in cc["meses"])},'
+                 f' afuera {sum(c["afuera"] for c in cc["meses"])}')
     return (f'{r["mes"]}: {r["segundos_llegada_a_publicacion"]:.0f} s de 900 (margen {r["margen_s"]:.0f} s'
             f'{f", memoria {mem} GB" if mem else ""}) | guardia {g["marcadas"]} marcadas, {g["reparadas"]} reparadas'
-            f' ({g["peso_main_reparadas_pct"]} % de MAIN) | reentrenamiento {rf["origen"]} {rf["segundos"]} s'
+            f' ({familia} por familia; {g["peso_main_reparadas_pct"]} % de MAIN)'
+            f' | reentrenamiento {rf["origen"]} {rf["segundos"]} s{clase}'
             f' | envíos {", ".join(f"{k} {v["envios"]}" for k, v in r["envios"].items())}'
             f' | avisos {sum(r["avisos"].values())}')
 
