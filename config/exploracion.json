@@ -46,8 +46,8 @@
       "rol": "oficial",
       "nombre": "Oficial: MAIN que se reentrena cada mes, con datos reparados",
       "resumen": "Responde a las roturas reparando los datos antes de puntuar, y al atraso del modelo reentrenándolo cada mes.",
-      "detalle": "Cada mes la guardia revisa las columnas del mes que entra y repara las rotas con el último valor sano de cada cliente; después MAIN se reentrena con los últimos 4 meses con clase conocida (en 202007, con 202002–202005) y puntúa. Si el reentrenamiento no termina a tiempo, se publica el modelo del mes anterior, y antes de eso ya quedó escrita una lista provisoria. Si el CSV llega con formato inválido, se carga una copia arreglada, con avisos, en lugar de perder el mes. Un solo reloj cuida que el mes termine dentro de los 900 s, con lista y reporte, aunque algo se demore. Es la única que decide los envíos.",
-      "etapas": [3, 7, 9, 12, 21, 26, 22, 23, 25, 24]
+      "detalle": "Cada mes la guardia revisa las columnas del mes que entra y repara las rotas con el último valor sano de cada cliente; después MAIN se reentrena con los últimos 4 meses con clase conocida (en 202007, con 202002–202005) y puntúa. Si el reentrenamiento no termina a tiempo, se publica el modelo del mes anterior, y antes de eso ya quedó escrita una lista provisoria. Si el CSV llega con formato inválido, se carga una copia arreglada, con avisos, en lugar de perder el mes. Si a un mes le faltan clientes, no se reentrena con bajas falsas: un mes con más bajas de las creíbles queda fuera del reentrenamiento, con un aviso. Un solo reloj cuida que el mes termine dentro de los 900 s, con lista y reporte, aunque algo se demore. Es la única que decide los envíos.",
+      "etapas": [3, 7, 9, 12, 21, 26, 22, 23, 25, 24, 30]
     },
     {
       "id": "modelo_roturas",
