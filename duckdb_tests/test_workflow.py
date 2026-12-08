@@ -72,8 +72,37 @@ class WorkflowTests(unittest.TestCase):
         # Etapa 23, camino sin reentrenamiento: cada estrategia por separado.
         self.exercise_workflow(comparison_failure=True)
 
+    def test_broken_csv_is_sanitized_and_publishes_the_month(self):
+        # Etapa 25: columna que falta, valor que no entra en float32, cliente repetido y fila sin campos.
+        self.exercise_workflow(broken_input='sanear')
+
+    def test_missing_column_is_repaired_by_the_guard_after_sanitizing(self):
+        self.exercise_workflow(broken_input='sanear',guard='ok')
+
+    def test_csv_that_cannot_be_sanitized_is_rejected_as_before(self):
+        self.exercise_workflow(broken_input='sin_cliente')
+
+    def test_failed_sanitizing_rejects_as_before(self):
+        self.exercise_workflow(broken_input='falla_saneado')
+
+    @staticmethod
+    def break_csv(file,kind):
+        """Etapa 25: rompe el formato del CSV del mes (no los datos de los clientes)."""
+        with file.open(newline='') as f: rows=list(csv.reader(f))
+        header,body=rows[0],rows[1:]
+        if kind=='sin_cliente':
+            drop=header.index('numero_de_cliente')
+        elif kind=='falla_saneado':
+            drop=header.index('mcuentas_saldo')
+        else:
+            drop=header.index('mcuentas_saldo')
+            body[1][header.index('mcomisiones')]='1e39'
+            body.append(list(body[2])); body.append(body[0][:5])
+        rows=[[v for i,v in enumerate(r) if i!=drop] for r in [header,*body]]
+        with file.open('w',newline='') as f: csv.writer(f).writerows(rows)
+
     def exercise_workflow(self,missing_imputer=False,failed_reader=False,quarto=False,render_failure=False,guard=None,
-                          comparison_failure=False,exploration=None):
+                          comparison_failure=False,exploration=None,broken_input=None):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); project=Path(__file__).resolve().parents[1]
             plan=project/'config/features_b0.json'; schema=project/'config/validation.json'
@@ -102,6 +131,24 @@ class WorkflowTests(unittest.TestCase):
                 with file.open('w',newline='') as f:
                     w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
                 if month<202001: self.command(['cargar',str(file),'--root',str(root),'--engine','duckdb','--schema',str(schema)])
+            if broken_input:
+                self.break_csv(file,broken_input)
+            if broken_input in ('sin_cliente','falla_saneado'):
+                from churn_pipeline.pipeline import ValidationRejected
+                with patch('churn_pipeline.validation.sanitize.sanitize_csv',
+                           side_effect=RuntimeError('cliente 123')) if broken_input=='falla_saneado' else patch.dict({}):
+                    with self.assertRaises(ValidationRejected): process_month(file,root,config)
+                self.assertFalse((root/'output/churn_202001.csv').exists())
+                raw=next((root/'raw').glob('*/saneado.json'))
+                summary=json.loads(raw.read_text())
+                if broken_input=='sin_cliente':
+                    self.assertEqual(summary['reason'],'MISSING_CLIENT_COLUMN')
+                else:
+                    self.assertEqual((summary['reason'],summary['error_type']),('ERROR','RuntimeError'))
+                    self.assertNotIn('cliente 123',raw.read_text())
+                report=json.loads((raw.parent/'validation.json').read_text())
+                self.assertEqual(report['status'],'INVALID')
+                return
             if guard=='failed':
                 with patch('churn_pipeline.guard.run_guard',side_effect=RuntimeError('cliente 123')):
                     result=process_month(file,root,config)
@@ -146,6 +193,31 @@ class WorkflowTests(unittest.TestCase):
                     result=process_month(file,root,config)
                     self.assertEqual(renderer.call_count,int(quarto))
             self.assertEqual(result['status'],'TRIAL_COMPLETED')
+            if broken_input:
+                sanitized=result['sanitized']
+                self.assertEqual(sanitized['absent_columns'],['mcuentas_saldo'])
+                self.assertEqual((sanitized['rows_written'],sanitized['duplicates_dropped']),(3,1))
+                self.assertEqual(sanitized['rows_dropped']['cantidad_de_campos'],1)
+                self.assertEqual(sanitized['values_blanked'],{'mcomisiones':1})
+                self.assertEqual(sanitized['original_errors'],['MISSING_COLUMN'])   # sin la columna no se leen las filas
+                folder=Path(json.loads((root/'output/churn_202001.ready.json').read_text())['receipt']).parent
+                with (root/'output/churn_202001.csv').open(newline='') as f: listed=list(csv.DictReader(f))
+                self.assertEqual(sorted(r['numero_de_cliente'] for r in listed),['1','2','3'])
+                warnings=(root/'dashboards/warnings.html').read_text(encoding='utf-8')
+                self.assertIn('cargó una copia arreglada',warnings)
+                with duckdb.connect(str(root/'state/churn.duckdb'),read_only=True) as db:
+                    values=db.execute('SELECT numero_de_cliente,mcuentas_saldo,mcomisiones FROM core.clientes_mes '
+                                      'WHERE foto_mes=202001 ORDER BY 1').fetchall()
+                    if guard:
+                        alarms=db.execute("SELECT alarms,repaired FROM ops.guard_marks WHERE month=202001 "
+                                          "AND column_name='mcuentas_saldo'").fetchone()
+                self.assertIsNone(values[1][2])   # el 1e39 quedó vacío
+                if guard:
+                    self.assertIn('columna_ausente',alarms[0]); self.assertTrue(alarms[1])
+                    self.assertEqual([v[1] for v in values],[1000000000.0,1000000000.0,None])   # valor de 201912
+                    self.assertIn('la guardia le puso a cada cliente su último valor sano',warnings)
+                else:
+                    self.assertEqual([v[1] for v in values],[None,None,None])
             if guard:
                 with duckdb.connect(str(root/'state/churn.duckdb'),read_only=True) as db:
                     nodes=[r[0] for r in db.execute('SELECT node FROM ops.validation_runs ORDER BY run_order').fetchall()]

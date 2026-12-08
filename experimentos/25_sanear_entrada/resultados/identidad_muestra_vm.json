@@ -1,0 +1,381 @@
+{
+  "ok": true,
+  "base": "runs/c25_muestra/hoy",
+  "nuevo": "runs/c25_muestra/nuevo",
+  "tope_mes": null,
+  "tope_reentrenamiento": null,
+  "meses": {
+    "202001": {
+      "controles": {
+        "publicados": true,
+        "puntajes_identicos": true,
+        "campanas_identicas": true,
+        "marketing_identico": true,
+        "mismo_reentrenamiento": true,
+        "provisorio_escrito": true,
+        "sin_avisos_de_respaldo": true
+      },
+      "base": {
+        "estado": "TRIAL_COMPLETED",
+        "segundos": 41.9,
+        "llegada_a_publicacion_s": 41.9,
+        "dentro_de_900": true,
+        "reentrenamiento": {
+          "origen": "STATIC",
+          "release": "main-opt27-2019-rearmado-v1",
+          "segundos": 0.545,
+          "termina_en_s": 34.034
+        },
+        "armado": {
+          "status": "BUILT",
+          "error_type": null,
+          "seconds": 24.691,
+          "matrix_saved": true
+        },
+        "provisorio": {
+          "estado": "WRITTEN",
+          "release": "main-opt27-2019-rearmado-v1",
+          "origen": "STATIC",
+          "segundos": 4.962,
+          "escrito_en_s": 33.143
+        },
+        "publicado": {
+          "strategy": "tp_main_optuna27",
+          "release_id": "main-opt27-2019-rearmado-v1",
+          "source": "STATIC"
+        },
+        "cadena": [
+          {
+            "source": "STATIC",
+            "release_id": "main-opt27-2019-rearmado-v1",
+            "status": "PUBLISHED",
+            "mode": "PROVISIONAL"
+          }
+        ],
+        "avisos": [],
+        "puntajes": {
+          "tp_main_optuna27": {
+            "sha256": "65be6506014990bf0711c32b30c32a28aa2c7a48063d14aa4c2cab58a6145a47",
+            "segundos": 4.411579,
+            "modo": "PROVISIONAL"
+          },
+          "modelo_roturas": {
+            "sha256": "b12abe6eb84a64b29235a49a287d9768c88fb7176e796aa30d334c9d5cb51711",
+            "segundos": 0.663362,
+            "modo": "BUILT"
+          }
+        },
+        "campanas": {
+          "tp_main_optuna27": "3d14d9b7179a35e5f8dc2f46022d0e887157d0f65217d8e4e0650c63ecf3bb5b",
+          "modelo_roturas": "0a9574f40abbd767b3ffd3e59e1e8edd6735883d23303a85c16ba8296738838a"
+        },
+        "marketing": "3d14d9b7179a35e5f8dc2f46022d0e887157d0f65217d8e4e0650c63ecf3bb5b"
+      },
+      "nuevo": {
+        "estado": "TRIAL_COMPLETED",
+        "segundos": 42.2,
+        "llegada_a_publicacion_s": 42.2,
+        "dentro_de_900": true,
+        "reentrenamiento": {
+          "origen": "STATIC",
+          "release": "main-opt27-2019-rearmado-v1",
+          "segundos": 0.537,
+          "termina_en_s": 34.483
+        },
+        "armado": {
+          "status": "BUILT",
+          "error_type": null,
+          "seconds": 25.086,
+          "matrix_saved": true
+        },
+        "provisorio": {
+          "estado": "WRITTEN",
+          "release": "main-opt27-2019-rearmado-v1",
+          "origen": "STATIC",
+          "segundos": 4.959,
+          "escrito_en_s": 33.583
+        },
+        "publicado": {
+          "strategy": "tp_main_optuna27",
+          "release_id": "main-opt27-2019-rearmado-v1",
+          "source": "STATIC"
+        },
+        "cadena": [
+          {
+            "source": "STATIC",
+            "release_id": "main-opt27-2019-rearmado-v1",
+            "status": "PUBLISHED",
+            "mode": "PROVISIONAL"
+          }
+        ],
+        "avisos": [],
+        "puntajes": {
+          "tp_main_optuna27": {
+            "sha256": "65be6506014990bf0711c32b30c32a28aa2c7a48063d14aa4c2cab58a6145a47",
+            "segundos": 4.400295,
+            "modo": "PROVISIONAL"
+          },
+          "modelo_roturas": {
+            "sha256": "b12abe6eb84a64b29235a49a287d9768c88fb7176e796aa30d334c9d5cb51711",
+            "segundos": 0.663462,
+            "modo": "BUILT"
+          }
+        },
+        "campanas": {
+          "tp_main_optuna27": "3d14d9b7179a35e5f8dc2f46022d0e887157d0f65217d8e4e0650c63ecf3bb5b",
+          "modelo_roturas": "0a9574f40abbd767b3ffd3e59e1e8edd6735883d23303a85c16ba8296738838a"
+        },
+        "marketing": "3d14d9b7179a35e5f8dc2f46022d0e887157d0f65217d8e4e0650c63ecf3bb5b"
+      },
+      "segundos_de_diferencia": 0.3
+    },
+    "202002": {
+      "controles": {
+        "publicados": true,
+        "puntajes_identicos": true,
+        "campanas_identicas": true,
+        "marketing_identico": true,
+        "mismo_reentrenamiento": true,
+        "provisorio_escrito": true,
+        "sin_avisos_de_respaldo": true
+      },
+      "base": {
+        "estado": "TRIAL_COMPLETED",
+        "segundos": 43.0,
+        "llegada_a_publicacion_s": 43.0,
+        "dentro_de_900": true,
+        "reentrenamiento": {
+          "origen": "STATIC",
+          "release": "main-opt27-2019-rearmado-v1",
+          "segundos": 0.545,
+          "termina_en_s": 34.875
+        },
+        "armado": {
+          "status": "BUILT",
+          "error_type": null,
+          "seconds": 25.347,
+          "matrix_saved": true
+        },
+        "provisorio": {
+          "estado": "WRITTEN",
+          "release": "main-opt27-2019-rearmado-v1",
+          "origen": "STATIC",
+          "segundos": 5.052,
+          "escrito_en_s": 33.971
+        },
+        "publicado": {
+          "strategy": "tp_main_optuna27",
+          "release_id": "main-opt27-2019-rearmado-v1",
+          "source": "STATIC"
+        },
+        "cadena": [
+          {
+            "source": "STATIC",
+            "release_id": "main-opt27-2019-rearmado-v1",
+            "status": "PUBLISHED",
+            "mode": "PROVISIONAL"
+          }
+        ],
+        "avisos": [],
+        "puntajes": {
+          "tp_main_optuna27": {
+            "sha256": "703ab6dc1749b3e892171146b4643d51ac5e6b238d4e62903d02cf019f03d518",
+            "segundos": 4.505577,
+            "modo": "PROVISIONAL"
+          },
+          "modelo_roturas": {
+            "sha256": "dab4035c0d6e9a742bc7f961559c995ad518bb80947c7c2be95070b24158fb01",
+            "segundos": 0.684997,
+            "modo": "BUILT"
+          }
+        },
+        "campanas": {
+          "tp_main_optuna27": "094847f9c99ceca3ffdb4813e050de938f05fc4f7827d16eb593f0a812a89d41",
+          "modelo_roturas": "5d5f0cd6b70418b260373e43d52d12299585746b461b59943ae8694cc8b49707"
+        },
+        "marketing": "094847f9c99ceca3ffdb4813e050de938f05fc4f7827d16eb593f0a812a89d41"
+      },
+      "nuevo": {
+        "estado": "TRIAL_COMPLETED",
+        "segundos": 43.8,
+        "llegada_a_publicacion_s": 43.8,
+        "dentro_de_900": true,
+        "reentrenamiento": {
+          "origen": "STATIC",
+          "release": "main-opt27-2019-rearmado-v1",
+          "segundos": 0.586,
+          "termina_en_s": 35.654
+        },
+        "armado": {
+          "status": "BUILT",
+          "error_type": null,
+          "seconds": 25.949,
+          "matrix_saved": true
+        },
+        "provisorio": {
+          "estado": "WRITTEN",
+          "release": "main-opt27-2019-rearmado-v1",
+          "origen": "STATIC",
+          "segundos": 5.044,
+          "escrito_en_s": 34.748
+        },
+        "publicado": {
+          "strategy": "tp_main_optuna27",
+          "release_id": "main-opt27-2019-rearmado-v1",
+          "source": "STATIC"
+        },
+        "cadena": [
+          {
+            "source": "STATIC",
+            "release_id": "main-opt27-2019-rearmado-v1",
+            "status": "PUBLISHED",
+            "mode": "PROVISIONAL"
+          }
+        ],
+        "avisos": [],
+        "puntajes": {
+          "tp_main_optuna27": {
+            "sha256": "703ab6dc1749b3e892171146b4643d51ac5e6b238d4e62903d02cf019f03d518",
+            "segundos": 4.490088,
+            "modo": "PROVISIONAL"
+          },
+          "modelo_roturas": {
+            "sha256": "dab4035c0d6e9a742bc7f961559c995ad518bb80947c7c2be95070b24158fb01",
+            "segundos": 0.682331,
+            "modo": "BUILT"
+          }
+        },
+        "campanas": {
+          "tp_main_optuna27": "094847f9c99ceca3ffdb4813e050de938f05fc4f7827d16eb593f0a812a89d41",
+          "modelo_roturas": "5d5f0cd6b70418b260373e43d52d12299585746b461b59943ae8694cc8b49707"
+        },
+        "marketing": "094847f9c99ceca3ffdb4813e050de938f05fc4f7827d16eb593f0a812a89d41"
+      },
+      "segundos_de_diferencia": 0.8
+    },
+    "202003": {
+      "controles": {
+        "publicados": true,
+        "puntajes_identicos": true,
+        "campanas_identicas": true,
+        "marketing_identico": true,
+        "mismo_reentrenamiento": true,
+        "provisorio_escrito": true,
+        "sin_avisos_de_respaldo": true
+      },
+      "base": {
+        "estado": "TRIAL_COMPLETED",
+        "segundos": 50.9,
+        "llegada_a_publicacion_s": 50.9,
+        "dentro_de_900": true,
+        "reentrenamiento": {
+          "origen": "REFRESHED",
+          "release": "refresco-202003-e39e634e45",
+          "segundos": 22.212,
+          "termina_en_s": 42.073
+        },
+        "armado": {
+          "status": "BUILT",
+          "error_type": null,
+          "seconds": 32.338,
+          "matrix_saved": true
+        },
+        "provisorio": {
+          "estado": "WRITTEN",
+          "release": "main-opt27-2019-rearmado-v1",
+          "origen": "STATIC",
+          "segundos": 5.178,
+          "escrito_en_s": 41.155
+        },
+        "publicado": {
+          "strategy": "tp_main_optuna27",
+          "release_id": "refresco-202003-e39e634e45",
+          "source": "REFRESHED"
+        },
+        "cadena": [
+          {
+            "source": "REFRESHED",
+            "release_id": "refresco-202003-e39e634e45",
+            "status": "PUBLISHED",
+            "mode": "SHARED"
+          }
+        ],
+        "avisos": [],
+        "puntajes": {
+          "tp_main_optuna27": {
+            "sha256": "c8faadffd605c0476842bdeb317899e0c6ebeb1ae8207c67239c7686d90fec67",
+            "segundos": 0.102041,
+            "modo": "SHARED"
+          },
+          "modelo_roturas": {
+            "sha256": "8717a46d86f0ac62393c78c73bb8b2873fb85153a7c7351e66fa55132e611a72",
+            "segundos": 0.6901,
+            "modo": "BUILT"
+          }
+        },
+        "campanas": {
+          "tp_main_optuna27": "3cc26932335845efe30a12da1e145ab157d921e3e134f640495ed64f75c3dac1",
+          "modelo_roturas": "31b46f47db6e9779b96b36b7852ac6c4927616ee217b2415f9856afcfd5548a4"
+        },
+        "marketing": "3cc26932335845efe30a12da1e145ab157d921e3e134f640495ed64f75c3dac1"
+      },
+      "nuevo": {
+        "estado": "TRIAL_COMPLETED",
+        "segundos": 50.9,
+        "llegada_a_publicacion_s": 50.9,
+        "dentro_de_900": true,
+        "reentrenamiento": {
+          "origen": "REFRESHED",
+          "release": "refresco-202003-e39e634e45",
+          "segundos": 22.198,
+          "termina_en_s": 41.859
+        },
+        "armado": {
+          "status": "BUILT",
+          "error_type": null,
+          "seconds": 31.905,
+          "matrix_saved": true
+        },
+        "provisorio": {
+          "estado": "WRITTEN",
+          "release": "main-opt27-2019-rearmado-v1",
+          "origen": "STATIC",
+          "segundos": 5.284,
+          "escrito_en_s": 40.825
+        },
+        "publicado": {
+          "strategy": "tp_main_optuna27",
+          "release_id": "refresco-202003-e39e634e45",
+          "source": "REFRESHED"
+        },
+        "cadena": [
+          {
+            "source": "REFRESHED",
+            "release_id": "refresco-202003-e39e634e45",
+            "status": "PUBLISHED",
+            "mode": "SHARED"
+          }
+        ],
+        "avisos": [],
+        "puntajes": {
+          "tp_main_optuna27": {
+            "sha256": "c8faadffd605c0476842bdeb317899e0c6ebeb1ae8207c67239c7686d90fec67",
+            "segundos": 0.109819,
+            "modo": "SHARED"
+          },
+          "modelo_roturas": {
+            "sha256": "8717a46d86f0ac62393c78c73bb8b2873fb85153a7c7351e66fa55132e611a72",
+            "segundos": 0.74497,
+            "modo": "BUILT"
+          }
+        },
+        "campanas": {
+          "tp_main_optuna27": "3cc26932335845efe30a12da1e145ab157d921e3e134f640495ed64f75c3dac1",
+          "modelo_roturas": "31b46f47db6e9779b96b36b7852ac6c4927616ee217b2415f9856afcfd5548a4"
+        },
+        "marketing": "3cc26932335845efe30a12da1e145ab157d921e3e134f640495ed64f75c3dac1"
+      },
+      "segundos_de_diferencia": 0.0
+    }
+  }
+}

@@ -48,16 +48,22 @@ class DuckDBIngestor:
         finally:
             db.close()
 
-    def load(self, receipt, report):
+    def load(self, receipt, report, source=None):
+        """source (etapa 25): la copia saneada que validó `report`; se cargan sus filas. El intento
+        y la identidad de la carga siguen siendo los del original recibido."""
+        rows_path, rows_sha = ((source.path, source.sha256) if source is not None
+                               else (receipt.original.path, receipt.original.sha256))
         if (receipt.status != Status.RECEIVED or not report.passed
                 or report.month != receipt.month or report.rows < 1
                 or report.unique_clients != report.rows
                 or report.schema_sha256 != self.schema.sha256
-                or report.input_sha256 != receipt.original.sha256
+                or report.input_sha256 != rows_sha
                 or report.metadata_sha256 != receipt.metadata_sha256):
             raise IngestionError('Recepción y validación no habilitan esta carga')
         if sha256_file(receipt.original.path) != receipt.original.sha256:
             raise SourceChanged('Original cambiado antes de la carga')
+        if source is not None and sha256_file(rows_path) != rows_sha:
+            raise SourceChanged('Copia saneada cambiada antes de la carga')
         with self.connect() as db:
             attempt = row_dict(db.execute('SELECT * FROM ops.attempts WHERE attempt_id=?', [receipt.attempt_id]))
             if (attempt is None or attempt['status'] not in (Status.RECEIVED, Status.INGESTED)
@@ -94,7 +100,7 @@ class DuckDBIngestor:
                 with normalized.open('x', encoding='utf-8', newline='') as handle:
                     writer = csv.writer(handle)
                     writer.writerow(types)
-                    for row in read_rows(receipt.original.path, receipt.month, self.schema):
+                    for row in read_rows(rows_path, receipt.month, self.schema):
                         writer.writerow(row)
                         count += 1
                 if count != report.rows:
