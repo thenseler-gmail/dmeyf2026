@@ -9,17 +9,26 @@
 # (para rearmar los dos modelos; README).
 # Se lanza desde dmeyf2026/ con:
 #   nohup setsid experimentos/15_ensayo_2020/correr_vm.sh > corrida_15.log 2>&1 < /dev/null &
-# Prueba en la Mac (otros parámetros, sin pruebas del repo y sin apagar):
-#   PARAMETROS=<parametros.json> SIN_PRUEBAS=1 SIN_APAGAR=1 experimentos/15_ensayo_2020/correr_vm.sh
+# Corrida con muestra antes del ensayo largo (README, «Corrida con muestra»):
+#   PARAMETROS=experimentos/15_ensayo_2020/parametros_muestra.json SIN_PRUEBAS=1 ETIQUETA=muestra nohup setsid experimentos/15_ensayo_2020/correr_vm.sh > corrida_muestra.log 2>&1 < /dev/null &
+# Con SIN_APAGAR=1 no apaga la máquina al terminar.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 PY=.venv/bin/python; E=experimentos/15_ensayo_2020
 OPC=(); [ -n "${PARAMETROS:-}" ] && OPC=(--parametros "$PARAMETROS")
 eval "$($PY $E/comun_ensayo.py "${OPC[@]+"${OPC[@]}"}" --bash)"
 RTF="${RTS%/}_lento"   # etapa 24: copia para el mes forzado a ir lento
+ETIQUETA=${ETIQUETA:-15}   # nombre del registro (corrida_<etiqueta>.log) y del tar (resultados_<etiqueta>.tar.zst)
 unset CHURN_DEMORA_PRUEBA
 
 paso() { echo "$(date) empieza: $*"; "$@"; echo "$(date) termina OK"; }
+libre_kb() { df -Pk . | awk 'NR == 2 {print $4}'; }
+disco_para_copia() {   # disco_para_copia <runtime>: lugar para una copia más 4 GB de margen, o corta
+    local necesita=$(( $(du -sk "$1" | cut -f1) + 4 * 1024 * 1024 )) libre; libre=$(libre_kb)
+    if [ "$libre" -lt "$necesita" ]; then
+        echo "SIN DISCO para copiar $1: hay $(( libre / 1024 / 1024 )) GB libres y hacen falta $(( necesita / 1024 / 1024 )) GB"; exit 1
+    fi
+}
 if /usr/bin/time -v true > /dev/null 2>&1; then GNU_TIME=1; else GNU_TIME=; fi
 cronometrar() {   # cronometrar <archivo de tiempo> <comando...>: tiempo y memoria con GNU time
     local salida=$1; shift
@@ -39,11 +48,11 @@ evidencia() {   # lo que vuelve a la Mac: logs, reportes, dashboards y recibos; 
         done
         echo "$CTRL"
         echo "$E/resultados"
-        [ -f corrida_15.log ] && echo corrida_15.log
+        [ -f "corrida_$ETIQUETA.log" ] && echo "corrida_$ETIQUETA.log"
     } > "$lista"
     if command -v zstd > /dev/null; then
-        tar -cf - -T "$lista" | zstd -q -T0 -3 > resultados_15.tar.zst
-        echo "$(date) evidencia: resultados_15.tar.zst ($(du -h resultados_15.tar.zst | cut -f1))"
+        tar -cf - -T "$lista" | zstd -q -T0 -3 > "resultados_$ETIQUETA.tar.zst"
+        echo "$(date) evidencia: resultados_$ETIQUETA.tar.zst ($(du -h "resultados_$ETIQUETA.tar.zst" | cut -f1))"
     fi
 }
 
@@ -66,6 +75,12 @@ fi
 echo "Quarto $(quarto --version); $(nproc 2> /dev/null || sysctl -n hw.ncpu) núcleos"
 free -h 2> /dev/null || true
 df -h .
+# Disco para la base y sus dos copias (parametros.json, disco_necesario_gb): si no alcanza, corta acá,
+# en el primer minuto, y no al copiar la base después de dos horas.
+if [ "$(libre_kb)" -lt "$(awk -v g="$DISCO_GB" 'BEGIN {printf "%d", g * 1024 * 1024}')" ]; then
+    echo "SIN DISCO: hay $(( $(libre_kb) / 1024 / 1024 )) GB libres y el ensayo necesita $DISCO_GB GB"; exit 1
+fi
+echo "disco: $(( $(libre_kb) / 1024 / 1024 )) GB libres, el ensayo necesita $DISCO_GB GB"
 $PY -c 'from churn_pipeline.cli import code_identity; print("código", code_identity())'
 
 # 1. Pruebas del repo: si alguna falla, la corrida corta acá.
@@ -118,6 +133,7 @@ done
 
 # 7. El sintético, en una copia: la base de junio (la que se lleva a clase) no se toca.
 $PY $E/comun_ensayo.py --huella "$RT" > "$CTRL/huella_antes.json"
+disco_para_copia "$RT"
 cp -a "$RT" "$RTS"
 paso $PY $E/01_configurar.py "${OPC[@]+"${OPC[@]}"}" --root "$RTS"
 echo "$(date) empieza $SINT sintético (copia)"
@@ -133,6 +149,7 @@ fi
 
 # 8. Etapa 24: el mismo sintético con el reentrenamiento forzado a no terminar (una demora de prueba
 #    que solo existe en esta corrida). Tiene que publicar en 900 s o menos, con lista, reporte y aviso.
+disco_para_copia "$RT"
 cp -a "$RT" "$RTF"   # la base de junio, ya comprobada intacta
 paso $PY $E/01_configurar.py "${OPC[@]+"${OPC[@]}"}" --root "$RTF"
 echo "$(date) empieza $SINT sintético con el reentrenamiento demorado (copia)"

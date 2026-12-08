@@ -207,6 +207,15 @@
         }
       }
     ],
-    "sha256": "f9680181db48ec34fd15ef93797b519852bbc8dcc6e47621441886a32419d7c1"
+    "formato": {
+      "valor_fuera_de_float32": {
+        "columna": "Visa_mconsumospesos",
+        "celdas": 1
+      },
+      "clientes_repetidos": 20,
+      "filas_cortadas": 10,
+      "columna_faltante": "mcuentas_saldo"
+    },
+    "sha256": "f93f24b33241f27a5af1eb26a0d3fdf101f8f7205d301e3f0ef6c28e36081127"
   }
 }

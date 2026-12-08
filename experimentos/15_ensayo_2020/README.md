@@ -63,6 +63,32 @@ Control: en enero y febrero el MAIN no se reentrena (ver arriba). Si en esos mes
 
 Con una muestra tan chica, los tiempos, las marcas de la guardia y las ganancias no valen. Esa prueba ya corrió con `control_sin90` como modelo de comparación. Después de la etapa 16 se volvieron a probar en la Mac los pasos que cambiaron: el rearmado (con modelos ya presentes, solo verifica), el control de los CSV, la instalación de los dos modelos y el `workflow.json`.
 
+## Corrida con muestra (antes del ensayo largo)
+
+**Para qué.** El ensayo completo tarda más de 2 horas. El 2026-12-08 se cortó después de 202001 por un error del script que lee los resultados, no del pipeline: la guardia anotaba de otra forma las reparaciones por familia desde la etapa 21. Para no perder otra corrida larga, antes se corre el mismo guion con un cliente de cada 20. Pasa por todos los pasos (historia, los seis meses, el sintético con las roturas de formato, el control de la base de junio, el mes forzado, la lectura de cada mes y el tar) en unos 45 minutos. **Solo comprueba que el guion llegue al final:** con tan pocos clientes, los tiempos, las marcas de la guardia y las ganancias no valen.
+
+**Qué cambia respecto del ensayo** (`parametros_muestra.json`):
+- los CSV salen de un dataset reducido, con los clientes cuyo `numero_de_cliente` es múltiplo de 20: los mismos en todos los meses, sin azar (`00_muestra.py`);
+- el tope del mes baja de 900 a 420 s (`cambios_config`, que solo acepta `timeout_seconds`), para que el mes forzado, que corre hasta el tope, dure 7 minutos. El código es el mismo: el reloj del mes, el corte del reentrenamiento y el cierre se calculan con ese tope;
+- todo va a carpetas `runs/muestra_2020*`: no toca las del ensayo.
+
+**En la Mac** (unos segundos):
+```bash
+.venv/bin/python experimentos/15_ensayo_2020/00_muestra.py
+.venv/bin/python experimentos/15_ensayo_2020/00_preparar_csv.py --parametros experimentos/15_ensayo_2020/parametros_muestra.json --sin-control-filas
+```
+
+**En la VM**, sin las suites (ya pasaron en la corrida del 2026-12-08 y vuelven en el ensayo):
+```bash
+PARAMETROS=experimentos/15_ensayo_2020/parametros_muestra.json SIN_PRUEBAS=1 ETIQUETA=muestra \
+  nohup setsid experimentos/15_ensayo_2020/correr_vm.sh > corrida_muestra.log 2>&1 < /dev/null &
+```
+La evidencia queda en `resultados_muestra.tar.zst`. Tiene que terminar con `TODO OK` en el registro y dejar `runs/muestra_2020_control/ensayo.json` con los seis meses, el sintético y `base_de_junio_intacta: true`, y `runs/muestra_2020_control/mes_forzado.json` con el aviso `REFRESH_CUT_MONTH_TIME`.
+
+## Disco
+
+El guion controla el disco al arrancar (`disco_necesario_gb` de `parametros.json`: 32 GB para la base de junio, sus dos copias y margen) y antes de cada copia de la base (su tamaño más 4 GB). Si no alcanza, corta con `SIN DISCO` en lugar de fallar al final.
+
 ## Archivos
 
 | Archivo | Qué hace |
@@ -70,6 +96,8 @@ Con una muestra tan chica, los tiempos, las marcas de la guardia y las ganancias
 | `parametros.json` | Rutas (CSV, base, carpeta de los modelos, `runs/fuente_main`), meses de historia y de ensayo, meses con columnas guardadas y mes sintético. Los modelos salen de `config/e2e_trial.json` |
 | `escenario_202007.json` | Las cinco roturas del sintético. Misma semilla (20261210) e intensidad que la etapa 04, fijadas antes de correr |
 | `comun_ensayo.py` | Lee los parámetros; da las variables al guion; controla los CSV; calcula la huella de la base de junio |
+| `parametros_muestra.json` | Lo mismo para la corrida con muestra: otras carpetas, el dataset reducido y el tope del mes en 420 s |
+| `00_muestra.py` | El dataset reducido de la corrida con muestra (un cliente de cada 20) |
 | `00_preparar_csv.py` | CSV por mes y mes sintético. Una rotura que no cambia ninguna fila (columna ya en cero en 202006, o ruido que se redondea al mismo valor en una columna 0/1) se vuelve a sortear con la misma semilla |
 | `01_configurar.py` | `workflow.json` del runtime: la configuración de producción con rutas absolutas, validada con el cargador del pipeline |
 | `correr_vm.sh` | La corrida completa en la VM, desde el rearmado de los modelos |

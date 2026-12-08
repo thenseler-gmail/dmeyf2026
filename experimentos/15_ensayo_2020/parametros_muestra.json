@@ -1,0 +1,24 @@
+{
+  "_que_es": "Corrida con muestra: el guion entero (historia, seis meses, sintético, base de junio, mes forzado, lectura y tar) con un cliente de cada 20, para comprobar que llega al final antes del ensayo largo. Los tiempos, las marcas de la guardia y las ganancias no valen. README, «Corrida con muestra».",
+  "_rutas": "Relativas a esta carpeta. Todo en runs/ con el prefijo muestra_2020: no toca las carpetas del ensayo.",
+  "dataset": "../../runs/muestra_2020_dataset/competencia_02_muestra.csv",
+  "csv": "../../runs/muestra_2020_csv",
+  "runtime": "../../runs/muestra_2020",
+  "runtime_sintetico": "../../runs/muestra_2020_sintetico",
+  "control": "../../runs/muestra_2020_control",
+  "config": "../../config/e2e_trial.json",
+  "releases_dir": "../../artifacts/models/releases",
+  "fuente_main": "../../runs/fuente_main",
+
+  "_cambios_config": "El tope del mes baja de 900 a 420 s para que el mes forzado (que corre hasta el tope) dure 7 minutos y no 15. Mismo código: el reloj del mes, el corte del reentrenamiento y el cierre se calculan con este tope.",
+  "cambios_config": {"timeout_seconds": 420},
+
+  "_disco": "La base de la muestra pesa unos cientos de MB: el control de disco se prueba con un número chico.",
+  "disco_necesario_gb": 3,
+
+  "meses_historia": [201901, 201902, 201903, 201904, 201905, 201906, 201907, 201908, 201909, 201910, 201911, 201912],
+  "meses_ensayo": [202001, 202002, 202003, 202004, 202005, 202006],
+  "meses_columnas_historia": [201910, 201911, 201912],
+
+  "sintetico": {"mes": 202007, "desde": 202006, "escenario": "escenario_202007.json"}
+}

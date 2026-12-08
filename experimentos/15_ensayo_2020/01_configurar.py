@@ -5,8 +5,9 @@ El pipeline resuelve las rutas de la configuración relativas al workflow.json
 (workflow.py, load_workflow). Como la copia vive en el runtime y no en config/, todas
 las rutas se escriben absolutas: plan, release (el instalado en el runtime, con el nombre
 que le da la configuración), esquema,
-política, economía, Quarto, rangos y familias de la guardia, y la exploración del dashboard. Nada más cambia. Al final se valida
-con el mismo cargador que usa `procesar`.
+política, economía, Quarto, rangos y familias de la guardia, y la exploración del dashboard. Nada más cambia,
+salvo la clave "cambios_config" de parametros.json, que solo usa la corrida con muestra (baja el tope del mes).
+Al final se valida con el mismo cargador que usa `procesar`.
 
 Uso (desde dmeyf2026/):
   .venv/bin/python experimentos/15_ensayo_2020/01_configurar.py --root runs/ensayo_2020
@@ -18,9 +19,10 @@ from pathlib import Path
 from comun_ensayo import escribir_json, parametros
 
 
-def configurar(root, origen):
+def configurar(root, origen, cambios=None):
     root = Path(root).resolve()
     cfg = json.loads(Path(origen).read_text(encoding='utf-8'))
+    cfg.update(cambios or {})   # solo pruebas: comun_ensayo.py limita qué claves se pueden cambiar
     base = Path(origen).resolve().parent
     absoluta = lambda valor: str((base / valor).resolve())
     for clave in ('policy', 'schema', 'economics'):
@@ -51,13 +53,15 @@ def main():
     ap.add_argument('--sin-releases', action='store_true', help='No exigir los releases instalados (para probar)')
     a = ap.parse_args()
     p = parametros(a.parametros)
-    destino, cfg = configurar(a.root, p['config'])
+    destino, cfg = configurar(a.root, p['config'], p['cambios_config'])
     from churn_pipeline.workflow import load_workflow
     efectiva = load_workflow(destino)
     faltan = [s['release'] for s in efectiva['strategies'] if not (Path(s['release']) / 'manifest.json').is_file()]
     if faltan and not a.sin_releases:
         raise SystemExit(f'Releases sin instalar en el runtime: {faltan}')
     print(f'{destino}')
+    if p['cambios_config']:
+        print(f'  CAMBIOS DE PRUEBA sobre {p["config"].name}: {p["cambios_config"]}')
     print(f'  oficial {efectiva["official_strategy"]}; estrategias '
           + ', '.join(f'{s["id"]} ({Path(s["release"]).name}{", comparación" if s["comparison_only"] else ""})'
                       for s in efectiva['strategies']))

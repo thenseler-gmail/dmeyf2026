@@ -13,6 +13,7 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 REPO = AQUI.parents[1]
+CAMBIOS_PERMITIDOS = {'timeout_seconds'}
 
 
 def parametros(path=None):
@@ -33,6 +34,14 @@ def parametros(path=None):
         raise ValueError('Las columnas del reentrenamiento se guardan solo para meses de historia')
     if p['sintetico']['desde'] not in p['meses_ensayo'] or p['sintetico']['mes'] <= max(p['meses_ensayo']):
         raise ValueError('El mes sintético sale de un mes del ensayo y va después del último')
+    # Disco que tiene que haber libre al arrancar: la base, sus dos copias (sintético y mes forzado) y margen.
+    p['disco_necesario_gb'] = p.get('disco_necesario_gb', 0)
+    if not isinstance(p['disco_necesario_gb'], (int, float)) or p['disco_necesario_gb'] < 0:
+        raise ValueError('disco_necesario_gb tiene que ser un número de GB, 0 o más')
+    # Cambios sobre la configuración de origen, solo para pruebas (la corrida con muestra baja el tope del mes).
+    p['cambios_config'] = p.get('cambios_config', {})
+    if set(p['cambios_config']) - CAMBIOS_PERMITIDOS:
+        raise ValueError(f'cambios_config solo acepta {sorted(CAMBIOS_PERMITIDOS)}')
     return p
 
 
@@ -58,7 +67,8 @@ def variables_bash(p):
              RELEASES=' '.join(f'{rel(r["release"])}:{rel(r["plan"])}' for r in p['releases']),
              RELDIR=rel(p['releases_dir']), FUENTE=rel(p['fuente_main']),
              HISTORIA=' '.join(map(str, p['meses_historia'])), ENSAYO=' '.join(map(str, p['meses_ensayo'])),
-             COLUMNAS=' '.join(map(str, p['meses_columnas_historia'])), SINT=str(p['sintetico']['mes']))
+             COLUMNAS=' '.join(map(str, p['meses_columnas_historia'])), SINT=str(p['sintetico']['mes']),
+             DISCO_GB=str(p['disco_necesario_gb']))
     return '\n'.join(f'{k}={shlex.quote(x)}' for k, x in v.items())
 
 
