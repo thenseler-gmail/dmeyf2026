@@ -1,0 +1,139 @@
+{
+  "escenario": {
+    "ventana": [
+      201905,
+      201906,
+      201907,
+      201908
+    ],
+    "mes_roto": 201909,
+    "fraccion": 0.25,
+    "clientes_que_faltan": 33355,
+    "sorteo": 30,
+    "puntua": 201910,
+    "envios": 4500,
+    "umbral": 0.0176,
+    "semilla": 294103,
+    "arboles": 451
+  },
+  "control_clase_rota": [
+    {
+      "month": 201905,
+      "rows": 126763,
+      "positives": 1234,
+      "positive_rate": 0.009735,
+      "suspect": false,
+      "excluded": false
+    },
+    {
+      "month": 201906,
+      "rows": 128370,
+      "positives": 1254,
+      "positive_rate": 0.009769,
+      "suspect": false,
+      "excluded": false
+    },
+    {
+      "month": 201907,
+      "rows": 129853,
+      "positives": 33409,
+      "positive_rate": 0.257283,
+      "suspect": true,
+      "excluded": true
+    },
+    {
+      "month": 201908,
+      "rows": 131775,
+      "positives": 33836,
+      "positive_rate": 0.256771,
+      "suspect": true,
+      "excluded": true
+    }
+  ],
+  "control_clase_limpia": [
+    {
+      "month": 201905,
+      "rows": 126763,
+      "positives": 1234,
+      "positive_rate": 0.009735,
+      "suspect": false,
+      "excluded": false
+    },
+    {
+      "month": 201906,
+      "rows": 128370,
+      "positives": 1254,
+      "positive_rate": 0.009769,
+      "suspect": false,
+      "excluded": false
+    },
+    {
+      "month": 201907,
+      "rows": 129853,
+      "positives": 1251,
+      "positive_rate": 0.009634,
+      "suspect": false,
+      "excluded": false
+    },
+    {
+      "month": 201908,
+      "rows": 131775,
+      "positives": 1202,
+      "positive_rate": 0.009122,
+      "suspect": false,
+      "excluded": false
+    }
+  ],
+  "variantes": {
+    "limpio": {
+      "meses": [
+        201905,
+        201906,
+        201907,
+        201908
+      ],
+      "filas": 516761,
+      "positivos": 4941,
+      "ganancia_m": 295.35,
+      "baja2_estimulados": 381,
+      "envios": 4500,
+      "segundos": 113.3
+    },
+    "roto": {
+      "meses": [
+        201905,
+        201906,
+        201907,
+        201908
+      ],
+      "filas": 516761,
+      "positivos": 69733,
+      "ganancia_m": 274.45,
+      "baja2_estimulados": 362,
+      "envios": 4500,
+      "segundos": 127.4
+    },
+    "control": {
+      "meses": [
+        201905,
+        201906
+      ],
+      "filas": 255133,
+      "positivos": 2488,
+      "ganancia_m": 282.15,
+      "baja2_estimulados": 369,
+      "envios": 4500,
+      "segundos": 77.1
+    }
+  },
+  "diferencias_m": {
+    "roto_menos_limpio": -20.9,
+    "control_menos_roto": 7.7
+  },
+  "maquina": {
+    "sistema": "Darwin",
+    "procesador": "arm64",
+    "hilos": 8
+  },
+  "segundos": 320.3
+}

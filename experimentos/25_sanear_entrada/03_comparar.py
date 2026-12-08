@@ -73,7 +73,9 @@ def formato(limpio, roto, m):
         copia_arreglada=s.get('status') == 'SANITIZED',
         columna_completada=s.get('absent_columns') == [columna],
         repetidos_descartados=s.get('duplicates_dropped') == esperado['clientes_repetidos'],
-        filas_cortadas_descartadas=(s.get('rows_dropped') or {}).get('cantidad_de_campos') == esperado['filas_cortadas'],
+        # Etapa 30: una fila cortada con el cliente y el mes legibles conserva al cliente, sin datos del mes.
+        filas_cortadas_conservadas=(s.get('rows_kept_empty') == esperado['filas_cortadas']
+                                    and (s.get('rows_dropped') or {}).get('cantidad_de_campos') == 0),
         valor_vaciado=(s.get('values_blanked') or {}).get(esperado['valor_fuera_de_float32']['columna'])
                       == esperado['valor_fuera_de_float32']['celdas'],
         guardia_reparo_la_columna='columna_ausente' in marca.get('alarms', []) and bool(marca.get('repaired')))
@@ -85,7 +87,7 @@ def formato(limpio, roto, m):
                               diferencia_validacion_y_carga=round(b['ingestion_seconds'] - a['ingestion_seconds'], 1),
                               saneado=s.get('seconds')),
                 saneado={k: s.get(k) for k in ('absent_columns', 'rows_read', 'rows_written', 'rows_dropped',
-                                               'duplicates_dropped', 'values_blanked', 'empty_rows_kept', 'original_errors')},
+                                               'rows_kept_empty', 'duplicates_dropped', 'values_blanked', 'empty_rows_kept', 'original_errors')},
                 guardia=dict(columna=columna, marca=marca, reparadas=sorted(guardia.get('repaired', {}))),
                 publicado=b.get('published'))
 

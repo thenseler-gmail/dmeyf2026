@@ -88,9 +88,36 @@ class SanitizeTests(unittest.TestCase):
         text = HEADER + "1,202001,1,2\n2,202001,1\nx,202001,1,2\n3,201912,1,2\n4,202001,1,2\n"
         original, summary, report, rows = self.sanitize(text)
         self.assertTrue({"WRONG_FIELD_COUNT", "INVALID_CLIENT_ID", "WRONG_MONTH"} <= self.codes(original))
-        self.assertEqual([r[0] for r in rows[1:]], ["1", "4"])
-        self.assertEqual(summary["rows_dropped"], dict(cantidad_de_campos=1, cliente_invalido=1, otro_mes=1))
-        self.assertEqual(report.rows, 2)
+        # Etapa 30: la fila cortada del cliente 2 se lee (cliente y mes): queda vacía.
+        self.assertEqual([r[0] for r in rows[1:]], ["1", "2", "4"])
+        self.assertEqual(rows[2], ["2", "202001", "", ""])
+        self.assertEqual(summary["rows_dropped"], dict(cantidad_de_campos=0, cliente_invalido=1, otro_mes=1))
+        self.assertEqual(summary["rows_kept_empty"], 1)
+        self.assertEqual(report.rows, 3)
+
+    def test_rows_with_other_field_count_keep_the_client_only_if_client_and_month_are_readable(self):
+        # Etapa 30: un cliente que desaparece parece una baja. Cortada, con campos de más, sin mes
+        # legible o con otro mes: solo las dos primeras se conservan.
+        text = (HEADER + "1,202001,1\n2,202001,1,2,9\n3,2020,1\n4\n5,201912,1\nz,202001,1\n"
+                "6,202001,1,2\n")
+        original, summary, report, rows = self.sanitize(text)
+        self.assertEqual(sorted(rows[1:]), [["1", "202001", "", ""], ["2", "202001", "", ""],
+                                            ["6", "202001", "1", "2"]])
+        self.assertEqual(summary["rows_kept_empty"], 2)
+        self.assertEqual(summary["rows_dropped"]["cantidad_de_campos"], 4)
+        self.assertIn(("INPUT_ROWS_KEPT_EMPTY", 2), {(i.code, i.count) for i in sanitize_issues(summary)})
+
+    def test_a_cut_row_does_not_replace_the_complete_row_of_the_same_client(self):
+        for text in (HEADER + "1,202001,1\n1,202001,5,6\n", HEADER + "1,202001,5,6\n1,202001,1\n"):
+            _, summary, _, rows = self.sanitize(text)
+            self.assertEqual(rows[1:], [["1", "202001", "5", "6"]])
+            self.assertEqual(summary["duplicates_dropped"], 1)
+
+    def test_without_month_column_the_client_alone_is_enough(self):
+        header = "numero_de_cliente,mcomisiones,ctrx_quarter\n"
+        _, summary, _, rows = self.sanitize(header + "1,3\n2,3,4\n")
+        self.assertEqual(sorted(rows[1:]), [["1", "202001", "", ""], ["2", "202001", "3", "4"]])
+        self.assertEqual(summary["rows_kept_empty"], 1)
 
     def test_unreadable_month_takes_the_month_of_the_file_name(self):
         _, summary, _, rows = self.sanitize(HEADER + "1,,1,2\n2,202001,1,2\n")

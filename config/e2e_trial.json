@@ -34,6 +34,8 @@
     "num_boost_round": 451,
     "threads": 8,
     "max_seconds": 700,
+    "max_positive_rate": 0.0176,
+    "exclude_positive_rate": 0.165,
     "prune_matrices": true
   },
   "guard": {

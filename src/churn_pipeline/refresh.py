@@ -9,6 +9,10 @@ instala el paquete y MAIN puntúa t con él.
   la carga inicial (save_history_matrix, orden `guardar-columnas`).
 - Clase: presencia del cliente en m+1 y m+2 (la misma regla que evaluation.py).
   Para m <= t-2 esos meses ya están cargados cuando llega t.
+- Etapa 30: un cliente que falta en m+1 o m+2 cuenta como baja. Si a un mes le faltan clientes
+  (saneado o CSV incompleto), su clase se llena de bajas falsas. Se mira la tasa de positivos
+  (BAJA+1 y BAJA+2) de cada mes de la ventana: desde `max_positive_rate` queda un aviso; desde
+  `exclude_positive_rate` (si está), el mes además sale del entrenamiento.
 - El entrenamiento corre en un proceso aparte con tope de tiempo. Si falla o no
   termina, MAIN puntúa con el paquete refrescado más reciente y, si no hay, con el
   estático. El pipeline nunca se frena por el refresco.
@@ -37,6 +41,9 @@ PARAMS = dict(objective='binary', metric='auc', boosting='gbdt', max_bin=31,
               min_data_in_leaf=1852, learning_rate=0.01391671442151648,
               feature_fraction=0.29874911813255606,
               bagging_fraction=0.7560705071238571, data_random_seed=979201)
+# Etapa 30: el aviso, 1,5 veces la tasa mensual de positivos más alta de 2019 (1,17 %, 201903; de
+# 201901 a 201908). Los umbrales van en config/e2e_trial.json; sin las claves no hay control.
+LABEL_CHECK_FILE = 'control_clase.json'
 FIRST_SEEDS = [294103, 342929, 161093, 677561, 431077, 330679, 511579, 312773, 118147, 567529]
 
 
@@ -67,7 +74,13 @@ def validate_config(refresh, strategies, official):
     if not isinstance(refresh, dict):
         raise ValueError('Configuración del refresco inválida')
     r = dict(dict(window_months=4, seeds=3, num_boost_round=451, threads=8, max_seconds=450,
-                  prune_matrices=True), **refresh)
+                  prune_matrices=True, max_positive_rate=None, exclude_positive_rate=None), **refresh)
+    for key in ('max_positive_rate', 'exclude_positive_rate'):
+        rate = r[key]
+        if rate is not None and (type(rate) not in (int, float) or not 0 < rate < 1):
+            raise ValueError(f'{key} tiene que estar entre 0 y 1')
+    if None not in (r['max_positive_rate'], r['exclude_positive_rate']) and r['exclude_positive_rate'] < r['max_positive_rate']:
+        raise ValueError('exclude_positive_rate no puede ser menor que max_positive_rate')
     s = next((x for x in strategies if x['id'] == r.get('strategy')), None)
     ints = dict(window_months=(1, 17), seeds=(1, 20), num_boost_round=(1, 10000),
                 threads=(1, 64), max_seconds=(1, 900))
@@ -214,6 +227,25 @@ def labels(db, month, ids):
 
 
 # ---------------------------------------------------------------- entrenamiento
+def check_labels(parts, exclude_rate, *, warn_rate=None):
+    """Etapa 30: qué meses de la ventana se usan. Devuelve (los que quedan, el control por mes).
+
+    La clase de un mes depende de la presencia de sus clientes en los dos meses siguientes: si a
+    uno de esos meses le faltan clientes, aparecen bajas que no existen. Un mes con más positivos
+    que `warn_rate` queda marcado como sospechoso; con más que `exclude_rate`, además queda afuera.
+    Sin umbrales (None) se usan todos, como antes."""
+    import numpy as np
+    check = []
+    for m, ids, _, classes, _ in parts:
+        positives = int(np.isin(classes, ['BAJA+1', 'BAJA+2']).sum())
+        rate = positives / len(classes) if len(classes) else 0.0
+        check.append(dict(month=m, rows=int(len(classes)), positives=positives, positive_rate=round(rate, 6),
+                          suspect=any(r is not None and rate > r for r in (warn_rate, exclude_rate)),
+                          excluded=exclude_rate is not None and rate > exclude_rate))
+    kept = [p for p, c in zip(parts, check) if not c['excluded']]
+    return kept, check
+
+
 def train_package(db_path, root, month, plan_path, refresh, strategy_id, out_dir):
     """Entrena el paquete del refresco para puntuar `month`. Corre en el proceso hijo."""
     import duckdb
@@ -236,6 +268,16 @@ def train_package(db_path, root, month, plan_path, refresh, strategy_id, out_dir
     finally:
         db.close()
     times['read_seconds'] = round(time.monotonic() - started, 3)
+    # Etapa 30: el control de la clase queda escrito antes de entrenar, también si no queda ningún mes.
+    parts, check = check_labels(parts, refresh.get('exclude_positive_rate'), warn_rate=refresh.get('max_positive_rate'))
+    excluded = [c['month'] for c in check if c['excluded']]
+    out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
+    (out / LABEL_CHECK_FILE).write_text(json.dumps(dict(max_positive_rate=refresh.get('max_positive_rate'),
+                                                        exclude_positive_rate=refresh.get('exclude_positive_rate'),
+                                                        months=check), indent=2), encoding='utf-8')
+    if not parts:
+        raise ValueError('Ningún mes de la ventana tiene una clase confiable')
+    months = [p[0] for p in parts]
     rows = sum(len(p[1]) for p in parts)
     classes = np.concatenate([p[3] for p in parts])
     if not set(classes) <= {'CONTINUA', 'BAJA+1', 'BAJA+2'}:
@@ -253,14 +295,15 @@ def train_package(db_path, root, month, plan_path, refresh, strategy_id, out_dir
                        source_ingestions=p[4]['source_ingestions']) for p in parts],
         params=params, num_boost_round=refresh['num_boost_round'], seeds=seeds, seed_offset=0,
         aggregation='arithmetic_mean', purpose='REFRESCO_MENSUAL', trainer='churn_pipeline.refresh',
-        refresh=dict(scores_month=month, window_months=refresh['window_months'], label_rule=LABEL_RULE),
+        refresh=dict(scores_month=month, window_months=refresh['window_months'], label_rule=LABEL_RULE,
+                     **(dict(excluded_months=excluded, exclude_positive_rate=refresh['exclude_positive_rate'])
+                        if excluded else {})),
         environment=dict(python=platform.python_version(), numpy=np.__version__,
                          duckdb=duckdb.__version__, lightgbm=lgb.__version__),
         campaign_policy=None)
     tag = hashlib.sha256(canonical(dict(provenance, environment=None)).encode()).hexdigest()[:10]
     provenance['release_id'] = f'refresco-{month}-{tag}'
     signature = hashlib.sha256(canonical(provenance).encode()).hexdigest()
-    out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     t = time.monotonic()
     X = np.empty((rows, len(plan.columns)), dtype=np.float32)
     offset = 0
@@ -329,6 +372,28 @@ def fallback_release(root, strategy, month):
     return (str(fallback[1]), 'PREVIOUS_REFRESH') if fallback else (strategy['release'], 'STATIC')
 
 
+def label_check(report, temp):
+    """Etapa 30: suma al reporte el control de la clase y sus avisos: un mes sospechoso que se
+    entrenó igual, y un mes que quedó afuera."""
+    try:
+        check = json.loads((Path(temp) / LABEL_CHECK_FILE).read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return
+    report['label_check'] = check
+    excluded = [c['month'] for c in check['months'] if c['excluded']]
+    kept = [c['month'] for c in check['months'] if c.get('suspect') and not c['excluded']]
+    if kept:
+        report['suspect_months'] = kept
+        report.setdefault('issues', []).append(dict(code='REFRESH_MONTH_LABELS_SUSPECT', severity='WARNING',
+                                                    count=len(kept)))
+    if excluded:
+        report['excluded_months'] = excluded
+        report.setdefault('issues', []).append(dict(code='REFRESH_MONTH_LABELS_EXCLUDED', severity='WARNING',
+                                                    count=len(excluded)))
+    if kept or excluded:
+        report['status'] = 'VALID_WITH_WARNINGS'
+
+
 def run_refresh(db_path, root, month, cfg, *, passive=False):
     """Entrena e instala el paquete del mes, o elige el respaldo. Nunca lanza por el refresco."""
     refresh = cfg['refresh']
@@ -368,9 +433,13 @@ def run_refresh(db_path, root, month, cfg, *, passive=False):
                       error=str(exc)[:300],
                       issues=[dict(code='REFRESH_FAILED_FALLBACK_' + source, severity='WARNING', count=1)])
     finally:
+        label_check(report, temp)   # etapa 30: antes de borrar la carpeta de trabajo
         shutil.rmtree(temp, ignore_errors=True)
     report['seconds'] = round(time.monotonic() - started, 3)
-    report['contract_sha256'] = hashlib.sha256(canonical(dict(
-        window_months=refresh['window_months'], seeds=refresh['seeds'], label_rule=LABEL_RULE,
-        num_boost_round=refresh['num_boost_round'])).encode()).hexdigest()
+    contract = dict(window_months=refresh['window_months'], seeds=refresh['seeds'], label_rule=LABEL_RULE,
+                    num_boost_round=refresh['num_boost_round'])
+    for key in ('max_positive_rate', 'exclude_positive_rate'):   # etapa 30; sin control, el contrato de antes
+        if refresh.get(key) is not None:
+            contract[key] = refresh[key]
+    report['contract_sha256'] = hashlib.sha256(canonical(contract).encode()).hexdigest()
     return report, error
