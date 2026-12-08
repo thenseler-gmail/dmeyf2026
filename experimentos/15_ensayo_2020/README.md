@@ -65,7 +65,7 @@ Con una muestra tan chica, los tiempos, las marcas de la guardia y las ganancias
 
 ## Corrida con muestra (antes del ensayo largo)
 
-**Para qué.** El ensayo completo tarda más de 2 horas. El 2026-12-08 se cortó después de 202001 por un error del script que lee los resultados, no del pipeline: la guardia anotaba de otra forma las reparaciones por familia desde la etapa 21. Para no perder otra corrida larga, antes se corre el mismo guion con un cliente de cada 20. Pasa por todos los pasos (historia, los seis meses, el sintético con las roturas de formato, el control de la base de junio, el mes forzado, la lectura de cada mes y el tar) en unos 45 minutos. **Solo comprueba que el guion llegue al final:** con tan pocos clientes, los tiempos, las marcas de la guardia y las ganancias no valen.
+**Para qué.** El ensayo completo tarda más de 2 horas. El 2026-12-08 se cortó después de 202001 por un error del script que lee los resultados, no del pipeline: la guardia anotaba de otra forma las reparaciones por familia desde la etapa 21. Para no perder otra corrida larga, antes se corre el mismo guion con un cliente de cada 20. Pasa por todos los pasos (historia, los seis meses, el sintético con las roturas de formato, el control de la base de junio, el mes forzado, la lectura de cada mes y el tar) en unos 13 minutos (medido en la VM el 2026-12-08). **Solo comprueba que el guion llegue al final:** con tan pocos clientes, los tiempos, las marcas de la guardia y las ganancias no valen.
 
 **Qué cambia respecto del ensayo** (`parametros_muestra.json`):
 - los CSV salen de un dataset reducido, con los clientes cuyo `numero_de_cliente` es múltiplo de 20: los mismos en todos los meses, sin azar (`00_muestra.py`);

@@ -27,7 +27,7 @@ from comun_ensayo import AQUI, REPO, escribir_json, parametros
 sys.path.insert(0, str(REPO / 'experimentos' / '04_meses_rotos'))
 from roturas import leer_importancia  # noqa: E402
 
-PRESUPUESTO = 900
+PRESUPUESTO = 900   # la consigna: el mes en 900 s o menos. El tope de una corrida (budget_seconds) puede ser menor, como en la muestra
 # Ensayo del 1/12 (docs/RESULTADO_SEIS_MESES_20261201.md:24-33): pipeline sin reentrenamiento
 # ni guardia, con el MAIN original (el rearmado tiene que ser idéntico) y la misma política de envíos. Ganancia en M.
 # control_sin90 no corrió el 1/12 (la comparación de entonces era BASE_EQ, reemplazada en la etapa 16).
@@ -102,6 +102,13 @@ def mes(root, m, imp):
     for r in reportes.values():
         for issue in (r or {}).get('issues', []):
             avisos[issue['code']] += 1
+    # Etapa 25: los avisos del saneado van al reporte de validación, que no está en reports/workflow.
+    # Se rearman con la misma función del pipeline, desde el resumen del saneado que trae `procesar`.
+    saneado = resumen.get('sanitized')
+    if saneado and saneado.get('status') == 'SANITIZED':
+        from churn_pipeline.validation.sanitize import sanitize_issues
+        for issue in sanitize_issues(saneado):
+            avisos[issue.code] += 1
 
     guardia = reportes.get('guard') or {}
     marcas = guardia.get('marks', {})
@@ -134,11 +141,17 @@ def mes(root, m, imp):
     columnas = [dict(estrategia=c['strategy'], guardadas=c.get('saved'), segundos=c.get('seconds'),
                      podadas=c.get('pruned')) for c in resumen.get('matrix_cache', [])]
     llegada = resumen.get('arrival_to_artifacts_seconds')
+    tope = resumen.get('budget_seconds') or PRESUPUESTO
     return dict(
         mes=m, estado='PUBLICADO', intento=resumen['attempt_id'],
         segundos_llegada_a_publicacion=round(llegada, 1) if llegada is not None else None,
-        segundos_procesar=round(resumen.get('seconds', 0), 1), dentro_de_900=resumen.get('within_budget'),
-        margen_s=round(PRESUPUESTO - llegada, 1) if llegada is not None else None,
+        segundos_procesar=round(resumen.get('seconds', 0), 1), tope_s=tope,
+        dentro_del_tope=resumen.get('within_budget'),
+        dentro_de_900=bool(resumen.get('within_budget')) and llegada is not None and llegada <= PRESUPUESTO,
+        margen_s=round(tope - llegada, 1) if llegada is not None else None,
+        saneado=None if not saneado else {k: saneado.get(k) for k in (
+            'status', 'absent_columns', 'rows_read', 'rows_written', 'rows_dropped', 'rows_kept_empty',
+            'duplicates_dropped', 'values_blanked', 'original_errors')},
         tiempo_proceso=tiempo, nodos_s={k: (round(v, 1) if isinstance(v, (int, float)) else v) for k, v in nodos.items()},
         guardia=g, reentrenamiento=rf, columnas_guardadas=columnas,
         envios={c['strategy']: dict(envios=c['sends'], clientes=c['rows'], release=c['release_id'])
@@ -188,12 +201,16 @@ def linea(r):
         clase = (f' | clase: positivos {", ".join(f"{c["mes"]} {c["positivos_pct"]} %" for c in cc["meses"])}'
                  f' (aviso desde {cc["aviso_desde_pct"]} %); sospechosos {sum(c["sospechoso"] for c in cc["meses"])},'
                  f' afuera {sum(c["afuera"] for c in cc["meses"])}')
-    return (f'{r["mes"]}: {r["segundos_llegada_a_publicacion"]:.0f} s de 900 (margen {r["margen_s"]:.0f} s'
+    s = r.get('saneado')
+    saneo = '' if not s else (f' | saneado: {s["rows_read"]} filas leídas, {s["rows_written"]} escritas,'
+                              f' {s.get("rows_kept_empty") or 0} cortadas conservadas, {s["duplicates_dropped"]} repetidas,'
+                              f' faltaba {", ".join(s["absent_columns"]) or "ninguna"}')
+    return (f'{r["mes"]}: {r["segundos_llegada_a_publicacion"]:.0f} s de {r.get("tope_s", PRESUPUESTO)} (margen {r["margen_s"]:.0f} s'
             f'{f", memoria {mem} GB" if mem else ""}) | guardia {g["marcadas"]} marcadas, {g["reparadas"]} reparadas'
             f' ({familia} por familia; {g["peso_main_reparadas_pct"]} % de MAIN)'
             f' | reentrenamiento {rf["origen"]} {rf["segundos"]} s{clase}'
             f' | envíos {", ".join(f"{k} {v["envios"]}" for k, v in r["envios"].items())}'
-            f' | avisos {sum(r["avisos"].values())}')
+            f'{saneo} | avisos {sum(r["avisos"].values())}')
 
 
 def main():
@@ -249,6 +266,7 @@ def main():
         runtime=rt.name, meses=[{k: v for k, v in r.items() if k not in ('evaluaciones', 'campanias')} for r in meses],
         todos_publicados=len(publicados) == len(meses),
         todos_dentro_de_900=all(r.get('dentro_de_900') for r in publicados) and len(publicados) == len(meses),
+        todos_dentro_del_tope=all(r.get('dentro_del_tope') for r in publicados) and len(publicados) == len(meses),
         mes_mas_lento_s=max((r['segundos_llegada_a_publicacion'] for r in publicados), default=None),
         evaluaciones=filas, totales_evaluados=totales,
         historia=dict(guardar_columnas=leer(rt / 'logs' / 'guardar_columnas.json'),
