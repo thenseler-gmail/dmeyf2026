@@ -1,0 +1,61 @@
+{
+  "ok": true,
+  "root": "runs/c24_quarto",
+  "mes": 202007,
+  "espera": [
+    "PRESENTATION_PLAIN_PAGES"
+  ],
+  "controles": {
+    "publicado": true,
+    "mes_dentro_de_900": true,
+    "llegada_dentro_de_900": true,
+    "con_lista": true,
+    "con_reporte": true,
+    "avisos_esperados": true
+  },
+  "detalle": {
+    "estado": "TRIAL_COMPLETED",
+    "segundos": 890.9,
+    "llegada_a_publicacion_s": 890.9,
+    "dentro_de_900": true,
+    "lista": true,
+    "reporte": true,
+    "reentrenamiento": {
+      "origen": "REFRESHED",
+      "segundos": 564.113,
+      "tope_s": 770.866,
+      "tope_del_reloj": true,
+      "termina_en_s": 603.366,
+      "error": null
+    },
+    "armado": {
+      "status": "BUILT",
+      "error_type": null,
+      "seconds": 357.259,
+      "matrix_saved": true
+    },
+    "provisorio_en_s": 424.383,
+    "comparacion": "SCORED",
+    "presentacion": "FAILED",
+    "publicado": {
+      "strategy": "tp_main_optuna27",
+      "release_id": "refresco-202007-ca0dfd6d25",
+      "source": "REFRESHED"
+    },
+    "estrategias": [
+      "tp_main_optuna27",
+      "modelo_roturas"
+    ],
+    "cierre_s": 287.5,
+    "avisos": [
+      "GUARD_COLUMN_FLAGGED",
+      "GUARD_FAMILY_COLUMN_REPAIRED",
+      "GUARD_FAMILY_MOVED_NOT_REPAIRED",
+      "GUARD_STALE_REFERENCE_ACCEPTED",
+      "GUARD_ZERO_COLUMN_REPAIRED",
+      "IMPUTATION_NOT_DEFINED_PRESERVE_MISSING",
+      "PRESENTATION_PLAIN_PAGES",
+      "PROVISIONAL_MAIN_TOP_K_POLICY"
+    ]
+  }
+}

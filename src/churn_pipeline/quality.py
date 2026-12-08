@@ -16,6 +16,7 @@ MATRIX_NODE = '05_VALIDACION_FEATURES'
 SCORE_NODE = '06_SCORING'
 PERSIST_NODE = '07_PERSISTENCIA_SCORES'
 PROVISIONAL_NODE = '06P_PROVISORIO'   # etapa 23: CSV provisorio y cadena de respaldo al puntuar
+CLOSING_NODE = '09C_CIERRE'   # etapa 24: el cierre recortó algo para no pasar los 15 minutos
 
 
 class QualityStore:
@@ -70,7 +71,7 @@ class QualityStore:
     def record(self, *, month, node, contract_sha256, report, run_id=None,
                attempt_id=None, report_path=None):
         parse_month(f'{month}.csv')
-        if node not in (RAW_NODE, MATRIX_NODE, SCORE_NODE, PERSIST_NODE, '03A_GUARDIA', '03B_IMPUTACION', '04_REFRESCO', PROVISIONAL_NODE, '08_ESTRATEGIA_ENVIO', '09_DASHBOARDS') or not contract_sha256:
+        if node not in (RAW_NODE, MATRIX_NODE, SCORE_NODE, PERSIST_NODE, '03A_GUARDIA', '03B_IMPUTACION', '04_REFRESCO', PROVISIONAL_NODE, '08_ESTRATEGIA_ENVIO', '09_DASHBOARDS', CLOSING_NODE) or not contract_sha256:
             raise ValueError('Identificar nodo y contrato de validación')
         run_id = run_id or uuid.uuid4().hex
         detail = report.get('validation', report)
