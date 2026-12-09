@@ -1,8 +1,8 @@
-# Procedimiento de la clase (borrador, se ajusta con el simulacro)
+# Procedimiento de la clase
 
 **Los bloques de comandos no llevan comentarios (`#`):** en la terminal de la Mac (zsh) un comentario hace fallar la línea. Lo que hay que mirar va debajo de cada bloque. **Cada bloque de la Mac define `VM` y `ZONA`:** así funciona aunque se pegue en una terminal nueva.
 
-**Qué pasa en el examen.** La cátedra entrega 202007, 202008 y 202009. Se copian **de a uno** en `input/` y se procesa cada mes de punta a punta. Cada mes tiene **15 minutos (900 s) desde que se copia el archivo** hasta que están la lista y el reporte. Son tres meses seguidos: unos 11 minutos de proceso por mes, más lo que se mira entre uno y otro. Mientras corre, el tutor revisa el código y el tablero, y pregunta.
+**Qué pasa en el examen.** La cátedra entrega 202007, 202008 y 202009. Se copian **de a uno** en `input/` y se procesa cada mes de punta a punta. Cada mes tiene **15 minutos (900 s) desde que se copia el archivo** hasta que están la lista y el reporte. Son tres meses seguidos: entre 10 y 11 minutos de proceso por mes (en el simulacro, 604, 640 y 655 s), más lo que se mira entre uno y otro. Mientras corre, el tutor revisa el código y el tablero, y pregunta.
 
 **Dónde corre.** Todo corre en la VM de Google Cloud. La base que se lleva a clase es la que terminó en junio (202001–06 ya procesados). En la Mac solo se usan dos terminales: una con `ssh` a la VM y otra para traer el tablero.
 
@@ -75,7 +75,7 @@ cp "$BANDEJA/$M.csv" "$ROOT/input/$M.csv" && nohup setsid .venv/bin/python -m ch
 ```bash
 experimentos/32_simulacro/seguir_mes.sh "$ROOT" "$M"
 ```
-Lo normal: la guardia en el primer minuto, el marcador en `PROVISIONAL` entre los 5 y 7 minutos (ya hay una lista en `output/`), y al final `PUBLICADO`.
+Lo normal (simulacro): la guardia al minuto, el marcador en `PROVISIONAL` a los 7,5 minutos (ya hay una lista en `output/`), `OFFICIAL_NOT_VERIFIED` cerca de los 10 minutos y `PUBLICADO` entre los 10 y 11 minutos. Durante 6 minutos el seguimiento no cambia: es el reentrenamiento, no un cuelgue.
 
 **e. Controlar el mes:**
 ```bash
@@ -118,7 +118,7 @@ Lo primero siempre es `controlar_mes.py` (paso e): dice qué quedó en `output/`
 | El control dice «el mes quedó TRABADO», o `procesar` responde `ReconciliationRequired` | El proceso murió en los primeros segundos, mientras cargaba el archivo, y su intento quedó a medias: así, todo relanzamiento se rechaza y el mes se queda sin lista | Pegar el comando `destrabar_mes.py … --si` que muestra el control: da por abandonado el intento cortado (si hay un proceso corriendo, no toca nada). Después relanzar **el mismo comando, con el mismo archivo** (paso c). El reloj del mes sigue contando desde el primer intento |
 | `IngestionConflict` | Se cambió código o `workflow.json` entre intentos | **Nunca cambiar código ni configuración durante la clase** |
 | Hay que cortar un proceso colgado | El mes corre en varios procesos: el principal (`churn_pipeline procesar`) y sus hijos (reentrenamiento y armado de columnas), que figuran como `multiprocessing` | `pkill -f "churn_pipeline procesar"; pkill -f multiprocessing`, y después `pgrep -fa "churn_pipeline\|multiprocessing"` hasta que no quede nada. Recién ahí relanzar |
-| Disco casi lleno | Cada mes suma unos 0,3 GB a la base | Liberar antes del mes siguiente, borrando por nombre, nunca con comodín |
+| Disco casi lleno | Cada mes suma unos 0,5 GB a la base | Liberar antes del mes siguiente, borrando por nombre, nunca con comodín |
 
 **Nunca:**
 - usar `vigilar`: reintenta en bucle y se cae con un archivo de otro nombre. Siempre `procesar`;

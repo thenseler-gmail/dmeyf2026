@@ -197,4 +197,27 @@ Las copias `runs/sim*` quedan en la VM hasta que se decida borrarlas, por nombre
 
 ## Resultado
 
-Pendiente.
+**El simulacro pasa.** En la VM (`c2-integrar-guardia`, 2026-12-09), sobre una copia de la base de junio, los tres meses completos se procesaron a mano con el procedimiento de la clase: el archivo subido desde la Mac, copiado a `input/` y procesado con un solo `procesar` por mes. La huella del pipeline es la del ensayo final (`source-sha256:4c8168b3…`): `src/` no cambió.
+
+| Mes | Nivel | Tiempo | Lista | Avisos esperados | Guardia: repara / marca | Control |
+|---|---|---|---|---|---|---|
+| 202007 | bajo | 604,1 s | 154.772 clientes, 4.500 envíos | 1/1 | 1/1 · 1/1 | `TODO OK` |
+| 202008 | medio | 639,7 s | 156.234 clientes, 4.500 envíos | 7/7 | 2/2 · 4/4 | `TODO OK` |
+| 202009 | alto | 654,7 s | 157.519 clientes, 4.500 envíos | 9/9 | 3/3 · 9/10 | falta `cpayroll_trx` |
+
+- **Criterios 1 a 4 y 6:** cumplidos en los tres meses. El margen más chico es de 245 s. La base de junio y la de la muestra quedaron intactas (`simulacro.sh comprobar`).
+- **Criterio 5:** cumplido salvo `cpayroll_trx` (ruido) en 202009, el mismo límite que mostró la muestra. Es un entero con muchos ceros: el ruido no mueve sus señales lo suficiente para cruzar los umbrales de la guardia. Queda anotado como límite conocido, sin cambiar los umbrales.
+- **Lo nuevo del nivel alto anduvo con los archivos completos:** el `;` con coma decimal (`INPUT_READ_FALLBACK`), las columnas en otro orden, la columna extra (`INPUT_COLUMN_DROPPED`), las dos columnas intercambiadas (las dos quedaron marcadas) y `ctrx_quarter` en cero (reparada).
+- **Se anota, no decide:** los tres meses publicaron con el modelo reentrenado del mes, con la clase madura hasta t−2. La guardia marcó además columnas que no rompimos (cambios reales de 2020 contra los rangos de 2019): 7 en 202007, 3 en 202008 y 11 en 202009. Cada mes sumó unos 0,5 GB a la base.
+
+**Los casos de falla (parte A) cambiaron el procedimiento:**
+
+| Caso | Qué pasó | Qué cambió |
+|---|---|---|
+| F1, nombre y mes equivocados | Rechazados como se esperaba. El intento rechazado ya pone en marcha el reloj del mes | El procedimiento lo dice |
+| F2, corte con la lista provisoria | Al cortar el proceso principal quedan vivos sus hijos `multiprocessing`. El relanzamiento publica; la guardia figura sin avisos porque ya había corrido | Cortar y buscar con `churn_pipeline\|multiprocessing`; explicar la guardia en 0/0 |
+| F3, corte con la lista oficial | Relanzar falla siempre, pero antes deja otra lista en `output/` y el marcador aconseja relanzar | `controlar_mes.py` mira si la lista oficial ya está registrada, dice «NO relanzar» y da el `cp` que la restaura desde `artifacts/campaigns/` |
+| F4, corte durante la carga | El mes queda trabado: todo relanzamiento responde `ReconciliationRequired` y el mes se queda sin lista | `destrabar_mes.py` pasa el intento colgado a fallido; el control lo detecta y da el comando |
+| F5, mes salteado | El mes posterior no publica (no se puntúa con la historia incompleta); el salteado publica. Relanzado después, el posterior publica fuera de tiempo | El control dice qué mes falta procesar antes |
+
+**Límites conocidos, para el oral:** la guardia no marca el ruido en columnas enteras con muchos ceros (`cpayroll_trx`); un mes relanzado muestra la guardia en 0/0; un mes relanzado o salteado puede publicar fuera de los 900 s, con aviso.
