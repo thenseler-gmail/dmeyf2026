@@ -1,6 +1,8 @@
 # 32 · Simulacro del examen
 
-**Qué es.** El examen hecho a mano, antes del examen. En clase la cátedra entrega 202007, 202008 y 202009, de a uno. Cada archivo se copia en `input/` y se procesa en 15 minutos o menos (consigna; clase del 2/11). Acá se hace exactamente eso, con archivos de prueba y siguiendo [PROCEDIMIENTO_CLASE.md](PROCEDIMIENTO_CLASE.md): alguien del grupo copia cada archivo y lanza el proceso, mira la lista y el tablero, y pasa al mes siguiente. También se practican fallas del operador: un archivo mal nombrado, un proceso cortado a mano, el marcador de la lista y un mes salteado.
+> **El procedimiento de la clase ahora está en [../33_comandos_clase/PROCEDIMIENTO_CLASE.md](../33_comandos_clase/PROCEDIMIENTO_CLASE.md)** (experimento 33: tres comandos por mes). Los pasos a mano con los que se hizo este simulacro quedan como Plan B en [../33_comandos_clase/PLAN_B_A_MANO.md](../33_comandos_clase/PLAN_B_A_MANO.md).
+
+**Qué es.** El examen hecho a mano, antes del examen. En clase la cátedra entrega 202007, 202008 y 202009, de a uno. Cada archivo se copia en `input/` y se procesa en 15 minutos o menos (consigna; clase del 2/11). Acá se hace exactamente eso, con archivos de prueba y siguiendo el procedimiento de la clase (hoy, el [Plan B](../33_comandos_clase/PLAN_B_A_MANO.md)): alguien del grupo copia cada archivo y lanza el proceso, mira la lista y el tablero, y pasa al mes siguiente. También se practican fallas del operador: un archivo mal nombrado, un proceso cortado a mano, el marcador de la lista y un mes salteado.
 
 **Por qué.** El ensayo de 202001–06 (experimento 15) probó que el pipeline aguanta, pero lo corrió un guion. El examen lo opera una persona, con el tutor mirando. Un comando mal copiado, una conexión que se corta o un mes procesado fuera de orden pueden costar un mes entero. Lo que salga del simulacro decide si hay que cambiar el procedimiento.
 
@@ -68,7 +70,7 @@ du -sh runs/ensayo_2020 runs/muestra_2020; df -h .
 
 ### Parte A: con la muestra (30–40 min)
 
-**A1. Los tres meses a mano**, siguiendo el paso 2 de [PROCEDIMIENTO_CLASE.md](PROCEDIMIENTO_CLASE.md) con estas variables. El tablero se puede saltear en la muestra:
+**A1. Los tres meses a mano**, siguiendo los pasos de cada mes del procedimiento de la clase (hoy, el paso 2 del [Plan B](../33_comandos_clase/PLAN_B_A_MANO.md)) con estas variables. El tablero se puede saltear en la muestra:
 ```bash
 experimentos/32_simulacro/simulacro.sh copiar runs/muestra_2020 runs/sim_muestra experimentos/15_ensayo_2020/parametros_muestra.json
 ROOT=runs/sim_muestra; BANDEJA=runs/simulacro_csv_muestra/bandeja; MAN=runs/simulacro_csv_muestra/manifiesto.json
@@ -133,7 +135,7 @@ En F2 y F3, si el marcador esperado no aparece en 5 minutos, se corta la espera 
 
 ### Parte B: completo (alrededor de 1 h)
 
-El examen tal cual: los tres meses completos sobre una copia de la base de junio, con el paso 2 de [PROCEDIMIENTO_CLASE.md](PROCEDIMIENTO_CLASE.md), tablero incluido. Como en el examen, cada archivo se sube desde la Mac antes de su mes: la bandeja de prueba de la Mac hace de «el archivo que nos dio la cátedra».
+El examen tal cual: los tres meses completos sobre una copia de la base de junio, con los pasos de cada mes del procedimiento de la clase (hoy, el paso 2 del [Plan B](../33_comandos_clase/PLAN_B_A_MANO.md)), tablero incluido. Como en el examen, cada archivo se sube desde la Mac antes de su mes: la bandeja de prueba de la Mac hace de «el archivo que nos dio la cátedra».
 
 **Terminal 1 (VM), una vez:**
 ```bash
@@ -192,7 +194,7 @@ Las copias `runs/sim*` quedan en la VM hasta que se decida borrarlas, por nombre
 | `seguir_mes.sh` | Mientras corre el mes, cada 20 s: segundos, pasos hechos y marcador |
 | `simulacro.sh` | `copiar`: copia una base para el simulacro y guarda su huella. `comprobar`: controla que la base original no cambió |
 | `evidencia.sh` | `resultados_32.tar.zst`: registros, controles, reportes, tablero y recibos de cada copia, sin datos de clientes |
-| `PROCEDIMIENTO_CLASE.md` | El procedimiento del examen, en palabras simples |
+| `PROCEDIMIENTO_CLASE.md` | Se movió a `../33_comandos_clase/`; los pasos a mano de este simulacro están en `../33_comandos_clase/PLAN_B_A_MANO.md` |
 | `resultados/csv.json` | El manifiesto de los CSV completos |
 
 ## Resultado
