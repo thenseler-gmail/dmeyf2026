@@ -1,0 +1,842 @@
+{
+  "que_es": "Simulacro del examen (etapa 32): CSV rotos a propósito, uno por mes. Sin datos de clientes.",
+  "dataset": "competencia_02_crudo.csv",
+  "muestra": false,
+  "semilla": 20261210,
+  "sin_efecto_y_resorteadas": {},
+  "meses": {
+    "202007": {
+      "nivel": "bajo",
+      "filas_del_mes_real": 154772,
+      "archivo": "bandeja/202007.csv",
+      "sha256": "b23ee7d6d90461633f75dc078a8b827e49f82bb1be5613fb20fa8e67588c0bc1",
+      "roturas": [
+        {
+          "tipo": "cero",
+          "columnas": [
+            "chomebanking_transacciones"
+          ],
+          "puestos": [
+            56
+          ],
+          "importancia_pct": [
+            0.2813
+          ],
+          "filas_cambiadas": 129974,
+          "antes": {
+            "filas": 154772,
+            "fraccion_vacios": 0.0,
+            "fraccion_ceros": 0.160223,
+            "media": 62.3847,
+            "desvio": 94.1814,
+            "mediana_sin_ceros": 48.0
+          },
+          "despues": {
+            "filas": 154772,
+            "fraccion_vacios": 0.0,
+            "fraccion_ceros": 1.0,
+            "media": 0.0,
+            "desvio": 0.0,
+            "mediana_sin_ceros": null
+          }
+        },
+        {
+          "tipo": "media_columna",
+          "columnas": [
+            "ccaja_seguridad"
+          ],
+          "puestos": [
+            50
+          ],
+          "importancia_pct": [
+            0.3724
+          ],
+          "filas_cambiadas": 77386,
+          "antes": {
+            "filas": 154772,
+            "fraccion_vacios": 0.0,
+            "fraccion_ceros": 0.929587,
+            "media": 0.074,
+            "desvio": 0.2778,
+            "mediana_sin_ceros": 1.0
+          },
+          "despues": {
+            "filas": 154772,
+            "fraccion_vacios": 0.5,
+            "fraccion_ceros": 0.465588,
+            "media": 0.0725,
+            "desvio": 0.2761,
+            "mediana_sin_ceros": 1.0
+          }
+        }
+      ],
+      "formato": null,
+      "esperado": {
+        "codigos": [
+          "GUARD_ZERO_COLUMN_REPAIRED"
+        ],
+        "sin_avisos_de_entrada": true,
+        "guardia_repara": [
+          "chomebanking_transacciones"
+        ],
+        "guardia_marca_o_repara": [
+          "ccaja_seguridad"
+        ]
+      },
+      "plan_roturas": [
+        {
+          "orden": 0,
+          "tipo": "cero",
+          "columnas": [
+            "chomebanking_transacciones"
+          ],
+          "intensidad": {}
+        },
+        {
+          "orden": 1,
+          "tipo": "media_columna",
+          "columnas": [
+            "ccaja_seguridad"
+          ],
+          "intensidad": {}
+        }
+      ],
+      "plan_formato": null
+    },
+    "202008": {
+      "nivel": "medio",
+      "filas_del_mes_real": 156234,
+      "archivo": "bandeja/202008.csv",
+      "sha256": "729cc85663c2fbdad6d30425ea8461644f7df8565858d870d80954a28a4551e1",
+      "roturas": [
+        {
+          "tipo": "cero",
+          "columnas": [
+            "Visa_msaldopesos"
+          ],
+          "puestos": [
+            17
+          ],
+          "importancia_pct": [
+            1.7826
+          ],
+          "filas_cambiadas": 139711,
+          "antes": {
+            "filas": 156234,
+            "fraccion_vacios": 0.04115,
+            "fraccion_ceros": 0.105758,
+            "media": 27303.5848,
+            "desvio": 48682.019,
+            "mediana_sin_ceros": 18181.415
+          },
+          "despues": {
+            "filas": 156234,
+            "fraccion_vacios": 0.0,
+            "fraccion_ceros": 1.0,
+            "media": 0.0,
+            "desvio": 0.0,
+            "mediana_sin_ceros": null
+          }
+        },
+        {
+          "tipo": "media_columna",
+          "columnas": [
+            "mpayroll"
+          ],
+          "puestos": [
+            15
+          ],
+          "importancia_pct": [
+            2.1903
+          ],
+          "filas_cambiadas": 78117,
+          "antes": {
+            "filas": 156234,
+            "fraccion_vacios": 0.0,
+            "fraccion_ceros": 0.488095,
+            "media": 48668.523,
+            "desvio": 193337.8297,
+            "mediana_sin_ceros": 72919.76
+          },
+          "despues": {
+            "filas": 156234,
+            "fraccion_vacios": 0.5,
+            "fraccion_ceros": 0.245395,
+            "media": 48469.9084,
+            "desvio": 191003.4936,
+            "mediana_sin_ceros": 73146.515
+          }
+        },
+        {
+          "tipo": "mezcla",
+          "columnas": [
+            "mactivos_margen"
+          ],
+          "puestos": [
+            23
+          ],
+          "importancia_pct": [
+            1.404
+          ],
+          "filas_cambiadas": 155774,
+          "antes": {
+            "filas": 156234,
+            "fraccion_vacios": 0.0,
+            "fraccion_ceros": 0.053785,
+            "media": -200.1121,
+            "desvio": 3542.9851,
+            "mediana_sin_ceros": -289.96
+          },
+          "despues": {
+            "filas": 156234,
+            "fraccion_vacios": 0.0,
+            "fraccion_ceros": 0.053785,
+            "media": -200.1121,
+            "desvio": 3542.9851,
+            "mediana_sin_ceros": -289.96
+          }
+        },
+        {
+          "tipo": "ruido",
+          "columnas": [
+            "Visa_mfinanciacion_limite"
+          ],
+          "puestos": [
+            24
+          ],
+          "importancia_pct": [
+            1.2166
+          ],
+          "filas_cambiadas": 149805,
+          "antes": {
+            "filas": 156234,
+            "fraccion_vacios": 0.04115,
+            "fraccion_ceros": 0.000358,
+            "media": 314549.4912,
+            "desvio": 507291.7631,
+            "mediana_sin_ceros": 177357.6
+          },
+          "despues": {
+            "filas": 156234,
+            "fraccion_vacios": 0.04115,
+            "fraccion_ceros": 0.0,
+            "media": 314885.8989,
+            "desvio": 567186.347,
+            "mediana_sin_ceros": 242059.91
+          }
+        },
+        {
+          "tipo": "escala",
+          "columnas": [
+            "Master_msaldototal"
+          ],
+          "puestos": [
+            30
+          ],
+          "importancia_pct": [
+            0.9162
+          ],
+          "filas_cambiadas": 58868,
+          "antes": {
+            "filas": 156234,
+            "fraccion_vacios": 0.102724,
+            "fraccion_ceros": 0.520194,
+            "media": 6764.4011,
+            "desvio": 30695.6654,
+            "mediana_sin_ceros": 5583.48
+          },
+          "despues": {
+            "filas": 156234,
+            "fraccion_vacios": 0.102724,
+            "fraccion_ceros": 0.520194,
+            "media": 10146.6017,
+            "desvio": 46043.4982,
+            "mediana_sin_ceros": 8375.22
+          }
+        }
+      ],
+      "formato": {
+        "valor_fuera_de_float32": {
+          "columna": "mcuenta_debitos_automaticos",
+          "celdas": 1
+        },
+        "clientes_repetidos": 20,
+        "filas_cortadas": 10,
+        "columna_faltante": "Visa_delinquency"
+      },
+      "esperado": {
+        "codigos": [
+          "GUARD_MISSING_COLUMN_REPAIRED",
+          "GUARD_ZERO_COLUMN_REPAIRED",
+          "INPUT_COLUMN_COMPLETED",
+          "INPUT_DUPLICATE_DROPPED",
+          "INPUT_ROWS_KEPT_EMPTY",
+          "INPUT_SANITIZED",
+          "INPUT_VALUE_BLANKED"
+        ],
+        "sin_avisos_de_entrada": false,
+        "guardia_repara": [
+          "Visa_msaldopesos",
+          "Visa_delinquency"
+        ],
+        "guardia_marca_o_repara": [
+          "mpayroll",
+          "mactivos_margen",
+          "Visa_mfinanciacion_limite",
+          "Master_msaldototal"
+        ]
+      },
+      "plan_roturas": [
+        {
+          "orden": 0,
+          "tipo": "cero",
+          "columnas": [
+            "Visa_msaldopesos"
+          ],
+          "intensidad": {}
+        },
+        {
+          "orden": 1,
+          "tipo": "media_columna",
+          "columnas": [
+            "mpayroll"
+          ],
+          "intensidad": {}
+        },
+        {
+          "orden": 2,
+          "tipo": "mezcla",
+          "columnas": [
+            "mactivos_margen"
+          ],
+          "intensidad": {}
+        },
+        {
+          "orden": 3,
+          "tipo": "ruido",
+          "columnas": [
+            "Visa_mfinanciacion_limite"
+          ],
+          "intensidad": {}
+        },
+        {
+          "orden": 4,
+          "tipo": "escala",
+          "columnas": [
+            "Master_msaldototal"
+          ],
+          "intensidad": {}
+        }
+      ],
+      "plan_formato": {
+        "columna_faltante": "Visa_delinquency",
+        "filas_cortadas": 10,
+        "clientes_repetidos": 20,
+        "valor_fuera_de_float32": {
+          "celdas": 1,
+          "valor": "1e39",
+          "columna": "mcuenta_debitos_automaticos"
+        }
+      }
+    },
+    "202009": {
+      "nivel": "alto",
+      "filas_del_mes_real": 157519,
+      "archivo": "bandeja/202009.csv",
+      "sha256": "be3182ca3998ceb008d97ec7101285493fe06a8267ff7d016d40e36d71890aa4",
+      "roturas": [
+        {
+          "tipo": "cero",
+          "columnas": [
+            "ctrx_quarter"
+          ],
+          "puestos": [
+            1
+          ],
+          "importancia_pct": [
+            13.787
+          ],
+          "filas_cambiadas": 155738,
+          "antes": {
+            "filas": 157519,
+            "fraccion_vacios": 0.0,
+            "fraccion_ceros": 0.011307,
+            "media": 106.4139,
+            "desvio": 82.0942,
+            "mediana_sin_ceros": 95.0
+          },
+          "despues": {
+            "filas": 157519,
+            "fraccion_vacios": 0.0,
+            "fraccion_ceros": 1.0,
+            "media": 0.0,
+            "desvio": 0.0,
+            "mediana_sin_ceros": null
+          }
+        },
+        {
+          "tipo": "media_columna",
+          "columnas": [
+            "mcaja_ahorro"
+          ],
+          "puestos": [
+            2
+          ],
+          "importancia_pct": [
+            12.4308
+          ],
+          "filas_cambiadas": 78760,
+          "antes": {
+            "filas": 157519,
+            "fraccion_vacios": 0.0,
+            "fraccion_ceros": 0.06436,
+            "media": 65192.6094,
+            "desvio": 210064.6458,
+            "mediana_sin_ceros": 20200.98
+          },
+          "despues": {
+            "filas": 157519,
+            "fraccion_vacios": 0.500003,
+            "fraccion_ceros": 0.032174,
+            "media": 65113.8553,
+            "desvio": 195795.8194,
+            "mediana_sin_ceros": 20310.99
+          }
+        },
+        {
+          "tipo": "escala",
+          "columnas": [
+            "Visa_mpagospesos"
+          ],
+          "puestos": [
+            3
+          ],
+          "importancia_pct": [
+            5.3601
+          ],
+          "filas_cambiadas": 128092,
+          "antes": {
+            "filas": 157519,
+            "fraccion_vacios": 0.142802,
+            "fraccion_ceros": 0.044014,
+            "media": -26985.1522,
+            "desvio": 39833.231,
+            "mediana_sin_ceros": -17595.0
+          },
+          "despues": {
+            "filas": 157519,
+            "fraccion_vacios": 0.142802,
+            "fraccion_ceros": 0.044014,
+            "media": -26985152.1557,
+            "desvio": 39833230.9645,
+            "mediana_sin_ceros": -17595000.0
+          }
+        },
+        {
+          "tipo": "cero",
+          "columnas": [
+            "mpasivos_margen"
+          ],
+          "puestos": [
+            20
+          ],
+          "importancia_pct": [
+            1.5356
+          ],
+          "filas_cambiadas": 155392,
+          "antes": {
+            "filas": 157519,
+            "fraccion_vacios": 0.0,
+            "fraccion_ceros": 0.013503,
+            "media": 1097.831,
+            "desvio": 4938.3089,
+            "mediana_sin_ceros": 427.44
+          },
+          "despues": {
+            "filas": 157519,
+            "fraccion_vacios": 0.0,
+            "fraccion_ceros": 1.0,
+            "media": 0.0,
+            "desvio": 0.0,
+            "mediana_sin_ceros": null
+          }
+        },
+        {
+          "tipo": "media_columna",
+          "columnas": [
+            "Master_mpagominimo"
+          ],
+          "puestos": [
+            28
+          ],
+          "importancia_pct": [
+            1.103
+          ],
+          "filas_cambiadas": 70636,
+          "antes": {
+            "filas": 157519,
+            "fraccion_vacios": 0.10167,
+            "fraccion_ceros": 0.569741,
+            "media": 1333.2799,
+            "desvio": 7868.7059,
+            "mediana_sin_ceros": 868.02
+          },
+          "despues": {
+            "filas": 157519,
+            "fraccion_vacios": 0.550099,
+            "fraccion_ceros": 0.284315,
+            "media": 1321.603,
+            "desvio": 8224.828,
+            "mediana_sin_ceros": 856.29
+          }
+        },
+        {
+          "tipo": "mezcla",
+          "columnas": [
+            "mtarjeta_visa_consumo"
+          ],
+          "puestos": [
+            14
+          ],
+          "importancia_pct": [
+            2.5772
+          ],
+          "filas_cambiadas": 153566,
+          "antes": {
+            "filas": 157519,
+            "fraccion_vacios": 0.0,
+            "fraccion_ceros": 0.157257,
+            "media": 26126.5946,
+            "desvio": 41169.1608,
+            "mediana_sin_ceros": 19060.005
+          },
+          "despues": {
+            "filas": 157519,
+            "fraccion_vacios": 0.0,
+            "fraccion_ceros": 0.157257,
+            "media": 26126.5946,
+            "desvio": 41169.1608,
+            "mediana_sin_ceros": 19060.005
+          }
+        },
+        {
+          "tipo": "mezcla",
+          "columnas": [
+            "mprestamos_personales"
+          ],
+          "puestos": [
+            7
+          ],
+          "importancia_pct": [
+            4.2472
+          ],
+          "filas_cambiadas": 63475,
+          "antes": {
+            "filas": 157519,
+            "fraccion_vacios": 0.0,
+            "fraccion_ceros": 0.772199,
+            "media": 25339.2371,
+            "desvio": 82868.8875,
+            "mediana_sin_ceros": 67272.52
+          },
+          "despues": {
+            "filas": 157519,
+            "fraccion_vacios": 0.0,
+            "fraccion_ceros": 0.772199,
+            "media": 25339.2371,
+            "desvio": 82868.8875,
+            "mediana_sin_ceros": 67272.52
+          }
+        },
+        {
+          "tipo": "ruido",
+          "columnas": [
+            "cpayroll_trx"
+          ],
+          "puestos": [
+            18
+          ],
+          "importancia_pct": [
+            1.6506
+          ],
+          "filas_cambiadas": 60515,
+          "antes": {
+            "filas": 157519,
+            "fraccion_vacios": 0.0,
+            "fraccion_ceros": 0.479066,
+            "media": 0.8629,
+            "desvio": 1.1563,
+            "mediana_sin_ceros": 1.0
+          },
+          "despues": {
+            "filas": 157519,
+            "fraccion_vacios": 0.0,
+            "fraccion_ceros": 0.353697,
+            "media": 0.8638,
+            "desvio": 1.3213,
+            "mediana_sin_ceros": 1.0
+          }
+        },
+        {
+          "tipo": "ruido",
+          "columnas": [
+            "Visa_cconsumos"
+          ],
+          "puestos": [
+            29
+          ],
+          "importancia_pct": [
+            1.0607
+          ],
+          "filas_cambiadas": 124501,
+          "antes": {
+            "filas": 157519,
+            "fraccion_vacios": 0.142802,
+            "fraccion_ceros": 0.078168,
+            "media": 8.794,
+            "desvio": 10.2063,
+            "mediana_sin_ceros": 7.0
+          },
+          "despues": {
+            "filas": 157519,
+            "fraccion_vacios": 0.142802,
+            "fraccion_ceros": 0.033399,
+            "media": 8.8079,
+            "desvio": 11.4163,
+            "mediana_sin_ceros": 7.0
+          }
+        },
+        {
+          "tipo": "escala",
+          "columnas": [
+            "mcomisiones"
+          ],
+          "puestos": [
+            26
+          ],
+          "importancia_pct": [
+            1.1465
+          ],
+          "filas_cambiadas": 152317,
+          "antes": {
+            "filas": 157519,
+            "fraccion_vacios": 0.0,
+            "fraccion_ceros": 0.033018,
+            "media": 1110.8079,
+            "desvio": 2049.5605,
+            "mediana_sin_ceros": 723.015
+          },
+          "despues": {
+            "filas": 157519,
+            "fraccion_vacios": 0.0,
+            "fraccion_ceros": 0.033018,
+            "media": 1666.2119,
+            "desvio": 3074.3408,
+            "mediana_sin_ceros": 1084.52
+          }
+        },
+        {
+          "tipo": "intercambio",
+          "columnas": [
+            "Master_mpagospesos",
+            "cdescubierto_preacordado"
+          ],
+          "puestos": [
+            10,
+            12
+          ],
+          "importancia_pct": [
+            3.6299,
+            2.9538
+          ],
+          "filas_cambiadas": 157408,
+          "antes": [
+            {
+              "filas": 157519,
+              "fraccion_vacios": 0.623747,
+              "fraccion_ceros": 0.045772,
+              "media": -12511.5169,
+              "desvio": 29023.3201,
+              "mediana_sin_ceros": -6305.94
+            },
+            {
+              "filas": 157519,
+              "fraccion_vacios": 0.0,
+              "fraccion_ceros": 0.037551,
+              "media": 0.9624,
+              "desvio": 0.1901,
+              "mediana_sin_ceros": 1.0
+            }
+          ],
+          "despues": [
+            {
+              "filas": 157519,
+              "fraccion_vacios": 0.0,
+              "fraccion_ceros": 0.037551,
+              "media": 0.9624,
+              "desvio": 0.1901,
+              "mediana_sin_ceros": 1.0
+            },
+            {
+              "filas": 157519,
+              "fraccion_vacios": 0.623747,
+              "fraccion_ceros": 0.045772,
+              "media": -12511.5169,
+              "desvio": 29023.3201,
+              "mediana_sin_ceros": -6305.94
+            }
+          ]
+        }
+      ],
+      "formato": {
+        "columnas_en_otro_orden": true,
+        "columna_extra": "columna_nueva",
+        "valor_fuera_de_float32": {
+          "columna": "Master_cconsumos",
+          "celdas": 3
+        },
+        "clientes_repetidos": 500,
+        "filas_cortadas": 200,
+        "columna_faltante": "Visa_status",
+        "punto_y_coma_con_coma_decimal": 3520332
+      },
+      "esperado": {
+        "codigos": [
+          "GUARD_MISSING_COLUMN_REPAIRED",
+          "GUARD_ZERO_COLUMN_REPAIRED",
+          "INPUT_COLUMN_COMPLETED",
+          "INPUT_COLUMN_DROPPED",
+          "INPUT_DUPLICATE_DROPPED",
+          "INPUT_READ_FALLBACK",
+          "INPUT_ROWS_KEPT_EMPTY",
+          "INPUT_SANITIZED",
+          "INPUT_VALUE_BLANKED"
+        ],
+        "sin_avisos_de_entrada": false,
+        "guardia_repara": [
+          "ctrx_quarter",
+          "mpasivos_margen",
+          "Visa_status"
+        ],
+        "guardia_marca_o_repara": [
+          "mcaja_ahorro",
+          "Visa_mpagospesos",
+          "Master_mpagominimo",
+          "mtarjeta_visa_consumo",
+          "mprestamos_personales",
+          "cpayroll_trx",
+          "Visa_cconsumos",
+          "mcomisiones",
+          "Master_mpagospesos",
+          "cdescubierto_preacordado"
+        ]
+      },
+      "plan_roturas": [
+        {
+          "orden": 0,
+          "tipo": "cero",
+          "columnas": [
+            "ctrx_quarter"
+          ],
+          "intensidad": {}
+        },
+        {
+          "orden": 1,
+          "tipo": "media_columna",
+          "columnas": [
+            "mcaja_ahorro"
+          ],
+          "intensidad": {}
+        },
+        {
+          "orden": 2,
+          "tipo": "escala",
+          "columnas": [
+            "Visa_mpagospesos"
+          ],
+          "intensidad": {
+            "escala_factor": 1000
+          }
+        },
+        {
+          "orden": 3,
+          "tipo": "cero",
+          "columnas": [
+            "mpasivos_margen"
+          ],
+          "intensidad": {}
+        },
+        {
+          "orden": 4,
+          "tipo": "media_columna",
+          "columnas": [
+            "Master_mpagominimo"
+          ],
+          "intensidad": {}
+        },
+        {
+          "orden": 5,
+          "tipo": "mezcla",
+          "columnas": [
+            "mtarjeta_visa_consumo"
+          ],
+          "intensidad": {}
+        },
+        {
+          "orden": 6,
+          "tipo": "mezcla",
+          "columnas": [
+            "mprestamos_personales"
+          ],
+          "intensidad": {}
+        },
+        {
+          "orden": 7,
+          "tipo": "ruido",
+          "columnas": [
+            "cpayroll_trx"
+          ],
+          "intensidad": {}
+        },
+        {
+          "orden": 8,
+          "tipo": "ruido",
+          "columnas": [
+            "Visa_cconsumos"
+          ],
+          "intensidad": {}
+        },
+        {
+          "orden": 9,
+          "tipo": "escala",
+          "columnas": [
+            "mcomisiones"
+          ],
+          "intensidad": {}
+        },
+        {
+          "orden": 10,
+          "tipo": "intercambio",
+          "columnas": [
+            "Master_mpagospesos",
+            "cdescubierto_preacordado"
+          ],
+          "intensidad": {}
+        }
+      ],
+      "plan_formato": {
+        "columnas_en_otro_orden": true,
+        "columna_extra": "columna_nueva",
+        "columna_faltante": "Visa_status",
+        "filas_cortadas": 200,
+        "clientes_repetidos": 500,
+        "valor_fuera_de_float32": {
+          "celdas": 3,
+          "valor": "1e39",
+          "columna": "Master_cconsumos"
+        },
+        "punto_y_coma_con_coma_decimal": true
+      }
+    }
+  }
+}
