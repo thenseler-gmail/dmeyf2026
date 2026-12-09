@@ -123,7 +123,7 @@ sleep 5; pkill -f "churn_pipeline procesar"; pkill -f multiprocessing; sleep 2
 P "$M.csv" f4_relanzado
 ```
 
-*F5, un mes salteado.* Se procesa 202007, después 202009 y después 202008. Lo esperado: si 202009 publica, 202008 queda rechazado («El mes debe ser posterior al último publicado»). Si 202009 falla por faltarle 202008, queda anotado.
+*F5, un mes salteado.* Se procesa 202007, después 202009 y después 202008. Lo esperado: si 202009 publica, 202008 queda rechazado («El mes debe ser posterior al último publicado»). Si 202009 falla por faltarle 202008, queda anotado. Lo que pasó: 202009 no publicó (`Ningún escalón de la cadena pudo puntuar la oficial`): el pipeline no puntúa un mes con la historia incompleta, ni con los respaldos ni con el modelo de comparación. Por eso 202008 no quedó rechazado y publicó con `TODO OK`. Relanzado después con el mismo archivo, 202009 publicó con el reentrenamiento de 202004–202007 y la guardia en 0/0, porque ya había corrido en el primer intento. Ningún mes se pierde: se pierde tiempo. `controlar_mes.py` ahora dice qué mes falta procesar antes de relanzar.
 ```bash
 experimentos/32_simulacro/simulacro.sh copiar runs/muestra_2020 runs/sim_f5 "$PM"; R=runs/sim_f5
 for M in 202007 202009 202008; do cp "$B/$M.csv" "$R/input/$M.csv" && P "$M.csv" "f5_$M"; done

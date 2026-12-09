@@ -12,7 +12,8 @@ Muestra en pocas líneas lo que hay que mirar al terminar `procesar`:
 Si el mes no cerró, dice qué hay en output/ y qué hacer según el marcador (procedimiento de la clase).
 Si la lista oficial del mes ya está registrada en la base, dice NO relanzar y, si en output/ quedó otra
 lista, da el comando para restaurar la oficial (simulacro, caso F3). Si el proceso murió durante la
-carga, dice que el mes quedó trabado y da el comando para destrabarlo (caso F4). Para saber si el mes
+carga, dice que el mes quedó trabado y da el comando para destrabarlo (caso F4). Si se salteó un mes,
+dice cuál falta procesar antes (caso F5). Para saber si el mes
 sigue corriendo prueba un instante el bloqueo de `procesar` y lo suelta.
 Termina con TODO OK (código 0) o con lo que falta (código 1). No muestra datos de clientes.
 
@@ -149,6 +150,20 @@ def intentos_colgados(root, mes):
         return []
 
 
+def ultimo_publicado(root):
+    """El último mes publicado en la base (ops.publications), o None."""
+    try:
+        import duckdb
+        with duckdb.connect(str(root / 'state' / 'churn.duckdb'), read_only=True) as db:
+            return db.execute('SELECT MAX(month) FROM ops.publications').fetchone()[0]
+    except Exception:
+        return None
+
+
+def mes_siguiente(mes):
+    return mes + 1 if mes % 100 < 12 else (mes // 100 + 1) * 100 + 1
+
+
 def mes_sin_cerrar(root, mes, marcador):
     print(f'{mes}: EL MES NO CERRÓ (no está output/churn_{mes}.ready.json)')
     lista = root / 'output' / f'churn_{mes}.csv'
@@ -180,6 +195,14 @@ def mes_sin_cerrar(root, mes, marcador):
         print('  qué hacer: destrabar con este comando y después relanzar el mismo comando de siempre (mismo archivo):')
         print(f'    .venv/bin/python experimentos/32_simulacro/destrabar_mes.py --root {root} --mes {mes} --si')
         print('FALTA: el mes no publicó; está trabado')
+        return 1
+    ultimo = ultimo_publicado(root)
+    if ultimo is not None and mes_siguiente(ultimo) < mes:
+        falta_mes = mes_siguiente(ultimo)
+        print(f'  falta procesar {falta_mes} (el último publicado es {ultimo}): sin ese mes, {mes} no se puede puntuar,')
+        print(f'  porque sus columnas usan la historia de los meses anteriores. Relanzar {mes} ahora vuelve a fallar.')
+        print(f'  qué hacer: procesar {falta_mes} y después relanzar {mes} con el mismo comando y el mismo archivo.')
+        print(f'FALTA: el mes no publicó; falta {falta_mes}')
         return 1
     if marcador:
         estado = marcador.get('state')

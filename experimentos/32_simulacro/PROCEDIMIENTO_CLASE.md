@@ -61,7 +61,7 @@ ls -la "$BANDEJA"
 head -c 300 "$BANDEJA/$M.csv"; echo
 ```
 - El nombre tiene que ser exactamente `202007.csv` (año y mes, sin nada más). Si vino con otro nombre (`julio.csv`, `202007 (1).csv`), se copia con el nombre correcto en el paso c, en lugar de `$BANDEJA/$M.csv`.
-- Tiene que ser **el mes que sigue** al último publicado. **Nunca procesar un mes salteando otro:** si se procesa 202009 antes que 202008, después 202008 queda rechazado para siempre.
+- Tiene que ser **el mes que sigue** al último publicado. **Nunca procesar un mes salteando otro:** si se procesa 202009 antes que 202008, 202009 no publica (sus columnas necesitan la historia de 202008). Ningún mes se pierde, pero 202009 se tiene que relanzar después de 202008 y queda fuera de los 15 minutos.
 
 **c. Copiar a `input/` y lanzar, en la misma línea.** El tiempo empieza a correr acá:
 ```bash
@@ -108,6 +108,7 @@ Lo primero siempre es `controlar_mes.py` (paso e): dice qué quedó en `output/`
 |---|---|---|
 | `procesar` corta enseguida con «Nombre requerido: yyyymm.csv» | El archivo en `input/` tiene otro nombre | Copiarlo con el nombre correcto y relanzar (paso c) |
 | `procesar` corta con «Validation rejected: WRONG_MONTH» | El archivo trae otro mes adentro (por ejemplo, el de julio con nombre de agosto) | Pedir el archivo correcto. **El reloj de ese mes ya empezó** con el intento rechazado: corregir y relanzar enseguida |
+| `procesar` corta con «Ningún escalón de la cadena pudo puntuar la oficial», o el control dice «falta procesar …» | Se salteó un mes: falta procesar el anterior, y sin su historia este mes no se puede puntuar | Procesar primero el mes que falta (el que dice el control). Después relanzar este mes con **el mismo comando y el mismo archivo** (paso c). Va a publicar fuera de los 900 s, con aviso, porque el reloj cuenta desde el primer intento, y su guardia va a figurar sin avisos: hay que explicarlo |
 | «El mes debe ser posterior al último publicado» | Se copió un mes ya publicado o anterior | Revisar qué mes es. No se reprocesa |
 | El mes no cerró y el marcador dice `PROVISIONAL`, o no hay marcador | El proceso murió antes de tener la lista oficial | Primero el control (paso e): si dice «la lista OFICIAL del mes ya está registrada», manda esa línea y **no se relanza**. Si no, revisar que no quede nada corriendo (`pgrep -fa "churn_pipeline\|multiprocessing"`). Relanzar **el mismo comando, con el mismo archivo** (paso c). El reloj del mes sigue contando desde el primer intento: puede publicar fuera de los 900 s, con aviso. En el tablero, la guardia de ese mes figura sin avisos, porque ya había corrido en el primer intento y los datos quedaron reparados: hay que explicarlo |
 | El mes no cerró y el marcador dice `OFFICIAL_NOT_VERIFIED` (o `MONTH_FAILED` con esa lista) | La lista oficial ya está en `output/`. Falló el reporte | **No relanzar** (se traba). Presentar esa lista y explicar que el reporte de ese mes no se actualizó |
