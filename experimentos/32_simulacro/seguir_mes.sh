@@ -29,8 +29,12 @@ while true; do
     [ -f "$ROOT/output/churn_$M.ready.json" ] && marcador="PUBLICADO (.ready.json)"
     echo "$(date +%T)  ${t} s  corre: $corre  hecho:${hechos%,}  marcador: ${marcador:-ninguno}"
     if [ "$corre" = no ]; then
-        echo "procesar terminó. Ahora: controlar_mes.py"
-        [ -s "$ROOT/logs/procesar_$M.err" ] && { echo "--- errores (logs/procesar_$M.err):"; tail -5 "$ROOT/logs/procesar_$M.err"; }
+        if grep -q '"status": "TRIAL_COMPLETED"' "$ROOT/logs/procesar_$M.json" 2> /dev/null; then
+            echo "procesar terminó bien. Ahora: controlar_mes.py"
+        else
+            echo "procesar terminó SIN PUBLICAR. Ahora: controlar_mes.py (dice qué hacer). Final de logs/procesar_$M.err:"
+            tail -5 "$ROOT/logs/procesar_$M.err" 2> /dev/null
+        fi
         exit 0
     fi
     sleep 20

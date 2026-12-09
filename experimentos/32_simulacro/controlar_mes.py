@@ -10,6 +10,8 @@ Muestra en pocas líneas lo que hay que mirar al terminar `procesar`:
      que la guardia tiene que marcar o reparar;
   y el disco libre, que se mira antes del mes siguiente.
 Si el mes no cerró, dice qué hay en output/ y qué hacer según el marcador (procedimiento de la clase).
+Si la lista oficial del mes ya está registrada en la base, dice NO relanzar y, si en output/ quedó otra
+lista, da el comando para restaurar la oficial (simulacro, caso F3).
 Termina con TODO OK (código 0) o con lo que falta (código 1). No muestra datos de clientes.
 
 Uso (desde dmeyf2026/):
@@ -28,6 +30,7 @@ from pathlib import Path
 ENVIOS = 4500
 CONSIGNA_S = 900
 PAGINAS = ('negocio', 'data_science', 'warnings')
+OCUPADA = 'OCUPADA'
 ACCION = {
     'PROVISIONAL': 'en output/ está la lista PROVISORIA. Relanzar el mismo comando (mismo archivo, sin cambiar código).',
     'OFFICIAL_NOT_VERIFIED': 'en output/ ya está la lista OFICIAL. NO relanzar: presentar esa lista y explicar que el reporte de este mes no se actualizó.',
@@ -87,10 +90,60 @@ def avisos_del_mes(root, rec):
     return avisos
 
 
+def entrega_oficial(root, mes):
+    """La lista oficial ya registrada del mes, None si no hay, u OCUPADA si la base existe pero no se
+    puede abrir en solo lectura (un proceso la tiene tomada: sigue corriendo).
+
+    Una vez registrada, la entrega oficial no se reemplaza (evaluation.register_delivery): relanzar
+    falla siempre y, antes de fallar, deja otra lista en output/ (simulacro, caso F3)."""
+    base = root / 'state' / 'churn.duckdb'
+    if not base.exists():
+        return None
+    try:
+        import duckdb
+        with duckdb.connect(str(base), read_only=True) as db:
+            fila = db.execute('SELECT campaign_id,strategy FROM core.delivery_campaigns '
+                              'WHERE month=? AND is_official', [mes]).fetchone()
+    except Exception:
+        return OCUPADA
+    if not fila:
+        return None
+    campaign_id, estrategia = fila
+    # La campaña se guarda en artifacts/campaigns/<intento>/<estrategia>.csv y el intento que la
+    # creó la anota en reports/workflow/<intento>/<estrategia>_send.json con su huella.
+    for f in sorted((root / 'reports/workflow').glob(f'*/{estrategia}_send.json')):
+        envio = leer(f) or {}
+        if envio.get('campaign_id') == campaign_id:
+            archivo = root / 'artifacts/campaigns' / f.parent.name / f'{estrategia}.csv'
+            ok = archivo.exists() and sha256(archivo) == envio.get('output_sha256')
+            return dict(estrategia=estrategia, archivo=archivo if ok else None, sha256=envio.get('output_sha256'))
+    return dict(estrategia=estrategia, archivo=None, sha256=None)
+
+
 def mes_sin_cerrar(root, mes, marcador):
     print(f'{mes}: EL MES NO CERRÓ (no está output/churn_{mes}.ready.json)')
     lista = root / 'output' / f'churn_{mes}.csv'
     print(f'  lista en output/: {"sí" if lista.exists() else "NO"}')
+    oficial = entrega_oficial(root, mes)
+    if oficial is OCUPADA:
+        print('  la base está tomada por otro proceso: el mes sigue corriendo. NO relanzar: esperar y volver a controlar')
+        print('  (pgrep -fa "churn_pipeline|multiprocessing" muestra el proceso).')
+        print('FALTA: el mes todavía no publicó')
+        return 1
+    if oficial:
+        print(f'  la lista OFICIAL del mes ya está registrada ({oficial["estrategia"]}): NO relanzar.')
+        if oficial['archivo'] is None:
+            print('  qué hacer: no se encuentra la copia guardada de la lista oficial; no relanzar y avisar.')
+        elif lista.exists() and sha256(lista) == oficial['sha256']:
+            print('  qué hacer: en output/ está la lista oficial. Presentarla y explicar que el reporte de este mes no se actualizó.')
+            print('  (si el marcador dice otra cosa, quedó de un relanzamiento: no importa, manda esta línea)')
+        else:
+            print('  qué hacer: en output/ quedó OTRA lista. Restaurar la oficial con este comando y volver a controlar:')
+            print(f'    cp {oficial["archivo"]} {lista}')
+            print('FALTA: el mes no publicó; output/ no tiene la lista oficial')
+            return 1
+        print('FALTA: el mes no publicó')
+        return 1
     if marcador:
         estado = marcador.get('state')
         quedo = marcador.get('list_state') if estado == 'MONTH_FAILED' else estado

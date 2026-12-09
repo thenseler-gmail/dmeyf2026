@@ -105,7 +105,7 @@ C "$M" f2_cortado
 cp "$B/$M.csv" "$R/input/$M.csv" && P "$M.csv" f2_relanzado && C "$M" f2_relanzado
 ```
 
-*F3, proceso cortado con la lista oficial ya en `output/`.* Quarto se demora a propósito. Lo esperado: `controlar_mes.py` dice «NO relanzar». Después se relanza igual, solo en esta copia, para confirmar que se traba y que la lista oficial sigue en `output/`.
+*F3, proceso cortado con la lista oficial ya en `output/`.* Quarto se demora a propósito. Lo esperado: `controlar_mes.py` dice «NO relanzar». Después se relanza igual, solo en esta copia, para confirmar que se traba. Lo que pasó: el relanzamiento falla, pero antes deja otra lista en `output/` y el marcador queda en `MONTH_FAILED` con lista `PROVISIONAL`. Por eso `controlar_mes.py` mira en la base si la lista oficial del mes ya está registrada: en ese caso dice «NO relanzar» y da el `cp` que la vuelve a poner desde `artifacts/campaigns/`.
 ```bash
 experimentos/32_simulacro/simulacro.sh copiar runs/muestra_2020 runs/sim_f3 "$PM"; R=runs/sim_f3; M=202007
 cp "$B/$M.csv" "$R/input/$M.csv" && CHURN_DEMORA_PRUEBA=quarto=120 nohup setsid .venv/bin/python -m churn_pipeline procesar "$R/input/$M.csv" --root "$R" --config "$R/workflow.json" > "$R/logs/procesar_$M.json" 2> "$R/logs/procesar_$M.err" < /dev/null &

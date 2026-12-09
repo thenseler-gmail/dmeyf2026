@@ -68,7 +68,8 @@ head -c 300 "$BANDEJA/$M.csv"; echo
 cp "$BANDEJA/$M.csv" "$ROOT/input/$M.csv" && nohup setsid .venv/bin/python -m churn_pipeline procesar "$ROOT/input/$M.csv" --root "$ROOT" --config "$ROOT/workflow.json" > "$ROOT/logs/procesar_$M.json" 2> "$ROOT/logs/procesar_$M.err" < /dev/null &
 ```
 - `nohup setsid` suelta el proceso de la terminal: **si se corta el `ssh`, el mes sigue.** Se vuelve a entrar y se continúa en el paso d.
-- La terminal muestra `[1]+ Done` enseguida. No quiere decir que terminó.
+- Al lanzar, la terminal muestra `[1]` y un número. `[1]+ Done` aparece cuando el mes termina (a veces recién al apretar Enter).
+- En `logs/procesar_<mes>.err` también escribe Quarto su avance (`[1/2] negocio.qmd`, `Output created`): eso no es un error.
 
 **d. Seguir el mes** (cada 20 s: segundos, pasos hechos y marcador; `Ctrl+C` corta solo el seguimiento, no el mes):
 ```bash
@@ -106,9 +107,12 @@ Lo primero siempre es `controlar_mes.py` (paso e): dice qué quedó en `output/`
 | Lo que se ve | Qué pasó | Qué hacer |
 |---|---|---|
 | `procesar` corta enseguida con «Nombre requerido: yyyymm.csv» | El archivo en `input/` tiene otro nombre | Copiarlo con el nombre correcto y relanzar (paso c) |
+| `procesar` corta con «Validation rejected: WRONG_MONTH» | El archivo trae otro mes adentro (por ejemplo, el de julio con nombre de agosto) | Pedir el archivo correcto. **El reloj de ese mes ya empezó** con el intento rechazado: corregir y relanzar enseguida |
 | «El mes debe ser posterior al último publicado» | Se copió un mes ya publicado o anterior | Revisar qué mes es. No se reprocesa |
-| El mes no cerró y el marcador dice `PROVISIONAL`, o no hay marcador | El proceso murió antes de tener la lista oficial | Revisar que no quede nada corriendo (`pgrep -fa "churn_pipeline\|multiprocessing"`). Relanzar **el mismo comando, con el mismo archivo** (paso c). Va a publicar fuera de los 900 s, con aviso |
+| El mes no cerró y el marcador dice `PROVISIONAL`, o no hay marcador | El proceso murió antes de tener la lista oficial | Primero el control (paso e): si dice «la lista OFICIAL del mes ya está registrada», manda esa línea y **no se relanza**. Si no, revisar que no quede nada corriendo (`pgrep -fa "churn_pipeline\|multiprocessing"`). Relanzar **el mismo comando, con el mismo archivo** (paso c). El reloj del mes sigue contando desde el primer intento: puede publicar fuera de los 900 s, con aviso. En el tablero, la guardia de ese mes figura sin avisos, porque ya había corrido en el primer intento y los datos quedaron reparados: hay que explicarlo |
 | El mes no cerró y el marcador dice `OFFICIAL_NOT_VERIFIED` (o `MONTH_FAILED` con esa lista) | La lista oficial ya está en `output/`. Falló el reporte | **No relanzar** (se traba). Presentar esa lista y explicar que el reporte de ese mes no se actualizó |
+| Alguien relanzó igual un mes con la lista oficial ya registrada | El relanzamiento falla siempre («La selección publicada no se reemplaza»), pero antes **deja otra lista en `output/`**, y el marcador pasa a decir `MONTH_FAILED` con lista `PROVISIONAL` | No relanzar más. Correr el control (paso e): dice «en output/ quedó OTRA lista» y muestra un comando `cp …` que vuelve a poner la lista oficial, guardada en `artifacts/campaigns/`. Pegar ese comando y volver a correr el control: tiene que decir «en output/ está la lista oficial». El marcador queda desactualizado; manda lo que dice el control |
+| El control dice «la base está tomada por otro proceso» | El mes sigue corriendo | No relanzar: esperar (paso d) y volver a controlar |
 | «Otra ejecución está activa» | Ya hay un `procesar` corriendo sobre la base | No lanzar otro: seguir el que corre (paso d) |
 | `ReconciliationRequired` | El proceso murió mientras cargaba el archivo | No relanzar en el momento; explicarlo. *(El simulacro dice qué más se puede hacer)* |
 | `IngestionConflict` | Se cambió código o `workflow.json` entre intentos | **Nunca cambiar código ni configuración durante la clase** |
