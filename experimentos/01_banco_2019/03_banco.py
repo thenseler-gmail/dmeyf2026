@@ -97,6 +97,17 @@ def macro_sin_mascaras(texto, quitar, plan):
     nuevo = CASE_MASCARA.sub(reemplazo, texto)
     if sorted(cambiadas) != esperadas:
         raise ValueError(f'Máscaras cambiadas {sorted(cambiadas)} distintas de las del plan {esperadas}')
+    derivada = re.compile(r'CASE WHEN foto_mes IN \(([0-9,]+)\) THEN NULL ELSE '
+                          r'(greatest\("Master_fultimo_cierre","Visa_fultimo_cierre"\)) END')
+    def reemplazo_derivada(match):
+        meses = match.group(1).split(',')
+        for mes in quitar & set(meses):
+            if not {'Master_fultimo_cierre', 'Visa_fultimo_cierre'} <= set(plan['broken_masks'].get(mes, [])):
+                raise ValueError(f'Máscara derivada sin respaldo en el plan: {mes}')
+        quedan = [m for m in meses if m not in quitar]
+        return (f'CASE WHEN foto_mes IN ({",".join(quedan)}) THEN NULL ELSE {match.group(2)} END'
+                if quedan else match.group(2))
+    nuevo = derivada.sub(reemplazo_derivada, nuevo)
     restos = [l for l in LISTA_IN.findall(nuevo) if quitar & set(l.split(','))]
     if restos:
         raise ValueError(f'Quedan máscaras de meses nuevos con otro formato: {restos}')

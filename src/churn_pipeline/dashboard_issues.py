@@ -1,6 +1,12 @@
 """Safe explanations of aggregate validation issues for the operational report."""
 
 ISSUES = {
+    'ADAPTIVE_PERCENTAGE_TRIAL_POLICY': ('La cantidad de envíos se ajusta con ganancias de meses anteriores ya evaluables.',
+        'Revisar el porcentaje elegido y los meses utilizados. La mejora observada sigue siendo exploratoria.', 'evento'),
+    'ADAPTIVE_HISTORY_UNAVAILABLE': ('No hay historia madura para ajustar el porcentaje; se usó el cupo de respaldo.',
+        'Revisar la historia inicial y la disponibilidad de etiquetas a dos meses.', 'evento'),
+    'ADAPTIVE_HISTORY_INVALID': ('La historia no cubre todos los clientes; se usó el cupo de respaldo.',
+        'Revisar la cobertura de scores y etiquetas antes de volver a ajustar la cantidad.', 'evento'),
     'NO_REFERENCE': ('No hay una referencia hist?rica versionada para comparar la distribuci?n de entrada.',
         'Construir y versionar una referencia de entrenamiento para medir drift; no implica que los datos sean inv?lidos.', 'evento'),
     'UNCALIBRATED_WEIGHTED_SCORE': ('MAIN usa un score ponderado que no es una probabilidad calibrada de BAJA+2.',

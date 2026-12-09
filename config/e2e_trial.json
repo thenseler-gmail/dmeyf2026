@@ -1,7 +1,7 @@
 {
   "mode": "END_TO_END_TRIAL",
   "official_strategy": "tp_main_optuna27",
-  "policy": "send_main_legacy_trial.json",
+  "policy": "send_main_adaptive_trial.json",
   "schema": "validation.json",
   "parallel": true,
   "worker_threads": 4,

@@ -1,0 +1,53 @@
+{
+  "status": "EXACT_REPLAY_MATCH",
+  "policy_sha256": "386def1df2997fea3df6d9c5a71248fa0c94f384038b888a5995a7020701ccff",
+  "months": [
+    {
+      "month": 202001,
+      "fraction": 0.02999999999999998,
+      "contacts": 4287,
+      "gain": 259407500,
+      "history_months": [
+        201908,
+        201909,
+        201910
+      ]
+    },
+    {
+      "month": 202002,
+      "fraction": 0.02999999999999998,
+      "contacts": 4385,
+      "gain": 31212500,
+      "history_months": [
+        201908,
+        201909,
+        201910
+      ]
+    },
+    {
+      "month": 202003,
+      "fraction": 0.02799999999999998,
+      "contacts": 4152,
+      "gain": 152020000,
+      "history_months": [
+        201909,
+        201910,
+        202001
+      ]
+    },
+    {
+      "month": 202004,
+      "fraction": 0.025999999999999985,
+      "contacts": 3869,
+      "gain": 190602500,
+      "history_months": [
+        201910,
+        202001,
+        202002
+      ]
+    }
+  ],
+  "training": false,
+  "source_database_mode": "READ_ONLY",
+  "resolver_database": "IN_MEMORY"
+}

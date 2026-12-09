@@ -1,5 +1,33 @@
 # Memoria del proyecto
 
+## Auditoría de envíos del equipo — 9/12/2026
+
+Tomás pidió identificar lo probado antes de elegir otra estrategia. Revisados README/código/JSON de17calibración,18reordenarBAJA1 y13promediopuntajes, más informe técnico. Valores verificados contra JSON:17−7,99M/mes (cantidadvariablePlatt2,5%);18−0,46M (segundomodeloBAJA2vs1,4500fijos);13−0,27M (promedio50/50rankings,4500fijos). TodosAgoOct2019,75%roto/25%limpio,basadosenetapa12. Solo17 probócantidad dinámica; par estrictamente temporalAgo→Oct−0,84Mponderado. No confundir susparescruzadosconbacktestcausal ni intervalosclientesconvariaciónmensual. El informeactualusa curvasetapa26,posterioraguardiafamilias;noatribuirsinverificaresos resultadosviejos aMainactualexacto.
+
+En la principal no se encontró regresión mensual de cantidad/población/bajasestimadas, porcentaje de población ni porcentaje actualizado con curvas maduras. Propuestas nuevas: porcentaje simple como referencia y porcentaje aprendido de curvas históricas hasta t−2; regresión mensual muy simple después, con entradas estimadasfuera de entrenamiento y pocosmeses. No presentar calibraciónmultimes/bandas como completamenteajenaaletapa17. Antesdereutilizarscoresconfirmar Mainvigente (refresco4meses/3semillas), no confundirconcontroles20delRidge. Decisión08-DYN-02/índiceactualizados. Sin métodoelegido,código,entrenamiento,VMni políticaactiva nueva.4500provisionalpermanece.
+
+## Principal actualizada y diseño de envíos dinámicos — 9/12/2026
+
+Tomás pidió update de la principal y revisar número de envíos; luego propuso una cantidad dinámica, posiblemente regresión usando número de clientes y BAJA+1/+2 estimadas. Fetch completado: solo apareció origin/ezequiel/simulacro; tp3-pipeline ya estaba en30999f3 y continúa sincronizada0/0. Memoria local preservada. No se mezcló bayesian-ridge ni se publicaron nuevos cambios.
+
+Vigente: config/send_main_legacy_trial.json mantiene top4500 provisional, score descendente/desempate cliente; no es probabilidad calibrada BAJA+2. Economía: +1072500 para contacto BAJA+2 y−27500 para otro, por lo que probabilidad BAJA+2 de equilibrio2,5%. Ese umbral no puede aplicarse al score ponderado sin calibración.
+
+Revisado experimento17_envios_calibrados: Platt2,5% reportó−7,99M/mes con pares cruzados y3meses; varios pares calibran hacia atrás, por lo que no se toma esa cifra como backtest causal. Par fielagosto→octubre reportado−0,84M ponderado. Falló transferencia de calibración entre meses y escenarios. No descartar todas las políticas dinámicas por ese resultado.
+
+Alternativas por discutir: porcentaje de población como referencia; calibración multimes y ganancia esperada individual o por bandas de ranking; regresión mensual muy simple usando N y conteos estimados fuera de entrenamiento. Regresión de K tiene pocos meses de2019 para aprender, no150k muestras independientes por mes. BAJA+1 no genera el premio de BAJA+2 en esta economía. Evaluación solo2019 hacia adelante, respetando disponibilidad t−2 y manteniendo MAIN fijo entre políticas. Máximo de cada curva posterior es techo diagnóstico, no regla deployable. Decisión08-DYN-01 y vínculo en índice actualizados. Todavía no hay método elegido, código de política, VM encendida ni cambios al envío vigente.
+
+## Cierre de BayesianRidge y retorno a principal — 9/12/2026
+
+Tomás pidió publicar el experimento en una rama separada, sin merge, y volver a la principal para otra prueba. Completado: rama `bayesian-ridge` publicada en origin, commit de código/resultados `a031eb4` y registro de cierre `0833ee9`. Verificados los SHA remotos. No se creó PR ni se mergeó el experimento. Se publicaron código, contratos, referencias originales revisadas y resultados agregados; datos, modelos, scores individuales y backups permanecen privados en `runs/` y en la VM. Las 208 unitarias pasaron antes del push; las referencias externas preservaron sus huellas en el contenido Git.
+
+Quedamos en `tp3-pipeline`, principal de este proyecto, actualizada por fast-forward desde `bc04573` hasta `30999f3`, sin commits por delante o detrás del remoto. Incorporó mejoras del ensayo seguro, lectura/resumen y el informe técnico del equipo. `main` del repositorio contiene otro proyecto y no fue usado. La comprobación de ancestros confirma que `bayesian-ridge` no está incluida en la principal. Esta entrada es un registro local de memoria; no modifica código ni publica cambios en la principal.
+
+Resultado cerrado mayo–octubre de 2019: MAIN nativo $1.639,0 M frente a MAIN reentrenado con Ridge e indicadores $1.615,9 M; diferencia −$23,1 M al corte común de 4.500 por mes. Solo junio mejora; cinco meses empeoran. Se mantienen receta/20 semillas/peso3/451 árboles y carácter exploratorio. Los 160 modelos nuevos, métricas y consolidación se verificaron. Los informes y gráficos están en la rama experimental: https://github.com/thenseler-gmail/dmeyf2026/blob/bayesian-ridge/docs/RESULTADO_MAIN_RIDGE_SEIS_MESES_20261209.md
+
+Respaldo ampliado privado verificado: `runs/main_trained_ridge_expanded_20261208/evidence.tar.gz`, SHA256 `f6c0407e2802d6d34e385d6324ac671e6aa0fda295c7d2d45f76c5a17fef334b`. Copia local de agregados/gráficos accesible sin cambiar de rama en `runs/main_trained_ridge_expanded_20261208/public_summary/`. VM apagada: `TERMINATED` confirmado por API. No se activó un release imputado.
+
+Pendiente: Tomás definirá la próxima prueba. No iniciar entrenamientos, despliegues ni elegir nuevas variantes por inferencia. Si se exporta código desde Windows, verificar de nuevo la huella LF de `config/guard_ranges.csv`: la corrección de distribución quedó en `bayesian-ridge`, sin mezclarla aquí. `Churn_Cloud_Validacion/` y `debug.log` se conservaron fuera de Git.
+
 ## Publicación autorizada — 4/12/2026
 
 El primer push encontró avance remoto 975dd32 (refresco mensual MAIN del equipo). Se integra por merge, conservando refresh/matrix_cache y presentación en el recibo. Conflicto limitado a campos del resumen de workflow resuelto preservando ambos. No se ejecuta refresco real ni se cambia la VM. Verificación posterior a integración: 157 unitarias OK y cuatro workflow sintéticos OK59.309s. Pendiente de diseño: reflejar el refresco nuevo del equipo en el DAG y tiempos visibles por nodo; no se implementan por esta publicación.
@@ -493,3 +521,63 @@ Final v3 runs/six_months_cloud_20261201/quarto_churn_20261204_v3/_site. Server87
 
 ## Correcci?n combos Quarto ? 4/12/2026
 Tom?s report? combos vac?os. Causa: Quarto sit?a sidebar despu?s del script; el DOM a?n no contiene filtros al ejecutar. Generador espera DOMContentLoaded con alcance local. Snapshot v4 renderizado, tres pruebas dashboard OK con PYTHONPATH=src; comprobaci?n JS sobre los tres HTML reales exige DOM listo y verifica seis meses, modelos y cambios. Sin inspecci?n visual de navegador. Servidor local solicitado en 127.0.0.1:8769, ra?z quarto_churn_20261204_v4/_site. V3 preservada. Sin cambios de datos, modelos o nube.
+
+## Ensayo de envíos solicitado — 9/12/2026
+
+Tomás autorizó comparar tres alternativas (porcentaje fijo, porcentaje adaptativo de curvas maduras y regresión mensual con población/bajas estimadas) más etapa17 con MAIN actual, contra4500. Registrado docs/ENSAYO_ENVIOS_DINAMICOS_2019.md y decisión08-DYN-03: DAG y contratos, scores compartidos,2019solo,disponibilidadt−2,Plattoriginaldelmesmaduro,noevaluablesexplícitos. Pendiente inventario de scores compatibles, cobertura común y congelar detalles de ajuste antes de entrenar, conforme al trabajo paso a paso. Sin código nuevo, VM ni entrenamiento. No afirmar ensayo iniciado ni estimar duración sin inventario. Top4500 continúa activo. Sin push.
+
+## Punto 1 de envíos — inventario local concluido, 9/12/2026
+
+Tomás pidió conclusiones al finalizar cada punto. Inventario local en docs/ENSAYO_ENVIOS_DINAMICOS_2019.md:6DuckDB leídas sin escritura, lotes scores solo2020; reproducción enero/febrero20modelos y marzo–junio3. Scores2019 del Ridge20semillas/ventanaexpansiva no certificados para MAIN vigente. Etapa26 solo agregados/código locales; runs/fuente_main y parquet2019 ausentes. No hay conjunto local2019 certificado; no equivale a afirmar ausencia en VM. Siguiente: inventario remoto/fuentes y cobertura antes de definir generación de faltantes. Sin VM encendida, entrenamiento ni cambios operativos. No estimar tiempo todavía; no borrar artefactos.
+
+## Cierre de inventario remoto de envíos — 9/12/2026
+
+Tomás confirmó3semillas (descarta10), iguales al MAIN vigente. API VMTERMINATED al inicio; encendida solo para inventario autorizado, sin entrenamiento. df:193GiBtotal/151usados/43libres. Búsquedaacotadahomeprofundidad6/7 encuentra fuentes2019parquet/filasnpz en experimentosprevios, ningúnruntimebanco2019antigüedad/fuente_main. No hay scores2019compatiblescertificados; planificar generación única por mes/escenario y reutilizar para5políticas. Fuentes requieren hashes/verificación antes de consumo. Sin borrar ni instalar. Solicitado apagado al cerrar inventario, confirmar API. Punto1 concluido con alcance explícito; punto2 pendiente cobertura temporal e historia mínima de regresión. No se inició experimento ni se estimó duración.
+
+## 08-DYN-04 — Replicar validaciones del equipo
+
+Tomás pidió realizar las mismas validaciones que sustentaron la conclusión del equipo. Incorporadas al protocolo: bancoAgoOct2019limpio/roto,control4500recalculado,feedbackindependiente,Plattoriginal/controlpuesto4501,6paresdiagnósticospor escenario,parcausalAgoOct,bootstraporiginal,peso75/25,criteriohistóricodeltamediamayor0. Diferenciar réplica cruzada de evaluación operativa hasta t−2; no exigir igualdad de ganancias actuales con etapa12. Sin corrida nueva ni resultados atribuibles. Validación externa pendiente.
+
+## 08-DYN-05 — Aprendizaje2019 y evaluación2020 autorizados
+
+Tomás pidió ejecutar, ampliar meses y aclaró expresamente fijar reglas2019 manteniendo refresco mensual MAIN hasta t−2. Protocolo actualizado: bancoJunOct2019,5meses,dosescenarios;2020enero–abrilconganancia,mayo/juniosinlabelmadura. Grilla de porcentajes fija0,5–8%paso0,05pp,adaptativoúltimos3mesesmaduros,Ridgealpha10con3entradas/3filas2019exploratorias,Plattoriginal y réplicadiagnóstica17. Contratos/limitaciones en docs/ENSAYO_ENVIOS_DINAMICOS_2019.md. Implementación experimental en tools/run_send_policy_bank.py y tools/evaluate_send_policies.py;201unitariaslocalesOK y3invariantesincluidas. Servicio tp3-send-policies-20261209 iniciado en VM; primer estado confirmadoRUNNING/duckdb_tests,unitcloudOK. Sin políticas activadas, sin merge/push. Validación externa pendiente.
+
+### Estado comprobado tras el lanzamiento de envíos
+
+Servicio tp3-send-policies-20261209 activo/running; STATE RUNNING/duckdb_tests, sin meses procesados todavía,43GiB libres. Las pruebas unitarias cloud terminaron returncode0 (6.48s); la suite DuckDB sigue avanzando sin errores visibles. Localmente201unitarias y12integración aprobadas. No afirmar entrenamiento iniciado ni resultados de políticas. Artefacto transferido runs/send_policies_20261209/code.tar.gz SHA256 ae8003af4ad6b964a396ab463599fd7134890701ee3a151ef02e423673e75ff5; después se copió la versión actual de evaluate_send_policies.py con comprobación de parámetros congelados. Código nuevo no publicado. Próximo control: término de duckdb_tests, corrupción de CSV y preparación del bancoJunOct2019; si falla revisar STATE/logs y no reintentar sobre runtime existente sin evidencia.
+
+### Control de avance de envíos — 9/12/2026,11:55ART
+
+VM RUNNING y servicio active/running. STATE sigue duckdb_tests; proceso de pruebas ~20min y~100%CPU, log avanzó hasta pruebas de refresh/workflow. Tracebacks FileNotFoundError201911 corresponden a casos de fallback intencionales (test_refresh.py:362), no atribuirlos al banco real ni afirmar suite aprobada antes de su resumen. Sin meses reales procesados;43GiB libres. Unitarias cloud ya0; faltan finDuckDB y banco. Estimación comunicada3–4h total sigue orientativa, sin primer mes real medido.
+
+## Recuperación de envíos — 9/12/2026
+
+Consulta de Tomás detectó servicio inicial detenido: unit_tests0, duckdb_tests0 (170pruebas,4omitidas,1567s),corrupt_csv0; clean_prepare falló antes de entrenar. Causa: adaptador del banco solo retiraba máscaras util.f32, dejando la máscara derivada greatest(Master_fultimo_cierre,Visa_fultimo_cierre) de julio al ampliar JunOct. Corregido exclusivamente experimentos/01_banco_2019/03_banco.py con reconocimiento explícito y comprobación de ambas dependencias contra plan; prueba de regresión local4/4OK. No se modificó SQL/productivo/modelo.
+
+Runner admite --validated-from únicamente para fallo inicial clean_prepare sin meses completados, exige core src/config con hashes idénticos y pasos previos aprobados; verifica hashes de CSV rotos antes de reutilizar. Corrida inicial y logs preservados. Nuevo root /home/tomas_henseler/tp3_send_policies_20261209_v2, servicio tp3-send-policies-20261209-v2 activo/running. Estado comprobado RUNNING/clean_prepare: unitarias nuevas0, superó retirada de16máscaras y llegó a5/5Historia. Aún sin entrenamiento ni ganancias. Revisar servicioV2 en próximos controles; no usar el servicio anterior como actual.
+
+### Avance verificado de envíosV2
+
+Servicio activo/running, STATE clean_201906. clean_prepare terminó returncode0 en448.58s; primer mes real junio2019 en curso, hijo de multiprocessing con~692%CPU y~2min de actividad, log todavía sin mensajes. Ningún mes cerrado aún y ningún error observado en supervisor. Disco37GiB libres. No informar resultados de ganancia ni primer mes aprobado hasta recibo/procesado.
+
+### Primer mes real de envíos completado
+
+V2 servicio activo, etapa clean_201907. Junio2019limpio terminó0 en651.993s (~10m52s), refresco realREFRESHED en385.953s, entrenamientoenero–abril2019, sinerror/fallback.1/16recorridosmensualesdelplan completado (10banco2019+6secuencia2020).37GiB libres. Tiempo menor900s corresponde a este banco sin Quarto, no aceptación del ensayo limpio del examen. Todavía sin comparación de ganancias de políticas.
+
+## Banco2019 cerrado y continuación2020 — 9/12/2026
+
+Consulta de avance detectó v2FAILED/freeze_2019.10/10meses2019 completos,REFRESHEDsinfallos; etapafreeze escribióRESULT.json y ambosFROZEN2019 pero falló únicamente el printfinal: json.dumps recibió flush=True por error. Corregido a print(json.dumps(...),flush=True). Compilación y4pruebasdeinvariantesOK. Entrenamientos intactos, no repetir.
+
+Continuación inspeccionada tools/resume_send_policy_holdout.py: exige fallofreeze,10meses correctos,src/config con hashes idénticos; preservaFREEZE_FAILED_STATE_PRESERVED.json y congela hashesFROZEN_2019_SHA256.json; revalida2019 sin cambiar coeficientes. Servicio vigente tp3-send-policies-holdout-20261209, raíz conserva tp3_send_policies_20261209_v2. Estado verificado active/running,RUNNING/holdout_prepare; freeze_2019_rechecked terminó EVALUATED sin error, ahora prepara BD2020.30GiB libres enúltimocontrol. No hay resultados2020 todavía. Código/configoperativos sin cambios ni publicación. Actualizar estimaciones con preparación2020 y no afirmar experimento completo.
+
+## Cierre verificado de envíos y gráficos — 9/12/2026
+
+16/16meses completados, todosREFRESHED;2020tiempos696.191–728.984s. No confundir con ensayo limpio de examen (banco sinQuarto,auxiliarinfraestructura). Reglas/coeficientes2019congeladoscomprobados porSHAantesdespués,48controlesagregadosindependientesOK. Resultadosenero–abril:control625.900M. Diferenciasacumuladaslimpio/roto(historia2019):fijo+4.8125/−13.530M;adaptativo+7.3425/+6.655M;regresión−12.815/−41.6075M;Platt17−72.6825/−84.260M. Adaptativomejora1.835625/1.663750Mpromediomensual,IC95incluyencero. No afirmargananciarobusta ni adoptar. Amboshistorias usan idénticosclientes/scores2020,noescenarios2020separados. Regresiónsolo3filas2019.
+
+Respaldoignoradolocal runs/send_policies_20261209/final_summary.tar.gz SHA256cc846807176e0162addcb6655d3db6f472a9e9e30fed617484fdc884e383ddba verificado. RESULT.json descargado;modelos/BDprivadosremotosconservados. VMTERMINATEDconfirmadoAPItrasapagadoautorizadoalcierre. Reporte docs/RESULTADO_ENVIOS_20261209.md;gráficosmensual/acumulado/deltayCSV docs/evidencia/envios_20261209, generadortools/plot_send_policy_results.py. Se aclaró aTomás6.66–7.34Msonacumulados4meses,no pormes. Sin publicación/merge/cambio4500. Pendiente ensayoexamen/dashboards/oral sigueenplanificaciónsolamente.
+
+## Rama porcentaje-adaptativo lista para publicación autorizada — 9/12/2026
+
+Tomás pidió implementación en rama y luego push/URL. Rama porcentaje-adaptativo creada desde30999f3, sin merge. Política MAIN adaptativa seleccionada en config/e2e_trial.json, historial agregadoAgoOct2019limpio exportado/validado sin clientes; modelo_roturas mantiene4500. Migración014 congela cada decisiónmensual para provisorio/campaña/reintentos. Feedbackmaduroseactualizaantesdedecidir,t−2; respaldos4500explícitos conavisos.
+
+Pruebas aprobadas:202unitarias,6campañaslegacy,6adaptativas,23workflowlegacy,1pipelineadaptativocompleto y1upgradedecatálogo;paridadexactacon4mesesrealesenero–abril2020 (contactos4287/4385/4152/3869;total633242500), sinreentrenar. Evidenciaagregada docs/evidencia/envios_20261209/adaptive_replay_verification.json. VMseencendiósoloexportaciónlectura/paridadenmemoria y quedóTERMINATEDconfirmadoAPI. No se aplicó014ni se desplegó la rama. SLA900sintegraciónadaptativareal pendiente; ICdegananciaincluyecero. Docs/POLITICA_PORCENTAJE_ADAPTATIVO.md y nube actualizados. Publicar únicamente código/config/agregados, excluyendo Churn_Cloud_Validacion/,debug.log,runs/datos/modelos.

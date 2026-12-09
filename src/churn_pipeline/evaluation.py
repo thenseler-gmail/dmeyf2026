@@ -1,4 +1,4 @@
-"""Delayed observed outcomes. Never used to train, score, or choose campaign strategy."""
+"""Delayed observed outcomes. Mature feedback may inform versioned send policies."""
 import csv,hashlib,json
 from pathlib import Path
 

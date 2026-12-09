@@ -145,3 +145,12 @@ Tomás confirmó comparación de mismos pesos con/sin Ridge y aceptó evaluar201
 ## Dashboards comparativos y Quarto — 4/12/2026
 
 [REP-03/04](decisiones/09-reportes-evaluacion-operacion.md): gráficos mensual/acumulado de ambos modelos, alertas únicas con detalle, tercera página en publicación y plantilla Quarto opcional elegida por Tomás. Implementado/probado localmente; presentación y activación cloud pendientes de validación.
+
+9/12/2026: [08-DYN-01](decisiones/08-envios-y-workflow.md), retomada de envíos dinámicos: alternativas de regresión mensual, calibración/ganancia marginal y proporción de población. Antecedente de etapa17 revisado; temporalidad causal t−2 y limitaciones registradas. Sin decisión final ni cambio de top4500.
+
+9/12/2026: [08-DYN-02](decisiones/08-envios-y-workflow.md), auditoría de etapas13/17/18 para evitar repetir reglas ya medidas; propuestas de proporción y proporción ajustada con historia madura, regresión mensual pendiente de diseño.
+`08-DYN-03`: [Comparación de cuatro políticas dinámicas con MAIN vigente](ENSAYO_ENVIOS_DINAMICOS_2019.md), diseño previo a implementación.
+`08-DYN-04`: [Validaciones originales del equipo y réplica diagnóstica](ENSAYO_ENVIOS_DINAMICOS_2019.md).
+`08-DYN-05`: [Experimento2019→2020 autorizado, protocolo y límites](ENSAYO_ENVIOS_DINAMICOS_2019.md).
+[Resultado de envíos2019→2020](RESULTADO_ENVIOS_20261209.md): completado; sin promoción automática.
+`08-DYN-06`: [Implementación del porcentaje adaptativo](POLITICA_PORCENTAJE_ADAPTATIVO.md), rama separada, validación externa pendiente.

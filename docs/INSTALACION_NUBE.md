@@ -392,3 +392,28 @@ El generador actualizado agrega `dashboards/warnings.html` al recibo y la public
 
 
 Correcci?n local 4/12: plantilla Quarto inicializa filtros con DOMContentLoaded porque el sidebar puede quedar al final del HTML. Regenerar con tools/build_quarto_dashboards.py en nuevo directorio. Snapshot local v4, servidor de revisi?n 127.0.0.1:8769; sin nuevas dependencias ni instalaci?n/validaci?n cloud.
+
+## Experimento de envíos2019→2020 — 9/12/2026
+
+Procedimiento experimental aislado: tools/run_send_policy_bank.py --root /home/tomas_henseler/tp3_send_policies_20261209 con código bajo root/project, PYTHONPATH a project/src, Python existente /home/tomas_henseler/tp3_reproduction_20261208_lf/.venv/bin/python. No agrega dependencias ni migraciones productivas. Requiere NumPy, pandas, DuckDB y LightGBM4.7.0 ya usados por el banco; reutiliza CSV originales, fuente2019parquet y miembros verificados de releases anteriores. No instalar ni copiar datos/modelos al repositorio.
+
+Servicio ejecutado: tp3-send-policies-20261209.service, usuario tomas_henseler, logs supervisor.log y logs/<paso>.log, estado atómico STATE.json. Comprobación: systemctl show tp3-send-policies-20261209.service -p ActiveState -p SubState y leer STATE.json. Límite de disco: detener antes de iniciar un paso si quedan menos de6GiB. No reanudar sobre un estado existente sin inspeccionar evidencia; el runner se niega a sobrescribirlo.
+
+Banco2019 limpio/roto junio–octubre, control de refresco obligatorio; fallback2019 se registra como fallo del experimento. Evaluación2020 mantiene comportamiento de fallback documentado del pipeline y registra el modelo realmente usado. Referencia de entrenamiento/temporización hasta t−2; tres semillas por ensemble. El control auxiliar bank_infrastructure solo satisface el contrato de dos estrategias del workflow; no se presenta como alternativa científica.
+
+Se encendió la VM existente y se inició el servicio. Primer estado comprobado: RUNNING/duckdb_tests, unit_tests returncode0,6.48s;43GiB libres. Esto acredita arranque y pruebas unitarias, no terminación del banco ni SLA ni aceptación de nube. Evidencia completa y apagado al cierre pendientes. No hay timer de apagado nuevo.
+
+Recuperación9/12: corrida inicial falló en clean_prepare por máscara derivada de julio no soportada por adaptador del banco ampliado. Evidencia preservada íntegra. Servicio vigente tp3-send-policies-20261209-v2.service, raíz /home/tomas_henseler/tp3_send_policies_20261209_v2. Se reejecutan unitarias; --validated-from permite reutilizar170pruebasDuckDB aprobadas solo con hashes src/config idénticos, fallo inicial inspeccionado y CSV comprobados. No reusar esa opción en fallos arbitrarios. Primera verificaciónV2 superó el error y llegó a carga de historia; no equivale a banco terminado.
+
+## Banco2019 cerrado y continuación2020 — 9/12/2026
+
+Consulta de avance detectó v2FAILED/freeze_2019.10/10meses2019 completos,REFRESHEDsinfallos; etapafreeze escribióRESULT.json y ambosFROZEN2019 pero falló únicamente el printfinal: json.dumps recibió flush=True por error. Corregido a print(json.dumps(...),flush=True). Compilación y4pruebasdeinvariantesOK. Entrenamientos intactos, no repetir.
+
+Continuación inspeccionada tools/resume_send_policy_holdout.py: exige fallofreeze,10meses correctos,src/config con hashes idénticos; preservaFREEZE_FAILED_STATE_PRESERVED.json y congela hashesFROZEN_2019_SHA256.json; revalida2019 sin cambiar coeficientes. Servicio vigente tp3-send-policies-holdout-20261209, raíz conserva tp3_send_policies_20261209_v2. Estado verificado active/running,RUNNING/holdout_prepare; freeze_2019_rechecked terminó EVALUATED sin error, ahora prepara BD2020.30GiB libres enúltimocontrol. No hay resultados2020 todavía. Código/configoperativos sin cambios ni publicación. Actualizar estimaciones con preparación2020 y no afirmar experimento completo.
+Cierre9/12:16/16completados, respaldoagregadodescargadoSHA256verificado;VMTERMINATEDconfirmadoAPI. Procedimientoexperimental no acredita ensayo de instalación limpia para examen. Reporte: docs/RESULTADO_ENVIOS_20261209.md.
+
+## Política adaptativa en rama — instalación pendiente
+
+Reinstalar el paquete de esta rama con sus extras habituales e inicializar-bd para agregar014_adaptive_send.sql (14migraciones,35SQL empaquetados). El instalador verifica el prefijo13 existente y conserva datos/historial; no editar migraciones aplicadas. Respaldar BD/config antes de actualizar. Copiar config/send_main_adaptive_trial.json con sus curvas agregadas2019; e2e_trial.json de esta rama ya la selecciona. No requiere nuevas dependencias Python ni nuevos modelos.
+
+Verificar policy_id,hash y core.send_policy_resolutions, así como el motivo de respaldo en nodo08. Etiquetas maduras se evalúan antes del provisorio; no agregar workers escritores. Reversión lógica: seleccionar send_main_legacy_trial.json; no borrar decisiones anteriores ni retirar una migración aplicada. La rama se publica separada, sin instalarla en la VM operativa. En la VM solo se exportaron agregados en lectura y se verificó paridad en memoria; no se aplicó014 ni se reentrenó. [Contrato](POLITICA_PORCENTAJE_ADAPTATIVO.md).

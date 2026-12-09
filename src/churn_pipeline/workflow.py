@@ -198,7 +198,7 @@ def marketing_list(scores_csv,policy,target):
                    'enviar INTEGER NOT NULL, score_rank BIGINT NOT NULL)')
         db.execute('''INSERT INTO decisions SELECT numero_de_cliente,score,CASE WHEN score_rank<=? THEN 1 ELSE 0 END,score_rank
             FROM (SELECT numero_de_cliente,score,row_number() OVER(ORDER BY score DESC,numero_de_cliente ASC) AS score_rank
-                  FROM scores)''',[policy['contact_limit']])
+                  FROM scores)''',[policy['_adaptive_limit'] if policy['kind']=='adaptive_percentage' else policy['contact_limit']])
         db.sql('SELECT numero_de_cliente,probabilidad,enviar FROM decisions ORDER BY numero_de_cliente').write_csv(
             str(temporary),header=True)
         os.replace(temporary,target)
@@ -585,6 +585,15 @@ def process_month(source,root,config,*,arrival_at=None):
             ingested=DuckDBIngestor(db,schema).load(receipt,validated.report,source=validated.source)
             absent=validated.source.absent_columns if validated.source else ()
             ingestion_seconds=time.monotonic()-t
+            matured=None; builder_policy=policy
+            if policy['kind']=='adaptive_percentage':
+                # Make t-2 feedback available before deciding, including the provisional CSV.
+                economics=json.loads(Path(cfg['economics']).read_text())
+                if any(economics[k]!=policy[k] for k in ('profit_contact_baja2','profit_other_contact')):
+                    raise ValueError('Economía de política adaptativa distinta de la evaluación')
+                matured=evaluate_matured(db,root/'feedback',economics)
+                decision=CampaignStore(db).prepare_adaptive(month,policy['target_strategy'],policy)
+                builder_policy=dict(policy,_adaptive_limit=decision['contact_limit'])
             guarded=None
             if cfg.get('guard'):
                 # Guardia (etapa 12): repara columnas en cero antes de todo lo que lee el mes. Si falla, sigue sin reparar.
@@ -632,7 +641,7 @@ def process_month(source,root,config,*,arrival_at=None):
                     spec=copy.deepcopy(builder)
                     if cfg['parallel']: spec['nice']=SHARED_BUILDER_NICE
                     bthreads=min(SHARED_BUILDER_THREADS,cfg['worker_threads']) if cfg['parallel'] else cfg['worker_threads']
-                    bargs=(str(db),str(root),month,spec,copy.deepcopy(main),bthreads,run_id,code,policy,started)
+                    bargs=(str(db),str(root),month,spec,copy.deepcopy(main),bthreads,run_id,code,builder_policy,started)
                     built,build_error=None,None
                     if cfg['parallel']:
                         child=start_child(build_worker,bargs)
@@ -721,8 +730,13 @@ def process_month(source,root,config,*,arrival_at=None):
                 record(PERSIST_NODE,contract,dict(stored,status='VALID',storage_status=stored['status'],issues=[],passed=True),sid+'_stored')
                 campaign=CampaignStore(db).apply(stored['score_batch_id'],policy,root/'artifacts/campaigns'/run_id/(sid+'.csv'))
                 campaigns.append(campaign)
+                send_issues=[dict(code='PROVISIONAL_MAIN_TOP_K_POLICY' if policy['kind']=='top_k' else
+                                  'ADAPTIVE_PERCENTAGE_TRIAL_POLICY',severity='WARNING',count=1)]
+                decision=campaign.get('adaptive_decision')
+                if decision and decision.get('warning'):
+                    send_issues.append(dict(code=decision['warning'],severity='WARNING',count=1))
                 record(SEND_NODE,campaign['policy_sha256'],dict(campaign,status='VALID_WITH_WARNINGS',passed=True,
-                    issues=[dict(code='PROVISIONAL_MAIN_TOP_K_POLICY',severity='WARNING',count=1)]),sid+'_send')
+                    issues=send_issues),sid+'_send')
             # La oficial es la del escalón que publicó (etapa 23); sin cadena, la de la configuración.
             published_strategy=backup['published']['strategy'] if backup else cfg['official_strategy']
             official=next(c for c in campaigns if c['strategy']==published_strategy)
@@ -734,7 +748,8 @@ def process_month(source,root,config,*,arrival_at=None):
                          release_id=official['release_id'],source=(backup or {}).get('published',{}).get('source'),
                          sha256=official['output_sha256'])
             economics_path=Path(cfg['economics'])
-            matured=evaluate_matured(db,root/'feedback',json.loads(economics_path.read_text())) if economics_path.exists() else []
+            if matured is None:
+                matured=evaluate_matured(db,root/'feedback',json.loads(economics_path.read_text())) if economics_path.exists() else []
             bundle=root/'artifacts/publications'/run_id; bundle.mkdir(parents=True)
             marketing=bundle/f'churn_{month}.csv'; shutil.copyfile(official['output'],marketing)
             def pages():
