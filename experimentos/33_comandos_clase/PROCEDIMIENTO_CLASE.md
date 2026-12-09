@@ -75,7 +75,7 @@ Tiene que terminar en `TODO OK`, entre 10 y 11 minutos después. Mientras tanto,
 | ~1 min | `hecho: guardia` |
 | durante ~6 min | nada cambia: es el reentrenamiento, no un cuelgue |
 | ~7,5 min | marcador `PROVISIONAL` |
-| ~10 min | marcador `OFFICIAL_NOT_VERIFIED` |
+| ~10 min | marcador `OFFICIAL_NOT_VERIFIED` (puede no verse: a veces dura menos de 20 s y pasa directo a `PUBLICADO`) |
 | 10–11 min | `PUBLICADO` y después el control |
 
 ### 3 · Terminal 2 · abrir el tablero
@@ -150,12 +150,12 @@ rm -f ~/clase/202007.csv ~/clase/202008.csv ~/clase/202009.csv
 ```
 Tiene que decir `BASE DE LA CLASE DEVUELTA E INTACTA: runs/ensayo_2020/output/churn_202006.ready.json`.
 
-### 2 · Terminal 2 · borrar los tableros del ensayo y apagar la VM
+### 2 · Terminal 2 · apagar la VM
 ```bash
-cd ~/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/experimentos/33_comandos_clase
-rm -rf ~/tablero_clase/202007 ~/tablero_clase/202008 ~/tablero_clase/202009
 gcloud compute instances stop c2-integrar-guardia --zone=northamerica-northeast2-b
 ```
+La terminal 1 muestra «Connection … closed by remote host» y `ERROR: (gcloud.compute.ssh) … [255]`: es normal, se cortó la conexión porque la VM se apagó.
+
 **Fin del ensayo.**
 
 Si algo falla durante el ensayo: igual que en el examen, ver «Si algo falla» al final de la Guía 2.
@@ -208,7 +208,7 @@ Tiene que terminar en `TODO OK`, entre 10 y 11 minutos después. Mientras tanto,
 | ~1 min | `hecho: guardia` |
 | durante ~6 min | nada cambia: es el reentrenamiento, no un cuelgue |
 | ~7,5 min | marcador `PROVISIONAL` |
-| ~10 min | marcador `OFFICIAL_NOT_VERIFIED` |
+| ~10 min | marcador `OFFICIAL_NOT_VERIFIED` (puede no verse: a veces dura menos de 20 s y pasa directo a `PUBLICADO`) |
 | 10–11 min | `PUBLICADO` y después el control |
 
 ### 3 · Terminal 2 · abrir el tablero
@@ -271,6 +271,8 @@ Prendida sin uso, cobra.
 ```bash
 gcloud compute instances stop c2-integrar-guardia --zone=northamerica-northeast2-b
 ```
+La terminal 1 muestra «Connection … closed by remote host» y `ERROR: (gcloud.compute.ssh) … [255]`: es normal, se cortó la conexión porque la VM se apagó.
+
 **Fin del examen.**
 
 ## Si algo falla
