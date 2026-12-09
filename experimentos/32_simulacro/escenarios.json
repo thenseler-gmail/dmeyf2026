@@ -1,0 +1,69 @@
+{
+  "_que_es": "Simulacro del examen (etapa 32): los tres CSV que se procesan a mano, uno por mes y de menor a mayor dificultad. Cada uno es el mes real del dataset con sus líneas sin tocar, más estas roturas. Fijado antes de correr. Las roturas sin columna se sortean con la semilla entre los puestos indicados del ranking de importancia de MAIN (04_meses_rotos/resultados/importancia_variables.csv), sin repetir columnas entre meses. Una rotura que no cambia ninguna fila se vuelve a sortear (la misma regla que el ensayo).",
+  "semilla": 20261210,
+  "intensidad_por_defecto": {
+    "media_columna_fraccion": 0.5,
+    "mezcla_fraccion": 1.0,
+    "ruido_sigma_desvios": 0.5,
+    "escala_factor": 1.5
+  },
+  "niveles": [
+    {
+      "nivel": "bajo",
+      "mes": 202007,
+      "filas_esperadas": 154772,
+      "roturas": [
+        {"tipo": "cero", "puestos": [31, 60]},
+        {"tipo": "media_columna", "puestos": [31, 60]}
+      ],
+      "formato": null
+    },
+    {
+      "nivel": "medio",
+      "mes": 202008,
+      "filas_esperadas": 156234,
+      "roturas": [
+        {"tipo": "cero", "puestos": [4, 30]},
+        {"tipo": "media_columna", "puestos": [4, 30]},
+        {"tipo": "mezcla", "puestos": [4, 30]},
+        {"tipo": "ruido", "puestos": [4, 30]},
+        {"tipo": "escala", "puestos": [4, 30]}
+      ],
+      "formato": {
+        "columna_faltante": {"puestos": [31, 60]},
+        "filas_cortadas": 10,
+        "clientes_repetidos": 20,
+        "valor_fuera_de_float32": {"puestos": [31, 60], "celdas": 1, "valor": "1e39"}
+      }
+    },
+    {
+      "nivel": "alto",
+      "mes": 202009,
+      "filas_esperadas": 157519,
+      "_columnas": "Las tres primeras de MAIN van fijas: ctrx_quarter (puesto 1), mcaja_ahorro (2) y Visa_mpagospesos (3).",
+      "roturas": [
+        {"tipo": "cero", "columna": "ctrx_quarter"},
+        {"tipo": "media_columna", "columna": "mcaja_ahorro"},
+        {"tipo": "escala", "columna": "Visa_mpagospesos", "escala_factor": 1000},
+        {"tipo": "cero", "puestos": [4, 30]},
+        {"tipo": "media_columna", "puestos": [4, 30]},
+        {"tipo": "mezcla", "puestos": [4, 30]},
+        {"tipo": "mezcla", "puestos": [4, 30]},
+        {"tipo": "ruido", "puestos": [4, 30]},
+        {"tipo": "ruido", "puestos": [4, 30]},
+        {"tipo": "escala", "puestos": [4, 30]},
+        {"tipo": "intercambio", "puestos": [4, 30]}
+      ],
+      "formato": {
+        "_que_es": "El orden: columnas en otro orden y una columna extra; después las roturas de la etapa 25; al final, separador ';' con coma decimal. numero_de_cliente y foto_mes quedan primeras: así una fila cortada conserva al cliente.",
+        "columnas_en_otro_orden": true,
+        "columna_extra": "columna_nueva",
+        "columna_faltante": {"puestos": [4, 10]},
+        "filas_cortadas": 200,
+        "clientes_repetidos": 500,
+        "valor_fuera_de_float32": {"puestos": [31, 60], "celdas": 3, "valor": "1e39"},
+        "punto_y_coma_con_coma_decimal": true
+      }
+    }
+  ]
+}

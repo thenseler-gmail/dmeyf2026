@@ -1,0 +1,113 @@
+# Procedimiento de la clase (borrador, se ajusta con el simulacro)
+
+**Qué pasa en el examen.** La cátedra entrega 202007, 202008 y 202009. Se copian **de a uno** en `input/` y se procesa cada mes de punta a punta. Cada mes tiene **15 minutos (900 s) desde que se copia el archivo** hasta que están la lista y el reporte. Son tres meses seguidos: unos 11 minutos de proceso por mes, más lo que se mira entre uno y otro. Mientras corre, el tutor revisa el código y el tablero, y pregunta.
+
+**Dónde corre.** Todo corre en la VM de Google Cloud. La base que se lleva a clase es la que terminó en junio (202001–06 ya procesados). En la Mac solo se usan dos terminales: una con `ssh` a la VM y otra para traer el tablero.
+
+**Palabras que aparecen abajo:**
+- **base:** la carpeta donde vive el pipeline (base de datos, modelos, `input/`, `output/`, tablero). En la VM, `runs/ensayo_2020`.
+- **marcador:** el archivo `output/churn_<mes>.provisorio.json`. Existe solo mientras el mes no terminó y dice qué lista hay en `output/` en ese momento. Cuando el mes termina bien, desaparece y aparece `output/churn_<mes>.ready.json`.
+- **guardia:** el paso que revisa cada columna contra los meses anteriores. Repara las que llegan en cero o faltan, y marca las demás roturas (media columna vacía, mezcla, ruido, escala).
+
+---
+
+## 1. Antes de empezar (una vez)
+
+**Terminal 1 (Mac):** prender la VM y entrar.
+```bash
+VM=c2-integrar-guardia; ZONA=northamerica-northeast2-b
+gcloud compute instances start "$VM" --zone="$ZONA"
+until gcloud compute ssh "$VM" --zone="$ZONA" --command=true --ssh-flag="-o ConnectTimeout=5" >/dev/null 2>&1; do echo "$(date +%T) la VM todavía arranca…"; sleep 10; done
+gcloud compute ssh "$VM" --zone="$ZONA"
+```
+
+**En la VM:** dejar definidas la base y la carpeta donde se reciben los archivos de la cátedra, y mirar que todo esté en orden.
+```bash
+cd ~/TPs/competencia_2/dmeyf2026
+ROOT=runs/ensayo_2020          # la base de junio
+BANDEJA=~/clase                # adonde se suben los CSV de la cátedra
+mkdir -p "$BANDEJA" "$ROOT/logs"
+df -h .                                    # disco libre: más de 10 GB
+pgrep -fa "churn_pipeline|multiprocessing" || echo "ningún proceso del pipeline corriendo"
+ls "$ROOT"/output/*.ready.json | tail -1   # el último mes publicado tiene que ser 202006
+```
+
+**Terminal 2 (Mac):** una carpeta para el tablero.
+```bash
+VM=c2-integrar-guardia; ZONA=northamerica-northeast2-b
+mkdir -p ~/tablero_clase
+```
+
+---
+
+## 2. Por cada mes (se repite con 202007, 202008 y 202009, en ese orden)
+
+**a. Subir el archivo de la cátedra a la VM** (terminal 2, Mac). Esto todavía no cuenta en el tiempo:
+```bash
+gcloud compute scp ~/Downloads/202007.csv "$VM":~/clase/ --zone="$ZONA"
+```
+
+**b. Mirar el archivo antes de copiarlo** (terminal 1, VM):
+```bash
+M=202007
+ls -la "$BANDEJA"
+head -c 300 "$BANDEJA/$M.csv"; echo
+```
+- El nombre tiene que ser exactamente `202007.csv` (año y mes, sin nada más). Si vino con otro nombre (`julio.csv`, `202007 (1).csv`), se copia con el nombre correcto en el paso c, en lugar de `$BANDEJA/$M.csv`.
+- Tiene que ser **el mes que sigue** al último publicado. **Nunca procesar un mes salteando otro:** si se procesa 202009 antes que 202008, después 202008 queda rechazado para siempre.
+
+**c. Copiar a `input/` y lanzar, en la misma línea.** El tiempo empieza a correr acá:
+```bash
+cp "$BANDEJA/$M.csv" "$ROOT/input/$M.csv" && nohup setsid .venv/bin/python -m churn_pipeline procesar "$ROOT/input/$M.csv" --root "$ROOT" --config "$ROOT/workflow.json" > "$ROOT/logs/procesar_$M.json" 2> "$ROOT/logs/procesar_$M.err" < /dev/null &
+```
+- `nohup setsid` suelta el proceso de la terminal: **si se corta el `ssh`, el mes sigue.** Se vuelve a entrar y se continúa en el paso d.
+- La terminal muestra `[1]+ Done` enseguida. No quiere decir que terminó.
+
+**d. Seguir el mes** (cada 20 s: segundos, pasos hechos y marcador; `Ctrl+C` corta solo el seguimiento, no el mes):
+```bash
+experimentos/32_simulacro/seguir_mes.sh "$ROOT" "$M"
+```
+Lo normal: la guardia en el primer minuto, el marcador en `PROVISIONAL` entre los 5 y 7 minutos (ya hay una lista en `output/`), y al final `PUBLICADO`.
+
+**e. Controlar el mes:**
+```bash
+.venv/bin/python experimentos/32_simulacro/controlar_mes.py --root "$ROOT" --mes "$M" | tee "$ROOT/logs/control_$M.txt"
+```
+Tiene que terminar en `TODO OK`: lista con una fila por cliente y 4.500 envíos, mes cerrado, tablero del mes, tiempo dentro de los 900 s y disco libre. También dice qué modelo publicó, qué arregló el saneado de la entrada y cuántas columnas marcó y reparó la guardia.
+
+**f. Traer y abrir el tablero** (terminal 2, Mac). Las páginas son archivos HTML completos: se abren en el navegador sin servidor ni internet.
+```bash
+M=202007
+mkdir -p ~/tablero_clase/$M
+gcloud compute scp "$VM":~/TPs/competencia_2/dmeyf2026/runs/ensayo_2020/dashboards/negocio.html "$VM":~/TPs/competencia_2/dmeyf2026/runs/ensayo_2020/dashboards/data_science.html ~/tablero_clase/$M/ --zone="$ZONA"
+open ~/tablero_clase/$M/negocio.html ~/tablero_clase/$M/data_science.html
+```
+- **Negocio:** la campaña del mes, para marketing.
+- **Data Science:** modelos, avisos de la guardia y del saneado, tiempos, y la pestaña Mantenimiento.
+
+Después se pasa al mes siguiente (vuelta al paso a).
+
+---
+
+## 3. Si algo falla
+
+Lo primero siempre es `controlar_mes.py` (paso e): dice qué quedó en `output/` y qué hacer.
+
+| Lo que se ve | Qué pasó | Qué hacer |
+|---|---|---|
+| `procesar` corta enseguida con «Nombre requerido: yyyymm.csv» | El archivo en `input/` tiene otro nombre | Copiarlo con el nombre correcto y relanzar (paso c) |
+| «El mes debe ser posterior al último publicado» | Se copió un mes ya publicado o anterior | Revisar qué mes es. No se reprocesa |
+| El mes no cerró y el marcador dice `PROVISIONAL`, o no hay marcador | El proceso murió antes de tener la lista oficial | Revisar que no quede nada corriendo (`pgrep -fa "churn_pipeline\|multiprocessing"`). Relanzar **el mismo comando, con el mismo archivo** (paso c). Va a publicar fuera de los 900 s, con aviso |
+| El mes no cerró y el marcador dice `OFFICIAL_NOT_VERIFIED` (o `MONTH_FAILED` con esa lista) | La lista oficial ya está en `output/`. Falló el reporte | **No relanzar** (se traba). Presentar esa lista y explicar que el reporte de ese mes no se actualizó |
+| «Otra ejecución está activa» | Ya hay un `procesar` corriendo sobre la base | No lanzar otro: seguir el que corre (paso d) |
+| `ReconciliationRequired` | El proceso murió mientras cargaba el archivo | No relanzar en el momento; explicarlo. *(El simulacro dice qué más se puede hacer)* |
+| `IngestionConflict` | Se cambió código o `workflow.json` entre intentos | **Nunca cambiar código ni configuración durante la clase** |
+| Hay que cortar un proceso colgado | El mes corre en varios procesos: el principal (`churn_pipeline procesar`) y sus hijos (reentrenamiento y armado de columnas), que figuran como `multiprocessing` | `pkill -f "churn_pipeline procesar"; pkill -f multiprocessing`, y después `pgrep -fa "churn_pipeline\|multiprocessing"` hasta que no quede nada. Recién ahí relanzar |
+| Disco casi lleno | Cada mes suma unos 0,3 GB a la base | Liberar antes del mes siguiente, borrando por nombre, nunca con comodín |
+
+**Nunca:**
+- usar `vigilar`: reintenta en bucle y se cae con un archivo de otro nombre. Siempre `procesar`;
+- instalar con `docs/GUIA_INSTALACION_VM.md`: está desactualizada;
+- mover la base de carpeta.
+
+El respaldo de la base es un snapshot del disco, con la VM apagada.
