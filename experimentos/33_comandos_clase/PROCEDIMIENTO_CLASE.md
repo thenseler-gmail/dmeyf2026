@@ -1,31 +1,21 @@
 # Procedimiento de la clase
 
-La cátedra entrega 202007, 202008 y 202009. Se procesan **de a uno, en ese orden**, con tres comandos por mes. Cada mes tiene 15 minutos desde que se copia el archivo, y tarda entre 10 y 11.
+- **Hoy, para practicar:** [Guía 1 — Ensayo](#guía-1--ensayo).
+- **El día del examen:** [Guía 2 — Examen](#guía-2--examen).
 
-**Dos momentos, los mismos comandos:**
+Las dos usan los mismos comandos. Cada guía se sigue de arriba abajo, paso por paso. Cada bloque se pega entero en la terminal que dice el paso.
 
-| Momento | Qué partes se siguen |
-|---|---|
-| **Ensayo** (antes del examen) | A.1 → A.2 → **B** (desde B.1.b) → A.3 para repetir → A.4 al terminar |
-| **Examen** | Solo **B**, desde B.1.a |
-
-La parte B se sigue igual en el ensayo y en el examen. En el ensayo, la base de la clase (`runs/ensayo_2020`) se aparta y se trabaja sobre una copia **con el mismo nombre**. Así los comandos son exactamente los del examen, y la base de la clase no se toca.
-
-**Dos terminales:**
-- **Terminal 1 (VM):** se abre en la Mac y se entra a la VM con `ssh` (paso A.1 o B.1.a). Ahí corre `clase_mes.sh`.
-- **Terminal 2 (Mac):** se queda en la Mac. Ahí corren `subir.sh` y `tablero.sh`.
-
-| Dónde | Comando, por mes |
-|---|---|
-| Terminal 2 (Mac) | `./subir.sh 202007 <archivo>` |
-| Terminal 1 (VM) | `./clase_mes.sh 202007` |
-| Terminal 2 (Mac) | `./tablero.sh 202007` |
+**Las dos terminales:**
+- **Terminal 1:** se abre en la Mac y en el paso 1 entra a la VM. Desde ahí, todo lo que se corre en ella es en la VM.
+- **Terminal 2:** se queda en la Mac.
 
 ---
 
-## A. Solo en el ensayo
+# Guía 1 — Ensayo
 
-### A.1 Prender la VM y entrar · Terminal 1 (Mac → VM)
+En el ensayo no se toca la base de la clase (`runs/ensayo_2020`). El paso 2 la aparta y deja una copia con el mismo nombre. El último paso borra la copia y la devuelve. Los archivos de prueba están en la Mac, en la bandeja del simulacro.
+
+### Paso 1 · Terminal 1 · prender la VM y entrar
 ```bash
 VM=c2-integrar-guardia; ZONA=northamerica-northeast2-b
 gcloud compute instances start "$VM" --zone="$ZONA"
@@ -33,15 +23,8 @@ until gcloud compute ssh "$VM" --zone="$ZONA" --command=true --ssh-flag="-o Conn
 gcloud compute ssh "$VM" --zone="$ZONA"
 ```
 
-### A.2 Apartar la base de la clase y copiarla · Terminal 1 (VM)
-El bloque hace esto, en orden, y se frena si algo falla:
-1. controla que no haya un ensayo preparado y que no corra el pipeline;
-2. controla que haya al menos 12 GB libres;
-3. guarda la huella de la base (tamaño, fecha y sha256 de cada archivo);
-4. la renombra a `runs/ensayo_2020_original`;
-5. la copia con el nombre de la clase y le pone la marca `ES_COPIA_DE_ENSAYO`.
-
-La copia tarda unos minutos.
+### Paso 2 · Terminal 1 · apartar la base de la clase y hacer la copia
+Tarda unos minutos.
 ```bash
 cd ~/TPs/competencia_2/dmeyf2026
 test ! -e runs/ensayo_2020_original &&
@@ -55,32 +38,85 @@ cp -a runs/ensayo_2020_original runs/ensayo_2020 &&
 touch runs/ensayo_2020/ES_COPIA_DE_ENSAYO &&
 echo "COPIA LISTA: $(ls runs/ensayo_2020/output/*.ready.json | tail -1)" ||
 echo "NO SE PREPARÓ: no seguir y consultar"
-df -h .
 ```
-- Tiene que terminar en `COPIA LISTA: runs/ensayo_2020/output/churn_202006.ready.json`.
-- Si dice `NO SE PREPARÓ`, no seguir. Si ya hay un ensayo preparado, para repetirlo se usa A.3.
+Tiene que decir `COPIA LISTA: runs/ensayo_2020/output/churn_202006.ready.json`.
 
-Después, la **parte B desde B.1.b**. Hay una sola diferencia con el examen: el archivo de cada mes no está en `~/Downloads` sino en la bandeja de prueba de la Mac:
-`~/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/runs/simulacro_csv/bandeja/`
-
-### A.3 Repetir el ensayo · Terminal 1 (VM)
-El bloque borra la copia del ensayo anterior y la vuelve a hacer desde la base apartada. Borra **solo** si la carpeta tiene la marca de copia y si la base de la clase está apartada. También borra los archivos de prueba de `~/clase`.
+### Paso 3 · Terminal 1 · controlar el punto de partida
 ```bash
 cd ~/TPs/competencia_2/dmeyf2026
-test -f runs/ensayo_2020/ES_COPIA_DE_ENSAYO &&
-test -d runs/ensayo_2020_original &&
-! pgrep -f "churn_pipeline|multiprocessing" &&
-rm -rf runs/ensayo_2020 &&
-cp -a runs/ensayo_2020_original runs/ensayo_2020 &&
-touch runs/ensayo_2020/ES_COPIA_DE_ENSAYO &&
-rm -f ~/clase/202007.csv ~/clase/202008.csv ~/clase/202009.csv &&
-echo "COPIA LISTA: $(ls runs/ensayo_2020/output/*.ready.json | tail -1)" ||
-echo "NO SE PREPARÓ: no seguir y consultar"
+test -f runs/ensayo_2020/ES_COPIA_DE_ENSAYO && echo "ENSAYO: se trabaja sobre la copia" || echo "OJO: no es la copia del ensayo, no seguir y consultar"
+cd ~/TPs/competencia_2/dmeyf2026/experimentos/33_comandos_clase
+./clase_mes.sh 202006
 ```
-Después, otra vez la parte B desde B.1.b.
+Tiene que decir `ENSAYO`, después «202006 ya está publicado», y terminar en `TODO OK`.
 
-### A.4 Terminar el ensayo: devolver la base de la clase
-**Terminal 1 (VM).** Mismos seguros que A.3. Borra la copia, devuelve la base a su nombre con `mv`, y compara su huella con la de A.2. Tienen que ser idénticas.
+### Paso 4 · Terminal 2 · subir 202007
+```bash
+cd ~/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/experimentos/33_comandos_clase
+./subir.sh 202007 ~/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/runs/simulacro_csv/bandeja/202007.csv
+```
+Tiene que terminar en `SUBIDO Y VERIFICADO`.
+
+### Paso 5 · Terminal 1 · procesar 202007 (el tiempo empieza acá)
+```bash
+cd ~/TPs/competencia_2/dmeyf2026/experimentos/33_comandos_clase
+./clase_mes.sh 202007
+```
+Tiene que terminar en `TODO OK`, entre 10 y 11 minutos después. Mientras tanto, muestra una línea cada 20 s:
+
+| Cuándo | Qué se ve |
+|---|---|
+| ~1 min | `hecho: guardia` |
+| durante ~6 min | nada cambia: es el reentrenamiento, no un cuelgue |
+| ~7,5 min | marcador `PROVISIONAL` |
+| ~10 min | marcador `OFFICIAL_NOT_VERIFIED` |
+| 10–11 min | `PUBLICADO` y después el control |
+
+### Paso 6 · Terminal 2 · tablero de 202007
+```bash
+cd ~/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/experimentos/33_comandos_clase
+./tablero.sh 202007
+```
+Se abren Negocio y Data Science en el navegador.
+
+### Paso 7 · Terminal 2 · subir 202008
+```bash
+cd ~/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/experimentos/33_comandos_clase
+./subir.sh 202008 ~/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/runs/simulacro_csv/bandeja/202008.csv
+```
+
+### Paso 8 · Terminal 1 · procesar 202008
+```bash
+cd ~/TPs/competencia_2/dmeyf2026/experimentos/33_comandos_clase
+./clase_mes.sh 202008
+```
+
+### Paso 9 · Terminal 2 · tablero de 202008
+```bash
+cd ~/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/experimentos/33_comandos_clase
+./tablero.sh 202008
+```
+
+### Paso 10 · Terminal 2 · subir 202009
+```bash
+cd ~/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/experimentos/33_comandos_clase
+./subir.sh 202009 ~/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/runs/simulacro_csv/bandeja/202009.csv
+```
+
+### Paso 11 · Terminal 1 · procesar 202009
+```bash
+cd ~/TPs/competencia_2/dmeyf2026/experimentos/33_comandos_clase
+./clase_mes.sh 202009
+```
+
+### Paso 12 · Terminal 2 · tablero de 202009
+```bash
+cd ~/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/experimentos/33_comandos_clase
+./tablero.sh 202009
+```
+
+### Paso 13 · Terminal 1 · devolver la base de la clase
+Borra la copia, devuelve la base de la clase a su nombre y controla que quedó igual que antes del ensayo.
 ```bash
 cd ~/TPs/competencia_2/dmeyf2026
 test -f runs/ensayo_2020/ES_COPIA_DE_ENSAYO &&
@@ -93,25 +129,28 @@ cmp runs/ensayo_control/huella_antes.json runs/ensayo_control/huella_despues.jso
 echo "BASE DE LA CLASE DEVUELTA E INTACTA: $(ls runs/ensayo_2020/output/*.ready.json | tail -1)" ||
 echo "NO SE DEVOLVIÓ BIEN: no seguir y consultar"
 rm -f ~/clase/202007.csv ~/clase/202008.csv ~/clase/202009.csv
-df -h .
-exit
 ```
 Tiene que decir `BASE DE LA CLASE DEVUELTA E INTACTA: runs/ensayo_2020/output/churn_202006.ready.json`.
 
-**Terminal 2 (Mac).** Borra los tableros del ensayo, para que mañana no se confundan con los del examen, y apaga la VM:
+### Paso 14 · Terminal 2 · borrar los tableros del ensayo y apagar la VM
 ```bash
 cd ~/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/experimentos/33_comandos_clase
 rm -rf ~/tablero_clase/202007 ~/tablero_clase/202008 ~/tablero_clase/202009
 gcloud compute instances stop c2-integrar-guardia --zone=northamerica-northeast2-b
 ```
+Fin del ensayo.
+
+### Si algo falla
+Se resuelve como en el examen: ver «Si algo falla» al final de la Guía 2.
 
 ---
 
-## B. El examen (y la parte que se ensaya)
+# Guía 2 — Examen
 
-### B.1 Antes de empezar (una vez)
+La cátedra entrega 202007, 202008 y 202009. Se procesan **de a uno, en ese orden**. Cada mes tiene 15 minutos desde el paso «procesar», y tarda entre 10 y 11.
 
-**a. Terminal 1 (Mac → VM)**, solo en el examen, **una hora antes**. Si la VM no arranca (por ejemplo, porque la zona no tiene máquinas libres), queda tiempo para resolverlo.
+### Paso 1 · Terminal 1 · prender la VM y entrar (una hora antes de la clase)
+Si la VM no arranca, por ejemplo porque la zona no tiene máquinas libres, queda tiempo para resolverlo.
 ```bash
 VM=c2-integrar-guardia; ZONA=northamerica-northeast2-b
 gcloud compute instances start "$VM" --zone="$ZONA"
@@ -119,38 +158,29 @@ until gcloud compute ssh "$VM" --zone="$ZONA" --command=true --ssh-flag="-o Conn
 gcloud compute ssh "$VM" --zone="$ZONA"
 ```
 
-**b. Terminal 1 (VM):** qué base se va a usar, y el último mes publicado.
+### Paso 2 · Terminal 1 · controlar el punto de partida
 ```bash
 cd ~/TPs/competencia_2/dmeyf2026
-if [ -e runs/ensayo_2020/ES_COPIA_DE_ENSAYO ] && [ -d runs/ensayo_2020_original ]; then echo "ENSAYO: se trabaja sobre la copia, la base de la clase está apartada"; elif [ ! -e runs/ensayo_2020/ES_COPIA_DE_ENSAYO ] && [ ! -e runs/ensayo_2020_original ]; then echo "EXAMEN: base de la clase en su lugar"; else echo "OJO: quedó a medias un ensayo, no seguir y consultar"; fi
+test -e runs/ensayo_2020_original -o -e runs/ensayo_2020/ES_COPIA_DE_ENSAYO && echo "OJO: quedó un ensayo sin devolver, no seguir y consultar" || echo "EXAMEN: base de la clase en su lugar"
 cd ~/TPs/competencia_2/dmeyf2026/experimentos/33_comandos_clase
 ./clase_mes.sh 202006
 ```
-- La primera línea tiene que decir **`EXAMEN`** en el examen y **`ENSAYO`** en el ensayo.
-- `clase_mes.sh` tiene que decir «202006 ya está publicado» y terminar en **`TODO OK`**. Deja su registro en `logs/` de la base: es normal.
+Tiene que decir `EXAMEN`, después «202006 ya está publicado», y terminar en `TODO OK`.
 
-**c. Terminal 2 (Mac):**
-```bash
-cd ~/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/experimentos/33_comandos_clase
-```
-
-### B.2 Por cada mes
-
-**a. Terminal 2 (Mac):** subir el archivo. Todavía no cuenta en el tiempo.
+### Paso 3 · Terminal 2 · subir 202007 (todavía no cuenta en el tiempo)
+Escribir `./subir.sh 202007` y un espacio, y arrastrar el archivo desde el Finder; o escribir su ruta, como abajo. El archivo puede venir con cualquier nombre.
 ```bash
 cd ~/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/experimentos/33_comandos_clase
 ./subir.sh 202007 ~/Downloads/202007.csv
 ```
-- Tiene que terminar en **`SUBIDO Y VERIFICADO`**.
-- El archivo puede venir con cualquier nombre. Para no escribir la ruta: escribir `./subir.sh 202007` y un espacio, y arrastrar el archivo desde el Finder.
-- En el ensayo, el archivo está en la bandeja de prueba (A.2).
+Tiene que terminar en `SUBIDO Y VERIFICADO`.
 
-**b. Terminal 1 (VM):** procesar el mes. El tiempo empieza acá.
+### Paso 4 · Terminal 1 · procesar 202007 (el tiempo empieza acá)
 ```bash
 cd ~/TPs/competencia_2/dmeyf2026/experimentos/33_comandos_clase
 ./clase_mes.sh 202007
 ```
-Tiene que terminar en **`TODO OK`**. Mientras tanto, muestra una línea cada 20 s:
+Tiene que terminar en `TODO OK`, entre 10 y 11 minutos después. Mientras tanto, muestra una línea cada 20 s:
 
 | Cuándo | Qué se ve |
 |---|---|
@@ -160,24 +190,57 @@ Tiene que terminar en **`TODO OK`**. Mientras tanto, muestra una línea cada 20 
 | ~10 min | marcador `OFFICIAL_NOT_VERIFIED` |
 | 10–11 min | `PUBLICADO` y después el control |
 
-**c. Terminal 2 (Mac):** abrir el tablero.
+### Paso 5 · Terminal 2 · tablero de 202007
 ```bash
 cd ~/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/experimentos/33_comandos_clase
 ./tablero.sh 202007
 ```
 Se abren Negocio y Data Science en el navegador.
 
-Después, el mes siguiente: los mismos tres bloques con 202008, y después con 202009.
+### Paso 6 · Terminal 2 · subir 202008
+```bash
+cd ~/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/experimentos/33_comandos_clase
+./subir.sh 202008 ~/Downloads/202008.csv
+```
 
-### B.3 Al terminar el examen · Terminal 2 (Mac)
-Apagar la VM: prendida sin uso, cobra.
+### Paso 7 · Terminal 1 · procesar 202008
+```bash
+cd ~/TPs/competencia_2/dmeyf2026/experimentos/33_comandos_clase
+./clase_mes.sh 202008
+```
+
+### Paso 8 · Terminal 2 · tablero de 202008
+```bash
+cd ~/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/experimentos/33_comandos_clase
+./tablero.sh 202008
+```
+
+### Paso 9 · Terminal 2 · subir 202009
+```bash
+cd ~/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/experimentos/33_comandos_clase
+./subir.sh 202009 ~/Downloads/202009.csv
+```
+
+### Paso 10 · Terminal 1 · procesar 202009
+```bash
+cd ~/TPs/competencia_2/dmeyf2026/experimentos/33_comandos_clase
+./clase_mes.sh 202009
+```
+
+### Paso 11 · Terminal 2 · tablero de 202009
+```bash
+cd ~/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/experimentos/33_comandos_clase
+./tablero.sh 202009
+```
+
+### Paso 12 · Terminal 2 · apagar la VM
+Prendida sin uso, cobra.
 ```bash
 gcloud compute instances stop c2-integrar-guardia --zone=northamerica-northeast2-b
 ```
+Fin del examen.
 
----
-
-## Si algo falla
+### Si algo falla
 
 **Leer el mensaje: dice qué pasó y qué hacer.** Si da un comando, se pega tal cual. Si `clase_mes.sh` dice `NO ARRANCA`, no se copió nada y el reloj no arrancó.
 
@@ -186,17 +249,15 @@ gcloud compute instances stop c2-integrar-guardia --zone=northamerica-northeast2
 | «no está el archivo …» (llegó con otro nombre, o el tutor lo copió en la VM) | Pasar la ruta que muestra: `./clase_mes.sh 202007 "$HOME/clase/julio.csv"` |
 | «el que sigue es 202008, no 202009» | Procesar primero el mes que dice. Nunca saltear un mes |
 | «trae otro mes en foto_mes» o «no tiene numero_de_cliente» | Pedir el archivo correcto, subirlo y volver a correr el comando |
-| Se cortó el `ssh` | El mes sigue corriendo. Volver a entrar (B.1.a) y correr **el mismo** `./clase_mes.sh 202007`: muestra el avance sin lanzar otro |
+| Se cortó el `ssh` | El mes sigue corriendo. Volver a entrar (paso 1) y correr **el mismo** `./clase_mes.sh 202007`: muestra el avance sin lanzar otro |
 | El control dice «relanzar» | `./clase_mes.sh 202007 --relanzar` |
 | El control dice «NO relanzar» | No relanzar. Si muestra un comando `cp …`, pegarlo (vuelve a poner la lista oficial). Presentar la lista de `output/` y explicar que el reporte de ese mes no se actualizó |
 
-**Nunca:** usar `vigilar`, cambiar código o configuración durante la clase, ni mover la base. El ensayo la aparta con A.2 y la devuelve con A.4; fuera de eso, no se mueve.
+**Nunca:** usar `vigilar`, cambiar código o configuración durante la clase, ni mover la base.
 
 Si los comandos no se pueden usar: [PLAN_B_A_MANO.md](PLAN_B_A_MANO.md).
 
----
-
-## Palabras, por si pregunta el tutor
+### Palabras, por si pregunta el tutor
 
 - **base:** la carpeta del pipeline en la VM (`runs/ensayo_2020`): base de datos, modelos, `input/`, `output/` y tablero.
 - **marcador:** `output/churn_<mes>.provisorio.json`. Existe mientras el mes no terminó y dice qué lista hay en `output/`. Al terminar bien, lo reemplaza `churn_<mes>.ready.json`.
