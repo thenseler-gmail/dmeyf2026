@@ -133,12 +133,33 @@ En F2 y F3, si el marcador esperado no aparece en 5 minutos, se corta la espera 
 
 ### Parte B: completo (alrededor de 1 h)
 
-El examen tal cual: los tres meses completos sobre una copia de la base de junio, con el paso 2 de [PROCEDIMIENTO_CLASE.md](PROCEDIMIENTO_CLASE.md), el tablero incluido. Cambian solo las variables, y en el paso f la carpeta es `runs/simulacro/dashboards/`:
+El examen tal cual: los tres meses completos sobre una copia de la base de junio, con el paso 2 de [PROCEDIMIENTO_CLASE.md](PROCEDIMIENTO_CLASE.md), tablero incluido. Como en el examen, cada archivo se sube desde la Mac antes de su mes: la bandeja de prueba de la Mac hace de «el archivo que nos dio la cátedra».
+
+**Terminal 1 (VM), una vez:**
 ```bash
 experimentos/32_simulacro/simulacro.sh copiar runs/ensayo_2020 runs/simulacro experimentos/15_ensayo_2020/parametros.json
-ROOT=runs/simulacro; BANDEJA=runs/simulacro_csv/bandeja; MAN=runs/simulacro_csv/manifiesto.json
+ROOT=runs/simulacro; BANDEJA=~/clase; MAN=runs/simulacro_csv/manifiesto.json
+mkdir -p "$BANDEJA" "$ROOT/logs"
 ```
-En el paso e se suma `--manifiesto "$MAN"`.
+Después, por cada mes, los pasos b a e del procedimiento. En el paso e se suma `--manifiesto "$MAN"`.
+
+**Terminal 2 (Mac), paso a de cada mes:** se cambia `M` por 202007, 202008 y 202009.
+```bash
+VM=c2-integrar-guardia; ZONA=northamerica-northeast2-b
+M=202007
+ARCHIVO=/Users/ezequielabregu/code/MDM/Especializacion/DMEyF/TPs/competencia_2/dmeyf2026/runs/simulacro_csv/bandeja/$M.csv
+gcloud compute scp "$ARCHIVO" "$VM":~/clase/ --zone="$ZONA"
+```
+
+**Terminal 2 (Mac), paso f de cada mes**, con la base del simulacro:
+```bash
+VM=c2-integrar-guardia; ZONA=northamerica-northeast2-b
+M=202007
+BASE=runs/simulacro
+mkdir -p ~/tablero_clase/$M
+gcloud compute scp "$VM":~/TPs/competencia_2/dmeyf2026/$BASE/dashboards/negocio.html "$VM":~/TPs/competencia_2/dmeyf2026/$BASE/dashboards/data_science.html ~/tablero_clase/$M/ --zone="$ZONA"
+open ~/tablero_clase/$M/negocio.html ~/tablero_clase/$M/data_science.html
+```
 
 ### Al terminar
 
@@ -151,6 +172,8 @@ exit
 ```
 En la Mac:
 ```bash
+VM=c2-integrar-guardia; ZONA=northamerica-northeast2-b
+until gcloud compute ssh "$VM" --zone="$ZONA" --command=true --ssh-flag="-o ConnectTimeout=5" >/dev/null 2>&1; do echo "$(date +%T) la VM todavía no responde…"; sleep 10; done
 mkdir -p runs/vm_c2-simulacro
 gcloud compute scp "$VM":~/TPs/competencia_2/dmeyf2026/resultados_32.tar.zst runs/vm_c2-simulacro/ --zone="$ZONA"
 gcloud compute instances stop "$VM" --zone="$ZONA"

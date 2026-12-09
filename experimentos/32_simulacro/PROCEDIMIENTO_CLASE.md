@@ -1,6 +1,6 @@
 # Procedimiento de la clase (borrador, se ajusta con el simulacro)
 
-**Los bloques de comandos no llevan comentarios (`#`):** en la terminal de la Mac (zsh) un comentario hace fallar la línea. Lo que hay que mirar va debajo de cada bloque.
+**Los bloques de comandos no llevan comentarios (`#`):** en la terminal de la Mac (zsh) un comentario hace fallar la línea. Lo que hay que mirar va debajo de cada bloque. **Cada bloque de la Mac define `VM` y `ZONA`:** así funciona aunque se pegue en una terminal nueva.
 
 **Qué pasa en el examen.** La cátedra entrega 202007, 202008 y 202009. Se copian **de a uno** en `input/` y se procesa cada mes de punta a punta. Cada mes tiene **15 minutos (900 s) desde que se copia el archivo** hasta que están la lista y el reporte. Son tres meses seguidos: unos 11 minutos de proceso por mes, más lo que se mira entre uno y otro. Mientras corre, el tutor revisa el código y el tablero, y pregunta.
 
@@ -47,9 +47,11 @@ mkdir -p ~/tablero_clase
 
 ## 2. Por cada mes (se repite con 202007, 202008 y 202009, en ese orden)
 
-**a. Subir el archivo de la cátedra a la VM** (terminal 2, Mac). Esto todavía no cuenta en el tiempo:
+**a. Subir el archivo de la cátedra a la VM** (terminal 2, Mac). Esto todavía no cuenta en el tiempo. `ARCHIVO` es donde quedó el archivo en la Mac: la descarga, en el examen; la bandeja de prueba, en el simulacro. Si el tutor copia el archivo directamente en la VM, este paso se saltea.
 ```bash
-gcloud compute scp ~/Downloads/202007.csv "$VM":~/clase/ --zone="$ZONA"
+VM=c2-integrar-guardia; ZONA=northamerica-northeast2-b
+ARCHIVO=~/Downloads/202007.csv
+gcloud compute scp "$ARCHIVO" "$VM":~/clase/ --zone="$ZONA"
 ```
 
 **b. Mirar el archivo antes de copiarlo** (terminal 1, VM):
@@ -81,10 +83,13 @@ Lo normal: la guardia en el primer minuto, el marcador en `PROVISIONAL` entre lo
 Tiene que terminar en `TODO OK`: lista con una fila por cliente y 4.500 envíos, mes cerrado, tablero del mes, tiempo dentro de los 900 s y disco libre. También dice qué modelo publicó, qué arregló el saneado de la entrada y cuántas columnas marcó y reparó la guardia.
 
 **f. Traer y abrir el tablero** (terminal 2, Mac). Las páginas son archivos HTML completos: se abren en el navegador sin servidor ni internet.
+`BASE` es la misma base del paso 1 (`runs/ensayo_2020` en el examen; `runs/simulacro` en el simulacro).
 ```bash
+VM=c2-integrar-guardia; ZONA=northamerica-northeast2-b
 M=202007
+BASE=runs/ensayo_2020
 mkdir -p ~/tablero_clase/$M
-gcloud compute scp "$VM":~/TPs/competencia_2/dmeyf2026/runs/ensayo_2020/dashboards/negocio.html "$VM":~/TPs/competencia_2/dmeyf2026/runs/ensayo_2020/dashboards/data_science.html ~/tablero_clase/$M/ --zone="$ZONA"
+gcloud compute scp "$VM":~/TPs/competencia_2/dmeyf2026/$BASE/dashboards/negocio.html "$VM":~/TPs/competencia_2/dmeyf2026/$BASE/dashboards/data_science.html ~/tablero_clase/$M/ --zone="$ZONA"
 open ~/tablero_clase/$M/negocio.html ~/tablero_clase/$M/data_science.html
 ```
 - **Negocio:** la campaña del mes, para marketing.
