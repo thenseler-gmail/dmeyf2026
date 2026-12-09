@@ -115,7 +115,7 @@ C "$M" f3_cortado
 cp "$B/$M.csv" "$R/input/$M.csv" && P "$M.csv" f3_relanzado; sha256sum "$R/output/churn_$M.csv" | tee "$R/logs/f3_lista_despues.txt"
 ```
 
-*F4, proceso cortado durante la carga.* Se usa el archivo completo de 202007, que tarda más en validarse, y se corta a los 5 s. Lo esperado: el relanzamiento responde `ReconciliationRequired`. Si la carga ya había terminado, publica: queda anotado.
+*F4, proceso cortado durante la carga.* Se usa el archivo completo de 202007, que tarda más en validarse, y se corta a los 5 s. Lo esperado: el relanzamiento responde `ReconciliationRequired`. Si la carga ya había terminado, publica: queda anotado. Lo que pasó: el corte cayó con el intento en `RECEIVED` y el relanzamiento respondió `ReconciliationRequired`; el mes quedó sin lista y sin arreglo. Por eso `controlar_mes.py` ahora dice «el mes quedó TRABADO» y da el comando de `destrabar_mes.py`, que pasa el intento colgado a fallido; después se relanza el mismo comando.
 ```bash
 experimentos/32_simulacro/simulacro.sh copiar runs/muestra_2020 runs/sim_f4 "$PM"; R=runs/sim_f4; M=202007
 cp "runs/simulacro_csv/bandeja/$M.csv" "$R/input/$M.csv" && nohup setsid .venv/bin/python -m churn_pipeline procesar "$R/input/$M.csv" --root "$R" --config "$R/workflow.json" > "$R/logs/procesar_$M.json" 2> "$R/logs/procesar_$M.err" < /dev/null &
@@ -187,7 +187,8 @@ Las copias `runs/sim*` quedan en la VM hasta que se decida borrarlas, por nombre
 |---|---|
 | `escenarios.json` | Los tres niveles: qué roturas, en qué puestos del ranking de MAIN y qué errores de formato. Fijado antes de correr |
 | `00_preparar_csv.py` | Arma los tres CSV desde el dataset (`--muestra`: desde el dataset reducido, con las mismas columnas). Reutiliza las herramientas de los experimentos 04 y 15 y suma el intercambio de columnas, el otro orden, la columna extra y el `;` con coma decimal. Escribe `manifiesto.json` con las roturas y los avisos esperados, sin datos de clientes |
-| `controlar_mes.py` | La lista de control de cada mes (criterios 1 a 6). Solo lee. Sin `--manifiesto` sirve en el examen |
+| `controlar_mes.py` | La lista de control de cada mes (criterios 1 a 6). Solo lee. Sin `--manifiesto` sirve en el examen. Si el mes no cerró, dice qué hacer: esperar, relanzar, no relanzar, restaurar la lista oficial (F3) o destrabar (F4) |
+| `destrabar_mes.py` | Destraba un mes cuyo proceso murió durante la carga (caso F4): pasa el intento colgado a fallido con la misma función del pipeline, y el mes se puede relanzar. Toma el mismo bloqueo que `procesar`: si hay un proceso corriendo, no toca nada. Sin `--si` solo muestra |
 | `seguir_mes.sh` | Mientras corre el mes, cada 20 s: segundos, pasos hechos y marcador |
 | `simulacro.sh` | `copiar`: copia una base para el simulacro y guarda su huella. `comprobar`: controla que la base original no cambió |
 | `evidencia.sh` | `resultados_32.tar.zst`: registros, controles, reportes, tablero y recibos de cada copia, sin datos de clientes |

@@ -11,7 +11,9 @@ Muestra en pocas líneas lo que hay que mirar al terminar `procesar`:
   y el disco libre, que se mira antes del mes siguiente.
 Si el mes no cerró, dice qué hay en output/ y qué hacer según el marcador (procedimiento de la clase).
 Si la lista oficial del mes ya está registrada en la base, dice NO relanzar y, si en output/ quedó otra
-lista, da el comando para restaurar la oficial (simulacro, caso F3).
+lista, da el comando para restaurar la oficial (simulacro, caso F3). Si el proceso murió durante la
+carga, dice que el mes quedó trabado y da el comando para destrabarlo (caso F4). Para saber si el mes
+sigue corriendo prueba un instante el bloqueo de `procesar` y lo suelta.
 Termina con TODO OK (código 0) o con lo que falta (código 1). No muestra datos de clientes.
 
 Uso (desde dmeyf2026/):
@@ -120,11 +122,38 @@ def entrega_oficial(root, mes):
     return dict(estrategia=estrategia, archivo=None, sha256=None)
 
 
+def proceso_vivo(root):
+    """True si un `procesar` tiene tomado el bloqueo de la base (state/operation.lock). Lo prueba un
+    instante y lo suelta enseguida; no cambia nada."""
+    import fcntl
+    candado = root / 'state' / 'operation.lock'
+    if not candado.exists():
+        return False
+    with candado.open('rb') as f:
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return True
+        fcntl.flock(f, fcntl.LOCK_UN)
+    return False
+
+
+def intentos_colgados(root, mes):
+    """Intentos del mes en RECEIVING o RECEIVED: con el proceso muerto, traban el mes (simulacro, caso F4)."""
+    try:
+        import duckdb
+        with duckdb.connect(str(root / 'state' / 'churn.duckdb'), read_only=True) as db:
+            return db.execute('SELECT attempt_order,status FROM ops.attempts WHERE month=? '
+                              "AND status IN ('RECEIVING','RECEIVED') ORDER BY attempt_order", [mes]).fetchall()
+    except Exception:
+        return []
+
+
 def mes_sin_cerrar(root, mes, marcador):
     print(f'{mes}: EL MES NO CERRÓ (no está output/churn_{mes}.ready.json)')
     lista = root / 'output' / f'churn_{mes}.csv'
     print(f'  lista en output/: {"sí" if lista.exists() else "NO"}')
-    oficial = entrega_oficial(root, mes)
+    oficial = OCUPADA if proceso_vivo(root) else entrega_oficial(root, mes)
     if oficial is OCUPADA:
         print('  la base está tomada por otro proceso: el mes sigue corriendo. NO relanzar: esperar y volver a controlar')
         print('  (pgrep -fa "churn_pipeline|multiprocessing" muestra el proceso).')
@@ -144,6 +173,14 @@ def mes_sin_cerrar(root, mes, marcador):
             return 1
         print('FALTA: el mes no publicó')
         return 1
+    colgados = intentos_colgados(root, mes)
+    if colgados:
+        print('  el mes quedó TRABADO: el proceso murió durante la carga (intento '
+              + ', '.join(f'{o} en {s}' for o, s in colgados) + '). Relanzar sin destrabar responde ReconciliationRequired.')
+        print('  qué hacer: destrabar con este comando y después relanzar el mismo comando de siempre (mismo archivo):')
+        print(f'    .venv/bin/python experimentos/32_simulacro/destrabar_mes.py --root {root} --mes {mes} --si')
+        print('FALTA: el mes no publicó; está trabado')
+        return 1
     if marcador:
         estado = marcador.get('state')
         quedo = marcador.get('list_state') if estado == 'MONTH_FAILED' else estado
@@ -152,7 +189,7 @@ def mes_sin_cerrar(root, mes, marcador):
         print(f'  qué hacer: {ACCION.get(quedo, "mirar el registro del proceso antes de decidir.")}')
     else:
         print('  marcador: no está. Si el proceso sigue corriendo, esperar (pgrep -fa "churn_pipeline|multiprocessing");')
-        print('  si murió, relanzar el mismo comando. Si responde ReconciliationRequired: no relanzar, avisar.')
+        print('  si murió, relanzar el mismo comando.')
     print('FALTA: el mes no publicó')
     return 1
 
