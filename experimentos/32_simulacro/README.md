@@ -37,9 +37,10 @@ Todo el simulacro corre en la VM. En la Mac solo se preparan los archivos. Son u
 ### En la Mac: archivos y subida
 
 Desde `dmeyf2026/`, con el branch ya commiteado:
+El primer comando arma los CSV completos (unos 20 s); el segundo, los de la muestra (1 de cada 20 clientes, mismas roturas).
 ```bash
-.venv/bin/python experimentos/32_simulacro/00_preparar_csv.py            # unos 20 s
-.venv/bin/python experimentos/32_simulacro/00_preparar_csv.py --muestra  # 1 de cada 20 clientes, mismas roturas
+.venv/bin/python experimentos/32_simulacro/00_preparar_csv.py
+.venv/bin/python experimentos/32_simulacro/00_preparar_csv.py --muestra
 mkdir -p runs/subida_vm
 git archive --format=tar HEAD | zstd -q -T0 -3 > runs/subida_vm/codigo_simulacro.tar.zst
 COPYFILE_DISABLE=1 tar --no-xattrs -cf - runs/simulacro_csv runs/simulacro_csv_muestra | zstd -q -T0 -3 > runs/subida_vm/csv_simulacro.tar.zst

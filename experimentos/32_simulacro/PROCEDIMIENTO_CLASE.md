@@ -1,5 +1,7 @@
 # Procedimiento de la clase (borrador, se ajusta con el simulacro)
 
+**Los bloques de comandos no llevan comentarios (`#`):** en la terminal de la Mac (zsh) un comentario hace fallar la línea. Lo que hay que mirar va debajo de cada bloque.
+
 **Qué pasa en el examen.** La cátedra entrega 202007, 202008 y 202009. Se copian **de a uno** en `input/` y se procesa cada mes de punta a punta. Cada mes tiene **15 minutos (900 s) desde que se copia el archivo** hasta que están la lista y el reporte. Son tres meses seguidos: unos 11 minutos de proceso por mes, más lo que se mira entre uno y otro. Mientras corre, el tutor revisa el código y el tablero, y pregunta.
 
 **Dónde corre.** Todo corre en la VM de Google Cloud. La base que se lleva a clase es la que terminó en junio (202001–06 ya procesados). En la Mac solo se usan dos terminales: una con `ssh` a la VM y otra para traer el tablero.
@@ -21,16 +23,19 @@ until gcloud compute ssh "$VM" --zone="$ZONA" --command=true --ssh-flag="-o Conn
 gcloud compute ssh "$VM" --zone="$ZONA"
 ```
 
-**En la VM:** dejar definidas la base y la carpeta donde se reciben los archivos de la cátedra, y mirar que todo esté en orden.
+**En la VM:** dejar definidas la base (`ROOT`, la de junio) y la carpeta donde se reciben los archivos de la cátedra (`BANDEJA`), y mirar que todo esté en orden.
 ```bash
 cd ~/TPs/competencia_2/dmeyf2026
-ROOT=runs/ensayo_2020          # la base de junio
-BANDEJA=~/clase                # adonde se suben los CSV de la cátedra
+ROOT=runs/ensayo_2020
+BANDEJA=~/clase
 mkdir -p "$BANDEJA" "$ROOT/logs"
-df -h .                                    # disco libre: más de 10 GB
+df -h .
 pgrep -fa "churn_pipeline|multiprocessing" || echo "ningún proceso del pipeline corriendo"
-ls "$ROOT"/output/*.ready.json | tail -1   # el último mes publicado tiene que ser 202006
+ls "$ROOT"/output/*.ready.json | tail -1
 ```
+- `df -h .`: más de 10 GB libres.
+- `pgrep`: tiene que decir «ningún proceso del pipeline corriendo».
+- El último `.ready.json` tiene que ser `churn_202006.ready.json`.
 
 **Terminal 2 (Mac):** una carpeta para el tablero.
 ```bash
