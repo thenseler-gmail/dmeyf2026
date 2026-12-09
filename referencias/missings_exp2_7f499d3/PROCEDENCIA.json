@@ -1,0 +1,99 @@
+{
+  "repository": "AgustinBerna/experimentos-colaborativos",
+  "commit": "7f499d3768bb76f10685d40d1a4b5e6053077e79",
+  "path": "consolidado/codigo/agustin/exp_02_indicadores_missing",
+  "purpose": "E0_E5_frozen_selection_reproduction",
+  "files": [
+    {
+      "file": "01_auditar.py",
+      "local_sha256": "60b73e51fd5a06e7360437993b5ba3cb9a4a45e19b19b2d07866d57a7c5f7462",
+      "peer_declared_sha256": "60b73e51fd5a06e7360437993b5ba3cb9a4a45e19b19b2d07866d57a7c5f7462",
+      "transport": "UTF8_original_connector_content",
+      "matches_peer_manifest": true
+    },
+    {
+      "file": "02_particionar.py",
+      "local_sha256": "0525fe72f54fb2479873d30c6a4b7bebe43f7f29e9ed8dad3ea9dfe08b9ff276",
+      "peer_declared_sha256": "0525fe72f54fb2479873d30c6a4b7bebe43f7f29e9ed8dad3ea9dfe08b9ff276",
+      "transport": "UTF8_original_connector_content",
+      "matches_peer_manifest": true
+    },
+    {
+      "file": "03_imputar_baseline.py",
+      "local_sha256": "05cd7cd164578f5e5c2dfca47c77a0f0dce49be8802aea010d3a257419814e20",
+      "peer_declared_sha256": "05cd7cd164578f5e5c2dfca47c77a0f0dce49be8802aea010d3a257419814e20",
+      "transport": "UTF8_original_connector_content",
+      "matches_peer_manifest": true
+    },
+    {
+      "file": "03_imputar_multivariada.py",
+      "local_sha256": "c6569e4a015fa03ede0be2575075063f641b18ddab2214e255cd534b3fb18245",
+      "peer_declared_sha256": "c6569e4a015fa03ede0be2575075063f641b18ddab2214e255cd534b3fb18245",
+      "transport": "UTF8_original_connector_content",
+      "matches_peer_manifest": true
+    },
+    {
+      "file": "04_modelar_evaluar.py",
+      "local_sha256": "46db4f1b7c88c9ebab0038b30a4eae14f955920f6491aec15362f47d91440570",
+      "peer_declared_sha256": "46db4f1b7c88c9ebab0038b30a4eae14f955920f6491aec15362f47d91440570",
+      "transport": "UTF8_original_connector_content",
+      "matches_peer_manifest": true
+    },
+    {
+      "file": "config.json",
+      "local_sha256": "7fbebaa389deb34511ea13f5402e1ef2ec416ef686fa99d2555fd0f1a2ab7f4c",
+      "peer_declared_sha256": null,
+      "transport": "UTF8_original_connector_content",
+      "matches_peer_manifest": null
+    },
+    {
+      "file": "requirements.txt",
+      "local_sha256": "de523c30c0f8aacf124c7d49537f011beb0b3af5675d117c6c4deef6b95ef3ca",
+      "peer_declared_sha256": "de523c30c0f8aacf124c7d49537f011beb0b3af5675d117c6c4deef6b95ef3ca",
+      "transport": "UTF8_original_connector_content",
+      "matches_peer_manifest": true
+    },
+    {
+      "file": "resultados/resumen_dashboard.csv",
+      "local_sha256": "affab622ccb242f6413b24b70b3b1e8d5ca1f2d5b060bfaec39e2ed609953321",
+      "peer_declared_sha256": null,
+      "transport": "UTF8_original_connector_content",
+      "matches_peer_manifest": null
+    },
+    {
+      "file": "resultados/resumen_ensamble_test.csv",
+      "local_sha256": "27d176588bea8cb53e4efcbaa752d43a449721f68614ac78a59528aa22b4995b",
+      "peer_declared_sha256": null,
+      "transport": "UTF8_original_connector_content",
+      "matches_peer_manifest": null
+    },
+    {
+      "file": "run_identity.json",
+      "local_sha256": "e330b5eca62d64cfb2d7ca1e49fb6206e5bc88bab3c7ee34cf90936e947b1724",
+      "peer_declared_sha256": null,
+      "transport": "UTF8_original_connector_content",
+      "matches_peer_manifest": null
+    },
+    {
+      "file": "seleccion.json",
+      "local_sha256": "8950c2cd6806bf2becfe46ea5908ebbfc7ddb6967cd228c7a9fd15756325bf01",
+      "peer_declared_sha256": null,
+      "transport": "UTF8_original_connector_content",
+      "matches_peer_manifest": null
+    },
+    {
+      "file": "src/fe_imputacion.py",
+      "local_sha256": "c9594b80a8e701995d44b48020da07942a0cc4a4a09bc368d4562894e16b8e93",
+      "peer_declared_sha256": "c9594b80a8e701995d44b48020da07942a0cc4a4a09bc368d4562894e16b8e93",
+      "transport": "UTF8_original_connector_content",
+      "matches_peer_manifest": true
+    },
+    {
+      "file": "src/remote.py",
+      "local_sha256": "11791770297bf06f58e9518041c97dc88141139c499c551a3ef9437201788e5d",
+      "peer_declared_sha256": "11791770297bf06f58e9518041c97dc88141139c499c551a3ef9437201788e5d",
+      "transport": "UTF8_original_connector_content",
+      "matches_peer_manifest": true
+    }
+  ]
+}

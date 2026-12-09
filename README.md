@@ -10,6 +10,10 @@ Pipeline DMEyF 2026 en Python + DuckDB. Reutiliza la receta B0 y BASE_EQ de Clar
 
 236 pruebas locales aprobadas y CI exitoso del código ensayado. Pendientes: instalación independiente, imputación definitiva, política final de envíos sin cupo fijo, procedencia BASE_EQ, recuperación ante cortes y warning de limpieza de procesos observado en febrero. Los 4.500 envíos son provisionales; `probabilidad` contiene score nativo sin calibración BAJA+2. No se declara aceptación productiva.
 
+## Experimento BayesianRidge (rama `bayesian-ridge`)
+
+Comparación offline de MAIN nativo frente a MAIN reentrenado con imputación e indicadores, sin activar modelos en el pipeline. En mayo–octubre de 2019 dio **−$23,1 M acumulados** a 4.500 contactos por mes; se conserva MAIN nativo. [Resultado y gráficos](docs/RESULTADO_MAIN_RIDGE_SEIS_MESES_20261209.md), [contrato](docs/ENSAYO_MAIN_RIDGE_ENTRENADO.md) y [ampliación a seis meses](docs/AMPLIACION_MAIN_RIDGE_2019.md). Los modelos y scores privados no se publican. No mergear esta rama como una mejora productiva validada.
+
 ## Instalar y ejecutar
 
 Python >=3.11, desde el proyecto:

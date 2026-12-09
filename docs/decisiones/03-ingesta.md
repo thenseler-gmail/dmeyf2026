@@ -41,3 +41,14 @@ Pruebas: carga/cero/NULL/ID BIGINT/precisión, repetición, conflicto por archiv
 ## 03-15 — Selección explícita y roots separados
 
 Origen: implementación del ensayo autorizado por Tomás. CLI `inicializar-bd` para DuckDB; `--engine duckdb` selecciona adaptadores de recepción/ingesta/features. Se conserva default sqlite durante transición para no cambiar silenciosamente operaciones existentes; se rechaza root con la base del otro motor. Alternativa: detección automática por existencia, descartada para evitar saltar controles o crear un registro vacío sobre datos de otra ejecución. No hay conversión automática SQLite→DuckDB ni reproceso de meses publicados. Validación externa pendiente.
+
+## 03-GUARD-LF — Recurso de rangos con finales LF (8/12/2026)
+
+- Decisión: fijar /config/guard_ranges.csv text eol=lf en .gitattributes. Mantener el SHA256 esperado original de config/e2e_trial.json.
+- Motivo/evidencia: CSV extraído del snapshot en VM tenía CRLF y hash ccb8be0e9571db309387eb79573f1f10ab7813528313874bbb03f24baaed0b35. Convertir únicamente CRLF a LF produce exactamente4eddcd0b81b40678bbdd702c07bb8db81e6cd36907b7f5842b1964e6d0e76319, el esperado. La guardia rechazó el recurso antes de procesar datos y continuó con WARNING sin reparación.
+- Alternativas: cambiar el hash esperado se descarta porque ocultaría el problema de distribución; no se cambian valores ni reglas de la guardia.
+- Origen: diagnóstico técnico durante reproducción solicitada por Tomás; asentimiento para continuar corrección.
+- Estado técnico: regla local implementada, hash y atributos verificados; no publicado. Corrida de diagnóstico detenida en marzo, archivos conservados. Repetición funcional pendiente desde nueva base.
+- Validación externa: docentes/equipo pendiente; esta corrección no demuestra todavía aceptación cloud de la guardia.
+
+Validación técnica03-GUARD-LF8/12: repetición desdeBDnueva completó6meses con guardia sin error_type, reparaciones2/3/3/11/9/35 y entregables verificados; recursoLF cargado con hash original. No implica aprobación docentes/equipo ni validación de calidad predictiva de cada reparación.

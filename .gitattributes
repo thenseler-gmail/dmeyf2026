@@ -7,8 +7,12 @@
 
 # Referencia original: preservar bytes para verificar hashes de procedencia.
 /referencias/clara_v1/** -text
+/referencias/missings_exp2_7f499d3/** -text
 
 # Modelos de producción: bytes intactos, para que coincidan con el sha256 de su manifiesto.
 /artifacts/models/releases/** -text
 
 *.sql text eol=lf
+
+# La guardia verifica SHA256 de este recurso con finales LF.
+/config/guard_ranges.csv text eol=lf

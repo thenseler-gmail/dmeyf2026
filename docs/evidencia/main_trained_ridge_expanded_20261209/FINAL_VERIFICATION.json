@@ -1,0 +1,234 @@
+{
+  "status": "VERIFIED_SIX_MONTHS_FROM_PRIVATE_SCORES",
+  "months": [
+    {
+      "month": 201905,
+      "training_months": [
+        201903
+      ],
+      "ensembles": {
+        "native": {
+          "gain_at_4500": 296450000,
+          "auc_baja2": 0.9247389128734208,
+          "mean_gain_band_3000_6000": 295843735.42152613
+        },
+        "imputed": {
+          "gain_at_4500": 288750000,
+          "auc_baja2": 0.923794724543847,
+          "mean_gain_band_3000_6000": 287239470.1766078
+        },
+        "candidate_without_imputation": {
+          "gain_at_4500": 287650000,
+          "auc_baja2": 0.9245648045743711,
+          "mean_gain_band_3000_6000": 287102382.53915364
+        }
+      },
+      "delta_ensemble_gain": -7700000,
+      "delta_mean_seed_gain": -6875000.0,
+      "seed_delta_sd": 3972123.255627239,
+      "seeds_better": 0,
+      "seeds_equal": 2,
+      "seeds_worse": 18,
+      "fit_seconds": 69.71577414400008,
+      "transform_seconds": 5.305817220000108,
+      "fit_warning_types": [
+        "ConvergenceWarning",
+        "RuntimeWarning"
+      ]
+    },
+    {
+      "month": 201906,
+      "training_months": [
+        201903,
+        201904
+      ],
+      "ensembles": {
+        "native": {
+          "gain_at_4500": 249150000,
+          "auc_baja2": 0.920322624890004,
+          "mean_gain_band_3000_6000": 249720343.21892703
+        },
+        "imputed": {
+          "gain_at_4500": 254650000,
+          "auc_baja2": 0.9192956396415136,
+          "mean_gain_band_3000_6000": 249110413.19560146
+        },
+        "candidate_without_imputation": {
+          "gain_at_4500": 238150000,
+          "auc_baja2": 0.9186128606683795,
+          "mean_gain_band_3000_6000": 237146034.65511495
+        }
+      },
+      "delta_ensemble_gain": 5500000,
+      "delta_mean_seed_gain": -660000.0,
+      "seed_delta_sd": 4937440.206166925,
+      "seeds_better": 8,
+      "seeds_equal": 0,
+      "seeds_worse": 12,
+      "fit_seconds": 61.987591980999696,
+      "transform_seconds": 4.775251333000142,
+      "fit_warning_types": [
+        "ConvergenceWarning",
+        "RuntimeWarning"
+      ]
+    },
+    {
+      "month": 201907,
+      "training_months": [
+        201903,
+        201904,
+        201905
+      ],
+      "ensembles": {
+        "native": {
+          "gain_at_4500": 307450000,
+          "auc_baja2": 0.9123749404624475,
+          "mean_gain_band_3000_6000": 302162229.2569144
+        },
+        "imputed": {
+          "gain_at_4500": 297550000,
+          "auc_baja2": 0.9125512759206634,
+          "mean_gain_band_3000_6000": 293991219.59346884
+        },
+        "candidate_without_imputation": {
+          "gain_at_4500": 296450000,
+          "auc_baja2": 0.9103876652161182,
+          "mean_gain_band_3000_6000": 294085421.526158
+        }
+      },
+      "delta_ensemble_gain": -9900000,
+      "delta_mean_seed_gain": -9955000.0,
+      "seed_delta_sd": 5128196.050936636,
+      "seeds_better": 0,
+      "seeds_equal": 1,
+      "seeds_worse": 19,
+      "fit_seconds": 53.59700068100028,
+      "transform_seconds": 4.619152881000446,
+      "fit_warning_types": [
+        "ConvergenceWarning",
+        "RuntimeWarning"
+      ]
+    },
+    {
+      "month": 201908,
+      "training_months": [
+        201903,
+        201904,
+        201905,
+        201906
+      ],
+      "ensembles": {
+        "native": {
+          "gain_at_4500": 216150000,
+          "auc_baja2": 0.9135051140785407,
+          "mean_gain_band_3000_6000": 212884821.7260913
+        },
+        "imputed": {
+          "gain_at_4500": 209550000,
+          "auc_baja2": 0.9123284903785314,
+          "mean_gain_band_3000_6000": 210726607.79740086
+        },
+        "candidate_without_imputation": {
+          "gain_at_4500": 208450000,
+          "auc_baja2": 0.9109376761181637,
+          "mean_gain_band_3000_6000": 207354765.07830724
+        }
+      },
+      "delta_ensemble_gain": -6600000,
+      "delta_mean_seed_gain": -4015000.0,
+      "seed_delta_sd": 4909954.978891033,
+      "seeds_better": 4,
+      "seeds_equal": 1,
+      "seeds_worse": 15,
+      "fit_seconds": 57.30804720800006,
+      "transform_seconds": 5.155468900000415,
+      "fit_warning_types": [
+        "ConvergenceWarning",
+        "RuntimeWarning"
+      ]
+    },
+    {
+      "month": 201909,
+      "training_months": [
+        201903,
+        201904,
+        201905,
+        201906,
+        201907
+      ],
+      "ensembles": {
+        "native": {
+          "gain_at_4500": 268950000,
+          "auc_baja2": 0.9204448734647281,
+          "mean_gain_band_3000_6000": 264223775.40819725
+        },
+        "imputed": {
+          "gain_at_4500": 266750000,
+          "auc_baja2": 0.919813121507017,
+          "mean_gain_band_3000_6000": 264297450.84971675
+        },
+        "candidate_without_imputation": {
+          "gain_at_4500": 260150000,
+          "auc_baja2": 0.9184567733903597,
+          "mean_gain_band_3000_6000": 258992085.9713429
+        }
+      },
+      "delta_ensemble_gain": -2200000,
+      "delta_mean_seed_gain": -330000.0,
+      "seed_delta_sd": 6734678.517705362,
+      "seeds_better": 8,
+      "seeds_equal": 1,
+      "seeds_worse": 11,
+      "fit_seconds": 58.00629791099993,
+      "transform_seconds": 5.746585780000032,
+      "fit_warning_types": [
+        "ConvergenceWarning"
+      ]
+    },
+    {
+      "month": 201910,
+      "training_months": [
+        201903,
+        201904,
+        201905,
+        201906,
+        201907,
+        201908
+      ],
+      "ensembles": {
+        "native": {
+          "gain_at_4500": 300850000,
+          "auc_baja2": 0.9290351131013657,
+          "mean_gain_band_3000_6000": 297530206.59780073
+        },
+        "imputed": {
+          "gain_at_4500": 298650000,
+          "auc_baja2": 0.927808786038997,
+          "mean_gain_band_3000_6000": 298435938.0206598
+        },
+        "candidate_without_imputation": {
+          "gain_at_4500": 292050000,
+          "auc_baja2": 0.9288364507192117,
+          "mean_gain_band_3000_6000": 288928507.16427857
+        }
+      },
+      "delta_ensemble_gain": -2200000,
+      "delta_mean_seed_gain": 1265000.0,
+      "seed_delta_sd": 4241930.419539025,
+      "seeds_better": 12,
+      "seeds_equal": 2,
+      "seeds_worse": 6,
+      "fit_seconds": 85.09638219600038,
+      "transform_seconds": 7.971864795999863,
+      "fit_warning_types": [
+        "ConvergenceWarning"
+      ]
+    }
+  ],
+  "models_verified": 120,
+  "new_native_models_verified": 80,
+  "native_total": 1639000000,
+  "imputed_total": 1615900000,
+  "production_activated": false,
+  "delta_total": -23100000
+}

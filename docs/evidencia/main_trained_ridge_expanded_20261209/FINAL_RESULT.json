@@ -1,0 +1,2667 @@
+{
+  "status": "COMPLETED_MAIN_RETRAINED_RIDGE_FLAGS_EXPLORATORY_2019",
+  "results": [
+    {
+      "month": 201905,
+      "training_months": [
+        201903
+      ],
+      "features_native": 1653,
+      "features_candidate": 2413,
+      "ensembles": {
+        "native": {
+          "auc_baja2": 0.9247389128734209,
+          "gain_at_4500": 296450000,
+          "mean_gain_band_3000_6000": 295843735.42152613,
+          "clients": 126763,
+          "positives": 658,
+          "contacted_baja2_at_4500": 382
+        },
+        "imputed": {
+          "auc_baja2": 0.9237947245438468,
+          "gain_at_4500": 288750000,
+          "mean_gain_band_3000_6000": 287239470.1766078,
+          "clients": 126763,
+          "positives": 658,
+          "contacted_baja2_at_4500": 375
+        },
+        "candidate_without_imputation": {
+          "auc_baja2": 0.9245648045743711,
+          "gain_at_4500": 287650000,
+          "mean_gain_band_3000_6000": 287102382.53915364,
+          "clients": 126763,
+          "positives": 658,
+          "contacted_baja2_at_4500": 374
+        }
+      },
+      "paired_seeds": [
+        {
+          "seed": 294103,
+          "native": {
+            "auc_baja2": 0.9232234343238597,
+            "gain_at_4500": 295350000,
+            "mean_gain_band_3000_6000": 293093185.6047984,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 381
+          },
+          "imputed": {
+            "auc_baja2": 0.9219519749366965,
+            "gain_at_4500": 285450000,
+            "mean_gain_band_3000_6000": 282647767.41086304,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 372
+          },
+          "delta_gain": -9900000
+        },
+        {
+          "seed": 342929,
+          "native": {
+            "auc_baja2": 0.9223344359268324,
+            "gain_at_4500": 295350000,
+            "mean_gain_band_3000_6000": 295530706.4311896,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 381
+          },
+          "imputed": {
+            "auc_baja2": 0.9236758483576613,
+            "gain_at_4500": 290950000,
+            "mean_gain_band_3000_6000": 288463728.757081,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 377
+          },
+          "delta_gain": -4400000
+        },
+        {
+          "seed": 161093,
+          "native": {
+            "auc_baja2": 0.9231083061601703,
+            "gain_at_4500": 296450000,
+            "mean_gain_band_3000_6000": 295741102.9656781,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 382
+          },
+          "imputed": {
+            "auc_baja2": 0.9223241499551261,
+            "gain_at_4500": 286550000,
+            "mean_gain_band_3000_6000": 286620376.54115295,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 373
+          },
+          "delta_gain": -9900000
+        },
+        {
+          "seed": 677561,
+          "native": {
+            "auc_baja2": 0.9235683367541572,
+            "gain_at_4500": 293150000,
+            "mean_gain_band_3000_6000": 293246767.7440853,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 379
+          },
+          "imputed": {
+            "auc_baja2": 0.9232942369996345,
+            "gain_at_4500": 288750000,
+            "mean_gain_band_3000_6000": 288403248.91702765,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 375
+          },
+          "delta_gain": -4400000
+        },
+        {
+          "seed": 431077,
+          "native": {
+            "auc_baja2": 0.92292029643363,
+            "gain_at_4500": 293150000,
+            "mean_gain_band_3000_6000": 292448800.3998667,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 379
+          },
+          "imputed": {
+            "auc_baja2": 0.9233820925751917,
+            "gain_at_4500": 288750000,
+            "mean_gain_band_3000_6000": 286866327.8907031,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 375
+          },
+          "delta_gain": -4400000
+        },
+        {
+          "seed": 330679,
+          "native": {
+            "auc_baja2": 0.9247674809998762,
+            "gain_at_4500": 296450000,
+            "mean_gain_band_3000_6000": 297441502.8323892,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 382
+          },
+          "imputed": {
+            "auc_baja2": 0.9234094374724396,
+            "gain_at_4500": 287650000,
+            "mean_gain_band_3000_6000": 285998350.5498167,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 374
+          },
+          "delta_gain": -8800000
+        },
+        {
+          "seed": 511579,
+          "native": {
+            "auc_baja2": 0.9225988884401707,
+            "gain_at_4500": 298650000,
+            "mean_gain_band_3000_6000": 296792352.5491503,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 384
+          },
+          "imputed": {
+            "auc_baja2": 0.9228299522193415,
+            "gain_at_4500": 287650000,
+            "mean_gain_band_3000_6000": 285712812.39586806,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 374
+          },
+          "delta_gain": -11000000
+        },
+        {
+          "seed": 312773,
+          "native": {
+            "auc_baja2": 0.9241301665315088,
+            "gain_at_4500": 300850000,
+            "mean_gain_band_3000_6000": 298890086.6377874,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 386
+          },
+          "imputed": {
+            "auc_baja2": 0.9240964704835997,
+            "gain_at_4500": 293150000,
+            "mean_gain_band_3000_6000": 288803148.95034987,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 379
+          },
+          "delta_gain": -7700000
+        },
+        {
+          "seed": 118147,
+          "native": {
+            "auc_baja2": 0.9248051118688303,
+            "gain_at_4500": 293150000,
+            "mean_gain_band_3000_6000": 295864261.91269577,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 379
+          },
+          "imputed": {
+            "auc_baja2": 0.923396096440596,
+            "gain_at_4500": 284350000,
+            "mean_gain_band_3000_6000": 283000383.2055981,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 371
+          },
+          "delta_gain": -8800000
+        },
+        {
+          "seed": 567529,
+          "native": {
+            "auc_baja2": 0.9225308214592728,
+            "gain_at_4500": 287650000,
+            "mean_gain_band_3000_6000": 291313978.67377543,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 374
+          },
+          "imputed": {
+            "auc_baja2": 0.9222305578563915,
+            "gain_at_4500": 283250000,
+            "mean_gain_band_3000_6000": 284794251.91602796,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 370
+          },
+          "delta_gain": -4400000
+        },
+        {
+          "seed": 859783,
+          "native": {
+            "auc_baja2": 0.9239133838026858,
+            "gain_at_4500": 294250000,
+            "mean_gain_band_3000_6000": 295197150.9496834,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 380
+          },
+          "imputed": {
+            "auc_baja2": 0.9244454704304527,
+            "gain_at_4500": 292050000,
+            "mean_gain_band_3000_6000": 287307280.90636456,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 378
+          },
+          "delta_gain": -2200000
+        },
+        {
+          "seed": 505619,
+          "native": {
+            "auc_baja2": 0.9239993713927542,
+            "gain_at_4500": 293150000,
+            "mean_gain_band_3000_6000": 292242435.8547151,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 379
+          },
+          "imputed": {
+            "auc_baja2": 0.9221238657561984,
+            "gain_at_4500": 293150000,
+            "mean_gain_band_3000_6000": 289114711.76274574,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 379
+          },
+          "delta_gain": 0
+        },
+        {
+          "seed": 909541,
+          "native": {
+            "auc_baja2": 0.923447688994637,
+            "gain_at_4500": 299750000,
+            "mean_gain_band_3000_6000": 295941602.79906696,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 385
+          },
+          "imputed": {
+            "auc_baja2": 0.9231901600791256,
+            "gain_at_4500": 286550000,
+            "mean_gain_band_3000_6000": 284766027.9906698,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 373
+          },
+          "delta_gain": -13200000
+        },
+        {
+          "seed": 646669,
+          "native": {
+            "auc_baja2": 0.9249939772532393,
+            "gain_at_4500": 296450000,
+            "mean_gain_band_3000_6000": 294447934.0219927,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 382
+          },
+          "imputed": {
+            "auc_baja2": 0.9232373417771097,
+            "gain_at_4500": 287650000,
+            "mean_gain_band_3000_6000": 285261596.1346218,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 374
+          },
+          "delta_gain": -8800000
+        },
+        {
+          "seed": 902723,
+          "native": {
+            "auc_baja2": 0.9249570212693649,
+            "gain_at_4500": 293150000,
+            "mean_gain_band_3000_6000": 296837804.06531155,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 379
+          },
+          "imputed": {
+            "auc_baja2": 0.9223711267772827,
+            "gain_at_4500": 284350000,
+            "mean_gain_band_3000_6000": 281288620.45984674,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 371
+          },
+          "delta_gain": -8800000
+        },
+        {
+          "seed": 138629,
+          "native": {
+            "auc_baja2": 0.9226565067538521,
+            "gain_at_4500": 295350000,
+            "mean_gain_band_3000_6000": 293393385.53815395,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 381
+          },
+          "imputed": {
+            "auc_baja2": 0.9227931107249,
+            "gain_at_4500": 292050000,
+            "mean_gain_band_3000_6000": 289691652.78240585,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 378
+          },
+          "delta_gain": -3300000
+        },
+        {
+          "seed": 865801,
+          "native": {
+            "auc_baja2": 0.9242863481956285,
+            "gain_at_4500": 300850000,
+            "mean_gain_band_3000_6000": 298998583.8053982,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 386
+          },
+          "imputed": {
+            "auc_baja2": 0.9214801700083721,
+            "gain_at_4500": 287650000,
+            "mean_gain_band_3000_6000": 287888620.45984674,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 374
+          },
+          "delta_gain": -13200000
+        },
+        {
+          "seed": 316957,
+          "native": {
+            "auc_baja2": 0.9246938522428299,
+            "gain_at_4500": 290950000,
+            "mean_gain_band_3000_6000": 293114078.64045316,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 377
+          },
+          "imputed": {
+            "auc_baja2": 0.9235701444820492,
+            "gain_at_4500": 286550000,
+            "mean_gain_band_3000_6000": 286435271.5761413,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 373
+          },
+          "delta_gain": -4400000
+        },
+        {
+          "seed": 254447,
+          "native": {
+            "auc_baja2": 0.9235925060760748,
+            "gain_at_4500": 289850000,
+            "mean_gain_band_3000_6000": 293154031.9893369,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 376
+          },
+          "imputed": {
+            "auc_baja2": 0.9224400494160496,
+            "gain_at_4500": 289850000,
+            "mean_gain_band_3000_6000": 288883055.6481173,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 376
+          },
+          "delta_gain": 0
+        },
+        {
+          "seed": 994321,
+          "native": {
+            "auc_baja2": 0.92386287588538,
+            "gain_at_4500": 297550000,
+            "mean_gain_band_3000_6000": 294093852.0493169,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 383
+          },
+          "imputed": {
+            "auc_baja2": 0.9222293286014247,
+            "gain_at_4500": 287650000,
+            "mean_gain_band_3000_6000": 289332072.64245254,
+            "clients": 126763,
+            "positives": 658,
+            "contacted_baja2_at_4500": 374
+          },
+          "delta_gain": -9900000
+        }
+      ],
+      "fit_seconds": 69.71577414400008,
+      "transform_seconds": 5.305817220000108,
+      "delta_ensemble_gain": -7700000,
+      "delta_mean_seed_gain": -6875000.0
+    },
+    {
+      "month": 201906,
+      "training_months": [
+        201903,
+        201904
+      ],
+      "features_native": 1653,
+      "features_candidate": 2413,
+      "ensembles": {
+        "native": {
+          "auc_baja2": 0.920322624890004,
+          "gain_at_4500": 249150000,
+          "mean_gain_band_3000_6000": 249720343.21892703,
+          "clients": 128370,
+          "positives": 589,
+          "contacted_baja2_at_4500": 339
+        },
+        "imputed": {
+          "auc_baja2": 0.9192956396415137,
+          "gain_at_4500": 254650000,
+          "mean_gain_band_3000_6000": 249110413.19560146,
+          "clients": 128370,
+          "positives": 589,
+          "contacted_baja2_at_4500": 344
+        },
+        "candidate_without_imputation": {
+          "auc_baja2": 0.9186128606683797,
+          "gain_at_4500": 238150000,
+          "mean_gain_band_3000_6000": 237146034.65511495,
+          "clients": 128370,
+          "positives": 589,
+          "contacted_baja2_at_4500": 329
+        }
+      },
+      "paired_seeds": [
+        {
+          "seed": 294103,
+          "native": {
+            "auc_baja2": 0.918045968637794,
+            "gain_at_4500": 251350000,
+            "mean_gain_band_3000_6000": 246939736.75441518,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 341
+          },
+          "imputed": {
+            "auc_baja2": 0.9184380603225684,
+            "gain_at_4500": 252450000,
+            "mean_gain_band_3000_6000": 246718710.42985672,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 342
+          },
+          "delta_gain": 1100000
+        },
+        {
+          "seed": 342929,
+          "native": {
+            "auc_baja2": 0.9201422972605308,
+            "gain_at_4500": 250250000,
+            "mean_gain_band_3000_6000": 248638670.4431856,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 340
+          },
+          "imputed": {
+            "auc_baja2": 0.9172979384866208,
+            "gain_at_4500": 243650000,
+            "mean_gain_band_3000_6000": 244641869.3768744,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 334
+          },
+          "delta_gain": -6600000
+        },
+        {
+          "seed": 161093,
+          "native": {
+            "auc_baja2": 0.9193781370075171,
+            "gain_at_4500": 251350000,
+            "mean_gain_band_3000_6000": 250331006.33122292,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 341
+          },
+          "imputed": {
+            "auc_baja2": 0.918481268799657,
+            "gain_at_4500": 254650000,
+            "mean_gain_band_3000_6000": 249511779.40686437,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 344
+          },
+          "delta_gain": 3300000
+        },
+        {
+          "seed": 677561,
+          "native": {
+            "auc_baja2": 0.9195575212784809,
+            "gain_at_4500": 251350000,
+            "mean_gain_band_3000_6000": 247389486.83772075,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 341
+          },
+          "imputed": {
+            "auc_baja2": 0.9185891571249828,
+            "gain_at_4500": 249150000,
+            "mean_gain_band_3000_6000": 247655231.58947018,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 339
+          },
+          "delta_gain": -2200000
+        },
+        {
+          "seed": 431077,
+          "native": {
+            "auc_baja2": 0.9197880860702765,
+            "gain_at_4500": 245850000,
+            "mean_gain_band_3000_6000": 245470259.9133622,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 336
+          },
+          "imputed": {
+            "auc_baja2": 0.9178989774379072,
+            "gain_at_4500": 253550000,
+            "mean_gain_band_3000_6000": 248365228.2572476,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 343
+          },
+          "delta_gain": 7700000
+        },
+        {
+          "seed": 330679,
+          "native": {
+            "auc_baja2": 0.9193902412272674,
+            "gain_at_4500": 249150000,
+            "mean_gain_band_3000_6000": 245359563.47884038,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 339
+          },
+          "imputed": {
+            "auc_baja2": 0.9188950045831944,
+            "gain_at_4500": 252450000,
+            "mean_gain_band_3000_6000": 247118243.91869378,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 342
+          },
+          "delta_gain": 3300000
+        },
+        {
+          "seed": 511579,
+          "native": {
+            "auc_baja2": 0.9202962507119533,
+            "gain_at_4500": 248050000,
+            "mean_gain_band_3000_6000": 246750233.25558147,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 338
+          },
+          "imputed": {
+            "auc_baja2": 0.9183745629941529,
+            "gain_at_4500": 249150000,
+            "mean_gain_band_3000_6000": 245539170.27657446,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 339
+          },
+          "delta_gain": 1100000
+        },
+        {
+          "seed": 312773,
+          "native": {
+            "auc_baja2": 0.9189616110086696,
+            "gain_at_4500": 251350000,
+            "mean_gain_band_3000_6000": 247289786.73775408,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 341
+          },
+          "imputed": {
+            "auc_baja2": 0.9159154532341379,
+            "gain_at_4500": 245850000,
+            "mean_gain_band_3000_6000": 244966994.3352216,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 336
+          },
+          "delta_gain": -5500000
+        },
+        {
+          "seed": 118147,
+          "native": {
+            "auc_baja2": 0.9195742891438209,
+            "gain_at_4500": 251350000,
+            "mean_gain_band_3000_6000": 249373592.13595468,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 341
+          },
+          "imputed": {
+            "auc_baja2": 0.9187215461980799,
+            "gain_at_4500": 245850000,
+            "mean_gain_band_3000_6000": 241290186.6044652,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 336
+          },
+          "delta_gain": -5500000
+        },
+        {
+          "seed": 567529,
+          "native": {
+            "auc_baja2": 0.9189128154575908,
+            "gain_at_4500": 256850000,
+            "mean_gain_band_3000_6000": 250659430.1899367,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 346
+          },
+          "imputed": {
+            "auc_baja2": 0.918596358537831,
+            "gain_at_4500": 254650000,
+            "mean_gain_band_3000_6000": 248477390.8697101,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 344
+          },
+          "delta_gain": -2200000
+        },
+        {
+          "seed": 859783,
+          "native": {
+            "auc_baja2": 0.9194132538602064,
+            "gain_at_4500": 252450000,
+            "mean_gain_band_3000_6000": 248088120.62645784,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 342
+          },
+          "imputed": {
+            "auc_baja2": 0.9187859337380466,
+            "gain_at_4500": 251350000,
+            "mean_gain_band_3000_6000": 245411246.25124958,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 341
+          },
+          "delta_gain": -1100000
+        },
+        {
+          "seed": 505619,
+          "native": {
+            "auc_baja2": 0.920034741103694,
+            "gain_at_4500": 245850000,
+            "mean_gain_band_3000_6000": 246803748.75041652,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 336
+          },
+          "imputed": {
+            "auc_baja2": 0.919583138112376,
+            "gain_at_4500": 254650000,
+            "mean_gain_band_3000_6000": 250029706.76441187,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 344
+          },
+          "delta_gain": 8800000
+        },
+        {
+          "seed": 909541,
+          "native": {
+            "auc_baja2": 0.9179528950270909,
+            "gain_at_4500": 244750000,
+            "mean_gain_band_3000_6000": 246077257.5808064,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 335
+          },
+          "imputed": {
+            "auc_baja2": 0.91930507322661,
+            "gain_at_4500": 250250000,
+            "mean_gain_band_3000_6000": 247755298.23392203,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 340
+          },
+          "delta_gain": 5500000
+        },
+        {
+          "seed": 646669,
+          "native": {
+            "auc_baja2": 0.9188860891809415,
+            "gain_at_4500": 250250000,
+            "mean_gain_band_3000_6000": 248260396.5344885,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 340
+          },
+          "imputed": {
+            "auc_baja2": 0.9185286625997107,
+            "gain_at_4500": 242550000,
+            "mean_gain_band_3000_6000": 245193518.82705766,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 333
+          },
+          "delta_gain": -7700000
+        },
+        {
+          "seed": 902723,
+          "native": {
+            "auc_baja2": 0.9208348685607294,
+            "gain_at_4500": 245850000,
+            "mean_gain_band_3000_6000": 246577957.3475508,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 336
+          },
+          "imputed": {
+            "auc_baja2": 0.9187320958693002,
+            "gain_at_4500": 250250000,
+            "mean_gain_band_3000_6000": 246511612.79573476,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 340
+          },
+          "delta_gain": 4400000
+        },
+        {
+          "seed": 138629,
+          "native": {
+            "auc_baja2": 0.9191969590267112,
+            "gain_at_4500": 250250000,
+            "mean_gain_band_3000_6000": 246979690.1032989,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 340
+          },
+          "imputed": {
+            "auc_baja2": 0.9190173090209562,
+            "gain_at_4500": 249150000,
+            "mean_gain_band_3000_6000": 247493218.92702433,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 339
+          },
+          "delta_gain": -1100000
+        },
+        {
+          "seed": 865801,
+          "native": {
+            "auc_baja2": 0.9191045098927682,
+            "gain_at_4500": 252450000,
+            "mean_gain_band_3000_6000": 248169126.95768076,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 342
+          },
+          "imputed": {
+            "auc_baja2": 0.9189757215260952,
+            "gain_at_4500": 249150000,
+            "mean_gain_band_3000_6000": 246562562.4791736,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 339
+          },
+          "delta_gain": -3300000
+        },
+        {
+          "seed": 316957,
+          "native": {
+            "auc_baja2": 0.9193911247954492,
+            "gain_at_4500": 251350000,
+            "mean_gain_band_3000_6000": 251625274.90836388,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 341
+          },
+          "imputed": {
+            "auc_baja2": 0.918964733392469,
+            "gain_at_4500": 248050000,
+            "mean_gain_band_3000_6000": 246673625.4581806,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 338
+          },
+          "delta_gain": -3300000
+        },
+        {
+          "seed": 254447,
+          "native": {
+            "auc_baja2": 0.9196050080857119,
+            "gain_at_4500": 252450000,
+            "mean_gain_band_3000_6000": 247957264.2452516,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 342
+          },
+          "imputed": {
+            "auc_baja2": 0.9177347799102743,
+            "gain_at_4500": 250250000,
+            "mean_gain_band_3000_6000": 246325041.6527824,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 340
+          },
+          "delta_gain": -2200000
+        },
+        {
+          "seed": 994321,
+          "native": {
+            "auc_baja2": 0.9193951706076486,
+            "gain_at_4500": 255750000,
+            "mean_gain_band_3000_6000": 251171126.29123625,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 345
+          },
+          "imputed": {
+            "auc_baja2": 0.9178353472420961,
+            "gain_at_4500": 248050000,
+            "mean_gain_band_3000_6000": 246990319.89336887,
+            "clients": 128370,
+            "positives": 589,
+            "contacted_baja2_at_4500": 338
+          },
+          "delta_gain": -7700000
+        }
+      ],
+      "fit_seconds": 61.987591980999696,
+      "transform_seconds": 4.775251333000142,
+      "delta_ensemble_gain": 5500000,
+      "delta_mean_seed_gain": -660000.0
+    },
+    {
+      "month": 201907,
+      "training_months": [
+        201903,
+        201904,
+        201905
+      ],
+      "features_native": 1653,
+      "features_candidate": 2413,
+      "ensembles": {
+        "native": {
+          "auc_baja2": 0.9123749404624475,
+          "gain_at_4500": 307450000,
+          "mean_gain_band_3000_6000": 302162229.2569144,
+          "clients": 129853,
+          "positives": 656,
+          "contacted_baja2_at_4500": 392
+        },
+        "imputed": {
+          "auc_baja2": 0.9125512759206633,
+          "gain_at_4500": 297550000,
+          "mean_gain_band_3000_6000": 293991219.59346884,
+          "clients": 129853,
+          "positives": 656,
+          "contacted_baja2_at_4500": 383
+        },
+        "candidate_without_imputation": {
+          "auc_baja2": 0.9103876652161182,
+          "gain_at_4500": 296450000,
+          "mean_gain_band_3000_6000": 294085421.526158,
+          "clients": 129853,
+          "positives": 656,
+          "contacted_baja2_at_4500": 382
+        }
+      },
+      "paired_seeds": [
+        {
+          "seed": 294103,
+          "native": {
+            "auc_baja2": 0.9127744178534691,
+            "gain_at_4500": 307450000,
+            "mean_gain_band_3000_6000": 304814545.15161616,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 392
+          },
+          "imputed": {
+            "auc_baja2": 0.9125311468947874,
+            "gain_at_4500": 294250000,
+            "mean_gain_band_3000_6000": 294257697.4341886,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 380
+          },
+          "delta_gain": -13200000
+        },
+        {
+          "seed": 342929,
+          "native": {
+            "auc_baja2": 0.9110935733990653,
+            "gain_at_4500": 306350000,
+            "mean_gain_band_3000_6000": 302970459.8467178,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 391
+          },
+          "imputed": {
+            "auc_baja2": 0.9110059307236802,
+            "gain_at_4500": 295350000,
+            "mean_gain_band_3000_6000": 293456431.18960345,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 381
+          },
+          "delta_gain": -11000000
+        },
+        {
+          "seed": 161093,
+          "native": {
+            "auc_baja2": 0.9126958957742167,
+            "gain_at_4500": 303050000,
+            "mean_gain_band_3000_6000": 299285954.68177277,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 388
+          },
+          "imputed": {
+            "auc_baja2": 0.9107586009227352,
+            "gain_at_4500": 295350000,
+            "mean_gain_band_3000_6000": 294044001.99933356,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 381
+          },
+          "delta_gain": -7700000
+        },
+        {
+          "seed": 677561,
+          "native": {
+            "auc_baja2": 0.9116750969449755,
+            "gain_at_4500": 299750000,
+            "mean_gain_band_3000_6000": 298526841.05298233,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 385
+          },
+          "imputed": {
+            "auc_baja2": 0.9118296515229058,
+            "gain_at_4500": 288750000,
+            "mean_gain_band_3000_6000": 290345201.59946686,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 375
+          },
+          "delta_gain": -11000000
+        },
+        {
+          "seed": 431077,
+          "native": {
+            "auc_baja2": 0.9112537678799081,
+            "gain_at_4500": 309650000,
+            "mean_gain_band_3000_6000": 303085188.2705765,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 394
+          },
+          "imputed": {
+            "auc_baja2": 0.9115978255554904,
+            "gain_at_4500": 289850000,
+            "mean_gain_band_3000_6000": 289377890.70309895,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 376
+          },
+          "delta_gain": -19800000
+        },
+        {
+          "seed": 330679,
+          "native": {
+            "auc_baja2": 0.9120474485268009,
+            "gain_at_4500": 309650000,
+            "mean_gain_band_3000_6000": 305159830.0566478,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 394
+          },
+          "imputed": {
+            "auc_baja2": 0.9123566048785019,
+            "gain_at_4500": 290950000,
+            "mean_gain_band_3000_6000": 290905281.57280904,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 377
+          },
+          "delta_gain": -18700000
+        },
+        {
+          "seed": 511579,
+          "native": {
+            "auc_baja2": 0.9112158106253693,
+            "gain_at_4500": 304150000,
+            "mean_gain_band_3000_6000": 299878657.11429524,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 389
+          },
+          "imputed": {
+            "auc_baja2": 0.9115339695836023,
+            "gain_at_4500": 298650000,
+            "mean_gain_band_3000_6000": 293732439.1869377,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 384
+          },
+          "delta_gain": -5500000
+        },
+        {
+          "seed": 312773,
+          "native": {
+            "auc_baja2": 0.9121768123249859,
+            "gain_at_4500": 308550000,
+            "mean_gain_band_3000_6000": 302161129.62345886,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 393
+          },
+          "imputed": {
+            "auc_baja2": 0.9116053178951335,
+            "gain_at_4500": 296450000,
+            "mean_gain_band_3000_6000": 293526074.6417861,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 382
+          },
+          "delta_gain": -12100000
+        },
+        {
+          "seed": 118147,
+          "native": {
+            "auc_baja2": 0.9108181030783582,
+            "gain_at_4500": 307450000,
+            "mean_gain_band_3000_6000": 302732205.9313562,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 392
+          },
+          "imputed": {
+            "auc_baja2": 0.9129570775542815,
+            "gain_at_4500": 301950000,
+            "mean_gain_band_3000_6000": 295365028.32389206,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 387
+          },
+          "delta_gain": -5500000
+        },
+        {
+          "seed": 567529,
+          "native": {
+            "auc_baja2": 0.9103654005784699,
+            "gain_at_4500": 301950000,
+            "mean_gain_band_3000_6000": 298800283.23892033,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 387
+          },
+          "imputed": {
+            "auc_baja2": 0.9115936605225863,
+            "gain_at_4500": 301950000,
+            "mean_gain_band_3000_6000": 296073925.3582139,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 387
+          },
+          "delta_gain": 0
+        },
+        {
+          "seed": 859783,
+          "native": {
+            "auc_baja2": 0.9122692453781587,
+            "gain_at_4500": 304150000,
+            "mean_gain_band_3000_6000": 302733305.5648117,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 389
+          },
+          "imputed": {
+            "auc_baja2": 0.912282188837353,
+            "gain_at_4500": 297550000,
+            "mean_gain_band_3000_6000": 293269860.0466511,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 383
+          },
+          "delta_gain": -6600000
+        },
+        {
+          "seed": 505619,
+          "native": {
+            "auc_baja2": 0.9119074420666343,
+            "gain_at_4500": 303050000,
+            "mean_gain_band_3000_6000": 300289553.4821726,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 388
+          },
+          "imputed": {
+            "auc_baja2": 0.9108617238337293,
+            "gain_at_4500": 289850000,
+            "mean_gain_band_3000_6000": 289742969.0103299,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 376
+          },
+          "delta_gain": -13200000
+        },
+        {
+          "seed": 909541,
+          "native": {
+            "auc_baja2": 0.9124713733630829,
+            "gain_at_4500": 300850000,
+            "mean_gain_band_3000_6000": 297395684.77174276,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 386
+          },
+          "imputed": {
+            "auc_baja2": 0.9121481526509808,
+            "gain_at_4500": 295350000,
+            "mean_gain_band_3000_6000": 292874725.0916361,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 381
+          },
+          "delta_gain": -5500000
+        },
+        {
+          "seed": 646669,
+          "native": {
+            "auc_baja2": 0.9102800822982183,
+            "gain_at_4500": 300850000,
+            "mean_gain_band_3000_6000": 301396884.37187606,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 386
+          },
+          "imputed": {
+            "auc_baja2": 0.9129698912249151,
+            "gain_at_4500": 289850000,
+            "mean_gain_band_3000_6000": 291051899.36687773,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 376
+          },
+          "delta_gain": -11000000
+        },
+        {
+          "seed": 902723,
+          "native": {
+            "auc_baja2": 0.9113530561288801,
+            "gain_at_4500": 299750000,
+            "mean_gain_band_3000_6000": 297569426.8577141,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 385
+          },
+          "imputed": {
+            "auc_baja2": 0.9120043705235926,
+            "gain_at_4500": 292050000,
+            "mean_gain_band_3000_6000": 295285488.1706098,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 378
+          },
+          "delta_gain": -7700000
+        },
+        {
+          "seed": 138629,
+          "native": {
+            "auc_baja2": 0.9108606973242035,
+            "gain_at_4500": 309650000,
+            "mean_gain_band_3000_6000": 301280689.77007663,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 394
+          },
+          "imputed": {
+            "auc_baja2": 0.9107123136023887,
+            "gain_at_4500": 297550000,
+            "mean_gain_band_3000_6000": 294368393.86871046,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 383
+          },
+          "delta_gain": -12100000
+        },
+        {
+          "seed": 865801,
+          "native": {
+            "auc_baja2": 0.9118074222821377,
+            "gain_at_4500": 310750000,
+            "mean_gain_band_3000_6000": 306097084.3052316,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 395
+          },
+          "imputed": {
+            "auc_baja2": 0.9118861685416315,
+            "gain_at_4500": 294250000,
+            "mean_gain_band_3000_6000": 293398150.61646116,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 380
+          },
+          "delta_gain": -16500000
+        },
+        {
+          "seed": 316957,
+          "native": {
+            "auc_baja2": 0.9109223586895188,
+            "gain_at_4500": 298650000,
+            "mean_gain_band_3000_6000": 296591852.7157614,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 384
+          },
+          "imputed": {
+            "auc_baja2": 0.9116088457841938,
+            "gain_at_4500": 296450000,
+            "mean_gain_band_3000_6000": 293841302.89903367,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 382
+          },
+          "delta_gain": -2200000
+        },
+        {
+          "seed": 254447,
+          "native": {
+            "auc_baja2": 0.9108012187665007,
+            "gain_at_4500": 309650000,
+            "mean_gain_band_3000_6000": 298699850.0499833,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 394
+          },
+          "imputed": {
+            "auc_baja2": 0.9112572367741681,
+            "gain_at_4500": 297550000,
+            "mean_gain_band_3000_6000": 295088653.78207266,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 383
+          },
+          "delta_gain": -12100000
+        },
+        {
+          "seed": 994321,
+          "native": {
+            "auc_baja2": 0.9108211118131755,
+            "gain_at_4500": 297550000,
+            "mean_gain_band_3000_6000": 296436804.3985338,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 383
+          },
+          "imputed": {
+            "auc_baja2": 0.9108812747105621,
+            "gain_at_4500": 289850000,
+            "mean_gain_band_3000_6000": 289969860.0466511,
+            "clients": 129853,
+            "positives": 656,
+            "contacted_baja2_at_4500": 376
+          },
+          "delta_gain": -7700000
+        }
+      ],
+      "fit_seconds": 53.59700068100028,
+      "transform_seconds": 4.619152881000446,
+      "delta_ensemble_gain": -9900000,
+      "delta_mean_seed_gain": -9955000.0
+    },
+    {
+      "month": 201908,
+      "training_months": [
+        201903,
+        201904,
+        201905,
+        201906
+      ],
+      "features_native": 1653,
+      "features_candidate": 2413,
+      "ensembles": {
+        "native": {
+          "auc_baja2": 0.9135051140785407,
+          "gain_at_4500": 216150000,
+          "mean_gain_band_3000_6000": 212884821.7260913,
+          "clients": 131775,
+          "positives": 543,
+          "contacted_baja2_at_4500": 309
+        },
+        "imputed": {
+          "auc_baja2": 0.9123284903785314,
+          "gain_at_4500": 209550000,
+          "mean_gain_band_3000_6000": 210726607.79740086,
+          "clients": 131775,
+          "positives": 543,
+          "contacted_baja2_at_4500": 303
+        },
+        "candidate_without_imputation": {
+          "auc_baja2": 0.9109376761181637,
+          "gain_at_4500": 208450000,
+          "mean_gain_band_3000_6000": 207354765.07830724,
+          "clients": 131775,
+          "positives": 543,
+          "contacted_baja2_at_4500": 302
+        }
+      },
+      "paired_seeds": [
+        {
+          "seed": 294103,
+          "native": {
+            "auc_baja2": 0.9136225869987241,
+            "gain_at_4500": 208450000,
+            "mean_gain_band_3000_6000": 209178690.43652117,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 302
+          },
+          "imputed": {
+            "auc_baja2": 0.9111328655634904,
+            "gain_at_4500": 213950000,
+            "mean_gain_band_3000_6000": 206917844.05198267,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 307
+          },
+          "delta_gain": 5500000
+        },
+        {
+          "seed": 342929,
+          "native": {
+            "auc_baja2": 0.9118528450366731,
+            "gain_at_4500": 217250000,
+            "mean_gain_band_3000_6000": 213680223.2589137,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 310
+          },
+          "imputed": {
+            "auc_baja2": 0.9113475332567226,
+            "gain_at_4500": 211750000,
+            "mean_gain_band_3000_6000": 209320176.6077974,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 305
+          },
+          "delta_gain": -5500000
+        },
+        {
+          "seed": 161093,
+          "native": {
+            "auc_baja2": 0.9124859021269123,
+            "gain_at_4500": 215050000,
+            "mean_gain_band_3000_6000": 214042002.66577807,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 308
+          },
+          "imputed": {
+            "auc_baja2": 0.9123845113912389,
+            "gain_at_4500": 210650000,
+            "mean_gain_band_3000_6000": 210098717.0943019,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 304
+          },
+          "delta_gain": -4400000
+        },
+        {
+          "seed": 677561,
+          "native": {
+            "auc_baja2": 0.9119416478844715,
+            "gain_at_4500": 213950000,
+            "mean_gain_band_3000_6000": 209760396.5344885,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 307
+          },
+          "imputed": {
+            "auc_baja2": 0.9096762350331836,
+            "gain_at_4500": 208450000,
+            "mean_gain_band_3000_6000": 206244501.83272243,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 302
+          },
+          "delta_gain": -5500000
+        },
+        {
+          "seed": 431077,
+          "native": {
+            "auc_baja2": 0.9136790009443863,
+            "gain_at_4500": 212850000,
+            "mean_gain_band_3000_6000": 211900283.23892036,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 306
+          },
+          "imputed": {
+            "auc_baja2": 0.9122061478963716,
+            "gain_at_4500": 211750000,
+            "mean_gain_band_3000_6000": 209734738.4205265,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 305
+          },
+          "delta_gain": -1100000
+        },
+        {
+          "seed": 330679,
+          "native": {
+            "auc_baja2": 0.9113101344594118,
+            "gain_at_4500": 218350000,
+            "mean_gain_band_3000_6000": 213110246.58447185,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 311
+          },
+          "imputed": {
+            "auc_baja2": 0.9101074929844626,
+            "gain_at_4500": 209550000,
+            "mean_gain_band_3000_6000": 208395384.87170944,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 303
+          },
+          "delta_gain": -8800000
+        },
+        {
+          "seed": 511579,
+          "native": {
+            "auc_baja2": 0.9134851025644826,
+            "gain_at_4500": 212850000,
+            "mean_gain_band_3000_6000": 209481456.1812729,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 306
+          },
+          "imputed": {
+            "auc_baja2": 0.9112385224283887,
+            "gain_at_4500": 204050000,
+            "mean_gain_band_3000_6000": 205618443.85204932,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 298
+          },
+          "delta_gain": -8800000
+        },
+        {
+          "seed": 312773,
+          "native": {
+            "auc_baja2": 0.9129440759855993,
+            "gain_at_4500": 217250000,
+            "mean_gain_band_3000_6000": 211836871.04298568,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 310
+          },
+          "imputed": {
+            "auc_baja2": 0.9109492957069719,
+            "gain_at_4500": 208450000,
+            "mean_gain_band_3000_6000": 208879956.6811063,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 302
+          },
+          "delta_gain": -8800000
+        },
+        {
+          "seed": 118147,
+          "native": {
+            "auc_baja2": 0.9123288271782068,
+            "gain_at_4500": 219450000,
+            "mean_gain_band_3000_6000": 214482222.5924692,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 312
+          },
+          "imputed": {
+            "auc_baja2": 0.9118878301029752,
+            "gain_at_4500": 207350000,
+            "mean_gain_band_3000_6000": 206356297.90069976,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 301
+          },
+          "delta_gain": -12100000
+        },
+        {
+          "seed": 567529,
+          "native": {
+            "auc_baja2": 0.912854810038247,
+            "gain_at_4500": 210650000,
+            "mean_gain_band_3000_6000": 210665394.8683772,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 304
+          },
+          "imputed": {
+            "auc_baja2": 0.9115723751068215,
+            "gain_at_4500": 212850000,
+            "mean_gain_band_3000_6000": 210895951.34955016,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 306
+          },
+          "delta_gain": 2200000
+        },
+        {
+          "seed": 859783,
+          "native": {
+            "auc_baja2": 0.9114462295949916,
+            "gain_at_4500": 213950000,
+            "mean_gain_band_3000_6000": 210540036.6544485,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 307
+          },
+          "imputed": {
+            "auc_baja2": 0.9123394083013485,
+            "gain_at_4500": 211750000,
+            "mean_gain_band_3000_6000": 209908847.050983,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 305
+          },
+          "delta_gain": -2200000
+        },
+        {
+          "seed": 505619,
+          "native": {
+            "auc_baja2": 0.9112150587176555,
+            "gain_at_4500": 209550000,
+            "mean_gain_band_3000_6000": 210180823.05898035,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 303
+          },
+          "imputed": {
+            "auc_baja2": 0.9114875998218106,
+            "gain_at_4500": 211750000,
+            "mean_gain_band_3000_6000": 211233538.8203932,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 305
+          },
+          "delta_gain": 2200000
+        },
+        {
+          "seed": 909541,
+          "native": {
+            "auc_baja2": 0.9120523006112241,
+            "gain_at_4500": 210650000,
+            "mean_gain_band_3000_6000": 207168927.02432522,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 304
+          },
+          "imputed": {
+            "auc_baja2": 0.9109246952973337,
+            "gain_at_4500": 209550000,
+            "mean_gain_band_3000_6000": 207622342.55248252,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 303
+          },
+          "delta_gain": -1100000
+        },
+        {
+          "seed": 646669,
+          "native": {
+            "auc_baja2": 0.9118546974348888,
+            "gain_at_4500": 216150000,
+            "mean_gain_band_3000_6000": 211005181.6061313,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 309
+          },
+          "imputed": {
+            "auc_baja2": 0.911230383102895,
+            "gain_at_4500": 213950000,
+            "mean_gain_band_3000_6000": 210188153.94868377,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 307
+          },
+          "delta_gain": -2200000
+        },
+        {
+          "seed": 902723,
+          "native": {
+            "auc_baja2": 0.9136311753904519,
+            "gain_at_4500": 215050000,
+            "mean_gain_band_3000_6000": 211966261.24625126,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 308
+          },
+          "imputed": {
+            "auc_baja2": 0.9117817241718433,
+            "gain_at_4500": 207350000,
+            "mean_gain_band_3000_6000": 207817344.2185938,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 301
+          },
+          "delta_gain": -7700000
+        },
+        {
+          "seed": 138629,
+          "native": {
+            "auc_baja2": 0.9121367531298794,
+            "gain_at_4500": 215050000,
+            "mean_gain_band_3000_6000": 212162729.09030324,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 308
+          },
+          "imputed": {
+            "auc_baja2": 0.9123430569645008,
+            "gain_at_4500": 215050000,
+            "mean_gain_band_3000_6000": 213548633.7887371,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 308
+          },
+          "delta_gain": 0
+        },
+        {
+          "seed": 865801,
+          "native": {
+            "auc_baja2": 0.9130137373851681,
+            "gain_at_4500": 215050000,
+            "mean_gain_band_3000_6000": 211999616.79440185,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 308
+          },
+          "imputed": {
+            "auc_baja2": 0.9110641443963495,
+            "gain_at_4500": 206250000,
+            "mean_gain_band_3000_6000": 206229840.05331555,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 300
+          },
+          "delta_gain": -8800000
+        },
+        {
+          "seed": 316957,
+          "native": {
+            "auc_baja2": 0.9121037888616306,
+            "gain_at_4500": 215050000,
+            "mean_gain_band_3000_6000": 211575524.8250583,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 308
+          },
+          "imputed": {
+            "auc_baja2": 0.9106115698322692,
+            "gain_at_4500": 216150000,
+            "mean_gain_band_3000_6000": 211563428.85704765,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 309
+          },
+          "delta_gain": 1100000
+        },
+        {
+          "seed": 254447,
+          "native": {
+            "auc_baja2": 0.9135908716959391,
+            "gain_at_4500": 216150000,
+            "mean_gain_band_3000_6000": 211559030.3232256,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 309
+          },
+          "imputed": {
+            "auc_baja2": 0.9117574745952005,
+            "gain_at_4500": 212850000,
+            "mean_gain_band_3000_6000": 209319443.51882705,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 306
+          },
+          "delta_gain": -3300000
+        },
+        {
+          "seed": 994321,
+          "native": {
+            "auc_baja2": 0.9126943390261462,
+            "gain_at_4500": 219450000,
+            "mean_gain_band_3000_6000": 211859963.3455515,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 312
+          },
+          "imputed": {
+            "auc_baja2": 0.9123635175447932,
+            "gain_at_4500": 208450000,
+            "mean_gain_band_3000_6000": 207741836.05464846,
+            "clients": 131775,
+            "positives": 543,
+            "contacted_baja2_at_4500": 302
+          },
+          "delta_gain": -11000000
+        }
+      ],
+      "fit_seconds": 57.30804720800006,
+      "transform_seconds": 5.155468900000415,
+      "delta_ensemble_gain": -6600000,
+      "delta_mean_seed_gain": -4015000.0
+    },
+    {
+      "month": 201909,
+      "training_months": [
+        201903,
+        201904,
+        201905,
+        201906,
+        201907
+      ],
+      "features_native": 1653,
+      "features_candidate": 2413,
+      "ensembles": {
+        "native": {
+          "auc_baja2": 0.9204448734647279,
+          "gain_at_4500": 268950000,
+          "mean_gain_band_3000_6000": 264223775.40819725,
+          "clients": 133419,
+          "positives": 615,
+          "contacted_baja2_at_4500": 357
+        },
+        "imputed": {
+          "auc_baja2": 0.9198131215070172,
+          "gain_at_4500": 266750000,
+          "mean_gain_band_3000_6000": 264297450.84971675,
+          "clients": 133419,
+          "positives": 615,
+          "contacted_baja2_at_4500": 355
+        },
+        "candidate_without_imputation": {
+          "auc_baja2": 0.9184567733903598,
+          "gain_at_4500": 260150000,
+          "mean_gain_band_3000_6000": 258992085.9713429,
+          "clients": 133419,
+          "positives": 615,
+          "contacted_baja2_at_4500": 349
+        }
+      },
+      "paired_seeds": [
+        {
+          "seed": 294103,
+          "native": {
+            "auc_baja2": 0.9191134780689091,
+            "gain_at_4500": 270050000,
+            "mean_gain_band_3000_6000": 265167994.00199935,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 358
+          },
+          "imputed": {
+            "auc_baja2": 0.919741863000992,
+            "gain_at_4500": 263450000,
+            "mean_gain_band_3000_6000": 261187320.89303565,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 352
+          },
+          "delta_gain": -6600000
+        },
+        {
+          "seed": 342929,
+          "native": {
+            "auc_baja2": 0.9196645193613769,
+            "gain_at_4500": 268950000,
+            "mean_gain_band_3000_6000": 264560629.79006997,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 357
+          },
+          "imputed": {
+            "auc_baja2": 0.9192787684179362,
+            "gain_at_4500": 266750000,
+            "mean_gain_band_3000_6000": 265514011.99600133,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 355
+          },
+          "delta_gain": -2200000
+        },
+        {
+          "seed": 161093,
+          "native": {
+            "auc_baja2": 0.918759205754161,
+            "gain_at_4500": 272250000,
+            "mean_gain_band_3000_6000": 265172392.53582138,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 360
+          },
+          "imputed": {
+            "auc_baja2": 0.9200227586445017,
+            "gain_at_4500": 259050000,
+            "mean_gain_band_3000_6000": 258854265.24491835,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 348
+          },
+          "delta_gain": -13200000
+        },
+        {
+          "seed": 677561,
+          "native": {
+            "auc_baja2": 0.9192578928590407,
+            "gain_at_4500": 266750000,
+            "mean_gain_band_3000_6000": 264736937.68743753,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 355
+          },
+          "imputed": {
+            "auc_baja2": 0.9176367251157828,
+            "gain_at_4500": 263450000,
+            "mean_gain_band_3000_6000": 262930973.008997,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 352
+          },
+          "delta_gain": -3300000
+        },
+        {
+          "seed": 431077,
+          "native": {
+            "auc_baja2": 0.9209118860412424,
+            "gain_at_4500": 262350000,
+            "mean_gain_band_3000_6000": 263787587.47084305,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 351
+          },
+          "imputed": {
+            "auc_baja2": 0.9182292114328029,
+            "gain_at_4500": 264550000,
+            "mean_gain_band_3000_6000": 265087354.21526158,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 353
+          },
+          "delta_gain": 2200000
+        },
+        {
+          "seed": 330679,
+          "native": {
+            "auc_baja2": 0.9191985107706865,
+            "gain_at_4500": 256850000,
+            "mean_gain_band_3000_6000": 259919810.06331223,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 346
+          },
+          "imputed": {
+            "auc_baja2": 0.9185318764274658,
+            "gain_at_4500": 262350000,
+            "mean_gain_band_3000_6000": 263245101.63278908,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 351
+          },
+          "delta_gain": 5500000
+        },
+        {
+          "seed": 511579,
+          "native": {
+            "auc_baja2": 0.9204985254876494,
+            "gain_at_4500": 262350000,
+            "mean_gain_band_3000_6000": 260967760.74641785,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 351
+          },
+          "imputed": {
+            "auc_baja2": 0.9186183171581422,
+            "gain_at_4500": 266750000,
+            "mean_gain_band_3000_6000": 265421276.24125293,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 355
+          },
+          "delta_gain": 4400000
+        },
+        {
+          "seed": 312773,
+          "native": {
+            "auc_baja2": 0.9191868914713364,
+            "gain_at_4500": 268950000,
+            "mean_gain_band_3000_6000": 262077657.44751748,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 357
+          },
+          "imputed": {
+            "auc_baja2": 0.9179623226159072,
+            "gain_at_4500": 266750000,
+            "mean_gain_band_3000_6000": 262720943.01899368,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 355
+          },
+          "delta_gain": -2200000
+        },
+        {
+          "seed": 118147,
+          "native": {
+            "auc_baja2": 0.9208491369272598,
+            "gain_at_4500": 265650000,
+            "mean_gain_band_3000_6000": 262524841.71942687,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 354
+          },
+          "imputed": {
+            "auc_baja2": 0.9191143228862486,
+            "gain_at_4500": 264550000,
+            "mean_gain_band_3000_6000": 263158963.67877373,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 353
+          },
+          "delta_gain": -1100000
+        },
+        {
+          "seed": 567529,
+          "native": {
+            "auc_baja2": 0.9182708890882169,
+            "gain_at_4500": 267850000,
+            "mean_gain_band_3000_6000": 262749166.94435188,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 356
+          },
+          "imputed": {
+            "auc_baja2": 0.9179023283410752,
+            "gain_at_4500": 263450000,
+            "mean_gain_band_3000_6000": 264324575.14161947,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 352
+          },
+          "delta_gain": -4400000
+        },
+        {
+          "seed": 859783,
+          "native": {
+            "auc_baja2": 0.9214308977371874,
+            "gain_at_4500": 267850000,
+            "mean_gain_band_3000_6000": 265078190.60313228,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 356
+          },
+          "imputed": {
+            "auc_baja2": 0.9182444426323724,
+            "gain_at_4500": 267850000,
+            "mean_gain_band_3000_6000": 265544435.18827057,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 356
+          },
+          "delta_gain": 0
+        },
+        {
+          "seed": 505619,
+          "native": {
+            "auc_baja2": 0.9195652472021242,
+            "gain_at_4500": 266750000,
+            "mean_gain_band_3000_6000": 264495018.32722425,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 355
+          },
+          "imputed": {
+            "auc_baja2": 0.9193496963432632,
+            "gain_at_4500": 265650000,
+            "mean_gain_band_3000_6000": 265256331.2229257,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 354
+          },
+          "delta_gain": -1100000
+        },
+        {
+          "seed": 909541,
+          "native": {
+            "auc_baja2": 0.9188290317438278,
+            "gain_at_4500": 267850000,
+            "mean_gain_band_3000_6000": 265138303.89870045,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 356
+          },
+          "imputed": {
+            "auc_baja2": 0.919284780089149,
+            "gain_at_4500": 264550000,
+            "mean_gain_band_3000_6000": 262964695.1016328,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 353
+          },
+          "delta_gain": -3300000
+        },
+        {
+          "seed": 646669,
+          "native": {
+            "auc_baja2": 0.9183300752768981,
+            "gain_at_4500": 262350000,
+            "mean_gain_band_3000_6000": 260652532.48917028,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 351
+          },
+          "imputed": {
+            "auc_baja2": 0.919630812373905,
+            "gain_at_4500": 270050000,
+            "mean_gain_band_3000_6000": 264458363.8787071,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 358
+          },
+          "delta_gain": 7700000
+        },
+        {
+          "seed": 902723,
+          "native": {
+            "auc_baja2": 0.9206514496698234,
+            "gain_at_4500": 268950000,
+            "mean_gain_band_3000_6000": 267219176.94101965,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 357
+          },
+          "imputed": {
+            "auc_baja2": 0.9179330111273463,
+            "gain_at_4500": 256850000,
+            "mean_gain_band_3000_6000": 258874791.73608798,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 346
+          },
+          "delta_gain": -12100000
+        },
+        {
+          "seed": 138629,
+          "native": {
+            "auc_baja2": 0.9186113627197534,
+            "gain_at_4500": 264550000,
+            "mean_gain_band_3000_6000": 264103182.2725758,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 353
+          },
+          "imputed": {
+            "auc_baja2": 0.9183080610511535,
+            "gain_at_4500": 267850000,
+            "mean_gain_band_3000_6000": 262544268.57714096,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 356
+          },
+          "delta_gain": 3300000
+        },
+        {
+          "seed": 865801,
+          "native": {
+            "auc_baja2": 0.9197399407354515,
+            "gain_at_4500": 265650000,
+            "mean_gain_band_3000_6000": 264510779.74008664,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 354
+          },
+          "imputed": {
+            "auc_baja2": 0.9187844155933201,
+            "gain_at_4500": 268950000,
+            "mean_gain_band_3000_6000": 263421042.98567143,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 357
+          },
+          "delta_gain": 3300000
+        },
+        {
+          "seed": 316957,
+          "native": {
+            "auc_baja2": 0.9196418562179658,
+            "gain_at_4500": 262350000,
+            "mean_gain_band_3000_6000": 263260129.9566811,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 351
+          },
+          "imputed": {
+            "auc_baja2": 0.9185064706886339,
+            "gain_at_4500": 268950000,
+            "mean_gain_band_3000_6000": 266273858.71376207,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 357
+          },
+          "delta_gain": 6600000
+        },
+        {
+          "seed": 254447,
+          "native": {
+            "auc_baja2": 0.9190048272128154,
+            "gain_at_4500": 268950000,
+            "mean_gain_band_3000_6000": 263124141.95268244,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 357
+          },
+          "imputed": {
+            "auc_baja2": 0.9193647561306191,
+            "gain_at_4500": 263450000,
+            "mean_gain_band_3000_6000": 262136671.10963014,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 352
+          },
+          "delta_gain": -5500000
+        },
+        {
+          "seed": 994321,
+          "native": {
+            "auc_baja2": 0.9187525206778226,
+            "gain_at_4500": 257950000,
+            "mean_gain_band_3000_6000": 259470793.068977,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 347
+          },
+          "imputed": {
+            "auc_baja2": 0.9188272686467716,
+            "gain_at_4500": 273350000,
+            "mean_gain_band_3000_6000": 265912079.3068977,
+            "clients": 133419,
+            "positives": 615,
+            "contacted_baja2_at_4500": 361
+          },
+          "delta_gain": 15400000
+        }
+      ],
+      "fit_seconds": 58.00629791099993,
+      "transform_seconds": 5.746585780000032,
+      "delta_ensemble_gain": -2200000,
+      "delta_mean_seed_gain": -330000.0
+    },
+    {
+      "month": 201910,
+      "training_months": [
+        201903,
+        201904,
+        201905,
+        201906,
+        201907,
+        201908
+      ],
+      "features_native": 1653,
+      "features_candidate": 2413,
+      "ensembles": {
+        "native": {
+          "auc_baja2": 0.9290351131013657,
+          "gain_at_4500": 300850000,
+          "mean_gain_band_3000_6000": 297530206.59780073,
+          "clients": 135633,
+          "positives": 632,
+          "contacted_baja2_at_4500": 386
+        },
+        "imputed": {
+          "auc_baja2": 0.927808786038997,
+          "gain_at_4500": 298650000,
+          "mean_gain_band_3000_6000": 298435938.0206598,
+          "clients": 135633,
+          "positives": 632,
+          "contacted_baja2_at_4500": 384
+        },
+        "candidate_without_imputation": {
+          "auc_baja2": 0.9288364507192117,
+          "gain_at_4500": 292050000,
+          "mean_gain_band_3000_6000": 288928507.16427857,
+          "clients": 135633,
+          "positives": 632,
+          "contacted_baja2_at_4500": 378
+        }
+      },
+      "paired_seeds": [
+        {
+          "seed": 294103,
+          "native": {
+            "auc_baja2": 0.9285216499568356,
+            "gain_at_4500": 296450000,
+            "mean_gain_band_3000_6000": 295459230.2565811,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 382
+          },
+          "imputed": {
+            "auc_baja2": 0.9271988983860316,
+            "gain_at_4500": 298650000,
+            "mean_gain_band_3000_6000": 298629840.0533156,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 384
+          },
+          "delta_gain": 2200000
+        },
+        {
+          "seed": 342929,
+          "native": {
+            "auc_baja2": 0.9289510068326733,
+            "gain_at_4500": 297550000,
+            "mean_gain_band_3000_6000": 294660163.27890706,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 383
+          },
+          "imputed": {
+            "auc_baja2": 0.926503896501845,
+            "gain_at_4500": 293150000,
+            "mean_gain_band_3000_6000": 292826707.7640786,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 379
+          },
+          "delta_gain": -4400000
+        },
+        {
+          "seed": 161093,
+          "native": {
+            "auc_baja2": 0.9277472065607765,
+            "gain_at_4500": 300850000,
+            "mean_gain_band_3000_6000": 295748800.3998667,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 386
+          },
+          "imputed": {
+            "auc_baja2": 0.9280985987070511,
+            "gain_at_4500": 296450000,
+            "mean_gain_band_3000_6000": 294179623.45884705,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 382
+          },
+          "delta_gain": -4400000
+        },
+        {
+          "seed": 677561,
+          "native": {
+            "auc_baja2": 0.9282111506159496,
+            "gain_at_4500": 297550000,
+            "mean_gain_band_3000_6000": 296261229.59013665,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 383
+          },
+          "imputed": {
+            "auc_baja2": 0.9267720262550331,
+            "gain_at_4500": 297550000,
+            "mean_gain_band_3000_6000": 296088220.5931356,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 383
+          },
+          "delta_gain": 0
+        },
+        {
+          "seed": 431077,
+          "native": {
+            "auc_baja2": 0.9291502904010368,
+            "gain_at_4500": 297550000,
+            "mean_gain_band_3000_6000": 296209546.81772745,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 383
+          },
+          "imputed": {
+            "auc_baja2": 0.9275774586386092,
+            "gain_at_4500": 299750000,
+            "mean_gain_band_3000_6000": 297191519.49350214,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 385
+          },
+          "delta_gain": 2200000
+        },
+        {
+          "seed": 330679,
+          "native": {
+            "auc_baja2": 0.9276067012724424,
+            "gain_at_4500": 298650000,
+            "mean_gain_band_3000_6000": 296127074.3085638,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 384
+          },
+          "imputed": {
+            "auc_baja2": 0.9253407311844573,
+            "gain_at_4500": 304150000,
+            "mean_gain_band_3000_6000": 299778590.4698434,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 389
+          },
+          "delta_gain": 5500000
+        },
+        {
+          "seed": 511579,
+          "native": {
+            "auc_baja2": 0.9268810737360688,
+            "gain_at_4500": 300850000,
+            "mean_gain_band_3000_6000": 297694418.5271576,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 386
+          },
+          "imputed": {
+            "auc_baja2": 0.925887398489969,
+            "gain_at_4500": 296450000,
+            "mean_gain_band_3000_6000": 296187187.60413194,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 382
+          },
+          "delta_gain": -4400000
+        },
+        {
+          "seed": 312773,
+          "native": {
+            "auc_baja2": 0.9274568899114578,
+            "gain_at_4500": 301950000,
+            "mean_gain_band_3000_6000": 300660496.5011663,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 387
+          },
+          "imputed": {
+            "auc_baja2": 0.9268216039468624,
+            "gain_at_4500": 298650000,
+            "mean_gain_band_3000_6000": 298628007.3308897,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 384
+          },
+          "delta_gain": -3300000
+        },
+        {
+          "seed": 118147,
+          "native": {
+            "auc_baja2": 0.9283546563508813,
+            "gain_at_4500": 297550000,
+            "mean_gain_band_3000_6000": 297022542.48583806,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 383
+          },
+          "imputed": {
+            "auc_baja2": 0.9285822449135163,
+            "gain_at_4500": 299750000,
+            "mean_gain_band_3000_6000": 299077757.41419524,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 385
+          },
+          "delta_gain": 2200000
+        },
+        {
+          "seed": 567529,
+          "native": {
+            "auc_baja2": 0.9284507175239866,
+            "gain_at_4500": 299750000,
+            "mean_gain_band_3000_6000": 297685621.4595135,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 385
+          },
+          "imputed": {
+            "auc_baja2": 0.9268045506273324,
+            "gain_at_4500": 300850000,
+            "mean_gain_band_3000_6000": 298834371.8760413,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 386
+          },
+          "delta_gain": 1100000
+        },
+        {
+          "seed": 859783,
+          "native": {
+            "auc_baja2": 0.9279836265160343,
+            "gain_at_4500": 300850000,
+            "mean_gain_band_3000_6000": 296554098.63378876,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 386
+          },
+          "imputed": {
+            "auc_baja2": 0.928034393838058,
+            "gain_at_4500": 299750000,
+            "mean_gain_band_3000_6000": 298416144.61846054,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 385
+          },
+          "delta_gain": -1100000
+        },
+        {
+          "seed": 505619,
+          "native": {
+            "auc_baja2": 0.9284676301975823,
+            "gain_at_4500": 294250000,
+            "mean_gain_band_3000_6000": 293888953.68210596,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 380
+          },
+          "imputed": {
+            "auc_baja2": 0.9273426971333265,
+            "gain_at_4500": 294250000,
+            "mean_gain_band_3000_6000": 294362895.7014329,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 380
+          },
+          "delta_gain": 0
+        },
+        {
+          "seed": 909541,
+          "native": {
+            "auc_baja2": 0.9290400825910431,
+            "gain_at_4500": 298650000,
+            "mean_gain_band_3000_6000": 296982222.59246916,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 384
+          },
+          "imputed": {
+            "auc_baja2": 0.9258568197197602,
+            "gain_at_4500": 301950000,
+            "mean_gain_band_3000_6000": 298013312.2292569,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 387
+          },
+          "delta_gain": 3300000
+        },
+        {
+          "seed": 646669,
+          "native": {
+            "auc_baja2": 0.9274498751954863,
+            "gain_at_4500": 293150000,
+            "mean_gain_band_3000_6000": 293571159.61346215,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 379
+          },
+          "imputed": {
+            "auc_baja2": 0.9270279198119395,
+            "gain_at_4500": 304150000,
+            "mean_gain_band_3000_6000": 298606014.6617794,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 389
+          },
+          "delta_gain": 11000000
+        },
+        {
+          "seed": 902723,
+          "native": {
+            "auc_baja2": 0.9266207849937164,
+            "gain_at_4500": 296450000,
+            "mean_gain_band_3000_6000": 293509946.6844385,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 382
+          },
+          "imputed": {
+            "auc_baja2": 0.926569976649962,
+            "gain_at_4500": 298650000,
+            "mean_gain_band_3000_6000": 295225741.4195268,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 384
+          },
+          "delta_gain": 2200000
+        },
+        {
+          "seed": 138629,
+          "native": {
+            "auc_baja2": 0.9291270017784208,
+            "gain_at_4500": 300850000,
+            "mean_gain_band_3000_6000": 297466061.3128957,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 386
+          },
+          "imputed": {
+            "auc_baja2": 0.9257635245833623,
+            "gain_at_4500": 304150000,
+            "mean_gain_band_3000_6000": 300363595.46817726,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 389
+          },
+          "delta_gain": 3300000
+        },
+        {
+          "seed": 865801,
+          "native": {
+            "auc_baja2": 0.9270686836918884,
+            "gain_at_4500": 294250000,
+            "mean_gain_band_3000_6000": 294787354.2152616,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 380
+          },
+          "imputed": {
+            "auc_baja2": 0.9270130230634017,
+            "gain_at_4500": 295350000,
+            "mean_gain_band_3000_6000": 294661629.4568477,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 381
+          },
+          "delta_gain": 1100000
+        },
+        {
+          "seed": 316957,
+          "native": {
+            "auc_baja2": 0.9287826536493541,
+            "gain_at_4500": 295350000,
+            "mean_gain_band_3000_6000": 297190419.8600466,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 381
+          },
+          "imputed": {
+            "auc_baja2": 0.9285578428439208,
+            "gain_at_4500": 303050000,
+            "mean_gain_band_3000_6000": 298697284.23858714,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 388
+          },
+          "delta_gain": 7700000
+        },
+        {
+          "seed": 254447,
+          "native": {
+            "auc_baja2": 0.928590044902621,
+            "gain_at_4500": 299750000,
+            "mean_gain_band_3000_6000": 297334838.3872043,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 385
+          },
+          "imputed": {
+            "auc_baja2": 0.9270503997204332,
+            "gain_at_4500": 295350000,
+            "mean_gain_band_3000_6000": 296457697.4341886,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 381
+          },
+          "delta_gain": -4400000
+        },
+        {
+          "seed": 994321,
+          "native": {
+            "auc_baja2": 0.9285645645475294,
+            "gain_at_4500": 296450000,
+            "mean_gain_band_3000_6000": 296382189.2702432,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 382
+          },
+          "imputed": {
+            "auc_baja2": 0.9255189413036694,
+            "gain_at_4500": 301950000,
+            "mean_gain_band_3000_6000": 297431606.13128954,
+            "clients": 135633,
+            "positives": 632,
+            "contacted_baja2_at_4500": 387
+          },
+          "delta_gain": 5500000
+        }
+      ],
+      "fit_seconds": 85.09638219600038,
+      "transform_seconds": 7.971864795999863,
+      "delta_ensemble_gain": -2200000,
+      "delta_mean_seed_gain": 1265000.0
+    }
+  ],
+  "source_experiments": [
+    "/home/tomas_henseler/tp3_main_trained_ridge_20261208/result",
+    "/home/tomas_henseler/tp3_main_trained_ridge_expanded_20261208/result"
+  ],
+  "production_activated": false,
+  "native_total": 1639000000,
+  "imputed_total": 1615900000
+}

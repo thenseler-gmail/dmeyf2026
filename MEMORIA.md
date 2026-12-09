@@ -1,5 +1,133 @@
 # Memoria del proyecto
 
+## Ampliación6mesescerrada ypublicaciónexperimentalautorizada — 9/12/2026
+
+Terminó05:02UTC(02:02ART)conRUN_COMPLETED=VERIFIED_AND_COMBINED,sinalertasoperativas.160modelosnuevos(80controles/80candidatos)verificadosindependientementedescores,modeloshash451árboles/esquemas/imputadores/payoff/AUCrangos/bandas/semillas. SepOctconservadossinreentrenar. Maynativo296.45M/imputado288.75M;Jun249.15/254.65;Jul307.45/297.55;Ago216.15/209.55;Sep268.95/266.75;Oct300.85/298.65. Total1639.0Mvs1615.9M,delta−23.1M,5de6mesespeor;junio+5.5M. Bandamedia3000–6000deltaacumulado−18.564012M. No optimizarcorte ni promovercandidato. NuevosfitsregistraronConvergenceWarning/RuntimeWarning;tratamientoexitososinfallback,avisospersistidos.
+
+Evidenciaprivada581MiBdescargada yextraída conSHAf6c0407e2802d6d34e385d6324ac671e6aa0fda295c7d2d45f76c5a17fef334b confirmadoconVMenruns/main_trained_ridge_expanded_20261208. Soloagregadosadocs/evidencia/main_trained_ridge_expanded_20261209; reporte docs/RESULTADO_MAIN_RIDGE_SEIS_MESES_20261209.md,gráficoscurvassuma+6mensualesPNG/SVGinspeccionados,datos4500verificados. VMTERMINATEDconfirmadaporAPIalcierre;nootrosmodeloscorriendo. Todoprivadopreservado,noGit.
+
+TomásautorizócrearbranchdePipelineMensualllamadobayesianRidge,pushcambiosahísinmerge yluegotraerramaprincipalparaotraprueba. NombreGitválidoelegidobayesian-ridge. Principaldeesteproyectoes tp3-pipeline; origin/mainesotrocontenidodelrepositorioyNO seusa aquí. Fetchrealtraeavanceorigin/tp3-pipelinebc04573→30999f3(ensayoseguro/lector/resumen/informe). Pendientecommit/pushde ramaexperimental yretorno/ffprincipal;sinmergeexperimentalalaprincipal. Publicarcódigo/docs/agregados,excluirChurn_Cloud_Validacion,debug.log,runs,datos/pesos privados. ReferenciaMissingsyprototipopreparadosepublicancomoantecedentessinatribuircorridaE0/E5niadopción. Mantenerhistorialdecontratosyresultados.
+
+
+## Ampliación MayOct autorizada y lanzada — 8/12/2026
+
+Tomás confirmó ok,corramoslo tras recomendaciónMayOct; instrucciónsupera consultaasyncpendiente. Alcance:agregarMayAug2019(contraSepOctcerrados)manteniendo20semillas/receta/peso3/451/corte4500. TrainMay=Mar;Jun=MarAbr;Jul=MarMay;Ago=MarJun.80controlesnuevos+80candidatos,160totalnuevos;consolidado6meses240modelosentreambosmétodosincluyendoprevios. Estimación5–8hVM.2019exploratorio,primerosfoldsmenoshistoria/tamañotrain, no2020ni cambiarhipertrasver−4.4Mprevio.
+
+Implementación:runner --months y --train-missing-controls,identidadinmutableoutput/folds/runner/refsha;paridadSQLantesdeentrenarcontrolesfaltantes,preflightlosdeclaraPLANIFICADOSnoVERIFICADOS. tools/verify_main_trained_ridge.pygeneralizóverificaciónindependiente(candidatos+controlesnuevos451árboles/esquemas/hash,payoff/AUCrangos/banda/semillas). tools/combine_main_trained_ridge.pycombinaperíodosdisjuntosconesquemareceta/fuenteidénticos,foldst−2,totalesyanclas4500decurvas.7testsespecíficosOK0.763s;208unitariasconPYTHONPATHsrcOK8.873s. Contrato docs/AMPLIACION_MAIN_RIDGE_2019.md;decisiónSC-IMP-MAIN-EXPANDyguía actualizadas. Versionantiguarunner/resultadosenVMrespaldadosintactos.
+
+VMencendida,48GiBlibresinicial. Unidadtp3-main-ridge-expanded-20261208 active, carpeta /home/tomas_henseler/tp3_main_trained_ridge_expanded_20261208,projectbc04573+overlay86135d646ae18d8b9dc13eb78a47decfe7c8e86c48ed1efcf30a941e1eccd878 verificadodestino. Venvpropio conversionesclavadas==dePREVIOUS/dependencies.txt,pip/SQL/testscontratopreviosalpreflight. ÚltimoconsultadoVERIFYING_SOURCE_AND_BASELINE a2026-12-09T00:57:31UTC(8/12 21:57ART). Aléxitopreflightsigueentrenamientoautomático. Lanzadorcombinatodoalterminar,marcaRUN_COMPLETED.jsonsolodespuésverify+merge;falloouterSUPERVISOR_FAILURE.json. Monitor60stp3-main-ridge-expanded-monitor-20261208 activo leeheartbeatcontroles/candidatos; noavisoschat/no timer. Códigolocalruns/main_trained_ridge_expanded_20261208. Pendienteconfirmarpreflight,entrenamiento160,verificación/resultados6meses,respaldo/descarga/apagado. NoGitpush/promoción/modelosproductivosalterados.
+
+
+## MAINreentrenado terminado,curvas yconsultaampliación — 8/12/2026
+
+ExperimentoCOMPLETED23:42:45UTC(20:42:45ART),40modeloscandidatos. A4500contacts:sep nativo268.95M/candidato266.75M;oct300.85M/298.65M;total569.8Mvs565.4M,delta−4.4M. AUCnativo/candidato sep.920444873/.919813122,oct.929035113/.927808786. Bandamedia3000–6000 mejora+73675sep/+905731oct; no cambiarcorte retrospectivo. Promediodeltaporsemilla−330000sep/+1265000oct;8/1/11mejor/igual/peorsep y12/2/6oct. Fallbackmismocandidatosinimputar260.15M/292.05M (−6.6Mporfoldrespectocandidatoimputado). Fit58.006/85.096s,transform5.747/7.972s;ambos10rondas/ConvergenceWarning, tratamientoéxitosinnofallback.
+
+verify_final.py independienteleyóscoresprivados yrecalculópayoff/AUCrangosSciPy/banda/seedmeans/ensembles;identidadesdepoblación+ordenysemillas,payloadsimputadores/mesestrain,40modeloshash/451árboles/2413featuresOK. Respaldo238MiBtarcompleto nuevosmodelos/imputadores/scores/code/logs(sinBD/cache)descargadoyextraídoconSHA1775302fe865da316ad104d6331a3fbc8b57baf6abc6f1dfbe3df37491b0d304 verificadoconVM. Correcciónfontesanterioresnoalterada. VMTERMINATEDconfirmadaporAPIalcierre. Noproducción/commit/push.
+
+Tomáspidiógráficodeganancia:generadotools/plot_main_trained_ridge.pyconmatplotlib3.11.2(venvlocal,--no-cache-dir),PNG/SVGagregados en docs/evidencia/main_trained_ridge_20261208,3panelesmeses/suma y diferenciasabajo,franja3000–6000 y4500marcado. Imageninspeccionadavisualmente,anclas4500verificadas contraFINAL_VERIFICATION.json. CopiadossoloagregadosJSON/curvasCSVadocs;privadosquedanenrunsignorados. Informe docs/RESULTADO_MAIN_RIDGE_ENTRENADO_20261208.md.
+
+Últimopedido:¿compararmásmeses?Explicadoquesirveparamedirestabilidad;propuestoMayOct2019(agregaMayAug)manteniendo20seed/receta,t−2,primerosfoldsmenostrain. PreguntaasyncpendienteentreagregarMayAug(160modelosnuevos,5–8hVM)oJulAug(80modelos,3–4h). No iniciarextensiónniusardatos2020paraseleccionarhastaelegiralcance. RecomendaciónactualmantenerMAINnativoenestosdosmeses; nopresentar−4.4Mcomoefectogeneral niignorarlabandamedia positiva.
+
+
+## Seguimiento MAIN imputado:11/40 candidatos — 8/12/2026
+
+ConsultaVM: TRAINING_IMPUTED_MAIN fold201909,11de20modelos completados ysemilla505619 enejecución (12.ºmodelo); faltará foldoctubre20. Sin alertasdelmonitor,servicioactive,52.02GB libres (~49GiB). FitRidgesepterminó~61.6s; matricestrain/testpreparadas,entrenamientos~3minporsemilla. Estimacióndeahora~2h para restantes29modelos+preparaciónOct+evaluación/verificación. Aúnnogananciaspropias consolidadas. Mantenermismosparámetros sinmirarresultadosparciales; luegoverificarscores/ganancias/curvas,descargar/apagarVM. Sinpromoción/push.
+
+
+## MAINreentrenado: implementación y preflight iniciado — 8/12/2026
+
+Tomás confirmó comparar MAINnativo vsBayesianRidge conrecetadelgrupo; consultóduración,estimación3–5h incluyendo45–90minpreparación/2–3hVM. Concretado contrato docs/ENSAYO_MAIN_RIDGE_ENTRENADO.md:60kfilasuniformes/StandardScaler/IterativeImputerBayesianRidge/mediana/25vecinas/10rondas/seed100003/keepempty,fittrainporfoldsep/oct2019. Adaptacionesdeclaradas152basesMAIN,Float64interno,salida32,muestraNumPy noPolars,calendarioexacto. Indicadoresantesrellenoactual+lag1/2+delta1/2=760; candidato2413features vscontrol1653. Mismos20seeds,peso3,451árboles,hiper/corte4500. Efectopaquete conjunto. Fallbackmismocandidato sinimputación medidopor separado.
+
+Nuevo tools/compare_main_trained_ridge_2019.py implementa fuente/blockshash/control40pesos/paridadSQL,fitimputador,traincandidato40modelos,checkpointsfirmados,prediccionespareadas/ensamble/fallback ycurvasCSV. CuatrotestsespecíficosOK0.606s. Suiteintentada conpaquetevenvlocaldesactualizadofalló; repetidaconPYTHONPATH=src:205testsOK8.433s; noocultarfailinicialcomocambiofuncional. Nómodulosproductioneditados.
+
+VMencendidaautorizadaparacorrida,51GiBlibresinicial. Carpetaaislada /home/tomas_henseler/tp3_main_trained_ridge_20261208 conprojectbc04573+overlay SHAadeb5807d45baa6708a187db8af4070845ad666e861d87715eff718d8c6a5e71 verificadodestino. Venvpropio instalado,suitescontrato/SQL/pipcheckprevias; systemd tp3-main-trained-ridge-20261208 active,estadoVERIFYING_SOURCE_AND_BASELINEpreflight. Aléxitodelpreflightlanzadoriniciará40candidatosautomáticamente;controlsolo sihuellas/contratoscoinciden. Sourceoptuna_paq_p3_20261113,referencetp3_main_release_20261130/release,baselinetp3_ridge_2019_20261202/result. Monitor60stp3-main-trained-ridge-monitor-20261208 activo,sinalertaschat. Códigolanzador/monitorlocalruns/main_trained_ridge_20261208. Pendienteconfirmarpreflight yentreno,resultadospropios,verificar/descargar/apagarVMalcierre. Nopush/promoción, no2020.
+
+
+## Cambio explícito: imputación entrenada directamente en MAIN — 8/12/2026
+
+Tomás rechazó reproducir primero Missings y pidió hacerlo directamente en nuestro MAIN. PrioridadanteriorSC-IMP-TRAIN sustituida porSC-IMP-MAIN, sinborrarhistorial. Actualizado docs/PRUEBAS_MEJORA_MAIN.md con comparaciónbaselineMAINnativo vs candidatoMAINreentrenadoRidge+flags; efecto conjuntodelpaquete,no efectoaislado imputación. Propuesta: foldssep/oct2019contrainMarJul/MarAgo,20semillasoriginales,peso3,451árboles,featuresMAIN1653+esquemaindicadoresporfijar; baseline40pesospreviossolo reutilizablestrasverificaridentidad,40candidatosnuevos. Evaluar fallbackmismocandidato/sinimputar como inferenciaadicional. Pipelineactualrefresca4meses/3semillas: no confundir validaciónoffline20 con integraciónmensual. Falta concretar esquemaflags/ejecutorantesdeentrenar. No encenderVMniiniciarentrenamientoenestepasodecontrato; VMcontinúaapagada. No promover ni atribuir+5Mexternos a MAIN.
+
+
+## Retomada de imputación entrenada desde tarjeta Trello — 8/12/2026
+
+Tomás recordó tarjeta: prueba3/12 no evaluó métodoMissings, porque imputósoloalpredecir conMAINentrenadosinimputar. Confirmado contra resultado/protocolo. Runner04_imputacion_entrenada ya preparado4/12, sinentrenamiento; comparaE0/E5 conflagsenambos y E5trainimputado,30semillas,trainMarAgo/testOct2019. Diferenciar+5.17Mpromediosemilla/+9.9Mensamble; noresultadoMAINactual. ReleídosREADME/protocolo/código/tests; corregida fraseobsoletaREADME: bytesoriginalespreservados,no normalizados. TrespruebascontratoOK0.284s. DecisiónSC-IMP-TRAINen06/índice y procedimientonube actualizados. No se encendióVM ni entrenóenestaretomada. Siguiente paso: dataset2019etiquetadoidentidadpeer, entornoaislado, preflight; luego reproducción60modelosE0/E5. MAIN1653/peso3/guardia/refresco se evalúan como transferencia posterior, sinpromociónautomática. LaVMquedóapagada tras pipeline; no confundir ensayo mensual completo con imputación entrenada.
+
+
+## Reproducción LF completa y evidencia verificada — 8/12/2026
+
+STATE COMPLETED/within_900_alltrue. Enero425.720s/feb437.393/mar521.054/abr520.290/may520.588/jun521.228, todosincluyencopia<900. Guardia funcionó6meses, reparaciones2/3/3/11/9/35; refrescoSTATICenero/febrero esperado, REFRESHEDmarzo–junio. Verificación final propia VERIFIED_SIX_MONTHS: recibos y cada artefactodeclaradoSHA correctos, aliasmarketing idéntico, cliente único, campos/scorefinito0–1/enviarbinario/filas/envíos comprobados. QuartoRENDERED6meses. Publicaciones siguen ensayo no aprobaciónproductiva.
+
+Evidencia20MB descargada y extraída en runs/reproduction_20261208/verified, tarverified_evidence.tar.gz SHA95b256e1e182b3be441912b7cdc64df17694bd40376974a53165af88e652ae7a verificado contraVM; Gitignora archivo (contieneCSVprivados). BD/modelos permanecen enVM; no eliminados. Informe docs/RESULTADO_REPRODUCCION_20261208.md con límites y tablas. Ganancias informadasMAINene–abr263.45/36.85/152.35/187.55M,total640.2M; modelo_roturas261.25/31.35/153.45/183.15M,total629.2M. Sin comparación con corrida externa ni validación independiente matemática de ganancias todavía; mayo/junio sinclasemadura. No usar seguimiento para elegir modelos.
+
+StopVM solicitado según instrucción de Tomás, APIúltimoSTOPPING; confirmarTERMINATED para cerrar. Pendientes comparación referenciaacordada, revisiónvisual/calidadreparaciones y publicacióncorrección cuandoautorice. Sincommit/push.
+
+
+## Avance repetición LF: cuatro meses publicados — 8/12/2026
+
+Consulta actual: RUNNING/month_202005. Enero425.720s, febrero437.393s, marzo521.054s, abril520.290s incluyendo copia; todos<900, guardia ejecutada sin error_type, reparaciones registradas y recibos/entregablesSHA verificados por ejecutor. RefreshSTATIC esperado enero/febrero; REFRESHED real marzo467.950s (train201910–202001), abril466.555s (201911–202002). Supervisor sin alertas, servicioactive, libre53.47GB (~51GiB). Faltan mayo/junio y revisión final/evidencia/apagado. No afirmar reproducción completa ni comparación de ganancias todavía.
+
+
+## Disco ampliado y repetición LF iniciada — 8/12/2026
+
+Tomás eligió explícitamente ampliar a200GB. DiscoGCP real era150GB (raíz145GiB); resize200GB aprobado/ejecutado, growpart/dev/sda1 y resize2fs online OK. Libre63.327GB (59GiB). No se borró diagnóstico. Evidencia diagnóstica descargada privadamente a runs/reproduction_20261208/diagnostic_evidence.tar.gz; SHA ed981eee72dbc5a1a6b98926c43a84a47ba825a8490bd254b1c47ecd0a1fc2c7 coincideVM.
+
+Nueva carpeta /home/tomas_henseler/tp3_reproduction_20261208_lf, código bc04573 con distribuciónLF de rangos (huella esperada verificada enVM), entorno/base nuevos. Ejecutor local run_corrected.py, copia remota run.py; unidad tp3-reproduction-lf-20261208 active confirmada. Reutiliza solo CSV de entrada verificados porSHA, NO BD ni campañas. Código fuente se coteja bytea byte contra snapshot ya probado, suites anteriores referenciadas con evidencia. Preflight exige rangos/familias correctos antes de BD, verificación SHA recibo/cuatro entregables y fallo bloqueante del ENSAYO si guardia falla (no altera fallbackdelproducto). Monitor por60s tp3-reproduction-lf-monitor-20261208 con ROOT/UNIT nuevos, sin notificaciones de chat. Pendiente confirmar preflight/bootstrap, enero–junio, revisar diferencias/evaluación y cierre/apagado. Sin commit/push.
+
+
+## Corrección LF y preparación de repetición — 8/12/2026
+
+Tras asentimiento de Tomás se fijó /config/guard_ranges.csv text eol=lf; archivo local LF da SHA esperado4eddcd0b81b40678bbdd702c07bb8db81e6cd36907b7f5842b1964e6d0e76319. Atributos Git text/eol verificados, sin modificar valores/rangos ni expected_sha. Registro03-GUARD-LF en decisiones03/índice, guía actualizada. Sin commit/push. Snapshot de referencia todavía bc04573 más corrección de distribución explícita para futuro ensayo.
+
+Diagnóstico publicó enero426.212s y febrero436.680s, ambos<900; marzo estaba en curso. Detenidos ejecutor y monitor mediante systemctl stop para no continuar meses sin guardia; inactive confirmado. Datos/resultados previos intactos. STATE puede conservar RUNNING porque se detuvo externamente; NO reanudar ese runtime como reproducción válida. Disco11.256GB libres, runtime7.0GiB. Se consulta capacidad para repetir conservando evidencia: ampliar200GB o descargar/verificar evidencia y luego borrar runtime diagnóstico. Ambas alternativas pendientes de respuesta; no resize ni borrado ejecutados. VM sigue encendida, apagar al cierre autorizado; pipeline por ahora detenido.
+
+
+## Enero publicado, aviso de guardia por investigar — 8/12/2026
+
+Enero2020 TRIAL_COMPLETED,142929clientes, ambas estrategias y CSV+Quarto+ready publicados;426.212s incluyendo copia (<900). Febrero RUNNING, supervisor sin alertas operativas, disco12.44GB al consultar. RefreshSTATIC esperado por columnas201908 ausentes en bootstrap de2019. Hallazgo distinto: guardVALID_WITH_WARNINGS/ValueError, no reparó. Hash real del CSV de rangos ccb8be0e9571db309387eb79573f1f10ab7813528313874bbb03f24baaed0b35 tanto local como remoto, configuración exige4eddcd0b81b40678bbdd702c07bb8db81e6cd36907b7f5842b1964e6d0e76319. Families coincide. Guardia rechaza hash antes de DB; no afirmar ensayo completo válido aunque publique. Investigar finales de línea del CSV antes de corregir; no modificar corrida/config en curso ni sustituir hash sin verificar procedencia. Monitor actual detecta fallos operativos, no todos los warnings funcionales; esta alerta se encontró revisando resumen.
+
+
+## Supervisión periódica solicitada — 8/12/2026
+
+Tomás pidió validación periódica de problemas. No hay herramienta automations.create disponible (solo peek/update); no se creó notificación de chat ni prometer avisos automáticos. Se instaló monitor.py en carpeta aislada, unidad tp3-reproduction-monitor-20261208 active confirmada. Control cada60s, escribe MONITOR.json y MONITOR_HISTORY.jsonl; lee STATE, servicio, disco mínimo4GiB y ready por mes, avisa en registro si FAILED, servicio inactivo, SLA900s excedido o mismo paso mensual observado >20min. Termina al detectar COMPLETED/FAILED. No altera/reinicia pipeline ni apaga VM. Si falla lectura registra alerta y reintenta. Código local runs/reproduction_20261208/monitor.py. Última consulta previa: history_matrices OK207.85s, RUNNING/month_202001,13.65GB libres. Pendiente revisión manual del cierre, recibos, descarga y apagado autorizado. Esta supervisión detecta problemas en archivos/journal pero no envía mensajes al usuario por sí misma.
+
+
+## Caché R eliminada con autorización — 8/12/2026
+
+Tomás aprobó explícitamente borrar la cachéRds identificada. Verificada ruta canónica /home/ds/.cache/R/pkgcache/pkg/src y ausencia de symlink en destino; eliminados únicamente archivos regulares bajo esa carpeta, sin seguir enlaces ni tocar biblioteca instalada. Archivos estaban anidados; limpieza inicial limitada al primer nivel no liberó espacio. Limpieza completa redujo3.0GiB a128KiB. Libre antes11612217344B/después14760357888B:3148140544B recuperados (~3.15GB/2.93GiB), libre final14.76GB (~13.75GiB) mientras corrida sigue activa. No ampliar disco ni borrar swap/entornos/datos/modelos/resultados. Último estado consultado RUNNING/history_matrices; bootstrap2019 completo.
+
+
+## Limpieza acotada de disco — 8/12/2026
+
+Tomás pidió liberar espacio. Inspección: /swap39GB, /home/ds39GB (entornos instalados preservados), caché R pkgcache3.2GB de los cuales pkg/src3GB, apt400MB, pipTomás310MB, instaladorQuarto135MB. Auto-review rechazó limpieza conjunta por borrado cross-user de cachéRds; se pidió autorización específica, aún pendiente. No se ejecutó esa limpieza ni apt clean. Alternativa ejecutada: pip cache purge de Tomás (816archivos,316.6MB) y eliminación solo de quarto.deb ya extraído. Libre antes12961406976B/después13420654592B:459247616B recuperados, con corrida activa. No tocar swap, datasets, modelos, resultados ni venvs. Bootstrap201901–12 completo OK, ahora history_matrices; sin meses2020 todavía al consultar. VM encendida; ampliación200GB no autorizada/ejecutada.
+
+
+## Seguimiento y corrección del ejecutor — 8/12/2026
+
+Consulta de Tomás: primer intento FAILED antes de inicializar runtime/procesar meses. Instalación/pip check/SQL OK; 198 unitarias OK con5omitidas,12integración OK,170DuckDB OK con4omitidas en1574.541s. Falló exclusivamente el ejecutor propio al importar el helper01_preparar_csv sin su directorio en sys.path (ModuleNotFoundError: comun). CSV habían sido generados, sin campañas. Corregido sys.path y reanudación que preserva STATE_before_resume.json y omite pasos ya aprobados. Unidad transitoria recreada (la anterior desapareció al cerrar), active confirmado. Falta verificar que supere preparación y bootstrap, luego seis meses/recibos/SLA. Disco15GiB libres. Ampliación a200GB consultada, todavía sin respuesta/autorización: no ejecutar resize. VM sigue encendida, apagar al cierre según instrucción vigente.
+
+
+## Reproducción del pipeline nuevo en VM — 8/12/2026
+
+Tomás autorizó ejecutar el pipeline nuevo en la VM y pidió estimación de duración. Se estiman 2–3 horas incluyendo preparación, suites, bootstrap y enero–junio. VM existente encendida por API, acceso directo SSH agotó espera; IAP funciona. Máquina n2-custom-12-262144-ext, 12 CPU/256 GB. Disco de 145 GiB con 18 GiB libres iniciales, 17 tras preparación; margen a vigilar, no borrar resultados anteriores.
+
+Snapshot Git bc04573 transferido como archive, SHA256 38523b67526c54ea8162aa891c25d743c783a401ce09439a88e8dfc703a505c6 verificado en VM. Carpeta nueva /home/tomas_henseler/tp3_reproduction_20261208; código separado, venv propio y ejecutor run.py (copia local runs/reproduction_20261208/run.py). Entradas previstas desde datasets/competencia_02_crudo.csv.gz, sin clase y sin reutilizar base procesada. Ejecutará suites antes de bootstrap201901–12, matrices201910–12 y meses202001–06 con config actual, MAIN y modelo_roturas, refresco y guardia vigentes. Controles: filas2019, hashesCSV, ready y HTML, reloj incluyendo copia y mínimo4GiB libres antes de cada paso. Evidencia STATE.json/logs/INPUTS.json en carpeta nueva. Aún no afirmar reproducción ni SLA comprobados; pendiente monitoreo, revisión de recibos, descarga y apagado.
+
+Auto-review rechazó timer de apagado2h por riesgo de interrumpir VM compartida. Tomás eligió explícitamente mantener encendida hasta terminar y apagar al cierre; no se programa timer. No publicar código local de imputación ni tocar runtime previo. Quarto1.11.9 se prepara extraído localmente, sin instalar paquete de sistema. Unidad prevista tp3-reproduction-20261208; confirmar arranque y cierre.
+
+
+## Actualización del repositorio — 8/12/2026
+
+Tomás pidió actualizar todo. Se ejecutó fetch de origin y fast-forward de tp3-pipeline desde 640e485 hasta bc04573. Cambios locales de .gitattributes y MEMORIA.md resguardados temporalmente y restaurados sin conflictos; archivos no versionados conservados. HEAD coincide con origin/tp3-pipeline. Se incorporó el contenido remoto, incluidos modelos versionados por el equipo; no se ejecutaron modelos, entrenamiento, instalación de dependencias ni despliegue cloud. Sin commit/push local ni suite de pruebas en este avance. La incorporación no equivale a validación técnica o aprobación externa de los cambios del equipo.
+
+
+## Entrenamiento con imputación preparado, sin corrida — 4/12/2026
+
+Tomás pidió entrenar con imputación y marcas y reproducir los +5M de Missings. Confirmó usar el repo previo o recrearlo. Se localizó Exp2 en AgustinBerna/experimentos-colaborativos, commit7f499d3768bb76f10685d40d1a4b5e6053077e79. Resultado publicado E5−E0: +5.17M promedio por semilla, +9.9M ensamble30semillas (no confundir). Train marzo–agosto, test octubre,361árboles,N4352,binarioBAJA+1/+2sinpeso3. Ambos modelos usan indicadores originales y lags/deltas; E5 también se entrena imputado.
+
+Código necesario/config/selección/resultados agregados guardados en referencias/missings_exp2_7f499d3 con PROCEDENCIA.json. Las ocho piezas con hash declarado coinciden exactamente con run_identity del autor, incluidos finales de línea; .gitattributes preserva bytes. Revisados auditoría, partición, preparación E0/E5, helpers y modelado. Ejecutor propio experimentos/04_imputacion_entrenada/comparar.py congela selección sin Optuna, verifica recursos/datos/entorno, guarda pesos/scores privados por semilla y marca efectiva __imputado en sidecar diagnóstico para conservar las1500features originales. Protocolo/README preparados. Tres pruebas de contrato aprobadas y compilación Python OK. Ningún modelo entrenado todavía; no se demuestra mejora propia ni se adapta este resultado automáticamente a MAIN1653/peso3.
+
+Tomás avisó que debe apagar la computadora. Se conserva el trabajo local, sin commit/push. VM encendida solo para localizar dataset y programar apagado de seguridad130min; no se transfirió código ni se inició entrenamiento. Se solicita apagado inmediato. Al retomar: confirmar VMapagada, completar registro de decisiones03B/06/instalación y corregir README que todavía menciona normalización de finales (se preservaron bytes originales), localizar/verificar dataset, preparar entorno aislado, correr preflight y recién lanzar E0/E5. No modificar runtime activo ni desplegar dashboards. Mantener instrucción de publicar solo cuando Tomás indique.
+
 ## Publicación autorizada — 4/12/2026
 
 El primer push encontró avance remoto 975dd32 (refresco mensual MAIN del equipo). Se integra por merge, conservando refresh/matrix_cache y presentación en el recibo. Conflicto limitado a campos del resumen de workflow resuelto preservando ambos. No se ejecuta refresco real ni se cambia la VM. Verificación posterior a integración: 157 unitarias OK y cuatro workflow sintéticos OK59.309s. Pendiente de diseño: reflejar el refresco nuevo del equipo en el DAG y tiempos visibles por nodo; no se implementan por esta publicación.
@@ -493,3 +621,17 @@ Final v3 runs/six_months_cloud_20261201/quarto_churn_20261204_v3/_site. Server87
 
 ## Correcci?n combos Quarto ? 4/12/2026
 Tom?s report? combos vac?os. Causa: Quarto sit?a sidebar despu?s del script; el DOM a?n no contiene filtros al ejecutar. Generador espera DOMContentLoaded con alcance local. Snapshot v4 renderizado, tres pruebas dashboard OK con PYTHONPATH=src; comprobaci?n JS sobre los tres HTML reales exige DOM listo y verifica seis meses, modelos y cambios. Sin inspecci?n visual de navegador. Servidor local solicitado en 127.0.0.1:8769, ra?z quarto_churn_20261204_v4/_site. V3 preservada. Sin cambios de datos, modelos o nube.
+
+Causa confirmada: al normalizar SOLO CRLF→LF en memoria, guard_ranges.csv da exactamente4eddcd0b81b40678bbdd702c07bb8db81e6cd36907b7f5842b1964e6d0e76319, esperado por configuración. CSV del snapshot contiene CRLF. No son rangos numéricos diferentes. Corrección futura: preservar LF explícito para este CSV y verificar hash esperado antes del ensayo; no alterar campañas ya publicadas ni cambiar expected_sha para ocultar diferencia.
+
+Confirmación repeticiónLF: install/pipcheck/SQL OK, guard_preflight OK (load_ranges/load_families reales), init y releases/config OK; RUNNING/bootstrap_201901 al consultar. Preflight de guardia superado, aún no demuestra guardia mensual ni resultadosenero–junio.
+
+Cierre operativo confirmado por API: VMTERMINATED después de descarga/extracción/hashcorrectos. No quedan modelos corriendo ni supervisor activo enVM apagada. Reproducción operativaenero–junio completada; comparación numérica con referencia externa siguependiente.
+
+Confirmacióncloud: preflight201909/201910 completoOK a21:07:39UTC, archivosPREFLIGHT_201909.json/PREFLIGHT_201910.json presentes; controles40pesos/fuente/bloques/SQLnativoexacto e indicadoresverificados. Lanzador pasó aejecucióncompleta21:07:40UTC (repitemecanismo de verificación antesdepreparar); todavíanoresultadosni semillascandidatasconfirmadasalconsultar. MantenerVMencendidahastaterminar,descargarevidencia/verificar/apagaralcierrecomoacordado.
+
+Seguimientoampliación: instalación/versiones/PIP/SQL/7testscontrato enVM completados implícitamenteporentradaalpreflight. PREFLIGHT_201905.jsonyaexiste: primerfolddeMayosuperóparidadSQL/cache ychecksdeindicadores, controlesnativosnuevostodavíaplanificados. PreflightJun–Augencurso,sinerrorregistradoalconsultar; aúnnoafirmar160entrenadosniresultado6meses. Mantenerresultadosanterioresconservados yno cambiarreceta segúnresultadosparciales.
+
+## Preparación de publicación en bayesian-ridge — 9/12/2026
+
+Rama creada desde el estado local de tp3-pipeline (bc04573), conservando el trabajo de este experimento. Se prepararon 50 archivos de código, documentación, referencias originales y resultados agregados. Se verificó que no hay datos, scores individuales, pesos, bases ni backups privados en staging; Churn_Cloud_Validacion/ y debug.log permanecen fuera. Las 13 piezas declaradas por PROCEDENCIA de Missings coinciden en staging con sus hashes; sus bytes originales se preservan, excluyéndolos del chequeo de estilo de whitespace. Código/documentación/gráficos generados pasan ese chequeo tras quitar espacios sobrantes de SVG. El CSV de rangos en staging tiene exactamente la huella LF esperada. La validación local previa al push consta en runs/main_trained_ridge_expanded_20261208/unit_tests_before_push.log. Sin merge del experimento. Tras publicar, regresar a tp3-pipeline y aplicar únicamente el fast-forward de su remoto (30999f3 al consultar).

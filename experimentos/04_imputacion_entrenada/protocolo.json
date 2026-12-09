@@ -1,0 +1,19 @@
+{
+  "experiment": "missings-exp2-E0-E5-frozen-2019-v1",
+  "peer_commit": "7f499d3768bb76f10685d40d1a4b5e6053077e79",
+  "methods": ["E0", "E5"],
+  "train_months": [201903, 201904, 201905, 201906, 201907, 201908],
+  "test_month": 201910,
+  "n_selected": 4352,
+  "rounds": 361,
+  "expected_features": 1500,
+  "expected_base_features": 150,
+  "target": "BAJA+1_or_BAJA+2_unweighted",
+  "original_missing_flags_used_by_model": true,
+  "effective_imputation_flags": "diagnostic_sidecar_not_extra_predictors",
+  "numeric_lags": "previous_rows_within_customer_peer_semantics",
+  "indicator_lags": "exact_calendar_months_1_2",
+  "published_seed_mean_gain": {"E0": 286073333.3333333, "E5": 291243333.3333333},
+  "published_ensemble_gain": {"E0": 287320000, "E5": 297220000},
+  "production_activated": false
+}

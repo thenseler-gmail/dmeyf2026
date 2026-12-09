@@ -1,5 +1,24 @@
 # Pruebas de mejora de MAIN
 
+## Prioridad vigente — 8/12/2026: entrenamiento imputado directamente en MAIN
+
+Tomás indicó explícitamente trabajar directamente sobre nuestro MAIN, sin reproducir primero E0/E5 de Missings. El ejecutor de reproducción externa queda como antecedente preparado, no como paso previo requerido. Esta sección sustituye la prioridad anterior y conserva debajo su historial.
+
+Comparación principal: baseline MAIN entrenado con faltantes frente a un candidato MAIN **reentrenado** con BayesianRidge e indicadores originales de faltantes usados como features. Se mide el paquete imputación + indicadores + reentrenamiento; con dos tratamientos no se atribuye por separado el efecto de cada componente. No repetir la prueba del 3/12 de mismos pesos como comparación principal.
+
+Contrato concretado tras la confirmación de Tomás de usar la receta del grupo; detalle y comandos en [ensayo MAIN reentrenado](ENSAYO_MAIN_RIDGE_ENTRENADO.md):
+
+- Evaluación exploratoria en septiembre y octubre de 2019. Train marzo–julio para septiembre y marzo–agosto para octubre, igual que el ensayo MAIN previo. No usar 2020 para seleccionar.
+- Mantener target BAJA+1/+2, peso 3 para BAJA+2, receta de las 1.653 features MAIN, hiperparámetros, 451 árboles, 20 semillas originales y promedio de scores. El candidato añade un esquema versionado de indicadores; no puede declararse que ambos tienen idéntico esquema. Enumerar y fijar columnas antes de entrenar.
+- Orden: limpieza/máscaras MAIN → marcas originales de faltantes → imputación de bases → features MAIN por calendario. El imputador se ajusta solo con train de cada partición y se aplica congelado a train, historia y evaluación. No imputar la ausencia de una fila/mes como si fuera una celda faltante.
+- Usar las marcas originales como predictores, estables con y sin imputación. Para las 152 bases MAIN: marca actual, lags calendario 1/2 y deltas firmados 1/2, sumando 760 indicadores y 2.413 features candidatas. Conservar aparte el diagnóstico de reemplazo efectivo. No incluir identificadores ni target en el imputador o los indicadores.
+- Reutilizar los 40 modelos baseline temporales anteriores solo si se verifican datos, esquema, pesos, semillas y receta; en otro caso reentrenarlos. Entrenar 40 modelos candidatos nuevos (20 por partición).
+- Comparar ganancia al mismo corte provisional de 4.500, curvas/banda, AUC BAJA+2, diferencias por semilla y ensamble, tiempos y memoria. No optimizar el corte o los hiperparámetros mirando esos meses.
+- Evaluar también el candidato con los mismos pesos y su esquema de indicadores, pero sin aplicar imputación, para medir la degradación del fallback solicitado por Tomás. Es una ruta adicional de inferencia, no otra elección automática de modelo.
+- El MAIN mensual vigente tiene refresco de cuatro meses/tres semillas, guardia y un modelo alternativo. Esta evaluación offline de 20 semillas conserva el comparador temporal del 3/12; no acredita todavía la integración con el refresco mensual actual. Antes de promover, validar esa integración y el límite de 900 s.
+
+Estado: alcance y receta directa MAIN confirmados por Tomás. Ejecutado el desarrollo del nuevo ejecutor aislado y sus pruebas; preflight real iniciado en VM, todavía sin resultado de entrenamiento. No activar producción ni atribuir los +5 M externos a este ensayo. Aprobación de docentes/equipo pendiente.
+
 Fecha: 1/12/2026. Origen: Tomás pidió establecer un baseline, probar una estrategia de imputación que él definirá y, como segunda prueba, un ensamble de 30 semillas. Este protocolo registra el alcance; no inicia entrenamiento ni cambia el pipeline vigente. Validación del grupo/docentes pendiente.
 
 | Versión | Tratamiento de faltantes | Semillas | Comparación |

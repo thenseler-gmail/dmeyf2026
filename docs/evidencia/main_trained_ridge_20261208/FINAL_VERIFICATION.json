@@ -1,0 +1,87 @@
+{
+  "status": "VERIFIED_FROM_PRIVATE_SCORES",
+  "months": [
+    {
+      "month": 201909,
+      "training_months": [
+        201903,
+        201904,
+        201905,
+        201906,
+        201907
+      ],
+      "ensembles": {
+        "native": {
+          "gain_at_4500": 268950000,
+          "auc_baja2": 0.9204448734647281,
+          "mean_gain_band_3000_6000": 264223775.40819725
+        },
+        "imputed": {
+          "gain_at_4500": 266750000,
+          "auc_baja2": 0.919813121507017,
+          "mean_gain_band_3000_6000": 264297450.84971675
+        },
+        "candidate_without_imputation": {
+          "gain_at_4500": 260150000,
+          "auc_baja2": 0.9184567733903597,
+          "mean_gain_band_3000_6000": 258992085.9713429
+        }
+      },
+      "delta_ensemble_gain": -2200000,
+      "delta_mean_seed_gain": -330000.0,
+      "seed_delta_sd": 6734678.517705362,
+      "seeds_better": 8,
+      "seeds_equal": 1,
+      "seeds_worse": 11,
+      "fit_seconds": 58.00629791099993,
+      "transform_seconds": 5.746585780000032,
+      "fit_warning_types": [
+        "ConvergenceWarning"
+      ]
+    },
+    {
+      "month": 201910,
+      "training_months": [
+        201903,
+        201904,
+        201905,
+        201906,
+        201907,
+        201908
+      ],
+      "ensembles": {
+        "native": {
+          "gain_at_4500": 300850000,
+          "auc_baja2": 0.9290351131013657,
+          "mean_gain_band_3000_6000": 297530206.59780073
+        },
+        "imputed": {
+          "gain_at_4500": 298650000,
+          "auc_baja2": 0.927808786038997,
+          "mean_gain_band_3000_6000": 298435938.0206598
+        },
+        "candidate_without_imputation": {
+          "gain_at_4500": 292050000,
+          "auc_baja2": 0.9288364507192117,
+          "mean_gain_band_3000_6000": 288928507.16427857
+        }
+      },
+      "delta_ensemble_gain": -2200000,
+      "delta_mean_seed_gain": 1265000.0,
+      "seed_delta_sd": 4241930.419539025,
+      "seeds_better": 12,
+      "seeds_equal": 2,
+      "seeds_worse": 6,
+      "fit_seconds": 85.09638219600038,
+      "transform_seconds": 7.971864795999863,
+      "fit_warning_types": [
+        "ConvergenceWarning"
+      ]
+    }
+  ],
+  "models_verified": 40,
+  "production_activated": false,
+  "native_total": 569800000,
+  "imputed_total": 565400000,
+  "delta_total": -4400000
+}

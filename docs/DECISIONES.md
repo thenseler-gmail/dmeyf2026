@@ -145,3 +145,17 @@ Tomás confirmó comparación de mismos pesos con/sin Ridge y aceptó evaluar201
 ## Dashboards comparativos y Quarto — 4/12/2026
 
 [REP-03/04](decisiones/09-reportes-evaluacion-operacion.md): gráficos mensual/acumulado de ambos modelos, alertas únicas con detalle, tercera página en publicación y plantilla Quarto opcional elegida por Tomás. Implementado/probado localmente; presentación y activación cloud pendientes de validación.
+
+8/12/2026: [03-GUARD-LF](decisiones/03-ingesta.md), rangos de guardia con LF para conservar la huella configurada; corrección local verificada, repetición cloud pendiente.
+
+8/12/2026: [SC-IMP-TRAIN](decisiones/06-scoring.md), retomada de la tarjeta de Trello: entrenamiento E0/E5 con indicadores frente a la prueba de mismos pesos del3/12. Protocolo preparado, sin entrenamiento; validación externa pendiente.
+
+8/12/2026: [SC-IMP-MAIN](decisiones/06-scoring.md), Tomás indica MAIN directo, sustituyendo reproducción previa de Missings. [Protocolo vigente](PRUEBAS_MEJORA_MAIN.md); candidato reentrenado con imputación e indicadores, esquema/ejecutor pendientes.
+
+8/12/2026: [SC-IMP-MAIN-RECIPE](decisiones/06-scoring.md), recetaBayesianRidge e indicadores concretados para MAINreentrenado2413features; [contrato/ejecutor](ENSAYO_MAIN_RIDGE_ENTRENADO.md). PruebaslocalesOK, preflightcloudencurso, nogananciaafirmada.
+
+8/12/2026: [Resultado MAIN reentrenado Ridge](RESULTADO_MAIN_RIDGE_ENTRENADO_20261208.md),40candidatosverificados;−4.4Mensemblesep/oct4500, sinpromoción. Curvas/semillas/banda/fallback documentados; ampliacióntemporalpendiente.
+
+8/12/2026: [SC-IMP-MAIN-EXPAND](decisiones/06-scoring.md), ampliaciónMayOctautorizada; [contrato](AMPLIACION_MAIN_RIDGE_2019.md).160modelosnuevosMayAug,SepOctpreservados,recetasin cambios. Preflightcloudencurso.
+
+9/12/2026: [Resultado6meses](RESULTADO_MAIN_RIDGE_SEIS_MESES_20261209.md),−23.1M a4500 por mes,5/6mesespeor; mantenerMAINnativo. Publicaciónexperimentalautorizadaenbayesian-ridge,sinmerge alaprincipal.
