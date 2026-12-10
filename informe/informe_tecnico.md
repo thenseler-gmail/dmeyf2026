@@ -92,13 +92,12 @@ Desde la etapa 09, el número es la ganancia esperada (75 % roto, 25 % limpio). 
 
 ### I.4 Los 15 minutos
 
-**El mes en cinco momentos** (sección 2.2):
+**El mes en seis bloques** (sección 2.2):
 
-1. **Recepción** (0 a 38 s): huella del archivo, saneado, carga en la base, guardia y faltantes.
-2. **Dos carriles en paralelo** desde el segundo 38. Uno reentrena MAIN (566 s). El otro arma las 1.653 columnas, deja una lista provisoria a los 431 s y puntúa la alternativa.
-3. **Publicación:** la cadena de respaldo elige el modelo y se publican los 4.500 envíos.
-4. **Medición:** se evalúa el mes t−2, cuya clase ya se conoce, y se arma el reporte.
-5. **Cierre:** el recibo del mes y la marca de mes terminado.
+- **1 Recepción e ingesta y 2 Guardia e imputación** (0 a 38 s): huella del archivo, saneado, carga en la base, guardia e imputación.
+- **3a Reentrenamiento y 3b Features SQL, a la vez**, desde el segundo 38. 3a reentrena MAIN (566 s). 3b arma las 1.653 columnas, deja una lista provisoria a los 431 s y puntúa la alternativa.
+- **4 Scoring oficial y envíos:** la cadena de respaldo elige el modelo y se publican los 4.500 envíos.
+- **5 Cierre:** se evalúa la campaña de t−2, cuya clase ya se conoce. Se arma el tablero y se escriben el recibo y la marca de mes terminado.
 
 **Un solo reloj** (etapa 24). Arranca con `procesar` y reserva los últimos 90 s para cerrar. Si un paso se demora, el reloj lo recorta. El mes publica igual lista y reporte, con un aviso.
 
@@ -188,6 +187,13 @@ La figura 1 sigue el mapa de la presentación de la cátedra ("El mapa completo"
 
 Un borde grueso con una etiqueta indica una pieza que agregó el grupo. La etiqueta da el número de etapa. En el PDF, la figura va sola en una página apaisada.
 
+**Colores y nombres dentro de la producción:**
+
+- El verde es lo común del mes.
+- El violeta es 3a, el reentrenamiento. El frambuesa es 3b, Features SQL. Son los dos procesos que corren a la vez.
+- La esquina izquierda de cada caja dice su bloque del mes (sección 2.2).
+- Los títulos de las cajas usan los nombres del tablero.
+
 ### 2.1 Entrenamiento (antes de la clase, fuera del mes)
 
 | Pieza | Qué hace | Archivo | Etapa |
@@ -204,52 +210,71 @@ Los modelos de producción están en git, con su manifiesto y su huella (etapa 2
 
 Fuente: `src/churn_pipeline/workflow.py` (`process_month`).
 
-**El mes en cinco momentos:**
+**Las seis etapas mayores del mes.** El mes tiene seis bloques. Los pasos llevan los nombres del tablero (sección 9.3). En la figura 1, la esquina izquierda de cada caja dice su bloque.
 
-1. **Recibir y guardar.** El pipeline registra el archivo, lo valida y lo carga en la base de una sola vez. Un archivo ya publicado no se procesa otra vez.
-2. **Revisar el mes.** La guardia compara cada columna con el último mes sano. Repara una rotura aislada. Solo avisa cuando se mueve toda una familia de columnas, porque puede ser un cambio real.
-3. **Dos tareas en paralelo.** Un proceso reentrena MAIN. Otro arma las columnas del mes, escribe una lista provisoria y puntúa la alternativa. Así ninguna tarea espera a la otra.
-4. **Puntuar y publicar.** La oficial puntúa con el primer modelo de la cadena de respaldo que entra en el tiempo. La lista de 4.500 envíos se publica apenas está.
-5. **Mirar atrás y cerrar.** Con la lista ya publicada, el pipeline evalúa la campaña de t−2, arma el reporte y escribe el recibo y el marcador `.ready.json`.
+- **1 Recepción e ingesta.** El pipeline registra el archivo, lo valida y lo carga en la base de una sola vez. Un archivo ya publicado no se procesa otra vez.
+- **2 Guardia e imputación.** La guardia compara cada columna con el último mes sano. Repara una rotura aislada. Solo avisa cuando se mueve toda una familia de columnas, porque puede ser un cambio real. Los vacíos quedan como vacíos.
+- **3a Reentrenamiento y 3b Features SQL, a la vez.** Un proceso reentrena MAIN (3a). Otro arma las columnas del mes, escribe una lista provisoria y puntúa la alternativa (3b). Así ninguna tarea espera a la otra.
+- **4 Scoring oficial y envíos.** La oficial puntúa con el primer modelo de la cadena de respaldo que entra en el tiempo. La lista de 4.500 envíos se publica apenas está.
+- **5 Cierre.** Con la lista ya publicada, el pipeline evalúa la campaña de t−2, arma el tablero y escribe el recibo y el marcador `.ready.json`.
+
+| Bloque | Pasos del tablero | Qué deja hecho |
+|------------------|------------------------------------------|------------------------------------------|
+| 1 Recepción e ingesta | 01 Recepción, 02 Validación raw, 03 Ingesta | El mes en la base. Si el CSV llegó con formato roto, una copia saneada |
+| 2 Guardia e imputación | `03A_GUARDIA`, 03B Imputación | Las columnas rotas, reparadas con el último valor sano. Los vacíos, sin tocar |
+| 3a Reentrenamiento | `04_REFRESCO` | MAIN entrenado otra vez con t−5 a t−2 |
+| 3b Features SQL | 04 Features SQL, 05 Validación matriz, `06P_PROVISORIO`, 06 Scoring de la alternativa | Las 1.653 columnas del mes, la lista provisoria en `output/` y el puntaje de la alternativa |
+| 4 Scoring oficial y envíos | 06 Scoring de MAIN, 07 Persistir scores, 08 Estrategia de envío | La lista oficial de 4.500 envíos en `output/churn_<mes>.csv` |
+| 5 Cierre | EVAL Evaluación t+2, 09 CSV y reportes, PUB Publicación, `09C_CIERRE` | La ganancia de la campaña de t−2, el tablero, el recibo y `churn_<mes>.ready.json` |
+
+**Cómo leer los nombres:**
+
+- **3a y 3b van en minúscula**, para no confundirlos con los pasos 03A (guardia) y 03B (imputación).
+- **Los pasos con guion bajo** (`03A_GUARDIA`, `04_REFRESCO`, `06P_PROVISORIO`, `09C_CIERRE`) no tienen casilla en el diagrama del tablero. Aparecen con ese código en «Estado de los nodos» (sección 9.3).
+- **«EVAL Evaluación t+2» evalúa la campaña de t−2.** El tablero mira desde el mes de la campaña, cuya clase se conoce dos meses después. El informe mira desde el mes que entra.
+- **La cadena de respaldo** está dentro de 06 Scoring de MAIN (sección 5.4). En este informe, «cascada» nombra otra cosa: el detector de la etapa 07.
 
 El reloj del mes arranca con `procesar`, antes de la recepción. El límite es de 900 s, y los últimos 90 s quedan para el cierre (etapa 24).
 
-| Orden | Paso (nodo) | Qué hace | Si falla |
-|------|-------------------|---------------------------------------------|-------------------------------------|
-| 1 | Recepción (01) | Calcula la huella sha256 del archivo, guarda una copia del original por intento y toma un bloqueo exclusivo | Archivo ya publicado: devuelve la publicación anterior, sin recalcular. Otro archivo para el mes u otro proceso activo: se detiene (sección 8.4) |
-| 2 | Validación y saneado (02) | Revisa columnas, tipos y mes contra el contrato. Un CSV con formato roto se carga como copia saneada. Una fila cortada con el cliente legible se conserva (etapas 25 y 30) | Si no se puede sanear, se detiene (`INVALID`) |
-| 3 | Ingesta (03) | Carga el mes en DuckDB en una sola transacción. Repetirla no duplica filas | Revierte la transacción y se detiene |
-| 4 | Guardia (03A) | Detecta columnas rotas con cinco señales y las repara con el último valor sano del cliente (sección 5.2) | Sigue con el mes como llegó, con un aviso |
-| 5 | Faltantes (03B) | Deja los vacíos: LightGBM los trata como dato ausente. La imputación está apagada | — |
-| 6a | Reentrenar (04), en paralelo con 6b | Entrena MAIN con t−5 a t−2 y 3 semillas, en un proceso aparte. Controla la tasa de positivos de cada mes (etapa 30). Corre hasta el cierre | El reloj lo corta (`REFRESH_CUT_MONTH_TIME`) o falla: la cadena baja al escalón siguiente |
-| 6b | Armado (04, 05 y 06P), en paralelo con 6a | En otro proceso, de menor prioridad, arma las 1.653 columnas una vez y las valida (05). Con esa tabla escribe el provisorio en `output/` (06P). Después puntúa la alternativa | Sin tabla, la oficial arma sus propias columnas si entran antes del cierre (unos 300 s). Si la alternativa no termina, el mes sigue sin ella (`COMPARISON_SKIPPED_NO_TIME`) |
-| 7 | Puntaje oficial (06) | Prueba la cadena de respaldo (sección 5.4): reentrenado del mes, del mes anterior, MAIN fijo y alternativa. Cada escalón entra solo si termina antes del cierre | Si ningún escalón puntúa, el mes falla. En `output/` queda la mejor lista ya escrita |
-| 8 | Guardado (07) y envíos (08) | Guarda los puntajes en una transacción, sin pisar lotes anteriores. Marca los 4.500 de mayor puntaje; los empates se resuelven por `numero_de_cliente` | Revierte la transacción; el mes falla y queda el provisorio |
-| 9 | Publicación de la lista | Copia la lista oficial a `output/churn_<mes>.csv`. Desde acá, marketing ya tiene su lista | — |
-| 10 | Evaluación de t−2 | Calcula la ganancia y la AUC de la campaña de t−2, cuya clase ya se conoce | — |
-| 11 | Reporte (09) | Arma el tablero: las páginas Negocio y Mantenimiento (sección 9). Quarto usa lo que queda del mes | Sin tiempo o con error de Quarto: las mismas vistas sin diseño, en tres páginas (`PRESENTATION_PLAIN_PAGES`) |
-| 12 | Cierre (09C) | Escribe el recibo con la huella de cada archivo, publica el tablero y deja `churn_<mes>.ready.json` | Mes de más de 900 s: publica igual, con `MONTH_OVER_TIME` |
+| Bloque | Paso del tablero | Qué hace | Si falla |
+|------|------------------------|----------------------------------------|----------------------------------|
+| 1 | 01 Recepción | Calcula la huella sha256 del archivo, guarda una copia del original por intento y toma un bloqueo exclusivo | Archivo ya publicado: devuelve la publicación anterior, sin recalcular. Otro archivo para el mes u otro proceso activo: se detiene (sección 8.4) |
+| 1 | 02 Validación raw | Revisa columnas, tipos y mes contra el contrato. Un CSV con formato roto se carga como copia saneada. Una fila cortada con el cliente legible se conserva (etapas 25 y 30) | Si no se puede sanear, se detiene (`INVALID`) |
+| 1 | 03 Ingesta | Carga el mes en DuckDB en una sola transacción. Repetirla no duplica filas | Revierte la transacción y se detiene |
+| 2 | `03A_GUARDIA` (guardia) | Detecta columnas rotas con cinco señales y las repara con el último valor sano del cliente (sección 5.2) | Sigue con el mes como llegó, con un aviso |
+| 2 | 03B Imputación | Deja los vacíos: LightGBM los trata como dato ausente. La imputación está apagada | — |
+| 3a | `04_REFRESCO` (reentrenamiento), a la vez que 3b | Entrena MAIN con t−5 a t−2 y 3 semillas, en un proceso aparte. Controla la tasa de positivos de cada mes (etapa 30). Corre hasta el cierre | El reloj lo corta (`REFRESH_CUT_MONTH_TIME`) o falla: la cadena baja al escalón siguiente |
+| 3b | 04 Features SQL, 05 Validación matriz, `06P_PROVISORIO` y 06 Scoring de la alternativa, a la vez que 3a | En otro proceso, con prioridad de cómputo más baja (`nice 10`) y 2 hilos (sección 7.1), arma las 1.653 columnas una vez y las valida (05). Con esa tabla escribe el provisorio en `output/` (06P). Después puntúa la alternativa (06) | Sin tabla, la oficial arma sus propias columnas si entran antes del cierre (unos 300 s). Si la alternativa no termina, el mes sigue sin ella (`COMPARISON_SKIPPED_NO_TIME`) |
+| 4 | 06 Scoring de MAIN | Prueba la cadena de respaldo (sección 5.4): reentrenado del mes, del mes anterior, MAIN fijo y alternativa. Cada escalón entra solo si termina antes del cierre | Si ningún escalón puntúa, el mes falla. En `output/` queda la mejor lista ya escrita |
+| 4 | 07 Persistir scores y 08 Estrategia de envío | Guarda los puntajes en una transacción, sin pisar lotes anteriores. Marca los 4.500 de mayor puntaje; los empates se resuelven por `numero_de_cliente` | Revierte la transacción; el mes falla y queda el provisorio |
+| 4 | Publicación de la lista (sin casilla) | Copia la lista oficial a `output/churn_<mes>.csv`. Desde acá, marketing ya tiene su lista | — |
+| 5 | EVAL Evaluación t+2 | Calcula la ganancia y la AUC de la campaña de t−2, cuya clase ya se conoce | — |
+| 5 | 09 CSV y reportes | Arma el tablero: las páginas Negocio y Mantenimiento (sección 9). Quarto usa lo que queda del mes | Sin tiempo o con error de Quarto: las mismas vistas sin diseño, en tres páginas (`PRESENTATION_PLAIN_PAGES`) |
+| 5 | `09C_CIERRE` y PUB Publicación | Escribe el recibo con la huella de cada archivo, publica el tablero y deja `churn_<mes>.ready.json` | Mes de más de 900 s: publica igual, con `MONTH_OVER_TIME` |
 
 Mientras el mes corre, `output/churn_<mes>.provisorio.json` dice qué lista hay en `output/`: la provisoria, la oficial sin verificar o la que quedó si el mes falló.
 
-**Dónde está cada paso:**
+**Dónde está cada paso en el código.** Las rutas son desde `src/churn_pipeline/`. Entre paréntesis va la función o la clase principal.
 
-| Paso | Archivo | Etapa |
-|-------------------------------|------------------------------------------------|---------------|
-| Recepción y saneado | `reception/`, `validation/sanitize.py` | 25, 30 |
-| Validación e ingesta | `validation/`, `ingestion/duckdb.py` | — |
-| Guardia | `guard.py` | 09, 12, 21, 26 |
-| Faltantes | `preprocessing.py` | — |
-| Reentrenamiento | `refresh.py` | 03, 22, 24, 30 |
-| Armado de columnas | `features/`, `workflow.py` | 22 |
-| Provisorio y cadena de respaldo | `workflow.py` | 23, 24 |
-| Puntaje de las dos estrategias | `scoring.py` | 27 |
-| Guardado y envíos | `score_store.py`, `campaign.py` | — |
-| Evaluación de t−2 | `evaluation.py` | — |
-| Reporte | `dashboard*.py` | 24, 28, 29 |
-| Cierre | `workflow.py` | 24 |
+| Bloque | Paso | Código | Etapa |
+|------|------------------------|------------------------------------------------|----------|
+| 1 | 01 Recepción | `reception/service.py` (`Reception.session`) | — |
+| 1 | 02 Validación raw y saneado | `pipeline.py` (`validate_received`), `validation/sanitize.py` (`sanitize_csv`, `kept_client`) | 25, 30 |
+| 1 | 03 Ingesta | `ingestion/duckdb.py` (`DuckDBIngestor.load`) | — |
+| 2 | `03A_GUARDIA` | `guard.py` (`run_guard`) | 09, 12, 21, 26 |
+| 2 | 03B Imputación | `preprocessing.py` (`preserve_missing`) | — |
+| 3a | `04_REFRESCO` | `refresh.py` (`run_refresh`, `train_package`, `check_labels`) | 03, 22, 24, 30 |
+| 3b | 04 Features SQL y 05 Validación matriz | `workflow.py` (`build_worker`), `features/duckdb.py` (`DuckDBFeatureReader`), `sql/duckdb/008_features_paq_main.sql`, `scoring.py` (`build_matrix`) | 22 |
+| 3b | `06P_PROVISORIO` | `workflow.py` (`write_provisional`) | 23 |
+| 3b | 06 Scoring de la alternativa | `workflow.py` (`score_columns`), `scoring.py` (`NativeEnsemble`) | 27 |
+| 4 | 06 Scoring de MAIN, con la cadena | `workflow.py` (`official_with_backup`), `refresh.py` (`latest_refresh`) | 23, 24 |
+| 4 | 07 Persistir scores y 08 Estrategia de envío | `score_store.py` (`ScoreStore`), `campaign.py` (`CampaignStore`) | — |
+| 4 | Publicación de la lista | `workflow.py` (`publish_list`) | 23 |
+| 5 | EVAL Evaluación t+2 | `evaluation.py` (`evaluate_matured`) | — |
+| 5 | 09 CSV y reportes | `dashboard_interactive.py` (`render`), `workflow.py` (`presentation_or_plain`) | 24, 28, 29 |
+| 5 | `09C_CIERRE` y PUB Publicación | `workflow.py` (`closing_report`), `dashboard_publication.py` (`publish_web`) | 24 |
 
-Los pasos sin etapa vienen del pipeline inicial del repositorio.
+El paso entero lo coordina `workflow.py` (`process_month`). Los pasos sin etapa vienen del pipeline inicial del repositorio.
 
 ### 2.3 Las cinco preguntas de la cátedra
 
@@ -336,6 +361,8 @@ Las 8 curadas fuera del top 30, con su puesto: mautoservicio (31), mcomisiones\_
 - **Una advertencia:** casi todo se decidió con meses de 2019 ya mirados, entre más de 40 versiones. La cifra total probablemente está inflada.
 - **Diferencia con el banco de 2019 de este trabajo:** aquel banco mide la ganancia media entre 3.000 y 6.000 envíos. Este mide a 4.500 envíos con el pipeline real (sección 4).
 
+**Código:** las 1.653 columnas salen de la macro SQL `features.paq_main_v1` (`src/churn_pipeline/sql/duckdb/008_features_paq_main.sql`), con el plan `config/features_paq_main.json`. Las lee `features/duckdb.py` (`DuckDBFeatureReader`). El modelo se carga con `scoring.py` (`NativeEnsemble`). `releases.py` (`verify`) controla la huella de sus archivos.
+
 ---
 
 ## 3. Qué mes se usa para qué
@@ -350,7 +377,7 @@ Las 8 curadas fuera del top 30, con su puesto: mautoservicio (31), mcomisiones\_
 **Cómo se arma la clase.** El archivo no trae la clase. El pipeline la deduce por presencia, para un cliente que aparece en el mes L:
 
 | ¿Aparece en L+1? | ¿Aparece en L+2? | Clase |
-|---|---|---|
+|------------------------|------------------------|------------------------|
 | No | — | `BAJA+1` |
 | Sí | No | `BAJA+2` |
 | Sí | Sí | `CONTINUA` |
@@ -488,6 +515,8 @@ La oficial responde a los dos problemas principales con dos piezas:
 
 El reentrenamiento gana porque el modelo aprende con meses más cercanos al que puntúa. En 201908 pierde 1,10 M: los meses son los mismos, con 3 semillas contra 20. Gana cuando la ventana avanza: +16,50 M en 201909 y +8,80 M en 201910.
 
+**Código:** `refresh.py` (`run_refresh` lanza el proceso y `train_package` entrena) y `scoring.py` (`NativeEnsemble` puntúa). Prueba: `duckdb_tests/test_refresh.py`.
+
 ### 5.2 La guardia por dentro
 
 ![Figura 8a. La guardia por dentro](figuras/08a_guardia.png)
@@ -528,7 +557,7 @@ Una **familia** es un grupo de columnas del mismo producto, por ejemplo todas la
   - Por eso, una columna que se mueve sola en su familia se repara. Si se mueven varias de la misma familia, no se toca nada y queda el aviso `GUARD_FAMILY_MOVED_NOT_REPAIRED`.
 
 | Familia | Columnas | Familia | Columnas |
-|--------------------------|-------|--------------------------|-------|
+|----------------------------|--------|----------------------------|--------|
 | Perfil | 5 | Débitos automáticos | 6 |
 | Rentabilidad | 6 | Pagos | 4 |
 | Cuentas | 10 | Descuentos | 6 |
@@ -547,6 +576,13 @@ Una **familia** es un grupo de columnas del mismo producto, por ejemplo todas la
 - **Lo que no se probó:** otras formas de agrupar, como por correlación entre columnas o con familias más chicas.
 
 La guardia tarda unos 1,5 s por mes. Si falla, el mes sigue como llegó y deja un aviso.
+
+**Código** (`src/churn_pipeline/guard.py`):
+
+- `signals` calcula las cinco señales y `detect` marca las columnas.
+- `repair` repara las columnas en cero. `repair_alone` repara la columna que se movió sola en su familia.
+- `load_families` y `family_choice` aplican las familias (etapa 21). `stale_marks` aplica el límite de antigüedad (etapa 26).
+- `run_guard` corre el paso entero. Prueba: `duckdb_tests/test_guard.py`.
 
 ![Figura 8b. Qué ve el detector de la guardia](figuras/08b_detector.png)
 
@@ -600,6 +636,8 @@ El modelo libre no gana más que el otro: no hay señal de que la medición est�
 
 **Su papel en el pipeline.** No decide la lista. Se compara en el reporte y es el último escalón de la cadena de respaldo (sección 5.4). El pipeline usa tres modelos para dos estrategias: MAIN reentrenado y MAIN fijo, de la oficial, y `modelo_roturas`, de la alternativa.
 
+**Código:** `experimentos/27_modelo_roturas/01_romper_entrenamiento.py` rompe los CSV de 2019. `02_armar_columnas.py` arma sus columnas con el código del pipeline. `tools/train_roturas_2019.py` entrena el modelo. El pipeline mensual no entrena: en 3b, `workflow.py` lo puntúa con `score_columns`, dentro de `build_worker`.
+
 ### 5.4 Cuándo se usa cada una: la cadena de respaldo
 
 La figura 7 (la cadena de respaldo) está en la sección I.2.
@@ -619,6 +657,8 @@ El recibo del mes y la página Mantenimiento del tablero dicen qué escalón pub
 
 **Una regla para cambiar de modelo según los datos no se adoptó** (etapa 19). Con la guardia, pasar a la comparación perdía 8,80 M en 201910 en los dos escenarios.
 
+**Código:** `workflow.py` (`official_with_backup`) prueba los escalones. Si un escalón es el modelo del provisorio o la alternativa, reusa los puntajes que 3b ya hizo. `refresh.py` (`latest_refresh`) busca el reentrenado anterior. Prueba: `duckdb_tests/test_workflow.py`.
+
 ### 5.5 La clase del reentrenamiento: un cliente que falta no es una baja
 
 Fuente: `experimentos/30_clientes_faltantes/README.md` y `resultados/`. El problema salió de una auditoría del pipeline contra el código, punto por punto. Fue el único hallazgo con riesgo de dinero en clase.
@@ -633,7 +673,7 @@ Fuente: `experimentos/30_clientes_faltantes/README.md` y `resultados/`. El probl
    - Desde 1,76 % deja el aviso `REFRESH_MONTH_LABELS_SUSPECT` y entrena igual. El umbral es 1,5 veces el máximo de 2019 (1,17 %, en 201903). Detecta un faltante de alrededor del 0,6 % de los clientes.
    - Desde 16,5 % el mes además sale del entrenamiento, con el aviso `REFRESH_MONTH_LABELS_EXCLUDED`.
    - Si no queda ningún mes, el reentrenamiento falla y entra la cadena de respaldo.
-2. **Saneado de la entrada** (`validation/sanitize.py`). Una fila con otra cantidad de campos ya no se descarta si se leen el cliente y el mes. El cliente queda con los valores vacíos, sigue presente y no se convierte en baja falsa. Deja el aviso `INPUT_ROWS_KEPT_EMPTY`.
+2. **Saneado de la entrada** (`validation/sanitize.py`, `kept_client`). Una fila con otra cantidad de campos ya no se descarta si se leen el cliente y el mes. El cliente queda con los valores vacíos, sigue presente y no se convierte en baja falsa. Deja el aviso `INPUT_ROWS_KEPT_EMPTY`.
 
 **Medición** (escenario de 2019 en la Mac, 1 semilla). Se puntúa 201910 con la ventana 201905–08. A 201909 se le quita una parte de sus clientes, que aparecen como bajas falsas en 201907 y 201908. Tres modelos armados como en producción, con 4.500 envíos:
 
@@ -644,7 +684,7 @@ Fuente: `experimentos/30_clientes_faltantes/README.md` y `resultados/`. El probl
 
 Con un faltante chico conviene entrenar igual. Con uno grande conviene sacar el mes. El cruce estimado, por interpolación, es 16,5 % de positivos: de ahí el umbral. Es aproximado (1 semilla, 1 mes, dos puntos). Por eso el control saca el mes solo donde en 2019 ganó dinero, y en el resto solo avisa.
 
-En un mes normal el control no se activa y el modelo reentrenado sale idéntico byte a byte. La configuración está en `config/e2e_trial.json`: `refresh.max_positive_rate` = 0,0176 y `refresh.exclude_positive_rate` = 0,165.
+En un mes normal el control no se activa y el modelo reentrenado sale idéntico byte a byte. La configuración está en `config/e2e_trial.json`: `refresh.max_positive_rate` = 0,0176 y `refresh.exclude_positive_rate` = 0,165. Pruebas: `duckdb_tests/test_refresh.py` y `tests/test_validation_sanitize.py`.
 
 ---
 
@@ -727,12 +767,12 @@ La figura 5 está en la sección I.3.
 | Segundo | Qué pasa |
 |-------------|----------------------------------------------------------------|
 | 0 | Arranca `procesar` y empieza el reloj del mes |
-| 0 a 38 | Recepción, validación, ingesta, guardia y faltantes |
-| 38 | Arrancan en paralelo el reentrenamiento y el armado de columnas |
-| unos 403 | El armado termina la tabla de columnas (364 s) |
+| 0 a 38 | Bloques 1 y 2: recepción, validación, ingesta, guardia e imputación |
+| 38 | Arrancan a la vez 3a Reentrenamiento y 3b Features SQL |
+| unos 403 | 3b termina la tabla de columnas (364 s) |
 | 431 | El provisorio queda escrito en `output/` |
-| 605 | Termina el reentrenamiento (566 s) |
-| 605 a 628 | Puntaje oficial, envíos, publicación de la lista, evaluación de t−2, reporte y cierre |
+| 605 | Termina 3a, el reentrenamiento (566 s) |
+| 605 a 628 | Bloques 4 y 5: scoring oficial, envíos, publicación de la lista, evaluación de t−2, tablero y cierre |
 | 628,4 | Fin del mes: quedan 271,6 s hasta el límite |
 | 810 | Empezaría la reserva de cierre |
 | 900 | Límite del mes |
@@ -742,10 +782,32 @@ El reentrenamiento ocupa casi todo el mes. Por eso las demás tareas corren a su
 **Cómo se llegó a esto:**
 
 - En el ensayo de la etapa 15, el reentrenamiento tardaba unos 400 s. Después venían los dos puntajes en paralelo, unos 240 s.
-- **Etapa 22:** las columnas del mes se arman una sola vez, mientras corre el reentrenamiento. El mes pasó de 726,7 a 616,0 s, con los mismos puntajes byte a byte.
-- **Etapa 23:** en su medición, el provisorio quedó escrito a los 415 s, unos 174 s antes del fin del reentrenamiento.
-- **Etapa 25:** un CSV con formato roto suma 10,4 s. Uno válido no suma nada.
-- **Etapa 27:** la alternativa puntúa en 20,3 s dentro del armado de columnas, en paralelo con el reentrenamiento. No suma tiempo al mes (629,4 contra 624,0 s, ruido).
+- **Etapa 22:** las columnas del mes se arman una sola vez, mientras corre el reentrenamiento. El mes pasó de 726,7 a 616,0 s, con los mismos puntajes byte a byte. Cómo comparten la máquina los dos procesos: abajo.
+- **Etapa 23:** en su medición, el provisorio quedó escrito a los 415 s, unos 174 s antes del fin del reentrenamiento. Código: `workflow.py` (`write_provisional`).
+- **Etapa 25:** un CSV con formato roto suma 10,4 s. Uno válido no suma nada. Código: `validation/sanitize.py` (`sanitize_csv`).
+- **Etapa 27:** la alternativa puntúa en 20,3 s dentro del armado de columnas, en paralelo con el reentrenamiento. No suma tiempo al mes (629,4 contra 624,0 s, ruido). Código: `workflow.py` (`score_columns`, dentro de `build_worker`).
+
+**Cómo comparten la máquina 3a y 3b (etapa 22).** Los dos procesos corren a la vez en los 8 vCPU de la VM. «Menor prioridad» quiere decir dos cosas: menos prioridad de cómputo y menos hilos. Un tercer ajuste cambia cómo esperan los hilos de 3a:
+
+| Ajuste | Qué hace | Código |
+|----------------|------------------------------------------------|----------------------------------|
+| Prioridad de cómputo | El proceso de 3b arranca con `nice 10`. Cuando 3a y 3b piden el mismo núcleo, 3b recibe cerca del 10 % del tiempo y 3a, el 90 %. Si sobra un núcleo, 3b lo usa igual | `workflow.py`: `SHARED_BUILDER_NICE` y `os.nice` en `build_worker` |
+| Menos hilos | 3b usa 2 hilos, para DuckDB y para LightGBM. Sin 3a al lado, usaría 4. 3a usa 8 | `workflow.py`: `SHARED_BUILDER_THREADS` |
+| Espera pasiva | Cuando un hilo de LightGBM de 3a termina su parte, duerme y no gira. Así no le quita núcleos a 3b | `refresh.py`: `OMP_WAIT_POLICY=PASSIVE` en `_child` |
+
+- 3b arranca como un proceso nuevo (`spawn`) y baja su prioridad antes de crear hilos. Todos sus hilos la heredan.
+- Los tres ajustes valen solo cuando los dos procesos corren a la vez (`parallel: true` en `config/e2e_trial.json`).
+
+| Corrida (VM, 202007 sintético) | Reentrenamiento | Mes completo |
+|------------------------------------------------|-----------:|-----------:|
+| Antes de la etapa 22: todo en serie | 416,8 s | 726,7 s |
+| A la vez, sin ajustes | 695,2 s | 749,1 s |
+| A la vez, con los tres ajustes | 560,2 s | 616,0 s |
+
+- Sin ajustes, los hilos del reentrenamiento se esperaban unos a otros. El mes tardó más que en serie.
+- Con los ajustes, los puntajes salieron idénticos byte a byte. Una prueba lo controla: `duckdb_tests/test_refresh.py` (`test_passive_waiting_trains_the_same_package`).
+- **Límite:** los tres ajustes se midieron juntos. No se sabe cuánto aporta cada uno.
+- Fuente: `experimentos/22_columnas_una_vez/README.md`, corridas 1 y 2 en la VM.
 
 ### 7.2 Un solo reloj para el mes (etapa 24)
 
@@ -756,10 +818,12 @@ Fuente: `experimentos/24_tope_900/README.md` y `resultados/`.
 **Qué cambió.** Un solo reloj arranca cuando empieza `procesar`. Los últimos 90 s quedan reservados para el cierre. El cierre medido en la VM tarda entre 17 y 24 s, con Quarto incluido.
 
 - **Reentrenamiento:** corre hasta que al mes le quedan 90 s. En un mes normal, el tope es unos 770 s en lugar de 700, así que corta menos que antes. `refresh.max_seconds` pasó de 700 a 900 y el tope efectivo lo pone el reloj. Si ya no queda tiempo, no se lanza.
-- **Armado de columnas y comparación:** se esperan hasta que al mes le quedan 90 s. Si el reentrenamiento ya terminó, la espera se corta 14 s antes, para que entre su puntaje. El armado entrega la tabla y la lista provisoria apenas las tiene.
+- **Armado de columnas (3b) y comparación:** se esperan hasta que al mes le quedan 90 s. Si el reentrenamiento ya terminó, la espera se corta 14 s antes, para que entre su puntaje. El armado entrega la tabla y la lista provisoria apenas las tiene.
 - **Comparación:** si quedan menos de 15 s, no se guarda. La oficial ya está.
 - **Quarto:** usa lo que queda menos 10 s. Si no entra o falla, se publican las mismas páginas sin el diseño de Quarto. Antes, un fallo de Quarto hacía fallar el mes.
 - **Mes de más de 900 s:** se publican igual la lista y el reporte, con un aviso. Antes fallaba sin reporte.
+
+**Código:** `workflow.py`: `CLOSING_RESERVE_SECONDS` (la reserva de 90 s), `build_wait_until` (la espera de 3b), `skip_comparison` y `presentation_or_plain`. `refresh.py`: `refresh_limit` (el tope del reentrenamiento). Pruebas: `tests/test_tiempo_del_mes.py` y `duckdb_tests/test_workflow.py`.
 
 **Medición** (VM `c2d-highmem-8`; 202007 sintético roto, sobre la base de junio del ensayo):
 
@@ -898,12 +962,18 @@ De arriba abajo:
 
 | Parte | Qué muestra | Cómo se lee |
 |----------------|------------------------------|------------------------------------------|
-| Pasos del mes (en inglés, *DAG*) | Recepción, validación, ingesta e imputación. Después, una rama por modelo: columnas, validación y puntaje. Al final, guardado, envíos, evaluación de t+2, CSV y reportes, y publicación | El color sale de los controles registrados: verde, validado; amarillo, con warnings; rojo, error; verde claro con borde punteado, sin registro. «Sin registro» no es ni éxito ni fallo. Un clic en un paso filtra sus alertas |
+| Pasos del mes (en inglés, *DAG*) | 01 Recepción, 02 Validación raw, 03 Ingesta y 03B Imputación. Después, una rama por modelo: 04 Features SQL, 05 Validación matriz y 06 Scoring. Al final, 07 Persistir scores, 08 Estrategia de envío, EVAL Evaluación t+2, 09 CSV y reportes y PUB Publicación | El color sale de los controles registrados: verde, validado; amarillo, con warnings; rojo, error; verde claro con borde punteado, sin registro. «Sin registro» no es ni éxito ni fallo. Un clic en un paso filtra sus alertas |
 | Detalle de alertas | Cada alerta del mes: paso, código, columna, qué significa, qué revisar y cuántas filas o columnas toca | Se filtra por severidad o se busca un código, un paso o una columna. Por ejemplo, `GUARD` muestra lo que hizo la guardia |
 | Estado de los nodos | Cada paso con su estado y sus segundos | Muestra dónde se fue el tiempo. En 202006, el reentrenamiento (`04_REFRESCO`) tardó 567,3 s |
 | Imputación | Si se completaron vacíos | MAIN no imputa: trabaja con los vacíos |
-| Exploración | Las dos estrategias y las ideas probadas, con su resultado y su veredicto (etapas 28 y 29) | Sale de `config/exploracion.json`. Si el archivo falta, dice «Exploración no disponible» y el mes sigue |
+| Exploración | Las dos estrategias y las ideas probadas, con su resultado y su veredicto (etapas 28 y 29) | Sale de `config/exploracion.json` (`dashboard_interactive.py`, `exploration_section`). Si el archivo falta, dice «Exploración no disponible» y el mes sigue |
 | Detalle técnico | El modelo que puntuó (su release), los faltantes por columna y el puntaje medio | El release dice qué escalón de la cadena publicó (sección 9.5) |
+
+**Los bloques del mes en el diagrama** (sección 2.2):
+
+- 01 a 03 son el bloque 1, y 03B es el 2.
+- En cada rama, 04 y 05 son 3b. El 06 de la alternativa es 3b, y el de MAIN, el 4.
+- 07 y 08 son el 4. EVAL, 09 y PUB son el 5.
 
 **Dos cosas que el diagrama de pasos no muestra bien:**
 
@@ -976,6 +1046,7 @@ El nodo `09C_CIERRE` aparece en el control de calidad solo si el cierre recortó
 - **Si el armado de columnas falla antes de entregar la tabla, no hay provisorio.** La oficial arma sus propias columnas solo si le quedan unos 300 s antes del cierre. Si no, el mes queda sin lista. Si el armado falla después, la oficial se publica igual (etapa 24).
 - **Un mes de 2020 con más bajas reales** (por ejemplo, por la pandemia) dispara el aviso de la etapa 30 sin necesidad. Sacar el mes solo pasa desde 16,5 %, lejos de cualquier tasa real observada.
 - **El umbral de 16,5 % es aproximado:** 1 semilla, 1 mes y dos puntos.
+- **Los tres ajustes de la etapa 22 se midieron juntos.** No se sabe cuánto aporta cada uno a los 110,7 s que ganó el mes (sección 7.1).
 
 ---
 
@@ -1045,6 +1116,12 @@ El reloj lo corta y se publica el reentrenado del mes anterior. Ese modelo ya es
 **¿Cuánto tarda un mes y dónde va el tiempo?**
 628,4 s en el 202007 sintético, sin demoras. Casi todo es el reentrenamiento, que corre en paralelo con el armado de columnas (sección 7.1 y figura 6).
 
+**¿Cuáles son las etapas mayores del mes?**
+Seis bloques: 1 Recepción e ingesta, 2 Guardia e imputación, 3a Reentrenamiento y 3b Features SQL a la vez, 4 Scoring oficial y envíos, y 5 Cierre. Los pasos de cada bloque llevan los nombres del tablero (sección 2.2).
+
+**¿Qué quiere decir que el armado corre con menor prioridad?**
+Que el proceso de 3b tiene prioridad de cómputo más baja (`nice 10`) y usa 2 hilos. Además, los hilos de 3a esperan dormidos. Así los dos procesos comparten los 8 vCPU sin frenarse: el mes bajó de 726,7 a 616,0 s (sección 7.1).
+
 **¿Qué pasa si el CSV viene con formato roto?**
 El pipeline arma una copia saneada. Por ejemplo, completa una columna que falta y la guardia la repara. Si no se puede arreglar, rechaza el mes, como antes.
 
@@ -1074,7 +1151,7 @@ Con una línea de configuración. Se agrega un release con su manifiesto y se ca
 |-------------------------|---------------------------------------------------------------------------|
 | **M** | Millones de pesos |
 | **201908** | Año y mes: agosto de 2019. "201908–10" es agosto a octubre |
-| **t, t−2, t+2** | El mes que entra, dos meses antes y dos meses después |
+| **t, t−2, t+2** | El mes que entra, dos meses antes y dos meses después. El tablero llama «Evaluación t+2» a la evaluación de la campaña de t−2: la mira desde el mes de la campaña |
 | **Ganancia** | `1.072.500 × BAJA+2 con estímulo − 27.500 × otros clientes con estímulo` |
 | **Punto de equilibrio** | 2,5 % de probabilidad de `BAJA+2`: `27.500 / (1.072.500 + 27.500)`. Desde ahí, enviar el estímulo gana en promedio |
 | **Estímulo** | La oferta que el banco envía a un cliente para retenerlo |
@@ -1096,7 +1173,12 @@ Con una línea de configuración. Se agrega un release con su manifiesto y se ca
 | **Provisorio** | La lista que el pipeline escribe en `output/` antes de terminar el reentrenamiento, por si algo falla después |
 | **Cadena de respaldo** | El orden fijo de modelos que publica el pipeline cuando un paso falla (figura 7) |
 | **Reloj del mes** | Un solo cronómetro para todo el mes. Arranca con `procesar` y reserva los últimos 90 s para el cierre (etapa 24) |
-| **Cierre** | Lo que hace el mes en sus últimos 90 s: puntuar con el modelo elegido, guardar las campañas, armar el reporte y publicar |
+| **Bloques del mes** | Las seis etapas mayores de un mes: 1 Recepción e ingesta, 2 Guardia e imputación, 3a Reentrenamiento, 3b Features SQL, 4 Scoring oficial y envíos, 5 Cierre (sección 2.2) |
+| **Nodo** | Un paso del mes con su código, por ejemplo `03A_GUARDIA`. El tablero muestra la mayoría como casillas |
+| **Features SQL** | El bloque 3b y la casilla 04 del tablero: arma las 1.653 columnas del mes con consultas SQL en DuckDB |
+| **Scoring** | Puntuar: darle a cada cliente el puntaje de un modelo. Es la casilla 06 del tablero |
+| **`nice`** | La prioridad de cómputo de un proceso en Linux. 0 es la normal. Con 10, el proceso cede el núcleo cuando otro lo pide (sección 7.1) |
+| **Cierre** | El bloque 5 del mes: evaluación de t−2, tablero, recibo y `.ready.json`. La **reserva de cierre** son los últimos 90 s del reloj: alcanzan para los bloques 4 y 5 aunque el reentrenamiento use todo el tiempo |
 | **Tasa de positivos** | `BAJA+1` y `BAJA+2` sobre las filas de un mes. Controla la clase del reentrenamiento (etapa 30) |
 | **Etapa NN** | Un paso del trabajo, con una pregunta, un branch, un `README.md` en `experimentos/NN_<nombre>/` y un veredicto |
 | **Merge** | La entrada de un branch a `tp3-pipeline`, la rama de producción |
@@ -1151,5 +1233,23 @@ Cada etapa tiene su carpeta en `experimentos/`, con un `README.md` (qué se prob
 | 24 | `experimentos/24_tope_900/README.md` | `experimentos/24_tope_900/resultados/` (`peor_mes_vm.json`, `identidad_vm.json`, un JSON por demora). Commit `f9f6ef0`, merge `86770e6` |
 | 28, 29 | `experimentos/28_contenido_exploracion/README.md`, `experimentos/29_exploracion_dashboard/README.md` | `config/exploracion.json` |
 | 30 | `experimentos/30_clientes_faltantes/README.md` | `experimentos/30_clientes_faltantes/resultados/` (`tasas_2019.json`, `escenario_2019.json`, `escenario_2019_25.json`). Commit `97e23da`, merge `f5fcb6a`; en la exploración, `8cb198f` (merge `bc04573`) |
+
+**Código en el pipeline de cada etapa.** Las rutas sin carpeta son de `src/churn_pipeline/`. Las pruebas están en `tests/` y `duckdb_tests/`.
+
+| Etapa | Código en el pipeline | Prueba |
+|--------|------------------------------------------------|----------------------------------|
+| MAIN, 16, 20 | `artifacts/models/releases/main-opt27-2019-rearmado-v1/`; `releases.py` (`verify`); `sql/duckdb/008_features_paq_main.sql` | — |
+| 03 | `refresh.py` (`run_refresh`, `train_package`); `scoring.py` (`NativeEnsemble`) | `duckdb_tests/test_refresh.py` |
+| 06, 07, 09, 12 | `guard.py` (`signals`, `detect`, `repair`, `run_guard`); `config/guard_ranges.csv` | `duckdb_tests/test_guard.py` |
+| 21 | `guard.py` (`load_families`, `family_choice`, `repair_alone`); `config/guard_families.json` | `duckdb_tests/test_guard.py` |
+| 22 | `workflow.py` (`build_worker`, `SHARED_BUILDER_THREADS`, `SHARED_BUILDER_NICE`); `refresh.py` (`_child`); `scoring.py` (`score_matrix`) | `duckdb_tests/test_refresh.py`, `tests/test_scoring.py` |
+| 23 | `workflow.py` (`write_provisional`, `official_with_backup`, `publish_list`); `refresh.py` (`fallback_release`, `latest_refresh`) | `duckdb_tests/test_workflow.py` |
+| 24 | `workflow.py` (`CLOSING_RESERVE_SECONDS`, `build_wait_until`, `skip_comparison`, `presentation_or_plain`); `refresh.py` (`refresh_limit`) | `tests/test_tiempo_del_mes.py`, `duckdb_tests/test_workflow.py` |
+| 25 | `validation/sanitize.py` (`sanitize_csv`); `pipeline.py` (`validate_received`) | `tests/test_validation_sanitize.py` |
+| 26 | `guard.py` (`check_max_reference_age`, `stale_marks`) | `duckdb_tests/test_guard.py` |
+| 27 | `tools/train_roturas_2019.py`; `artifacts/models/releases/roturas-estatico-201903-10-v1/`; `config/e2e_trial.json` | — |
+| 28, 29 | `dashboard_interactive.py` (`exploration_section`); `tools/build_quarto_dashboards.py` (`native_page`); `config/exploracion.json` | `tests/test_dashboard.py` |
+| 30 | `refresh.py` (`check_labels`, `label_check`); `validation/sanitize.py` (`kept_client`) | `duckdb_tests/test_refresh.py`, `tests/test_validation_sanitize.py` |
+| 01, 02, 04, 05, 08, 10, 11, 13, 17, 18, 19 | No entraron al pipeline: solo existe el experimento (la 19, también en `config/exploracion.json`) | — |
 
 Las figuras se regeneran con `informe/scripts/generar_todo.py` (ver `informe/README.md`). Las figuras 13 y 14 son capturas del tablero de 202006 del ensayo, tomadas con Chrome sin ventana.

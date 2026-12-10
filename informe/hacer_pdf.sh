@@ -29,8 +29,11 @@ echo "  informe_tecnico.md -> informe_tecnico.pdf"
   -V toc-title="Contenido" \
   -V header-includes='\usepackage{caption}\captionsetup[figure]{labelformat=empty}\def\UrlBreaks{\do\/\do\_\do\-\do\.}' \
   -V header-includes='\usepackage{lscape}' \
+  -V tables=true \
+  --include-in-header=tablas.tex \
   --lua-filter=codigo_partible.lua \
   --lua-filter=mapa_apaisado.lua \
+  --lua-filter=filas_separadas.lua \
   --toc --toc-depth=2 \
   -o informe_tecnico.pdf
 echo "Listo."
