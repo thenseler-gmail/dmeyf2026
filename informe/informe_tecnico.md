@@ -37,7 +37,7 @@ Cada mes llega un CSV con todos los clientes del banco y 152 columnas, sin la cl
 |--------------------|----------------------|----------------------------------------------------|---------|
 | Calidad de los scores | Curvas de ganancia y estabilidad | MAIN se entrena otra vez cada mes: +8,07 M por mes. El corte fijo de 4.500 envíos cae en la zona plana de la curva (3.000 a 6.000) | 2.4, 6.1 |
 | Exploración | Originalidad y justificación | Dos estrategias opuestas: la oficial repara el dato; la alternativa aprende a vivir sin él. 30 etapas, cada una con su veredicto, también las que perdieron | 5, 6.2 |
-| Medición | Reporte y métricas, sin fuga de información | Cada decisión sale de una simulación de producción con 2019 (el banco), con su intervalo del 95 %. Tres tableros: negocio, Data Science y avisos | 4, 9 |
+| Medición | Reporte y métricas, sin fuga de información | Cada decisión sale de una simulación de producción con 2019 (el banco), con su intervalo del 95 %. Un tablero con dos páginas: Negocio y Mantenimiento | 4, 9 |
 | Industrialización | Proceso claro, partes reemplazables, todo el equipo lo opera | Un solo reloj de 900 s, dos tareas en paralelo, una cadena de respaldo y 370 pruebas automáticas | 2, 7, 8 |
 
 ### I.2 Las dos estrategias y cuándo se usa cada una
@@ -128,6 +128,7 @@ Desde la etapa 09, el número es la ganancia esperada (75 % roto, 25 % limpio). 
 | ¿La guardia puede dañar un mes sano? | Sí, un poco: −1,47 M en el limpio, contra +15,77 M en el roto | 11.2 |
 | ¿De dónde sale el 75/25? | Se fijó antes de medir: la cátedra avisó que los meses vienen rotos, pero las roturas del banco son una suposición | 11.3 |
 | ¿Qué pasa si el reentrenamiento no termina? | El reloj lo corta y publica el reentrenado del mes anterior, que ya es la lista provisoria | 11.4 |
+| ¿Cómo se lee el tablero? | Negocio: cuánto ganó cada estrategia, con dos meses de atraso. Mantenimiento: qué pasó en cada paso del mes, sus avisos y la exploración | 9 |
 
 ---
 
@@ -183,7 +184,7 @@ La figura 1 sigue el mapa de la presentación de la cátedra ("El mapa completo"
 - **A la izquierda, los datos guardados.** Una base DuckDB (`state/churn.duckdb`) guarda la historia cruda, las columnas armadas, los puntajes, las campañas y la evaluación.
 - **Arriba, el entrenamiento.** Corre fuera del mes, solo con 2019, en horas de VM.
 - **Abajo, la producción.** Corre un mes por vez, en menos de 900 s.
-- **A la derecha, lo que sale.** El CSV para marketing, los tableros y el marcador `.ready.json` ("mes terminado").
+- **A la derecha, lo que sale.** El CSV para marketing, el tablero y el marcador `.ready.json` ("mes terminado").
 
 Un borde grueso con una etiqueta indica una pieza que agregó el grupo. La etiqueta da el número de etapa. En el PDF, la figura va sola en una página apaisada.
 
@@ -226,8 +227,8 @@ El reloj del mes arranca con `procesar`, antes de la recepción. El límite es d
 | 8 | Guardado (07) y envíos (08) | Guarda los puntajes en una transacción, sin pisar lotes anteriores. Marca los 4.500 de mayor puntaje; los empates se resuelven por `numero_de_cliente` | Revierte la transacción; el mes falla y queda el provisorio |
 | 9 | Publicación de la lista | Copia la lista oficial a `output/churn_<mes>.csv`. Desde acá, marketing ya tiene su lista | — |
 | 10 | Evaluación de t−2 | Calcula la ganancia y la AUC de la campaña de t−2, cuya clase ya se conoce | — |
-| 11 | Reporte (09) | Arma los tableros de negocio, de Data Science y de avisos. Quarto usa lo que queda del mes | Sin tiempo o con error de Quarto: las mismas páginas sin diseño (`PRESENTATION_PLAIN_PAGES`) |
-| 12 | Cierre (09C) | Escribe el recibo con la huella de cada archivo, publica los tableros y deja `churn_<mes>.ready.json` | Mes de más de 900 s: publica igual, con `MONTH_OVER_TIME` |
+| 11 | Reporte (09) | Arma el tablero: las páginas Negocio y Mantenimiento (sección 9). Quarto usa lo que queda del mes | Sin tiempo o con error de Quarto: las mismas vistas sin diseño, en tres páginas (`PRESENTATION_PLAIN_PAGES`) |
+| 12 | Cierre (09C) | Escribe el recibo con la huella de cada archivo, publica el tablero y deja `churn_<mes>.ready.json` | Mes de más de 900 s: publica igual, con `MONTH_OVER_TIME` |
 
 Mientras el mes corre, `output/churn_<mes>.provisorio.json` dice qué lista hay en `output/`: la provisoria, la oficial sin verificar o la que quedó si el mes falló.
 
@@ -518,6 +519,33 @@ Cada señal tiene un **rango normal**, sacado de 2019. El rango depende de cuán
 
 Una **familia** es un grupo de columnas del mismo producto, por ejemplo todas las de la tarjeta Visa. Hay 19 (`config/guard_families.json`).
 
+**Cómo se armaron las 19 familias** (fuentes: `config/guard_families.json` y `experimentos/21_familias_guardia/README.md`):
+
+- **Criterio: el producto del banco.** Se armaron por nombre, con el orden y las secciones del diccionario de datos de la cátedra. Se fijaron una sola vez, antes de medir, sin mirar 2020 ni los resultados del banco.
+- **Para qué sirven:** para separar una rotura de un cambio real. Una mezcla, un ruido o un cambio de escala pueden ser cualquiera de los dos.
+  - Un cambio real del banco, como una política nueva, el aguinaldo o la pandemia, mueve a todo un producto: sus cantidades, sus montos y sus fechas a la vez.
+  - La cátedra anunció roturas en columnas sueltas: una en cero, otra mezclada, ruido en otra.
+  - Por eso, una columna que se mueve sola en su familia se repara. Si se mueven varias de la misma familia, no se toca nada y queda el aviso `GUARD_FAMILY_MOVED_NOT_REPAIRED`.
+
+| Familia | Columnas | Familia | Columnas |
+|--------------------------|-------|--------------------------|-------|
+| Perfil | 5 | Débitos automáticos | 6 |
+| Rentabilidad | 6 | Pagos | 4 |
+| Cuentas | 10 | Descuentos | 6 |
+| Débito | 3 | Comisiones | 4 |
+| Visa | 25 | Moneda extranjera | 5 |
+| Master | 25 | Transferencias | 4 |
+| Préstamos | 6 | Cajeros | 6 |
+| Plazo fijo e inversiones | 8 | Cheques | 8 |
+| Seguros | 5 | Canales | 12 |
+| Haberes | 4 | **Total** | **152** |
+
+`ctrx_quarter`, la variable que más pesa en MAIN, está en «canales»: cuenta los movimientos del cliente por todos los canales.
+
+- **Resultado (etapa 21):** +11,46 M por mes de ganancia esperada, con un intervalo de 4,93 a 17,99. En el escenario roto suma +15,77 M. En el limpio pierde −1,47 M, porque repara cambios reales, sobre todo `mpayroll` con el aguinaldo. De las 9 roturas de mezcla, ruido o escala del escenario roto, repara 7.
+- **El costo de una familia grande.** Cuantas más columnas tiene una familia, más fácil es que una falsa alarma en una de ellas bloquee la reparación de otra. Pasó en el banco: en 201908 no se reparó `mcuenta_corriente`, porque `mcaja_ahorro_dolares`, de la misma familia («cuentas»), tuvo una falsa alarma ese mes.
+- **Lo que no se probó:** otras formas de agrupar, como por correlación entre columnas o con familias más chicas.
+
 La guardia tarda unos 1,5 s por mes. Si falla, el mes sigue como llegó y deja un aviso.
 
 ![Figura 8b. Qué ve el detector de la guardia](figuras/08b_detector.png)
@@ -585,7 +613,7 @@ La regla se escribió antes de medir (etapas 19 y 23). La oficial publica siempr
 | 3 | MAIN fijo, entrenado con 2019 | No hay ningún reentrenado anterior | `STATIC` |
 | 4 | `modelo_roturas` (la alternativa) | Ningún MAIN pudo puntuar | `COMPARISON` |
 
-El recibo del mes y el tablero de Data Science dicen qué escalón publicó, con un aviso en palabras comunes. Lo que se publica se registra como la campaña oficial y se evalúa a t+2.
+El recibo del mes y la página Mantenimiento del tablero dicen qué escalón publicó, con un aviso en palabras comunes (sección 9.5). Lo que se publica se registra como la campaña oficial y se evalúa a t+2.
 
 **El reloj del mes también activa la cadena** (etapa 24). El reentrenamiento corre hasta que al mes le quedan 90 s. Si no terminó, el reloj lo corta y publica el escalón 2, con el aviso `REFRESH_CUT_MONTH_TIME`. Si al lanzarlo ya no queda tiempo, no se lanza.
 
@@ -825,22 +853,91 @@ En todos los casos, no se reintenta a ciegas ni se borran intentos, bloqueos o r
 
 ---
 
-## 9. Medición: el reporte
+## 9. Medición: el tablero y cómo se lee
 
-El pipeline publica tres tableros acumulativos en HTML, con selector de mes y de modelo:
+Fuentes: `tools/build_quarto_dashboards.py`, `tools/quarto_maintenance.js`, `src/churn_pipeline/dashboard_interactive.py` y `src/churn_pipeline/dashboard_issues.py`. Las figuras 13 y 14 son el tablero de 202006 del ensayo de 202001–06 (etapa 15).
 
-| Tablero | Para quién | Qué pregunta responde | Qué muestra |
-|--------------|--------------|------------------------------------|------------------------------------|
-| Negocio | Marketing | ¿Cuánto se ganó y a quién se le envía este mes? | Ganancia por mes y acumulada, campaña oficial y envíos |
-| Data Science | El equipo | ¿Qué modelo publicó, cómo se comparan las dos estrategias y qué se probó? | Comparación histórica de los modelos, distribución del puntaje, faltantes, escalón de la cadena que publicó y la sección **Exploración** |
-| Avisos | Quien opera el pipeline | ¿Qué llegó roto o qué se recortó este mes? | Cada aviso con su explicación y qué revisar |
+### 9.1 Qué se publica y cómo se abre
+
+- Cada mes, el cierre publica un **tablero** en HTML con dos páginas: **Negocio**, para marketing, y **Mantenimiento**, para el equipo de Data Science.
+- Si Quarto no entra en el tiempo del mes o falla, salen las mismas vistas sin diseño, en tres páginas: Negocio, Data Science y Avisos (`PRESENTATION_PLAIN_PAGES`).
+- Cada página es un archivo completo: se abre en el navegador, sin servidor ni internet. En clase, `experimentos/33_comandos_clase/tablero.sh <mes>` trae las dos páginas de la VM y las abre.
+- **Es acumulativo:** el tablero de un mes tiene todos los meses procesados hasta ese mes.
+- Arriba, en las dos páginas, hay dos filtros, **Mes** y **Modelo**, y un contador de warnings y errores del mes. Los filtros cambian lo que se ve, no la estrategia oficial.
 
 **Qué se puede medir en cada momento:**
 
-- **Al entrar t:** la distribución del puntaje, las alertas de la guardia, el escalón de la cadena que publicó y el tiempo de cada nodo.
+- **Al entrar t:** las alertas de la guardia, el escalón de la cadena que publicó y el tiempo de cada paso.
 - **Al entrar t+2:** la ganancia real y el AUC de la campaña de t, para las dos estrategias.
 
-**La sección Exploración** (etapas 28 y 29) muestra los 4 problemas, las 2 estrategias y las ideas probadas, con su resultado y su veredicto. Sale de `config/exploracion.json`. Si el archivo falta, el reporte dice "Exploración no disponible" y el mes sigue.
+### 9.2 La página Negocio
+
+![Figura 13. Página Negocio del tablero de 202006 (ensayo)](figuras/13_tablero_negocio.png)
+
+De arriba abajo:
+
+| Parte | Qué muestra | Cómo se lee |
+|----------------|------------------------------|------------------------------------------|
+| Cinco recuadros | Ganancia del mes, ganancia acumulada, AUC de `BAJA+2`, clientes y envíos del modelo elegido en el filtro | La ganancia y el AUC de un mes se conocen dos meses después. Hasta entonces dicen «Pendiente» |
+| Ganancia por mes y acumulada | Los dos modelos en el mismo gráfico | Cada modelo tiene su color; uno va con línea continua y el otro punteada. El elegido en el filtro va más grueso. Un mes sin clase no se dibuja: no es un cero |
+| Comparación del mes | Una fila por modelo: clientes, envíos, ganancia, AUC y rol (Oficial o Alternativa) | Compara las dos estrategias en el mismo mes |
+| Ver detalle mensual | El histórico del modelo elegido, con la columna «Etiquetas hasta» | Dice hasta qué mes se conoce la clase de cada campaña |
+
+**Ejemplo (figura 13), el tablero de 202006 del ensayo:**
+
+- 202005 y 202006 dicen «Pendiente»: su clase se conoce cuando entran 202007 y 202008.
+- La ganancia acumulada de MAIN, 640,20 M, suma solo 202001–04.
+- En 202001, MAIN ganó 263,45 M y la alternativa 261,25 M.
+- Es seguimiento: 2020 no se usó para decidir nada (sección 3).
+
+### 9.3 La página Mantenimiento
+
+![Figura 14. Página Mantenimiento del tablero de 202006 (ensayo): los pasos del mes y las alertas](figuras/14_tablero_mantenimiento.png)
+
+De arriba abajo:
+
+| Parte | Qué muestra | Cómo se lee |
+|----------------|------------------------------|------------------------------------------|
+| Pasos del mes (en inglés, *DAG*) | Recepción, validación, ingesta e imputación. Después, una rama por modelo: columnas, validación y puntaje. Al final, guardado, envíos, evaluación de t+2, CSV y reportes, y publicación | El color sale de los controles registrados: verde, validado; amarillo, con warnings; rojo, error; verde claro con borde punteado, sin registro. «Sin registro» no es ni éxito ni fallo. Un clic en un paso filtra sus alertas |
+| Detalle de alertas | Cada alerta del mes: paso, código, columna, qué significa, qué revisar y cuántas filas o columnas toca | Se filtra por severidad o se busca un código, un paso o una columna. Por ejemplo, `GUARD` muestra lo que hizo la guardia |
+| Estado de los nodos | Cada paso con su estado y sus segundos | Muestra dónde se fue el tiempo. En 202006, el reentrenamiento (`04_REFRESCO`) tardó 567,3 s |
+| Imputación | Si se completaron vacíos | MAIN no imputa: trabaja con los vacíos |
+| Exploración | Las dos estrategias y las ideas probadas, con su resultado y su veredicto (etapas 28 y 29) | Sale de `config/exploracion.json`. Si el archivo falta, dice «Exploración no disponible» y el mes sigue |
+| Detalle técnico | El modelo que puntuó (su release), los faltantes por columna y el puntaje medio | El release dice qué escalón de la cadena publicó (sección 9.5) |
+
+**Dos cosas que el diagrama de pasos no muestra bien:**
+
+- **La guardia (`03A_GUARDIA`) no tiene casilla.** Sus alertas están en el detalle de alertas y en el estado de los nodos. En la figura 14, «03 Ingesta» dice «sin registro» aunque la guardia reparó 35 columnas: 32 en cero y 3 por familia.
+- **El reentrenamiento (`04_REFRESCO`) pinta la casilla «04 Features SQL»** de la rama de MAIN.
+
+### 9.4 Las warnings de un mes y qué quieren decir
+
+La mayoría de las warnings no son fallas. En 202006, el contador marca 252 warnings y 0 errores:
+
+| Alerta | En 202006 | Qué quiere decir |
+|----------------------------|------|----------------------------------------------------|
+| `CONSTANT_COLUMN` | 206 | Una columna tiene el mismo valor en todos los clientes. Son 103 columnas, contadas una vez por modelo. 88 son cambios contra el mes anterior: sobre todo de las columnas que reparó la guardia (al poner el valor del mes anterior, el cambio da 0 para todos) y algunas que cambian igual para todos, como la antigüedad del cliente. Las otras 15 son productos sin uso ese mes, como cheques y descuentos |
+| `GUARD_ZERO_COLUMN_REPAIRED` | 32 | La guardia reparó una columna en cero con el último valor sano de cada cliente |
+| `GUARD_FAMILY_COLUMN_REPAIRED`, `GUARD_FAMILY_MOVED_NOT_REPAIRED` | 3 y 3 | Reparó una columna que se movió sola en su familia, o no tocó una familia que se movió entera (sección 5.2) |
+| `GUARD_STALE_REFERENCE_ACCEPTED` | 2 | Una columna marcada cuyo último mes sano es demasiado viejo: la guardia toma el mes como nueva referencia (etapa 26) |
+| `UNCALIBRATED_WEIGHTED_SCORE` | 2 | El puntaje ordena a los clientes; no es una probabilidad calibrada. Una por modelo |
+| `PROVISIONAL_MAIN_TOP_K_POLICY` | 1 | Los envíos son fijos: 4.500 por mes |
+| `IMPUTATION_NOT_DEFINED_PRESERVE_MISSING` | 1 | No se completaron vacíos: MAIN trabaja con ellos |
+| `NO_REFERENCE`, `SOURCE_FRESHNESS_UNKNOWN` | 1 y 1 | No hay una distribución guardada para comparar el archivo, y el archivo no trae su fecha de actualización. La comparación con el mes anterior la hace la guardia |
+
+En un mes sin columnas reparadas hay muchas menos. En 202001 fueron 33 warnings.
+
+### 9.5 Dónde se ve cada cosa que se puede preguntar en el oral
+
+| Pregunta | Dónde se ve |
+|----------------------------------------|----------------------------------------------------|
+| ¿Cuánto se ganó y cuánto ganó cada estrategia? | Negocio: recuadros, gráficos y comparación del mes. Con dos meses de atraso |
+| ¿Qué escalón de la cadena publicó? | Mantenimiento, detalle técnico: el release. `refresco-<mes>-…` es el reentrenado del mes; `main-opt27-2019-rearmado-v1`, el MAIN fijo. Si no fue el escalón 1, hay además un aviso de la cadena |
+| ¿Qué reparó la guardia? | Mantenimiento, detalle de alertas: buscar `GUARD`. Cada alerta dice la columna y el mes de referencia |
+| ¿Cuánto tardó cada paso? | Mantenimiento, estado de los nodos |
+| ¿Qué se probó para armar el pipeline? | Mantenimiento, exploración |
+
+**Ejemplo del escalón:** en el ensayo, 202001 y 202002 dicen `main-opt27-2019-rearmado-v1`, porque ahí el reentrenamiento todavía no arrancaba (sección 6.4). En 202001 aparece además el aviso `REFRESH_FAILED_FALLBACK_STATIC`. Desde 202003 dicen `refresco-<mes>-…`.
 
 **Cada aviso tiene un texto en palabras comunes** (`dashboard_issues.py`). Por ejemplo, la guardia avisa qué columna reparó y con qué mes de referencia.
 
@@ -870,6 +967,7 @@ El nodo `09C_CIERRE` aparece en el control de calidad solo si el cierre recortó
 - **2019 no es 2020.** La pandemia cambia el nivel de bajas y el valor de algunas columnas. En el ensayo, el reentrenamiento perdió en 202003–04 (sección 6.4).
 - **Una rotura que la guardia no ve llega entera al modelo.** El punto débil son las roturas suaves de escala (figura 8b).
 - **La guardia puede confundir un cambio real con una rotura.** La regla de familias protege de eso solo si la familia entera se mueve.
+- **Las 19 familias no se compararon con otras agrupaciones.** Las grandes, como Visa y Master con 25 columnas cada una, bloquean más reparaciones por una falsa alarma (sección 5.2).
 - **El tiempo depende de la VM.** El mismo código tardó entre 555 y 596 s en reentrenar. El reloj del mes garantiza los 900 s, pero un reentrenamiento lento cae al respaldo.
 - **La reserva de 90 s se midió en un solo mes** (202007). El reporte de 202009 tarda unos segundos más.
 - **Parte de la ganancia del reentrenamiento pasa por 90 columnas.** Sin las columnas de toda la historia (`relmaxT`, `relmediaT`, `desdemaxT`), reentrenar gana +1,47 M por mes en lugar de +8,07 M (`experimentos/03_refresco/README.md`). En el banco, las filas de entrenamiento calculan esas columnas con menos meses que los meses nuevos.
@@ -919,6 +1017,9 @@ La guardia pone a cada cliente su último valor sano. Sin eso, el modelo ve una 
 **¿La guardia puede dañar un mes sano?**
 Sí, un poco. En el escenario limpio, la regla de familias perdió 1,47 M por mes: reparó cambios reales, sobre todo `mpayroll` con el aguinaldo (etapa 21). En el roto ganó +15,77 M.
 
+**¿Con qué criterio se armaron las 19 familias?**
+Por producto del banco, con el diccionario de datos de la cátedra, antes de medir. Un cambio real mueve a todo un producto; las roturas de la cátedra tocan columnas sueltas. No se probaron otras agrupaciones (sección 5.2).
+
 **¿Qué pasa si al CSV le faltan clientes?**
 Parecerían bajas en los dos meses anteriores. El reentrenamiento controla la tasa de positivos: desde 1,76 % avisa y desde 16,5 % saca el mes. Además, una fila cortada con el cliente legible se conserva (etapa 30).
 
@@ -930,8 +1031,8 @@ Por cómo está armado el trabajo. Las decisiones usan clase solo hasta 201910. 
 **¿De dónde sale el 75 % roto y 25 % limpio?**
 Se fijó antes de medir, porque la cátedra avisó que los meses de la clase vienen modificados. No es 100 % porque las roturas simuladas son una suposición. Las etapas informan también cada escenario por separado (sección 4.3).
 
-**¿Qué ve el reporte de Data Science?**
-Qué modelo publicó y cómo le fue. Muestra la ganancia de cada estrategia cuando se conoce la clase, las alertas de la guardia, el escalón que publicó y la exploración.
+**¿Cómo se lee el tablero?**
+Tiene dos páginas. Negocio muestra cuánto ganó cada estrategia; la ganancia de un mes aparece dos meses después. Mantenimiento muestra qué pasó en cada paso del mes, cada aviso con qué revisar, el modelo que publicó y la exploración. La mayoría de las warnings no son fallas (sección 9).
 
 ### 11.4 Industrialización
 
@@ -1003,7 +1104,7 @@ Con una línea de configuración. Se agrega un release con su manifiesto y se ca
 | **LightGBM** | La librería que entrena los modelos: muchos árboles de decisión chicos, cada uno corrige los errores de los anteriores |
 | **DuckDB** | La base de datos del pipeline: un solo archivo, sin servidor, que se consulta con SQL |
 | **Quarto** | El programa que le da diseño gráfico a las páginas del reporte |
-| **Tablero** | Una página HTML del reporte (en inglés, *dashboard*). Hay tres: negocio, Data Science y avisos |
+| **Tablero** | El reporte del mes en HTML (en inglés, *dashboard*). Con Quarto tiene dos páginas, Negocio y Mantenimiento; sin Quarto, tres: Negocio, Data Science y Avisos (sección 9) |
 | **Lag y delta** | El valor de una columna uno o dos meses antes (lag) y cuánto cambió desde entonces (delta) |
 | **Semilla** | El número que fija el azar de un entrenamiento. Varias semillas son varios modelos que se promedian |
 | **AUC** | Qué tan bien ordena un modelo: 1 es un orden perfecto, 0,5 es al azar. Se informa, pero no decide |
@@ -1051,4 +1152,4 @@ Cada etapa tiene su carpeta en `experimentos/`, con un `README.md` (qué se prob
 | 28, 29 | `experimentos/28_contenido_exploracion/README.md`, `experimentos/29_exploracion_dashboard/README.md` | `config/exploracion.json` |
 | 30 | `experimentos/30_clientes_faltantes/README.md` | `experimentos/30_clientes_faltantes/resultados/` (`tasas_2019.json`, `escenario_2019.json`, `escenario_2019_25.json`). Commit `97e23da`, merge `f5fcb6a`; en la exploración, `8cb198f` (merge `bc04573`) |
 
-Las figuras se regeneran con `informe/scripts/generar_todo.py` (ver `informe/README.md`).
+Las figuras se regeneran con `informe/scripts/generar_todo.py` (ver `informe/README.md`). Las figuras 13 y 14 son capturas del tablero de 202006 del ensayo, tomadas con Chrome sin ventana.
