@@ -8,7 +8,7 @@ El informe para la defensa del pipeline mensual de bajas. Explica el mapa del pi
 | `informe_tecnico.pdf` | El mismo informe en PDF. El mapa completo va solo en una página apaisada |
 | `figuras/` | Las 13 figuras en PNG, más el mapa en SVG |
 | `scripts/` | El código que genera las figuras desde los resultados de `experimentos/` y `config/` |
-| `hacer_pdf.sh`, `codigo_partible.lua`, `mapa_apaisado.lua` | Pasan el informe a PDF |
+| `hacer_pdf.sh`, `codigo_partible.lua`, `mapa_apaisado.lua`, `filas_separadas.lua`, `tablas.tex` | Pasan el informe a PDF. Los dos últimos ponen una línea gris entre las filas de las tablas |
 
 ## Lo que falta completar
 

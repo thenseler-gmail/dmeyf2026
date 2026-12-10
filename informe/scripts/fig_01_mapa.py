@@ -11,8 +11,8 @@ AZ, AM, VE, GR = "guardado", "entrenamiento", "produccion", "afuera"
 
 def dibujar():
     e.aplicar()
-    W, H = 150, 82
-    fig, ax = e.lienzo(W, H, figsize=(21, 11.5))
+    W, H = 150, 84
+    fig, ax = e.lienzo(W, H, figsize=(21, 11.78))
     e.titulo_figura(fig, "El mapa completo del pipeline del grupo",
                     "mismo mapa de la cátedra · cada caja nombra su archivo y la etapa que la agregó")
 
@@ -57,55 +57,56 @@ def dibujar():
     # fila A: entrada
     ya = 41.5
     xs = [26, 45, 64, 83, 102]
-    e.caja(ax, xs[0], ya, bw, bh, VE, titulo="01 Recepción\n+ saneado", nuevo=True, etapa="25 · 30",
+    e.caja(ax, xs[0], ya, bw, bh, VE, titulo="01 Recepción\n+ saneado", nuevo=True, etapa="25 · 30", bloque="1",
            lineas=["arregla formato,", "conserva al cliente"], tam_titulo=9.6)
-    e.caja(ax, xs[1], ya, bw, bh, VE, titulo="02 Validación", lineas=["esquema, tipos", "avisos"],
+    e.caja(ax, xs[1], ya, bw, bh, VE, titulo="02 Validación raw", bloque="1", lineas=["esquema, tipos", "avisos"],
            tam_titulo=9.6)
-    e.caja(ax, xs[2], ya, bw, bh, VE, titulo="03 Ingesta", lineas=["append a la", "historia"],
+    e.caja(ax, xs[2], ya, bw, bh, VE, titulo="03 Ingesta", bloque="1", lineas=["append a la", "historia"],
            tam_titulo=9.6)
-    e.caja(ax, xs[3], ya, bw, bh, VE, titulo="03A Guardia", nuevo=True, etapa="09·12·21·26",
+    e.caja(ax, xs[3], ya, bw, bh, VE, titulo="03A Guardia", nuevo=True, bloque="2", etapa="09·12·21·26",
            lineas=["detecta y repara", "columnas rotas"], tam_titulo=9.6)
-    e.caja(ax, xs[4], ya, bw, bh, VE, titulo="03B Faltantes", lineas=["los deja pasar", "(sin imputar)"],
+    e.caja(ax, xs[4], ya, bw, bh, VE, titulo="03B Imputación", bloque="2", lineas=["los deja pasar", "(sin imputar)"],
            tam_titulo=9.6)
     for x in xs[:-1]:
         e.flecha(ax, [(x + bw, ya + bh / 2), (x + bw + 2, ya + bh / 2)])
 
     # fila B: dos procesos en paralelo
     yb = 54
-    e.caja(ax, 26, yb, 36, bh, VE, titulo="04 Reentrenar MAIN", nuevo=True, etapa="03 · 22 · 24 · 30",
+    e.caja(ax, 26, yb, 36, bh, "reentrena", titulo="04_REFRESCO · Reentrenar MAIN", bloque="3a", nuevo=True, etapa="03 · 22 · 24 · 30",
            lineas=["clase madura: t−5 → t−2 · 3 semillas", "tope: el reloj del mes",
                    "sin meses con bajas falsas"], tam_titulo=9.8)
-    e.caja(ax, 64, yb, bw, bh, VE, titulo="Columnas del\nmes, una vez", nuevo=True, etapa="22",
-           lineas=["1.653 columnas"], tam_titulo=9.4)
-    e.caja(ax, 83, yb, bw, bh, VE, titulo="06P Provisorio", nuevo=True, etapa="23",
+    e.caja(ax, 64, yb, bw, bh, "features", titulo="04 Features SQL\n05 Validación matriz", nuevo=True, etapa="22", bloque="3b",
+           lineas=["1.653 columnas, una vez"], tam_titulo=9.0)
+    e.caja(ax, 83, yb, bw, bh, "features", titulo="06P Provisorio", nuevo=True, etapa="23", bloque="3b",
            lineas=["lista temprana", "en output/"], tam_titulo=9.6)
-    e.caja(ax, 102, yb, bw, bh, VE, titulo="Puntaje de la\nalternativa", nuevo=True, etapa="27",
+    e.caja(ax, 102, yb, bw, bh, "features", titulo="06 Scoring\nalternativa", nuevo=True, etapa="27", bloque="3b",
            lineas=["modelo_roturas"], tam_titulo=9.4)
-    e.flecha(ax, [(81, yb + bh / 2), (83, yb + bh / 2)])
-    e.flecha(ax, [(100, yb + bh / 2), (102, yb + bh / 2)])
-    ax.text(63, yb - 0.9, "en paralelo", fontsize=7.4, ha="center", va="center", color=e.VERDE,
+    e.flecha(ax, [(81, yb + bh / 2), (83, yb + bh / 2)], color=e.FEATURES)
+    e.flecha(ax, [(100, yb + bh / 2), (102, yb + bh / 2)], color=e.FEATURES)
+    ax.text(63, yb - 0.9, "dos procesos en paralelo", fontsize=7.4, ha="center", va="center", color=e.VERDE,
             fontweight="bold", family=e.MONO)
     # bajada desde la fila A
-    e.flecha(ax, [(110.5, ya + bh), (110.5, ya + bh + 1.2), (44, ya + bh + 1.2), (44, yb)])
-    e.flecha(ax, [(72.5, ya + bh + 1.2), (72.5, yb)])
+    ax.plot([110.5, 110.5, 44], [ya + bh, ya + bh + 1.2, ya + bh + 1.2], color=e.FLECHA, lw=1.4, zorder=2)
+    e.flecha(ax, [(44, ya + bh + 1.2), (44, yb)], color=e.REENTRENA, ancho=1.8)
+    e.flecha(ax, [(72.5, ya + bh + 1.2), (72.5, yb)], color=e.FEATURES, ancho=1.8)
 
     # fila C: puntaje oficial y salidas
     yc = 66.5
-    e.caja(ax, 26, yc, bw, bh, VE, titulo="06 Puntaje\noficial", nuevo=True, etapa="23",
+    e.caja(ax, 26, yc, bw, bh, VE, titulo="06 Scoring\noficial", nuevo=True, etapa="23", bloque="4",
            lineas=["cadena de respaldo"], tam_titulo=9.4)
-    e.caja(ax, 45, yc, bw, bh, VE, titulo="07–08 Guardar\ny envíos", lineas=["4.500 con mayor", "puntaje"],
+    e.caja(ax, 45, yc, bw, bh, VE, titulo="07 Persistir scores\n08 Estrategia de envío", bloque="4", lineas=["4.500 con mayor", "puntaje"],
            tam_titulo=9.4)
-    e.caja(ax, 64, yc, bw, bh, VE, titulo="Evaluar t−2", lineas=["la clase maduró:", "ganancia real"],
+    e.caja(ax, 64, yc, bw, bh, VE, titulo="EVAL\nEvaluación t+2", bloque="5", lineas=["campaña de t−2:", "ganancia real"],
            tam_titulo=9.6)
-    e.caja(ax, 83, yc, bw, bh, VE, titulo="09 CSV y\nreporte", nuevo=True, etapa="28 · 29",
+    e.caja(ax, 83, yc, bw, bh, VE, titulo="09 CSV y\nreportes", nuevo=True, etapa="28 · 29", bloque="5",
            lineas=["Negocio · DS", "Exploración"], tam_titulo=9.4)
-    e.caja(ax, 102, yc, bw, bh, VE, titulo="09C Cierre", nuevo=True, etapa="24",
-           lineas=["90 s reservados", "recorta y avisa"], tam_titulo=9.6)
+    e.caja(ax, 102, yc, bw, bh, VE, titulo="09C Cierre\nPUB Publicación", nuevo=True, etapa="24", bloque="5",
+           lineas=["90 s reservados", "recibo · .ready.json"], tam_titulo=9.6)
     for x in (26, 45, 64, 83):
         e.flecha(ax, [(x + bw, yc + bh / 2), (x + bw + 2, yc + bh / 2)])
-    e.flecha(ax, [(34.5, yb + bh), (34.5, yc)])
+    e.flecha(ax, [(34.5, yb + bh), (34.5, yc)], color=e.REENTRENA, ancho=1.8)
     e.flecha(ax, [(91.5, yb + bh), (91.5, yb + bh + 1.3), (40, yb + bh + 1.3), (40, yc)],
-             punteada=True)
+             punteada=True, color=e.FEATURES, ancho=1.8)
     ax.text(66, yb + bh + 2.1, "tabla del mes y provisorio", fontsize=7.6, family=e.MONO,
             color=e.TINTA_SUAVE, ha="center", va="center")
 
@@ -137,8 +138,13 @@ def dibujar():
         (e.AZUL_SUAVE, "Datos guardados", e.AZUL),
         (e.AMBAR_SUAVE, "Entrenamiento (offline)", e.AMBAR),
         (e.VERDE_SUAVE, "Producción (batch)", e.VERDE),
+        (e.REENTRENA_SUAVE, "3a Reentrenamiento", e.REENTRENA),
+        (e.FEATURES_SUAVE, "3b Features SQL", e.FEATURES),
         (e.BLANCO, "De afuera / para afuera", e.LINEA_FUERTE),
     ])
+    ax.text(2, 82, "bloques del mes (esquina de cada caja):  1 Recepción e ingesta  ·  2 Guardia e imputación  ·  "
+            "3a Reentrenamiento y 3b Features SQL, en paralelo  ·  4 Scoring oficial y envíos  ·  5 Cierre",
+            fontsize=8.6, family=e.MONO, color=e.TINTA_SUAVE, va="center")
     ax.text(112, 79.5, "borde grueso + etiqueta = lo agregó el grupo (número de etapa)",
             fontsize=8.4, family=e.MONO, color=e.TINTA_SUAVE, va="center")
     return fig

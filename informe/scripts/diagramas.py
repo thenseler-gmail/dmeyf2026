@@ -90,17 +90,20 @@ def meses():
 
 # ---------------------------------------------------------------- figura 7
 def cadena():
-    W, H = 100, 60
-    fig, ax = e.lienzo(W, H, figsize=(13, 7.8))
+    W, H = 100, 63
+    fig, ax = e.lienzo(W, H, figsize=(13, 8.19))
     e.titulo_figura(fig, "La cadena de respaldo: siempre hay una lista",
-                    "qué publica el pipeline según lo que falle · regla escrita antes (etapas 19 y 23)")
+                    "nodo 06 Scoring de MAIN (bloque 4) · qué publica según lo que falle · "
+                    "regla escrita antes (etapas 19 y 23)")
     pasos = [
-        ("1 · MAIN reentrenado del mes", ["ventana t−5 → t−2 · 3 semillas", "tope: el reloj del mes (etapa 24)",
-                                          "sin meses con bajas falsas (etapa 30)"], True),
-        ("2 · MAIN reentrenado del mes anterior", ["ventana t−6 → t−3 · es el provisorio,",
-                                                   "ya escrito en output/ (~415 s)"], True),
-        ("3 · MAIN fijo", ["201903 → 201910 · 20 semillas", "nueve a once meses de atraso"], False),
-        ("4 · modelo_roturas (la alternativa)", ["su propia campaña", "último escalón"], True),
+        ("1 · MAIN reentrenado del mes", ["sale de 3a (04_REFRESCO) · t−5 → t−2 · 3 semillas",
+                                          "tope: el reloj del mes (etapa 24)",
+                                          "sin meses con bajas falsas (etapa 30)"], True, "reentrena"),
+        ("2 · MAIN reentrenado del mes anterior", ["ventana t−6 → t−3 · es el provisorio",
+                                                   "(06P_PROVISORIO de 3b), ya en output/"], True, "features"),
+        ("3 · MAIN fijo", ["201903 → 201910 · 20 semillas", "nueve a once meses de atraso"], False, VE),
+        ("4 · modelo_roturas (la alternativa)", ["su propia campaña, puntuada en 3b", "último escalón"], True,
+         "features"),
     ]
     condiciones = [
         "si falla o el reloj del mes lo corta",
@@ -108,8 +111,8 @@ def cadena():
         "si MAIN no puntúa",
     ]
     y = 11
-    for k, (tit, lineas, nuevo) in enumerate(pasos):
-        e.caja(ax, 6, y, 44, 8.5, VE, titulo=tit, lineas=lineas, nuevo=nuevo, tam_titulo=10.5,
+    for k, (tit, lineas, nuevo, tipo) in enumerate(pasos):
+        e.caja(ax, 6, y, 44, 8.5, tipo, titulo=tit, lineas=lineas, nuevo=nuevo, tam_titulo=10.5,
                etapa={0: "03·22·24·30", 1: "23", 2: "", 3: "27"}[k] or None)
         if k < 3:
             e.flecha(ax, [(28, y + 8.5), (28, y + 12)], texto=condiciones[k],
@@ -118,11 +121,16 @@ def cadena():
     e.caja(ax, 58, 11, 38, 20, GR, tag="Siempre", titulo="CSV + reporte + aviso",
            lineas=["el que publica se registra", "como oficial y se evalúa a t+2", "",
                    "cada escalón deja un aviso", "con texto en palabras comunes"], tam_titulo=11)
-    e.caja(ax, 58, 35, 38, 11.5, VE, titulo="Antes de la cadena", nuevo=True, etapa="25",
+    e.caja(ax, 58, 35, 38, 11.5, VE, tag="Antes de la cadena", titulo="02 Validación raw", nuevo=True, etapa="25",
            lineas=["CSV con formato inválido:", "se publica una copia saneada"], tam_titulo=10.5)
-    e.caja(ax, 58, 49.5, 38, 9, VE, titulo="09C Cierre por reloj", nuevo=True, etapa="24",
+    e.caja(ax, 58, 49.5, 38, 9, VE, titulo="09C_CIERRE: cierre por reloj", nuevo=True, etapa="24",
            lineas=["90 s reservados para cerrar el mes;", "sin tiempo: sin comparación o sin",
                    "Quarto, siempre con lista y aviso"], tam_titulo=10)
+    e.leyenda_mapa(ax, 6, 61.3, [
+        (e.REENTRENA_SUAVE, "modelo entrenado en 3a; se puntúa en 4", e.REENTRENA),
+        (e.FEATURES_SUAVE, "puntaje ya hecho en 3b: se reusa", e.FEATURES),
+        (e.VERDE_SUAVE, "modelo fijo; se puntúa en 4", e.VERDE),
+    ])
     return fig
 
 

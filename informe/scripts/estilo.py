@@ -39,6 +39,12 @@ ROTO = "#B23A2E"          # rojo ladrillo: escenario roto
 LIMPIO = "#5B7A99"        # gris azulado: escenario limpio
 NO_ADOPTADA = "#A7AFB9"
 
+# Los dos procesos que corren en paralelo dentro del mes (mapa completo)
+REENTRENA = "#5B3F8C"       # 3a Reentrenamiento: violeta
+REENTRENA_SUAVE = "#E9E3F5"
+FEATURES = "#A3245A"        # 3b Features SQL: frambuesa
+FEATURES_SUAVE = "#F7DFEA"
+
 FUENTE = "Arial"          # la cátedra usa Roboto, con Arial de respaldo
 MONO = "Menlo"
 
@@ -100,6 +106,8 @@ ESTILOS_CAJA = {
     "produccion": (VERDE_SUAVE, VERDE),
     "afuera": (BLANCO, LINEA_FUERTE),
     "pendiente": (BLANCO, VERDE),
+    "reentrena": (REENTRENA_SUAVE, REENTRENA),
+    "features": (FEATURES_SUAVE, FEATURES),
 }
 
 
@@ -113,7 +121,7 @@ def lienzo(ancho, alto, figsize):
 
 
 def caja(ax, x, y, w, h, tipo, titulo=None, tag=None, lineas=(), etapa=None,
-         nuevo=False, tam_titulo=10.5, tam_linea=8.2, punteada=False, radio=0.6):
+         nuevo=False, tam_titulo=10.5, tam_linea=8.2, punteada=False, radio=0.6, bloque=None):
     relleno, borde = ESTILOS_CAJA[tipo]
     grosor = 2.6 if nuevo else 1.4
     estilo = (0, (4, 3)) if (punteada or tipo == "pendiente") else "solid"
@@ -143,6 +151,10 @@ def caja(ax, x, y, w, h, tipo, titulo=None, tag=None, lineas=(), etapa=None,
             ax.text(x + w / 2, cy, t, ha="center", va="center", fontsize=tam_linea, family=MONO,
                     color=TINTA_SUAVE, zorder=4)
         cy += alto_fila[k] / 2
+    if bloque:
+        ax.text(x + 0.35, y + 0.3, bloque, ha="left", va="top", fontsize=7.4, family=MONO,
+                color=borde, fontweight="bold", zorder=5,
+                bbox=dict(boxstyle="round,pad=0.2", facecolor=BLANCO, edgecolor=borde, linewidth=1.0))
     if etapa:
         ax.text(x + w - 0.35, y + 0.3, etapa, ha="right", va="top", fontsize=6.6, family=MONO,
                 color=BLANCO, zorder=5,
