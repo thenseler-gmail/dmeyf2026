@@ -5,17 +5,17 @@
 **Repositorio:** `thenseler-gmail/dmeyf2026`, rama `tp3-pipeline`.
 **Estado del registro:** 2026-12-08. Etapas 01 a 30 cerradas.
 
-## Reglas de escritura de este informe
+## El trabajo en cinco minutos
 
-Este informe aplica las reglas de ASD-STE100, adaptadas al español:
+Un guion para el oral. Cada punto dice qué contar, con qué figura y dónde está el detalle.
 
-- Una palabra tiene un solo significado. La tabla de términos define cada palabra técnica.
-- Una oración tiene una sola idea y 25 palabras como máximo.
-- Un párrafo tiene 6 oraciones como máximo.
-- Los verbos están en voz activa y en tiempo simple.
-- La información principal va primero.
-
-Cada número cita su fuente en este repositorio: el `README.md` de cada experimento, `config/exploracion.json` o un archivo `experimentos/NN_<nombre>/resultados/*.json`. Las figuras salen de esos archivos con los scripts de `informe/scripts/`.
+1. **El problema** (resumen). Cada mes llega un CSV crudo con todos los clientes. En menos de 15 minutos, el pipeline elige a 4.500 clientes para ofrecerles un estímulo y actualiza un reporte. Un acierto (un `BAJA+2` con estímulo) paga 39 errores. En clase, los meses llegan rotos a propósito y el modelo tiene 9 a 11 meses de atraso.
+2. **El mapa** (figura 1 y sección 2.2). Cuatro zonas: datos guardados, entrenamiento, producción y salida. Cada mes pasa por 12 pasos en orden; dos corren en paralelo para ganar tiempo. Cada paso dice qué hace si falla.
+3. **Cómo se decidió** (figura 10 y sección 4). Cada idea se probó en un simulacro con meses de 2019, corriendo el pipeline real. Entra si gana dinero, si el mes sigue en 15 minutos y si pasan las pruebas.
+4. **Las dos estrategias** (figuras 8a y 7, sección 5). La oficial repara los datos rotos y reentrena el modelo cada mes. La alternativa es un modelo que aprendió con datos rotos a propósito. Si algo falla, una cadena de respaldo publica igual una lista.
+5. **Cuánto gana** (figuras 5 y 3, sección 6). Reentrenar suma 8,07 M por mes. Los meses rotos costaban 34,83 M por mes; con la guardia, la distancia baja a 9,17 M.
+6. **Los 15 minutos** (figura 11, sección 7). Un solo reloj para todo el mes, con 90 s reservados para cerrar. Un mes normal tarda 628,4 s; con trabas forzadas, el peor tardó 890,9 s.
+7. **Lo que no se sabe** (sección 10). El simulacro tiene 3 meses, 2019 no tiene pandemia y la guardia casi no ve los cambios suaves de escala.
 
 ## Estado
 
@@ -24,6 +24,7 @@ Cada número cita su fuente en este repositorio: el `README.md` de cada experime
 - En el escenario roto del banco de 2019, la guardia sube la ganancia de la oficial de 226,78 a 252,08 M por mes (sección 6.3).
 - Un archivo con clientes de menos ya no llena de bajas falsas el reentrenamiento (etapa 30, sección 5.5).
 - La alternativa es un modelo distinto: aprende con columnas rotas a propósito. Empata con la comparación anterior (+0,55 M por mes).
+- **Fuentes:** cada número cita su archivo en este repositorio: el `README.md` de cada experimento, `config/exploracion.json` o `experimentos/NN_<nombre>/resultados/*.json`. Las figuras salen de esos archivos con los scripts de `informe/scripts/`.
 - **Pendiente — ensayo final:** 202001–06 desde cero sobre `bc04573`, más el 202007 sintético y un 202007 con el reentrenamiento demorado. El verificador lo revisa en una sesión nueva. De ahí salen los tiempos por mes, la etapa 30 en la VM y las suites completas con las etapas 24 y 30 juntas. `[COMPLETAR]`
 
 ## Términos
@@ -38,9 +39,10 @@ Cada número cita su fuente en este repositorio: el `README.md` de cada experime
 | **Estímulo** | La oferta que el banco envía a un cliente para retenerlo |
 | **Envíos** | La cantidad de clientes que reciben el estímulo. El pipeline envía 4.500 por mes |
 | **`probabilidad`** | La columna del CSV de salida. Es el puntaje del modelo, sin calibrar: ordena a los clientes, no es una probabilidad de `BAJA+2` |
-| **Clase madura** | La clase de un mes ya conocida. La clase de t se conoce cuando entra t+2 |
+| **Clase** | Lo que se quiere predecir: `BAJA+1`, `BAJA+2` o `CONTINUA`. El archivo no la trae: se deduce de los meses siguientes (sección 3) |
+| **Clase ya conocida** | La clase de un mes que ya se puede calcular. La clase de t se conoce cuando entra t+2 |
 | **MAIN** | El modelo de la estrategia final de Experimentos Colaborativos (`PAQ_P3`): LightGBM, 1.653 columnas, 20 semillas, entrenado con 201903–201910 |
-| **Reentrenamiento** | MAIN entrenado otra vez cada mes con los 4 meses de clase madura más recientes (t−5 a t−2), 3 semillas. El reloj del mes le pone el tope |
+| **Reentrenamiento** | MAIN entrenado otra vez cada mes con los 4 meses más recientes con clase ya conocida (t−5 a t−2), 3 semillas. El reloj del mes le pone el tope |
 | **Oficial** | La estrategia que decide los envíos: MAIN reentrenado, sobre datos que la guardia reparó |
 | **Alternativa** | La segunda estrategia: `modelo_roturas`, un modelo fijo entrenado con columnas rotas a propósito |
 | **`control_sin90`** | La comparación anterior a la etapa 27: MAIN fijo con 90 columnas vacías. El banco y el ensayo de 2020 la usaron |
@@ -56,6 +58,23 @@ Cada número cita su fuente en este repositorio: el `README.md` de cada experime
 | **Tasa de positivos** | `BAJA+1` y `BAJA+2` sobre las filas de un mes. Controla la clase del reentrenamiento (etapa 30) |
 | **Etapa NN** | Un paso del trabajo, con una pregunta, un branch, un `README.md` en `experimentos/NN_<nombre>/` y un veredicto |
 | **Merge** | La entrada de un branch a `tp3-pipeline`, la rama de producción |
+| **Branch** | Una copia del código donde se prueba un cambio sin tocar la versión de producción |
+| **LightGBM** | La librería que entrena los modelos: muchos árboles de decisión chicos, cada uno corrige los errores de los anteriores |
+| **DuckDB** | La base de datos del pipeline: un solo archivo, sin servidor, que se consulta con SQL |
+| **Quarto** | El programa que le da diseño gráfico a las páginas del reporte |
+| **Tablero** | Una página HTML del reporte (en inglés, *dashboard*). Hay tres: negocio, Data Science y avisos |
+| **Lag y delta** | El valor de una columna uno o dos meses antes (lag) y cuánto cambió desde entonces (delta) |
+| **Semilla** | El número que fija el azar de un entrenamiento. Varias semillas son varios modelos que se promedian |
+| **AUC** | Qué tan bien ordena un modelo: 1 es un orden perfecto, 0,5 es al azar. Se informa, pero no decide |
+| **Intervalo del 95 %** | El rango en el que cae la diferencia de ganancia si se repite el sorteo de clientes. Si no toca el cero, la diferencia no depende de qué clientes tocaron (sección 4.3) |
+| **Remuestreo (bootstrap)** | Sortear los clientes de nuevo, con reposición, para ver cuánto cambia un resultado. Se repite 1.000 veces |
+| **Fuga de información** | Usar, sin querer, un dato que en la realidad todavía no se tendría. Infla los resultados (sección 3) |
+| **Huella sha256** | Un código que se calcula con el contenido de un archivo. Si cambia un solo byte, cambia la huella |
+| **Byte a byte** | Dos archivos idénticos en todo su contenido. Se usa para comprobar que un cambio no tocó los puntajes |
+| **Release y manifiesto** | El paquete de un modelo (sus archivos) y la lista de esos archivos con su huella |
+| **Suite de pruebas** | Un grupo de pruebas automáticas del código. Hay tres (sección 8.2) |
+| **VM** | Una computadora alquilada en Google Cloud. En clase, el pipeline corre en una |
+| **Snapshot** | Una copia completa del disco de la VM, para volver atrás |
 
 ## Resumen
 
@@ -115,7 +134,7 @@ El 40 % de la nota de la competencia sale de cuatro criterios. Un criterio fuert
 |---|---|---|
 | Calidad de los scores | Curvas de ganancia y estabilidad | Secciones 6.1 y 6.4 |
 | Exploración | Originalidad y justificación | Secciones 5 y 6.2 |
-| Medición | Calidad del reporte y de sus métricas | Sección 9 |
+| Medición | Calidad del reporte y de sus métricas | Secciones 4.3 y 9 |
 | Industrialización | Proceso claro, partes reemplazables, todo el equipo lo opera | Secciones 2, 7 y 8 |
 
 ### 1.3 Respuestas del tutor (2026-12-07)
@@ -140,11 +159,11 @@ La figura 1 sigue el mapa de la presentación de la cátedra ("El mapa completo"
 - **A la izquierda, los datos guardados.** Una base DuckDB (`state/churn.duckdb`) guarda la historia cruda, las columnas armadas, los puntajes, las campañas y la evaluación.
 - **Arriba, el entrenamiento.** Corre fuera del mes, solo con 2019, en horas de VM.
 - **Abajo, la producción.** Corre un mes por vez, en menos de 900 s.
-- **A la derecha, lo que sale.** El CSV para marketing, los dashboards y el marcador `.ready.json`.
+- **A la derecha, lo que sale.** El CSV para marketing, los tableros y el marcador `.ready.json` ("mes terminado").
 
 Un borde grueso con una etiqueta indica una pieza que agregó el grupo. La etiqueta da el número de etapa. En el PDF, la figura va sola en una página apaisada.
 
-### 2.1 Entrenamiento (offline)
+### 2.1 Entrenamiento (antes de la clase, fuera del mes)
 
 | Pieza | Qué hace | Archivo | Etapa |
 |----------------|----------------------------------|----------------------------------------|----------|
@@ -182,7 +201,7 @@ El reloj del mes arranca con `procesar`, antes de la recepción. El límite es d
 | 7 | Puntaje oficial (06) | Prueba la cadena de respaldo (sección 5.4): reentrenado del mes, del mes anterior, MAIN fijo y alternativa. Cada escalón entra solo si termina antes del cierre | Si ningún escalón puntúa, el mes falla. En `output/` queda la mejor lista ya escrita |
 | 8 | Guardado (07) y envíos (08) | Guarda los puntajes en una transacción, sin pisar lotes anteriores. Marca los 4.500 de mayor puntaje; los empates se resuelven por `numero_de_cliente` | Revierte la transacción; el mes falla y queda el provisorio |
 | 9 | Publicación de la lista | Copia la lista oficial a `output/churn_<mes>.csv`. Desde acá, marketing ya tiene su lista | — |
-| 10 | Evaluación de t−2 | Calcula la ganancia y la AUC de la campaña de t−2, cuya clase ya maduró | — |
+| 10 | Evaluación de t−2 | Calcula la ganancia y la AUC de la campaña de t−2, cuya clase ya se conoce | — |
 | 11 | Reporte (09) | Arma los tableros de negocio, de Data Science y de avisos. Quarto usa lo que queda del mes | Sin tiempo o con error de Quarto: las mismas páginas sin diseño (`PRESENTATION_PLAIN_PAGES`) |
 | 12 | Cierre (09C) | Escribe el recibo con la huella de cada archivo, publica los tableros y deja `churn_<mes>.ready.json` | Mes de más de 900 s: publica igual, con `MONTH_OVER_TIME` |
 
@@ -215,15 +234,15 @@ La presentación de la cátedra cierra con cinco preguntas. Estas son las respue
 |---|---|
 | **1. ¿Dónde se guarda la historia?** | En una sola base DuckDB que crece mes a mes. Guarda el crudo y, además, las columnas armadas de los meses que entran en la ventana del reentrenamiento. Así el mes nuevo no recalcula el pasado |
 | **2. ¿Cómo se construyen las columnas?** | Con el mismo SQL versionado en entrenamiento y en producción (`sql/duckdb/`). La etapa 16 comprobó que el modelo rearmado da los mismos puntajes byte a byte |
-| **3. ¿Qué se hace en el entrenamiento?** | Todo lo caro: la receta de MAIN, sus hiperparámetros, los rangos de la guardia y el modelo de la alternativa. Todo con 2019 |
-| **4. ¿Qué se hace en producción?** | Reparar el mes, reentrenar MAIN con la clase madura y puntuar dos modelos. No se cambian hiperparámetros ni columnas |
-| **5. ¿Qué muestra el reporte?** | Ganancia por mes cuando la clase madura, comparación de las dos estrategias, alertas de datos y la exploración (sección 9) |
+| **3. ¿Qué se hace en el entrenamiento?** | Todo lo caro: las columnas de MAIN, sus hiperparámetros, los rangos de la guardia y el modelo de la alternativa. Todo con 2019 |
+| **4. ¿Qué se hace en producción?** | Reparar el mes, reentrenar MAIN con la clase ya conocida y puntuar dos modelos. No se cambian hiperparámetros ni columnas |
+| **5. ¿Qué muestra el reporte?** | Ganancia por mes cuando se conoce la clase (dos meses después), comparación de las dos estrategias, alertas de datos y la exploración (sección 9) |
 
 ### 2.4 El modelo MAIN: cómo se construyó
 
-Fuentes: la receta, en `artifacts/models/releases/main-opt27-2019-rearmado-v1/training.json`. Las cifras de ganancia, fuera de este repositorio: el informe de Experimentos Colaborativos (`feature_historico`) y, para los hiperparámetros, la rama `feat/optuna-paq-p3` de ese repositorio (`resultados/optuna/`).
+Fuentes: cómo está armado, en `artifacts/models/releases/main-opt27-2019-rearmado-v1/training.json`. Las cifras de ganancia, fuera de este repositorio: el informe de Experimentos Colaborativos (`feature_historico`) y, para los hiperparámetros, la rama `feat/optuna-paq-p3` de ese repositorio (`resultados/optuna/`).
 
-**La receta.** MAIN es un LightGBM con 1.653 columnas, armadas con el mismo SQL en entrenamiento y en producción. Todas salen de las 152 columnas del archivo:
+**Cómo está armado.** MAIN es un LightGBM con 1.653 columnas, armadas con el mismo SQL en entrenamiento y en producción. Todas salen de las 152 columnas del archivo:
 
 | Bloque | Qué agrega | Columnas |
 |--------|------------------------------------------------------------|---------:|
@@ -254,7 +273,7 @@ Las 30 variables curadas salen de un ranking automático de importancia, solo co
 | Los cuatro bloques ACH | +1,61 | −0,92 a 4,13 |
 | Peso 3 a los `BAJA+2` | +1,10 | −1,12 a 3,33 |
 | Visa y Master combinadas, y los cambios relativos (MVH y R) | +2,20 | −0,10 a 4,50 |
-| **La receta completa contra el modelo base (AC)** | **+9,00** | **5,18 a 12,82** |
+| **MAIN completo contra el modelo base (AC)** | **+9,00** | **5,18 a 12,82** |
 | Hiperparámetros de la prueba 27 (201909–10, 10 semillas) | +0,57 | −2,57 a 3,70 |
 
 - **Lo firme:** la historia corta y la historia curada. Sus intervalos no tocan el cero.
@@ -288,7 +307,7 @@ Por eso la clase de un mes se conoce dos meses después. También por eso un cli
 - Ninguna decisión usa la clase de 201911 o posterior.
 - Las reglas se fijan antes de medir. El peso 75/25 y el límite k = 2 de la guardia se fijaron sin mirar 2020.
 - La ganancia de 2020 es seguimiento. No elige ni ajusta estrategias (figura 9).
-- El reentrenamiento en producción usa solo clase madura: hasta t−2.
+- El reentrenamiento en producción usa solo clase ya conocida: hasta t−2.
 - Los umbrales de la etapa 30 salen de 2019: el aviso es 1,5 veces la tasa de positivos más alta de 201901–08.
 
 ---
@@ -299,7 +318,7 @@ Por eso la clase de un mes se conoce dos meses después. También por eso un cli
 
 Fuente: `experimentos/01_banco_2019/README.md`, `experimentos/04_meses_rotos/README.md`.
 
-- El banco corre **el pipeline real**, no una copia offline. Así mide la ganancia y el tiempo en la misma corrida.
+- El banco corre **el pipeline real**, no una copia aparte del código. Así mide la ganancia y el tiempo en la misma corrida.
 - MAIN del banco aprende con 201903–06. El pipeline procesa 201908, 201909 y 201910, en orden.
 - Un script evalúa cada mes con la clase de 2019 y con los mismos 4.500 envíos.
 - La línea de base inicial fue 216,15 / 252,45 / 292,05 M en 201908–10.
@@ -322,11 +341,25 @@ No se pide significancia ni una mayoría de semillas a favor. Una estrategia que
 
 **Las herramientas** (lo que no cambia el pipeline) tienen su propio criterio. Entran si no tocan `src/`, si alguien las va a usar y si su control salió bien.
 
-### 4.3 La precisión de cada número
+### 4.3 Cómo se lee un número
 
-- El intervalo del 95 % sale de 1.000 remuestreos de clientes, emparejados entre las dos estrategias.
-- El banco tiene 3 meses. Un mes más o menos cambia mucho el promedio.
-- Elegir entre muchas configuraciones infla el resultado. Por eso cada etapa fija su regla antes de medir.
+Fuente: `experimentos/01_banco_2019/evaluar_banco.py` y `experimentos/21_familias_guardia/README.md`.
+
+Cada resultado del banco se informa igual. El ejemplo es la etapa 21, la reparación por familias:
+
+| Parte | Ejemplo | Qué quiere decir |
+|------------------------|--------------------------|--------------------------------------------------|
+| Diferencia por mes, escenario roto | +15,77 M | Cuánto más gana por mes la versión nueva que la vigente, con columnas rotas a propósito. Promedio de 201908–10 |
+| Diferencia por mes, escenario limpio | −1,47 M | Lo mismo, con los datos tal como vienen. En este escenario la regla repara de más y pierde |
+| Ganancia esperada | 0,75 × 15,77 + 0,25 × (−1,47) = +11,46 M | El número que decide el merge. El 75/25 se fijó antes de medir: la cátedra avisó que los meses de la clase vienen rotos |
+| Intervalo del 95 % | [4,93 ; 17,99] | Dónde cae la ganancia esperada si se sortean otros clientes. Como no toca el cero, la ganancia no es casualidad |
+
+**Cómo sale el intervalo (remuestreo de clientes).** Dentro de cada mes se sortean clientes con reposición, tantos como hay: algunos salen dos veces y otros ninguna. Con esa muestra se calcula la diferencia entre las dos versiones, con los mismos clientes para las dos. Se repite 1.000 veces. El intervalo deja afuera el 2,5 % de resultados más bajos y el 2,5 % más altos.
+
+**Lo que el intervalo no mide:**
+
+- Otros meses: el banco tiene 3. Un mes más o menos cambia mucho el promedio.
+- El efecto de elegir: probar muchas configuraciones y quedarse con la mejor infla el resultado. Por eso cada etapa fija su regla antes de medir.
 
 ![Figura 10. Cómo entra un cambio al pipeline](figuras/10_flujo_de_trabajo.png)
 
@@ -338,7 +371,7 @@ No se pide significancia ni una mayoría de semillas a favor. Una estrategia que
 
 La oficial responde a los dos problemas principales con dos piezas:
 
-- **Contra el modelo viejo:** reentrena MAIN cada mes con los 4 meses más recientes con clase (etapa 03). Misma receta, mismos hiperparámetros, 3 semillas.
+- **Contra el modelo viejo:** reentrena MAIN cada mes con los 4 meses más recientes con clase (etapa 03). Mismas columnas, mismos hiperparámetros, 3 semillas.
 - **Contra las columnas rotas:** la guardia repara el mes antes de armar las columnas (etapas 09, 12, 21 y 26).
 - **Contra la clase sucia:** el reentrenamiento controla la tasa de positivos de cada mes de la ventana (etapa 30, sección 5.5).
 
@@ -348,15 +381,32 @@ El reentrenamiento gana porque el modelo aprende con meses más cercanos al que 
 
 ![Figura 8a. La guardia por dentro](figuras/08a_guardia.png)
 
-**Detectar.** Para cada una de las 152 columnas, la guardia compara a cada cliente con su mes de referencia. Calcula cinco señales: ceros, vacíos, correlación, valores iguales y cociente. Cada señal tiene su rango normal, sacado de 2019 según la distancia entre meses.
+Fuente: `src/churn_pipeline/guard.py`.
+
+**Detectar.** Para cada una de las 152 columnas, la guardia compara el mes que entra con su **mes de referencia**: el mes anterior o, si ahí la columna estaba rota, el último mes en que estaba sana. Mira solo a los clientes que están en los dos meses y calcula cinco señales:
+
+| Señal | Qué mide | Qué rotura suele delatar |
+|-----------------|----------------------------------------------|----------------------------------|
+| Ceros | Qué parte de los clientes tiene 0 en la columna | Si sube: la columna llegó en cero. Si baja: ruido, que cambia los ceros por otros valores |
+| Vacíos | Qué parte de los clientes no tiene dato | La media columna vacía |
+| Correlación | Si los clientes con valores altos el mes anterior siguen altos ahora | Si cae: los valores se mezclaron entre clientes o tienen ruido |
+| Valores iguales | Qué parte de los clientes tiene exactamente el mismo valor que en la referencia | Si cae: la columna cambió para casi todos (mezcla, ruido o escala) |
+| Cociente | La mediana del mes dividida por la de la referencia | Si sale de rango: cambió la escala, por ejemplo todo multiplicado por 1,5 |
+
+Cada señal tiene un **rango normal**, sacado de 2019. El rango depende de cuántos meses separan al mes de su referencia, porque en dos meses una columna cambia más que en uno. Una señal fuera de su rango marca la columna.
 
 **Decidir y reparar:**
 
-- **En cero:** repara con el último valor sano del cliente (etapas 09 y 12).
-- **Mezcla, ruido o escala en una columna sola:** repara igual. Si se movió toda la familia, no toca nada, porque puede ser un cambio real (etapa 21).
-- **Referencia de más de 2 meses:** acepta el mes como nueva referencia. Así una columna no queda congelada, como pasaba con el aguinaldo de junio (etapa 26).
-- **Columna ausente:** repara con el último valor sano (etapa 25).
-- **Media columna vacía:** no repara. Medido: 0,00 M (etapa 11).
+| Qué ve | Qué hace | Por qué | Etapa |
+|---------------------------------|----------------------------------|----------------------------------|---------|
+| Una columna en cero | Pone a cada cliente su valor del mes de referencia | Un cero en todos parece una caída de actividad, y el modelo la lee como abandono | 09, 12 |
+| Una columna que falta en el CSV | Lo mismo que con una columna en cero | El saneado la agrega vacía; sin reparar, sería una columna en cero | 25 |
+| Mezcla, ruido o escala en una columna sola de su familia | Repara igual | Las roturas de la cátedra tocan columnas sueltas | 21 |
+| Mezcla, ruido o escala en varias columnas de la misma familia | No toca nada y avisa | Si se mueve toda la familia (por ejemplo, todo Visa), puede ser un cambio real del banco | 21 |
+| Una marca con la referencia a más de 2 meses | Acepta el mes como está y lo usa de nueva referencia | Así la columna no queda congelada en un valor viejo, como pasaba con el aguinaldo de junio | 26 |
+| Media columna vacía | No repara | Repararla ganó 0,00 M | 11 |
+
+Una **familia** es un grupo de columnas del mismo producto, por ejemplo todas las de la tarjeta Visa. Hay 19 (`config/guard_families.json`).
 
 La guardia tarda unos 1,5 s por mes. Si falla, el mes sigue como llegó y deja un aviso.
 
@@ -380,14 +430,16 @@ Fuente: `experimentos/27_modelo_roturas/README.md`.
 
 ![Figura 7. La cadena de respaldo](figuras/07_cadena_respaldo.png)
 
-La regla se escribió antes de medir (etapas 19 y 23). La oficial publica siempre, salvo que algo falle. Cada escalón entra solo si el anterior falla:
+La regla se escribió antes de medir (etapas 19 y 23). La oficial publica siempre, salvo que algo falle. Cada escalón entra solo si el anterior no puede y si termina antes del cierre del mes:
 
-1. MAIN reentrenado del mes. El reloj del mes le pone el tope.
-2. MAIN reentrenado del mes anterior. Es el provisorio, ya escrito en `output/`.
-3. MAIN fijo, entrenado con 2019.
-4. `modelo_roturas`.
+| Escalón | Modelo | Cuándo publica | En el recibo |
+|---------|----------------------------|------------------------------------------|---------------------------|
+| 1 | MAIN reentrenado este mes | Siempre que el reentrenamiento termina a tiempo | `REFRESHED` |
+| 2 | MAIN reentrenado el mes anterior | El reentrenamiento del mes falló o el reloj lo cortó. Es el mismo modelo del provisorio, ya escrito en `output/` | `PREVIOUS_REFRESH` |
+| 3 | MAIN fijo, entrenado con 2019 | No hay ningún reentrenado anterior | `STATIC` |
+| 4 | `modelo_roturas` (la alternativa) | Ningún MAIN pudo puntuar | `COMPARISON` |
 
-Cada escalón deja un aviso con texto en el reporte. Lo que se publica se registra como oficial y se evalúa a t+2.
+El recibo del mes y el tablero de Data Science dicen qué escalón publicó, con un aviso en palabras comunes. Lo que se publica se registra como la campaña oficial y se evalúa a t+2.
 
 **El reloj del mes también activa la cadena** (etapa 24). El reentrenamiento corre hasta que al mes le quedan 90 s. Si no terminó, el reloj lo corta y publica el escalón 2, con el aviso `REFRESH_CUT_MONTH_TIME`. Si al lanzarlo ya no queda tiempo, no se lanza.
 
@@ -409,7 +461,7 @@ Fuente: `experimentos/30_clientes_faltantes/README.md` y `resultados/`. El probl
    - Si no queda ningún mes, el reentrenamiento falla y entra la cadena de respaldo.
 2. **Saneado de la entrada** (`validation/sanitize.py`). Una fila con otra cantidad de campos ya no se descarta si se leen el cliente y el mes. El cliente queda con los valores vacíos, sigue presente y no se convierte en baja falsa. Deja el aviso `INPUT_ROWS_KEPT_EMPTY`.
 
-**Medición** (escenario de 2019 en la Mac, 1 semilla). Se puntúa 201910 con la ventana 201905–08. A 201909 se le quita una parte de sus clientes, que aparecen como bajas falsas en 201907 y 201908. Tres modelos con la receta de producción y 4.500 envíos:
+**Medición** (escenario de 2019 en la Mac, 1 semilla). Se puntúa 201910 con la ventana 201905–08. A 201909 se le quita una parte de sus clientes, que aparecen como bajas falsas en 201907 y 201908. Tres modelos armados como en producción, con 4.500 envíos:
 
 | Faltante | Clase verdadera | Con las bajas falsas | Sin los meses sospechosos | Sacarlos contra entrenar igual |
 |---|---:|---:|---:|---:|
@@ -496,9 +548,28 @@ La tabla sigue el orden de los problemas. Los veredictos salen de cada etapa. El
 
 ### 7.1 Dónde va el tiempo
 
+**Un mes normal, segundo a segundo** (VM `c2d-highmem-8`, 202007 sintético, etapa 24 sin demoras; fuente: `experimentos/24_tope_900/resultados/identidad_vm.json`):
+
+| Segundo | Qué pasa |
+|-------------|----------------------------------------------------------------|
+| 0 | Arranca `procesar` y empieza el reloj del mes |
+| 0 a 38 | Recepción, validación, ingesta, guardia y faltantes |
+| 38 | Arrancan en paralelo el reentrenamiento y el armado de columnas |
+| unos 403 | El armado termina la tabla de columnas (364 s) |
+| 431 | El provisorio queda escrito en `output/` |
+| 605 | Termina el reentrenamiento (566 s) |
+| 605 a 628 | Puntaje oficial, envíos, publicación de la lista, evaluación de t−2, reporte y cierre |
+| 628,4 | Fin del mes: quedan 271,6 s hasta el límite |
+| 810 | Empezaría la reserva de cierre |
+| 900 | Límite del mes |
+
+El reentrenamiento ocupa casi todo el mes. Por eso las demás tareas corren a su lado y no después.
+
+**Cómo se llegó a esto:**
+
 - En el ensayo de la etapa 15, el reentrenamiento tardaba unos 400 s. Después venían los dos puntajes en paralelo, unos 240 s.
 - **Etapa 22:** las columnas del mes se arman una sola vez, mientras corre el reentrenamiento. El mes pasó de 726,7 a 616,0 s, con los mismos puntajes byte a byte.
-- **Etapa 23:** el provisorio queda escrito a los 415 s, unos 174 s antes del fin del reentrenamiento.
+- **Etapa 23:** en su medición, el provisorio quedó escrito a los 415 s, unos 174 s antes del fin del reentrenamiento.
 - **Etapa 25:** un CSV con formato roto suma 10,4 s. Uno válido no suma nada.
 - **Etapa 27:** la alternativa nueva no suma tiempo (629,4 contra 624,0 s, ruido).
 
@@ -553,7 +624,14 @@ Fuente: `experimentos/24_tope_900/README.md` y `resultados/`.
 
 ### 8.2 Las pruebas
 
-- Tres suites: `tests`, `integration_tests` y `duckdb_tests`. En la etapa 24, en la VM, pasaron 195 pruebas de `tests`, 163 de `duckdb_tests` y 12 de `integration_tests`.
+Cuántas pruebas pasaron en la VM, en la etapa 24:
+
+| Suite | Qué prueba | Pruebas OK | Dónde corre |
+|-----------------|------------------------------------------------|----------:|------------|
+| `tests` | Cada pieza por separado, sin la base: recepción, validación y saneado, columnas contra un resultado fijo, puntaje, tableros, exploración y el reloj del mes | 195 | Mac y VM |
+| `integration_tests` | Varios pasos encadenados: recepción, validación e ingesta, y el armado de columnas | 12 | VM |
+| `duckdb_tests` | Con la base DuckDB: guardia, reentrenamiento, puntajes, campaña, evaluación y el mes completo, con sus demoras y fallas | 163 | VM |
+
 - Con las etapas 24 y 30 juntas, en la Mac: `tests` 198 OK y `duckdb_tests.test_refresh` 38 OK. Las suites completas en la VM salen del ensayo final. `[COMPLETAR]`
 - `experimentos/28_contenido_exploracion/verificar_exploracion.py` controla los números de la sección Exploración contra sus resultados: 81 números, 0 errores.
 
@@ -603,10 +681,13 @@ En todos los casos, no se reintenta a ciegas ni se borran intentos, bloqueos o r
 
 ## 9. Medición: el reporte
 
-El pipeline publica dos dashboards acumulativos en HTML, con selector de mes y de modelo:
+El pipeline publica tres tableros acumulativos en HTML, con selector de mes y de modelo:
 
-- **Negocio:** ganancia por mes y acumulada, campaña oficial, envíos. Lo que necesita marketing para decidir.
-- **Data Science:** comparación histórica de los modelos, distribución del puntaje, faltantes, alertas del mes, modelo en ejecución y la sección **Exploración**.
+| Tablero | Para quién | Qué pregunta responde | Qué muestra |
+|--------------|--------------|------------------------------------|------------------------------------|
+| Negocio | Marketing | ¿Cuánto se ganó y a quién se le envía este mes? | Ganancia por mes y acumulada, campaña oficial y envíos |
+| Data Science | El equipo | ¿Qué modelo publicó, cómo se comparan las dos estrategias y qué se probó? | Comparación histórica de los modelos, distribución del puntaje, faltantes, escalón de la cadena que publicó y la sección **Exploración** |
+| Avisos | Quien opera el pipeline | ¿Qué llegó roto o qué se recortó este mes? | Cada aviso con su explicación y qué revisar |
 
 **Qué se puede medir en cada momento:**
 
@@ -653,62 +734,72 @@ El nodo `09C_CIERRE` aparece en el control de calidad solo si el cierre recortó
 
 ## 11. Preguntas probables del oral
 
+Agrupadas por los cuatro criterios de la nota (sección 1.2). Cada respuesta empieza con la frase corta.
+
+### 11.1 Calidad de los puntajes
+
+**¿La columna `probabilidad` es una probabilidad?**
+No: es el puntaje de MAIN y sirve para ordenar. Calibrarlo para enviar desde el 2,5 % perdió 7,99 M por mes, porque la calibración de un mes no sirve para el siguiente (etapa 17).
+
+**¿Por qué 4.500 envíos fijos?**
+Porque la curva de ganancia es plana alrededor de 4.500. El mejor corte cambia cada mes y no se puede saber de antemano. Enviar según una probabilidad calibrada perdió 7,99 M por mes.
+
+**¿Por qué MAIN aprende también con `BAJA+1`, si solo paga `BAJA+2`?**
+Para tener el doble de ejemplos de clientes que se van; los dos grupos se parecen. El peso 3 le da prioridad a `BAJA+2`: +1,10 M por mes, dentro del ruido. Entrenar solo con `BAJA+2` no se midió. Reordenar los 4.500 con un modelo `BAJA+2` contra `BAJA+1` perdió 0,46 M (etapa 18).
+
+**¿Por qué reentrenar con 4 meses y 3 semillas?**
+Porque es lo que entra en el tiempo: 127 s por semilla con 4 meses (etapa 02). En Experimentos Colaborativos, 4 meses empataron con la ventana completa.
+
+**¿No sobreajustaron a 2019?**
+No se puede descartar del todo. MAIN se decidió con meses ya mirados. Por eso se afirma MAIN completo (+9,00 M contra el modelo base) y no cada pieza (sección 2.4). En este trabajo, cada regla se fijó antes de medir.
+
+### 11.2 Exploración
+
 **¿Por qué dos estrategias tan distintas?**
-La oficial arregla el dato y la alternativa aprende a vivir sin él. Son dos respuestas opuestas al mismo problema. El tutor pidió estrategias que no fueran parecidas.
+Porque son dos respuestas opuestas al mismo problema: la oficial arregla el dato y la alternativa aprende a vivir sin él. El tutor pidió estrategias que no fueran parecidas.
 
 **¿Cuándo usa el pipeline cada estrategia?**
 La oficial decide siempre. La alternativa se compara en el reporte y es el último escalón de la cadena (figura 7). La regla se escribió antes de medir.
 
 **¿Por qué no cambian de modelo cuando los datos vienen rotos?**
-Se midió en la etapa 19. Con la guardia, cambiar a la comparación perdía 8,80 M en 201910.
-
-**¿Cómo saben que no hay fuga de información?**
-Las decisiones usan clase solo hasta 201910. El reentrenamiento usa clase hasta t−2. Los parámetros de la guardia se fijaron con 2019, sin mirar 2020.
+Porque pierde dinero. Se midió en la etapa 19: con la guardia, cambiar a la comparación perdía 8,80 M en 201910.
 
 **¿Qué pasa si una columna llega en cero?**
-La guardia la detecta y pone el último valor sano de cada cliente. Sin eso, el modelo ve una caída en todos los clientes y la lee como abandono.
+La guardia pone a cada cliente su último valor sano. Sin eso, el modelo ve una caída en todos los clientes y la lee como abandono.
 
-**¿Qué pasa si el reentrenamiento no termina a tiempo?**
-El reloj del mes lo corta cuando al mes le quedan 90 s. El pipeline publica el reentrenado del mes anterior, que ya está escrito como provisorio, y deja un aviso. En la VM, con el reentrenamiento demorado, el mes cerró en 827,2 s.
-
-**¿Cómo garantizan los 15 minutos?**
-Un solo reloj para todo el mes, con los últimos 90 s reservados para el cierre. Cada paso que se demora se recorta: el reentrenamiento, la comparación o el diseño de Quarto. Con cuatro demoras forzadas, el peor mes tardó 890,9 s (figura 11).
+**¿La guardia puede dañar un mes sano?**
+Sí, un poco. En el escenario limpio, la regla de familias perdió 1,47 M por mes: reparó cambios reales, sobre todo `mpayroll` con el aguinaldo (etapa 21). En el roto ganó +15,77 M.
 
 **¿Qué pasa si al CSV le faltan clientes?**
-Esos clientes parecerían bajas en los dos meses anteriores. El reentrenamiento controla la tasa de positivos: desde 1,76 % avisa y desde 16,5 % saca el mes. Además, una fila cortada con el cliente legible se conserva (etapa 30).
+Parecerían bajas en los dos meses anteriores. El reentrenamiento controla la tasa de positivos: desde 1,76 % avisa y desde 16,5 % saca el mes. Además, una fila cortada con el cliente legible se conserva (etapa 30).
+
+### 11.3 Medición
+
+**¿Cómo saben que no hay fuga de información?**
+Por cómo está armado el trabajo. Las decisiones usan clase solo hasta 201910. El reentrenamiento usa clase hasta t−2. Los rangos de la guardia se fijaron con 2019, sin mirar 2020.
+
+**¿De dónde sale el 75 % roto y 25 % limpio?**
+Se fijó antes de medir, porque la cátedra avisó que los meses de la clase vienen modificados. No es 100 % porque las roturas simuladas son una suposición. Las etapas informan también cada escenario por separado (sección 4.3).
+
+**¿Qué ve el reporte de Data Science?**
+Qué modelo publicó y cómo le fue. Muestra la ganancia de cada estrategia cuando se conoce la clase, las alertas de la guardia, el escalón que publicó y la exploración.
+
+### 11.4 Industrialización
+
+**¿Cómo garantizan los 15 minutos?**
+Con un solo reloj para todo el mes, con los últimos 90 s reservados para el cierre. Cada paso que se demora se recorta: el reentrenamiento, la comparación o el diseño de Quarto. Con cuatro demoras forzadas, el peor mes tardó 890,9 s (figura 11).
+
+**¿Qué pasa si el reentrenamiento no termina a tiempo?**
+El reloj lo corta y se publica el reentrenado del mes anterior. Ese modelo ya está escrito como provisorio, y el reporte deja un aviso. En la VM, con el reentrenamiento demorado, el mes cerró en 827,2 s.
+
+**¿Cuánto tarda un mes y dónde va el tiempo?**
+628,4 s en el 202007 sintético, sin demoras. Casi todo es el reentrenamiento, que corre en paralelo con el armado de columnas (sección 7.1 y figura 6).
 
 **¿Qué pasa si el CSV viene con formato roto?**
 El pipeline arma una copia saneada. Por ejemplo, completa una columna que falta y la guardia la repara. Si no se puede arreglar, rechaza el mes, como antes.
 
-**¿Por qué 4.500 envíos fijos?**
-La curva de ganancia es plana alrededor de 4.500. El mejor corte cambia cada mes. Enviar según una probabilidad calibrada perdió 7,99 M por mes.
-
-**¿Por qué reentrenar con 4 meses y 3 semillas?**
-Es lo que entra en el tiempo (etapa 02: 127 s por semilla con 4 meses). En Experimentos Colaborativos, 4 meses empataron con la ventana completa.
-
-**¿Cuánto tarda un mes y dónde va el tiempo?**
-628,4 s en el 202007 sintético, sin demoras. Casi todo es el reentrenamiento, que corre en paralelo con el armado de columnas (figura 6).
-
-**¿Qué ve el reporte de Data Science?**
-La ganancia de cada estrategia cuando madura la clase, las alertas de la guardia, el escalón que publicó y la exploración.
-
-**¿La columna `probabilidad` es una probabilidad?**
-No. Es el puntaje de MAIN, sin calibrar: ordena a los clientes. Calibrarlo para enviar desde el 2,5 % perdió 7,99 M por mes, porque la calibración de un mes no sirve para el siguiente (etapa 17).
-
-**¿Por qué MAIN aprende también con `BAJA+1`, si solo paga `BAJA+2`?**
-Así tiene el doble de positivos, y los dos grupos se parecen. El peso 3 le da prioridad a `BAJA+2`: +1,10 M por mes, dentro del ruido. Entrenar solo con `BAJA+2` no se midió. Reordenar los 4.500 con un modelo `BAJA+2` contra `BAJA+1` perdió 0,46 M (etapa 18).
-
-**¿No sobreajustaron a 2019?**
-No se puede descartar del todo. MAIN se decidió con meses ya mirados. Por eso se afirma la receta completa (+9,00 M contra el modelo base) y no cada pieza (sección 2.4). En este trabajo, cada regla se fijó antes de medir.
-
-**¿La guardia puede dañar un mes sano?**
-Sí. En el escenario limpio, la regla de familias perdió 1,47 M por mes: reparó cambios reales, sobre todo `mpayroll` con el aguinaldo (etapa 21). En el roto ganó +15,77 M.
-
-**¿De dónde sale el 75 % roto y 25 % limpio?**
-Se fijó antes de medir, porque la cátedra avisó que los meses de la clase vienen modificados. No es 100 % porque las roturas simuladas son una suposición. Las etapas informan también cada escenario por separado.
-
 **¿Cómo se cambia el modelo oficial?**
-Se agrega un release con su manifiesto y se cambia una línea de `config/e2e_trial.json` (sección 8.3).
+Con una línea de configuración. Se agrega un release con su manifiesto y se cambia la estrategia en `config/e2e_trial.json` (sección 8.3).
 
 ---
 
@@ -727,13 +818,24 @@ Se agrega un release con su manifiesto y se cambia una línea de `config/e2e_tri
 
 ---
 
+## Anexo: reglas de escritura de este informe
+
+Este informe aplica las reglas de ASD-STE100, adaptadas al español:
+
+- Una palabra tiene un solo significado. La tabla de términos define cada palabra técnica.
+- Una oración tiene una sola idea y 25 palabras como máximo.
+- Un párrafo tiene 6 oraciones como máximo.
+- Los verbos están en voz activa y en tiempo simple.
+- La información principal va primero.
+
+
 ## Anexo: trazabilidad
 
 Cada etapa tiene su carpeta en `experimentos/`, con un `README.md` (qué se probó, cómo correrlo, resultado y veredicto) y sus resultados.
 
 | Etapa | README del experimento | Resultados |
 |--------|----------------------------------------|----------------------------------------------------|
-| MAIN | `artifacts/models/releases/main-opt27-2019-rearmado-v1/training.json` (receta) | Fuera del repositorio: informe de Experimentos Colaborativos (`feature_historico`) y su rama `feat/optuna-paq-p3`, `resultados/optuna/` |
+| MAIN | `artifacts/models/releases/main-opt27-2019-rearmado-v1/training.json` (cómo está armado) | Fuera del repositorio: informe de Experimentos Colaborativos (`feature_historico`) y su rama `feat/optuna-paq-p3`, `resultados/optuna/` |
 | 01 | `experimentos/01_banco_2019/README.md` | `experimentos/01_banco_2019/resultados/` |
 | 02 | `experimentos/02_tiempos_entrenamiento/README.md` | `experimentos/02_tiempos_entrenamiento/resultados/` |
 | 03 | `experimentos/03_refresco/README.md` | `experimentos/03_refresco/resultados/comparacion.json` |
