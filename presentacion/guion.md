@@ -1,7 +1,7 @@
 # Guion del video a Michelina Porto
 
-- **Duración:** menos de 10 minutos. Son 1.339 palabras: 9:34 leídas a 140 palabras por minuto y 10:18 a 130. El ensayo cronometrado dice si hay que recortar más. Cada tramo lo lee un locutor, que también pasa las diapositivas.
-- **Cara en cámara:** el 95 % del tiempo. Sin cara pueden ir **28 s como máximo**: van sin cara la diapositiva de los cinco bloques (9 s) y el mapa (15 s): 24 s a 140 palabras por minuto, 25 s a 130. Están marcadas **SIN CARA**.
+- **Duración:** menos de 10 minutos. Son 1.388 palabras: 9:55 leídas a 140 palabras por minuto y 10:41 a 130. El ensayo cronometrado dice si hay que recortar más. Cada tramo lo lee un locutor, que también pasa las diapositivas.
+- **Cara en cámara:** el 95 % del tiempo. Sin cara pueden ir **28 s como máximo**: va sin cara solo el mapa (25 s a 140 palabras por minuto, 27 s a 130), marcado **SIN CARA**. La diapositiva de los cinco bloques tiene lugar para la cámara.
 - **Reglas:**
   - el problema dura menos de 30 s;
   - no se repiten la clase ni la fórmula de ganancia;
@@ -13,13 +13,13 @@ Los números de diapositiva son los de la versión de 22 diapositivas (commit `6
 
 ---
 
-## A. Lo que está en juego · 0:00–0:39
+## A. Lo que está en juego · 0:00–0:31
 
 Locutor: ___
 
-### Diapositiva 1 · Portada · 13 s
+### Diapositiva 1 · Portada · 5 s
 
-> Michelina: Tomás Henseler, Clara Rodríguez y Ezequiel Abregú, con la tutoría de Alejandro Bolaños. Pipeline mensual de bajas: cada mes, la lista que más dinero gana, en menos de 15 minutos.
+> Michelina: Tomás Henseler, Clara Rodríguez y Ezequiel Abregú. Pipeline mensual de bajas.
 
 ### Diapositiva 2 · Lo que está en juego (fusión de la 2 y la 3) · 26 s
 
@@ -29,23 +29,23 @@ Locutor: ___
 
 ---
 
-## B. Las reglas del juego · 0:39–2:19
+## B. Las reglas del juego · 0:31–2:45
 
 Locutor: ___
 
-### Diapositiva 20 (se adelanta) · Todo se decidió con 2019 · 51 s
+### Diapositiva 20 (se adelanta) · Todo se decidió con 2019 · 37 s
 
-> Primero, cómo decidimos. La consigna obliga a usar solo 2019, así que armamos el banco: una simulación de producción. Su MAIN se entrena con 201903 a 201906, y el pipeline real procesa 201908, 201909 y 201910 como meses nuevos, de a uno. 2020 es solo seguimiento. Un cambio entra si gana más dinero esperado, si el mes sigue debajo de 900 segundos y si pasan las pruebas. El dinero esperado pesa 75 % un mes roto y 25 % uno limpio: un supuesto, fijado antes de medir. Y aceptamos cualquier ganancia positiva por un error anterior: los lags de 3 y 4 meses daban entre 3,5 y 5,4 millones más en 201910 y quedaron afuera por no pasar Holm.
+> Primero, cómo decidimos. La consigna obliga a usar solo 2019, así que armamos el banco: una simulación de producción. Su MAIN se entrena con 201903 a 201906, y el pipeline real procesa 201908, 201909 y 201910 como meses nuevos, de a uno. 2020 es solo seguimiento. Un cambio entra si gana más dinero esperado, si el mes sigue debajo de 900 segundos y si pasan las pruebas. El dinero esperado pesa 75 % un mes roto y 25 % uno limpio: un supuesto, fijado antes de medir.
 
-*Origen:* 75/25, supuesto. La lección de los lags sale de Experimentos Colaborativos (`ideas_cerradas.md:91-99`): se dice en voz alta y no va en la diapositiva.
+*Origen:* 75/25, supuesto.
 
-### Diapositiva 4 · El pipeline en cinco bloques · 9 s · **SIN CARA**
+### Diapositiva 4 · El pipeline en cinco bloques · 47 s
 
-> Cinco bloques: recepción e ingesta; guardia e imputación; reentrenamiento y Features SQL, a la vez; scoring y envíos; y cierre.
+> El mes corre en cinco bloques. Entra el CSV del mes. El bloque 1, recepción e ingesta, toma la huella del archivo, lo valida contra el contrato y lo carga en la base. El bloque 2, guardia e imputación, detecta y repara columnas rotas. Después, dos caminos a la vez: 3a reentrena MAIN con los meses t−5 a t−2; 3b arma las 1.653 columnas, una lista provisoria y la alternativa. El bloque 4 puntúa con MAIN, guarda los puntajes y elige los 4.500 envíos, con una cadena de respaldo. El bloque 5 cierra: la ganancia de t−2, el tablero y el recibo. Sale la lista del mes y el reporte.
 
-### Diapositiva 5 · Mapa completo · 15 s · **SIN CARA**
+### Diapositiva 5 · Mapa completo · 25 s · **SIN CARA**
 
-> El mapa de la cátedra: azul, los datos guardados; ámbar, el entrenamiento; verde, la producción; y lo que sale. Violeta, el reentrenamiento; frambuesa, las columnas. Cada borde grueso es una pieza nuestra, con su etapa.
+> El mapa completo. Arriba, en ámbar, lo que se arma una sola vez con 2019: rangos y familias, MAIN, la alternativa, el banco y el veredicto. Abajo, en verde, lo que corre cada mes; violeta, el reentrenamiento; frambuesa, las columnas. En azul, la historia en DuckDB y el catálogo. Cada borde grueso es una pieza nuestra, con su etapa.
 
 ### Diapositiva 6 · Cómo corre el mes en 900 s · 25 s
 
@@ -53,7 +53,7 @@ Locutor: ___
 
 ---
 
-## C1. Primer obstáculo: los datos rotos · 2:19–4:44
+## C1. Primer obstáculo: los datos rotos · 2:45–5:11
 
 Locutor: ___
 
@@ -63,7 +63,7 @@ Locutor: ___
 
 *Origen:* experimento · etapa 25.
 
-### Diapositiva 8 · Cuánto recupera la guardia · 21 s
+### Diapositiva 8 · Cuánto recupera la guardia · 22 s
 
 > El bloque 2 es la guardia: detecta y repara columnas rotas. Sin defensa, un mes roto pierde 34,83 millones por mes. Reparar los ceros achica la pérdida a 27,87; la columna sola, a 10,63; el límite de antigüedad, a 9,17. En el mes roto, la oficial sube de 226,78 a 252,08.
 
@@ -95,7 +95,7 @@ Locutor: ___
 
 ---
 
-## C2. Segundo obstáculo: el modelo viejo · 4:44–5:34
+## C2. Segundo obstáculo: el modelo viejo · 5:11–6:01
 
 Locutor: ___
 
@@ -113,7 +113,7 @@ Locutor: ___
 
 ---
 
-## C3. La segunda estrategia · 5:34–6:04
+## C3. La segunda estrategia · 6:01–6:31
 
 Locutor: ___
 
@@ -125,7 +125,7 @@ Locutor: ___
 
 ---
 
-## C4. Siempre una lista, siempre a tiempo · 6:04–7:39
+## C4. Siempre una lista, siempre a tiempo · 6:31–8:06
 
 Locutor: ___
 
@@ -155,7 +155,7 @@ Locutor: ___
 
 ---
 
-## D. El jueves · 7:39–8:25
+## D. El jueves · 8:06–8:52
 
 Locutor: ___
 
@@ -167,19 +167,19 @@ Locutor: ___
 
 ---
 
-## E. El cuadro de alternativas · 8:25–9:04
+## E. El cuadro de alternativas · 8:52–9:25
 
 Locutor: ___
 
-### Diapositiva 21 (rehecha) · El cuadro de alternativas · 39 s
+### Diapositiva 21 (rehecha) · El cuadro de alternativas · 33 s
 
-> El cuadro, en millones por mes contra lo vigente, en el banco de 2019. Mergeadas: la columna sola, 11,46; reentrenar, 8,07; los ceros, 6,33; el límite de antigüedad, 1,10. La alternativa, 0,55, queda como alternativa. No se adoptaron: la media vacía, 0,00; promediar, menos 0,27; reordenar, menos 0,46; cambiar de modelo, menos 0,73; las casi en cero, menos 1,93; calibrar, menos 7,99. Las tres primeras y calibrar tienen un intervalo que no toca el cero. En rentabilidad: un mes sin lista pierde unos 250 millones; la cadena y el reloj lo evitan.
+> El cuadro, en millones por mes contra lo vigente, en el banco de 2019. Mergeadas: la columna sola, 11,46; reentrenar, 8,07; los ceros, 6,33; el límite de antigüedad, 1,10. La alternativa, 0,55, queda como alternativa. Las otras seis no se adoptaron; la que más perdió, calibrar, 7,99. Las tres primeras y calibrar tienen un intervalo que no toca el cero. En rentabilidad: un mes sin lista pierde unos 250 millones; la cadena y el reloj lo evitan.
 
 *Origen:* informe, I.3 (decisión, M e intervalo del 95 %) e I.1 (los 250 M).
 
 ---
 
-## F. Lo que no podemos afirmar · 9:04–9:34
+## F. Lo que no podemos afirmar · 9:25–9:55
 
 Locutor: ___
 
@@ -195,16 +195,16 @@ Estimado a 140 palabras por minuto. Se corrige con el ensayo cronometrado.
 
 | Tramo | Palabras | Tiempo |
 |---|---:|---|
-| A. Lo que está en juego | 92 | 0:00–0:39 (el problema, 26 s) |
-| B. Las reglas del juego | 233 | 0:39–2:19 |
-| C1. Primer obstáculo: los datos rotos | 339 | 2:19–4:44 |
-| C2. Segundo obstáculo: el modelo viejo | 116 | 4:44–5:34 |
-| C3. La segunda estrategia | 69 | 5:34–6:04 |
-| C4. Siempre una lista, siempre a tiempo | 221 | 6:04–7:39 |
-| D. El jueves | 107 | 7:39–8:25 |
-| E. El cuadro de alternativas | 92 | 8:25–9:04 |
-| F. Lo que no podemos afirmar | 70 | 9:04–9:34 |
-| **Total** | **1.339** | **9:34** |
+| A. Lo que está en juego | 73 | 0:00–0:31 (el problema, 26 s) |
+| B. Las reglas del juego | 315 | 0:31–2:45 |
+| C1. Primer obstáculo: los datos rotos | 340 | 2:45–5:11 |
+| C2. Segundo obstáculo: el modelo viejo | 116 | 5:11–6:01 |
+| C3. La segunda estrategia | 69 | 6:01–6:31 |
+| C4. Siempre una lista, siempre a tiempo | 221 | 6:31–8:06 |
+| D. El jueves | 107 | 8:06–8:52 |
+| E. El cuadro de alternativas | 77 | 8:52–9:25 |
+| F. Lo que no podemos afirmar | 70 | 9:25–9:55 |
+| **Total** | **1.388** | **9:55** |
 
 Si hay que recortar, la diapositiva 7 (recepción) y la 14 (el cliente que falta) son las que menos le cambian la historia a Michelina.
 
@@ -216,7 +216,7 @@ Si hay que recortar, la diapositiva 7 (recepción) y la 14 (el cliente que falta
 | 226,78 → 252,08 M | 8 | informe I.2, I.3 |
 | 9 a 11 meses de atraso | 2, 22 | informe I.1 |
 | 75 % / 25 % | 20 | informe I.3 |
-| Lags +3,5 a +5,4 M en 201910, sin pasar Holm | 20 | `../experimentos_colaborativos/ideas_cerradas.md:91-99` |
+| 1.653 columnas; t−5 a t−2; 4.500 envíos | 4 | diapositiva 4; informe §2.2 |
 | 38 / 431 / 605 / 628,4 / 271,6 / 810 s | 6 | informe I.4; diapositiva 6 |
 | 10,4 s | 7 | diapositiva 7 (etapa 25) |
 | 23 de 25 | 9 | diapositiva 9 |
@@ -256,7 +256,7 @@ En orden, uno por commit:
    - los intervalos van como marca y no como número, para que se puedan decir;
    - la etapa 19 no tiene intervalo en el informe: va «—».
 6. **Hecho.** **Recortes:** lo que está en pantalla y el guion no dice. Las notas de cada diapositiva tienen el texto del guion.
-   - **4:** nada. Queda como en la primera versión, con los códigos de cada paso, la descripción de cada bloque y la flecha de entrada y salida (decisión del usuario); el guion dice solo los nombres de los bloques.
+   - **4:** nada. Queda como en la primera versión, con los códigos de cada paso, la descripción de cada bloque y la flecha de entrada y salida (decisión del usuario).
    - **6:** los rótulos «1 · 2» y «4 · 5», los «566 s» de la barra de 3a y «provisoria · alternativa» de la de 3b.
    - **7:** los tres pasos por separado: el guion los resume.
    - **9:** en cada tarjeta, la línea «qué mide» y la de «delata»; el texto de la referencia queda, porque se dice.
@@ -267,3 +267,8 @@ En orden, uno por commit:
    - **17:** las etiquetas `REFRESHED`, `PREVIOUS_REFRESH`, `STATIC` y `COMPARISON`.
    - **20:** el rótulo «solo historia» de 201901 y 201902.
    - **22:** las explicaciones de tres tarjetas: guardia, 4.500 y piezas de MAIN.
+7. **Hecho.** **La 4 y el mapa se explican con tiempo** (decisión del usuario: son lo primero que va a querer saber el profesor):
+   - la 4 pasa a tener cámara: los bloques 4 y 5 son más bajos y la flecha de entrada y salida termina antes de la esquina; no se sacó nada;
+   - la voz de la 4 recorre los cinco bloques con lo que muestra cada uno (unos 47 s, con cara);
+   - el mapa sigue sin cara y se queda con el tope: unos 25 s;
+   - para hacer lugar: la portada dice solo el grupo y el título; la 3 ya no cuenta los lags que no pasaron Holm; el cuadro (21) nombra juntas las seis que no se adoptaron.

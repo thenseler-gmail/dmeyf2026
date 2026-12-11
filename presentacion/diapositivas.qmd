@@ -68,13 +68,13 @@ Cada mes entra un archivo y salen los 4.500 clientes con estímulo. Tres cosas l
 ```
 
 ::: notes
-Primero, cómo decidimos. La consigna obliga a usar solo 2019, así que armamos el banco: una simulación de producción. Su MAIN se entrena con 201903 a 201906, y el pipeline real procesa 201908, 201909 y 201910 como meses nuevos, de a uno. 2020 es solo seguimiento. Un cambio entra si gana más dinero esperado, si el mes sigue debajo de 900 segundos y si pasan las pruebas. El dinero esperado pesa 75 % un mes roto y 25 % uno limpio: un supuesto, fijado antes de medir. Y aceptamos cualquier ganancia positiva por un error anterior: los lags de 3 y 4 meses daban entre 3,5 y 5,4 millones más en 201910 y quedaron afuera por no pasar Holm.
+Primero, cómo decidimos. La consigna obliga a usar solo 2019, así que armamos el banco: una simulación de producción. Su MAIN se entrena con 201903 a 201906, y el pipeline real procesa 201908, 201909 y 201910 como meses nuevos, de a uno. 2020 es solo seguimiento. Un cambio entra si gana más dinero esperado, si el mes sigue debajo de 900 segundos y si pasan las pruebas. El dinero esperado pesa 75 % un mes roto y 25 % uno limpio: un supuesto, fijado antes de medir.
 :::
 
-## El pipeline en cinco bloques {frameoptions="rotulo={el pipeline},detalle={un mes, de punta a punta},sincamara"}
+## El pipeline en cinco bloques {frameoptions="rotulo={el pipeline},detalle={un mes, de punta a punta}"}
 
 ```{=latex}
-\vspace{1mm}
+\vspace{-1mm}
 \centering
 \begin{tikzpicture}
   \tikzset{nombre/.style={anchor=north west, align=left, inner sep=0, font=\fontsize{7}{8.4}\selectfont}}
@@ -82,8 +82,8 @@ Primero, cómo decidimos. La consigna obliga a usar solo 2019, así que armamos 
   \node[tarjeta, minimum width=2.4cm, minimum height=4.6cm] (b2) at (3.88,0) {};
   \node[tarjetaacento=azul, minimum width=3.2cm, minimum height=1.7cm] (b3a) at (6.96,1.45) {};
   \node[tarjetaacento=verde, minimum width=3.2cm, minimum height=2.7cm] (b3b) at (6.96,-0.95) {};
-  \node[tarjeta, minimum width=2.4cm, minimum height=4.6cm] (b4) at (10.04,0) {};
-  \node[tarjeta, minimum width=2.4cm, minimum height=4.6cm] (b5) at (12.72,0) {};
+  \node[tarjeta, minimum width=2.4cm, minimum height=3.27cm, anchor=north] (b4) at (10.04,2.3) {};
+  \node[tarjeta, minimum width=2.4cm, minimum height=3.27cm, anchor=north] (b5) at (12.72,2.3) {};
   \draw[flechita=tenue] (b1.east) -- (b2.west);
   \draw[flechita=tenue] (b2.east) -- ++(0.14,0) |- (b3a.west);
   \draw[flechita=tenue] (b2.east) -- ++(0.14,0) |- (b3b.west);
@@ -96,19 +96,19 @@ Primero, cómo decidimos. La consigna obliga a usar solo 2019, así que armamos 
     b4/BLOQUE 4/{Scoring\\y envíos}/{06 Scoring de MAIN\\07 Persistir scores\\08 Estrategia\\\phantom{08} de envío}/{Cadena de respaldo y 4.500 envíos},
     b5/BLOQUE 5/{Cierre}/{EVAL Evaluación t+2\\09 CSV y reportes\\PUB · 09C\_CIERRE}/{Ganancia de t−2, tablero y recibo}}
     \node[nombre, text width=2.1cm] at ([xshift=1.6mm,yshift=-2.6mm]\n.north west)
-      {{\color{tinta}\rotulo\fontsize{5.4}{6.5}\selectfont \k}\\[4pt]{\color{tinta}\bfseries\fontsize{9.4}{10.4}\selectfont \t}\\[6pt]{\color{gris}\ttfamily\fontsize{5.1}{6.4}\selectfont \p}\\[8pt]{\color{gris}\d}};
+      {{\color{tinta}\rotulo\fontsize{5.4}{6.5}\selectfont \k}\\[4pt]{\color{tinta}\bfseries\fontsize{9.4}{10.4}\selectfont \t}\\[4pt]{\color{gris}\ttfamily\fontsize{5.1}{6.4}\selectfont \p}\\[5pt]{\color{gris}\d}};
   \node[nombre, text width=2.9cm] at ([xshift=1.8mm,yshift=-2.4mm]b3a.north west)
     {{\color{azul}\rotulo\fontsize{5.4}{6.5}\selectfont BLOQUE 3A}\\[3pt]{\color{tinta}\bfseries\fontsize{9.4}{10.4}\selectfont Reentrenamiento}\\[3pt]{\color{gris}\ttfamily\fontsize{5.1}{6.4}\selectfont 04\_REFRESCO}\\[3pt]{\color{gris}MAIN con t−5 a t−2}};
   \node[nombre, text width=2.9cm] at ([xshift=1.8mm,yshift=-2.4mm]b3b.north west)
     {{\color{verdetx}\rotulo\fontsize{5.4}{6.5}\selectfont BLOQUE 3B}\\[3pt]{\color{tinta}\bfseries\fontsize{9.4}{10.4}\selectfont Features SQL}\\[3pt]{\color{gris}\ttfamily\fontsize{5.1}{6.4}\selectfont 04 Features SQL\\05 Validación matriz\\06P\_PROVISORIO\\06 Scoring alternativa}\\[3pt]{\color{gris}1.653 columnas y lista provisoria}};
-  \draw[flechita=tinta] (0,-2.7) -- (13.92,-2.7);
+  \draw[flechita=tinta] (0,-2.7) -- (9.0,-2.7);
   \node[anchor=north west, font=\ttfamily\fontsize{6.4}{7.6}\selectfont, text=tinta] at (0,-2.77) {entra input/<mes>.csv};
-  \node[anchor=north east, font=\ttfamily\fontsize{6.4}{7.6}\selectfont, text=tinta] at (13.92,-2.77) {sale output/churn\_<mes>.csv y el reporte};
+  \node[anchor=north east, font=\ttfamily\fontsize{6.4}{7.6}\selectfont, text=tinta] at (9.0,-2.77) {sale output/churn\_<mes>.csv y el reporte};
 \end{tikzpicture}
 ```
 
 ::: notes
-Cinco bloques: recepción e ingesta; guardia e imputación; reentrenamiento y Features SQL, a la vez; scoring y envíos; y cierre.
+El mes corre en cinco bloques. Entra el CSV del mes. El bloque 1, recepción e ingesta, toma la huella del archivo, lo valida contra el contrato y lo carga en la base. El bloque 2, guardia e imputación, detecta y repara columnas rotas. Después, dos caminos a la vez: 3a reentrena MAIN con los meses t−5 a t−2; 3b arma las 1.653 columnas, una lista provisoria y la alternativa. El bloque 4 puntúa con MAIN, guarda los puntajes y elige los 4.500 envíos, con una cadena de respaldo. El bloque 5 cierra: la ganancia de t−2, el tablero y el recibo. Sale la lista del mes y el reporte.
 :::
 
 ## {.plain}
@@ -116,7 +116,7 @@ Cinco bloques: recepción e ingesta; guardia e imputación; reentrenamiento y Fe
 \figuracompleta{01_mapa_completo.png}
 
 ::: notes
-El mapa de la cátedra: azul, los datos guardados; ámbar, el entrenamiento; verde, la producción; y lo que sale. Violeta, el reentrenamiento; frambuesa, las columnas. Cada borde grueso es una pieza nuestra, con su etapa.
+El mapa completo. Arriba, en ámbar, lo que se arma una sola vez con 2019: rangos y familias, MAIN, la alternativa, el banco y el veredicto. Abajo, en verde, lo que corre cada mes; violeta, el reentrenamiento; frambuesa, las columnas. En azul, la historia en DuckDB y el catálogo. Cada borde grueso es una pieza nuestra, con su etapa.
 :::
 
 ## Cómo corre el mes en 900 s {frameoptions="rotulo={el pipeline},detalle={un solo reloj desde que entra el archivo}"}
@@ -692,7 +692,7 @@ El jueves llegó 202007, el mes con el que la cátedra mide la competencia. Seg�
 ```
 
 ::: notes
-El cuadro, en millones por mes contra lo vigente, en el banco de 2019. Mergeadas: la columna sola, 11,46; reentrenar, 8,07; los ceros, 6,33; el límite de antigüedad, 1,10. La alternativa, 0,55, queda como alternativa. No se adoptaron: la media vacía, 0,00; promediar, menos 0,27; reordenar, menos 0,46; cambiar de modelo, menos 0,73; las casi en cero, menos 1,93; calibrar, menos 7,99. Las tres primeras y calibrar tienen un intervalo que no toca el cero. En rentabilidad: un mes sin lista pierde unos 250 millones; la cadena y el reloj lo evitan.
+El cuadro, en millones por mes contra lo vigente, en el banco de 2019. Mergeadas: la columna sola, 11,46; reentrenar, 8,07; los ceros, 6,33; el límite de antigüedad, 1,10. La alternativa, 0,55, queda como alternativa. Las otras seis no se adoptaron; la que más perdió, calibrar, 7,99. Las tres primeras y calibrar tienen un intervalo que no toca el cero. En rentabilidad: un mes sin lista pierde unos 250 millones; la cadena y el reloj lo evitan.
 :::
 
 ## Lo que no podemos afirmar {frameoptions="rotulo={límites}"}
