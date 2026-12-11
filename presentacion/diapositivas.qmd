@@ -649,6 +649,28 @@ La curva muestra cuánto se gana según cuántos clientes reciben el estímulo, 
 Un solo reloj arranca con el mes y reserva los últimos 90 s para el cierre. Si el reentrenamiento se demora, el reloj lo corta y publica el reentrenado del mes anterior, con un aviso: el mes cerró en 827,2 s. En el peor caso medido, con demoras forzadas, el mes terminó en 890,9 s. Siempre se publican lista y reporte.
 :::
 
+## El jueves llegó 202007 {frameoptions="rotulo={el jueves},detalle={el mes con el que la cátedra mide la competencia}"}
+
+```{=latex}
+\begin{lamina}
+  \node[anchor=north west, inner sep=0, text=gris, font=\rotulo\fontsize{5.8}{7}\selectfont] at (11,25) {TABLERO DEL PIPELINE · PÁGINA NEGOCIO · 202007, EVALUADO AL ENTRAR 202009};
+  \node[anchor=north west, inner sep=0, draw=linea, line width=0.6pt] (cap) at (11,29) {\includegraphics[width=138mm]{imagenes/tablero_202007.png}};
+  \node[anchor=north west, inner sep=0, text=azul, font=\rotulo\fontsize{5.8}{7}\selectfont] (mes) at (11,53) {EN EL MES, SEGÚN EL TABLERO};
+  \foreach \i/\t in {0/{la guardia reparó 1 columna en cero:\\\cod{ccajas_transacciones}}, 1/{publicó MAIN reentrenado este mes:\\el escalón 1 de la cadena}, 2/{sin aviso de tiempo}}{
+    \fill[azul] (12,{58.2+\i*7.4}) circle (0.7);
+    \node[anchor=north west, inner sep=0, text width=40mm, align=flush left, text=tinta, font=\fontsize{7.4}{9.2}\selectfont] at (15,{57+\i*7.4}) {\t};
+  }
+  \node[tarjetaacento=violeta, minimum width=44mm, minimum height=26mm, anchor=north west] at (57,52) {};
+  \node[anchor=north west, inner sep=0, text=violetatx, font=\rotulo\fontsize{5.6}{7}\selectfont] at (61,56) {LA ALTERNATIVA, CONTRA MAIN};
+  \node[anchor=north west, inner sep=0, text=violetacf, font=\pesado\fontsize{24}{27}\selectfont] at (61,60.5) {−39,60\hspace{0.15em}M};
+  \node[anchor=north west, inner sep=0, text width=36mm, align=flush left, text=gris, font=\fontsize{7}{8.8}\selectfont] at (61,70.5) {en 2019 empataba: +0,55 M \etapa{27}};
+\end{lamina}
+```
+
+::: notes
+El jueves llegó 202007, el mes con el que la cátedra mide la competencia. Según el tablero, la guardia reparó una columna en cero, ccajas_transacciones; se publicó MAIN reentrenado ese mes, el escalón 1 de la cadena, sin aviso de tiempo. Al entrar 202009, el tablero evaluó julio: sobre 154.772 clientes y 4.500 envíos, MAIN, la oficial, ganó 199,65 millones; modelo_roturas, la alternativa que en 2019 empataba con 0,55 más, ganó 160,05: 39,60 menos. No es mérito de una sola pieza: la oficial reentrena con 2020 y la alternativa quedó fija en 2019. Pero en el mes que cuenta, la estrategia elegida con 2019 fue la mejor.
+:::
+
 ## Qué ganó y qué no {frameoptions="rotulo={resultados},detalle={M por mes contra lo vigente · banco de 2019}"}
 
 ```{=latex}

@@ -1,6 +1,6 @@
 # Guion del video a Michelina Porto
 
-- **Duración:** menos de 10 minutos. Son 1.318 palabras: 9:25 leídas a 140 palabras por minuto y 10:08 a 130. El ensayo cronometrado dice si hay que recortar más. Cada tramo lo lee un locutor, que también pasa las diapositivas.
+- **Duración:** menos de 10 minutos. Son 1.328 palabras: 9:29 leídas a 140 palabras por minuto y 10:13 a 130. El ensayo cronometrado dice si hay que recortar más. Cada tramo lo lee un locutor, que también pasa las diapositivas.
 - **Cara en cámara:** el 95 % del tiempo. Sin cara pueden ir **28 s como máximo**: van sin cara la diapositiva de los cinco bloques (8 s) y el mapa (15 s): 23 s a 140 palabras por minuto, 25 s a 130. Están marcadas **SIN CARA**.
 - **Reglas:**
   - el problema dura menos de 30 s;
@@ -155,19 +155,19 @@ Locutor: ___
 
 ---
 
-## D. El jueves · 7:36–8:18
+## D. El jueves · 7:36–8:22
 
 Locutor: ___
 
-### Diapositiva nueva · El jueves llegó 202007 · 42 s
+### Diapositiva nueva · El jueves llegó 202007 · 46 s
 
-> El jueves llegó 202007, el mes con el que la cátedra mide la competencia. Según el tablero, la guardia reparó una columna en cero, ccajas_transacciones; se publicó MAIN reentrenado ese mes, el primer escalón, con 4.500 envíos y sin aviso de tiempo. Al entrar 202009, el tablero evaluó 202007. La oficial ganó 199,65 millones. La alternativa, la que en 2019 empataba, 160,05: 39,60 menos. No es mérito de una sola pieza: la oficial reentrena con 2020 y la alternativa quedó fija en 2019. Pero en el mes que cuenta, la estrategia elegida con 2019 fue la mejor.
+> El jueves llegó 202007, el mes con el que la cátedra mide la competencia. Según el tablero, la guardia reparó una columna en cero, ccajas_transacciones; se publicó MAIN reentrenado ese mes, el escalón 1 de la cadena, sin aviso de tiempo. Al entrar 202009, el tablero evaluó julio: sobre 154.772 clientes y 4.500 envíos, MAIN, la oficial, ganó 199,65 millones; modelo_roturas, la alternativa que en 2019 empataba con 0,55 más, ganó 160,05: 39,60 menos. No es mérito de una sola pieza: la oficial reentrena con 2020 y la alternativa quedó fija en 2019. Pero en el mes que cuenta, la estrategia elegida con 2019 fue la mejor.
 
 *Origen:* tablero de 202007 (`~/tablero_clase/202007/`) y tablero de 202009, que evalúa 202007 (`label_as_of 202009`). Es seguimiento: no decidió nada.
 
 ---
 
-## E. El cuadro de alternativas · 8:18–8:55
+## E. El cuadro de alternativas · 8:22–8:59
 
 Locutor: ___
 
@@ -179,7 +179,7 @@ Locutor: ___
 
 ---
 
-## F. Lo que no podemos afirmar · 8:55–9:25
+## F. Lo que no podemos afirmar · 8:59–9:29
 
 Locutor: ___
 
@@ -201,10 +201,10 @@ Estimado a 140 palabras por minuto. Se corrige con el ensayo cronometrado.
 | C2. Segundo obstáculo: el modelo viejo | 116 | 4:41–5:31 |
 | C3. La segunda estrategia | 71 | 5:31–6:01 |
 | C4. Siempre una lista, siempre a tiempo | 221 | 6:01–7:36 |
-| D. El jueves | 97 | 7:36–8:18 |
-| E. El cuadro de alternativas | 87 | 8:18–8:55 |
-| F. Lo que no podemos afirmar | 70 | 8:55–9:25 |
-| **Total** | **1.318** | **9:25** |
+| D. El jueves | 107 | 7:36–8:22 |
+| E. El cuadro de alternativas | 87 | 8:22–8:59 |
+| F. Lo que no podemos afirmar | 70 | 8:59–9:29 |
+| **Total** | **1.328** | **9:29** |
 
 Si hay que recortar, la diapositiva 7 (recepción) y la 14 (el cliente que falta) son las que menos le cambian la historia a Michelina.
 
@@ -231,7 +231,7 @@ Si hay que recortar, la diapositiva 7 (recepción) y la 14 (el cliente que falta
 | 3.771 / 3.546 / 3.737; −7,99; −0,46 | 18 | informe §6.1, I.3 |
 | 628,4 / 827,2 / 890,9 s | 19 | informe I.4; diapositiva 19 |
 | `ccajas_transacciones`, escalón 1, 4.500 envíos, sin aviso de tiempo | jueves | tablero de 202007; `estado.md` del laboratorio |
-| 199,65 M y 160,05 M | jueves | tablero de 202009, fila de 202007 |
+| 199,65 M y 160,05 M; 154.772 clientes | jueves | tablero de 202009, fila de 202007 (captura en `imagenes/tablero_202007.png`) |
 | unos 250 M por mes sin lista | 21 | informe I.1 |
 
 **No se usan** (no están en el informe ni en el laboratorio): imputar con BayesianRidge −8,8 M; historia curada +6,80 M; canaritos con 700 columnas.
@@ -249,7 +249,7 @@ En orden, uno por commit:
    Salen las tres filas de dinero (1.072.500, 27.500, 2,5 %) y los cinco tipos de rotura.
 2. **Hecho.** **Adelantar la 20** al tramo B, antes de los cinco bloques.
 3. **Hecho.** **Marcar los supuestos:** las 19 familias (10), los 4.500 (18, «decisión operativa») y el 75/25 (20).
-4. **Diapositiva nueva del jueves:** lo que el tablero de 202007 muestra del mes, más la oficial y la alternativa evaluadas (199,65 y 160,05 M), con una captura del tablero real.
+4. **Hecho.** **Diapositiva nueva del jueves:** lo que el tablero de 202007 muestra del mes, más la oficial y la alternativa evaluadas (199,65 y 160,05 M), con una captura del tablero real.
 5. **Rehacer la 21 como cuadro:**
    - cuatro columnas: idea, M por mes, si el intervalo toca el cero y decisión, tal cual;
    - abajo, los 250 M de un mes sin lista;

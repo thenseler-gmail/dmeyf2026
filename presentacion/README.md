@@ -1,6 +1,6 @@
 # Diapositivas del oral: competencia 2
 
-Las diapositivas de la presentación del pipeline mensual de bajas: 21 diapositivas de apoyo visual. Primero el problema y cómo se decidió; después, el mapa de los cinco bloques, el mapa completo del pipeline (una figura del informe a pantalla completa), cómo corre el mes en 900 s y los bloques en el orden en que corren; al final, qué ganó y qué no se puede afirmar.
+Las diapositivas de la presentación del pipeline mensual de bajas: 22 diapositivas de apoyo visual. Primero el problema y cómo se decidió; después, el mapa de los cinco bloques, el mapa completo del pipeline (una figura del informe a pantalla completa), cómo corre el mes en 900 s y los bloques en el orden en que corren; después, el examen del jueves con 202007; al final, qué ganó y qué no se puede afirmar.
 
 ## Cómo se miran
 
@@ -77,6 +77,7 @@ Sobre un relleno de color, la letra es blanca, salvo sobre `ambar` y `violeta`, 
 ## De dónde salen los números
 
 - **Todas las cifras** salen de `../informe/informe_tecnico.md`, tal cual. Un número que no está en el informe no va en las diapositivas.
+- **La excepción es la diapositiva del jueves (202007):** sus cifras salen del tablero del pipeline del examen. La ganancia de cada modelo está en la página Negocio del tablero de 202009, que evaluó a 202007; la reparación de la guardia, en el tablero de 202007. La captura `imagenes/tablero_202007.png` es la tabla de esa página, con julio de 2020 elegido en el menú.
 - **Los pasos intermedios de la guardia** (27,87 y 10,63 M, en la diapositiva de cuánto recupera la guardia) y **las curvas de ganancia** (la diapositiva de los 4.500 envíos) salen de los mismos datos que la figura 05 del informe: `../informe/scripts/datos.py`.
 - Las curvas están guardadas en `datos/curva_<limpio|roto>_<mes>.dat` (miles de envíos y ganancia acumulada en M). Para volver a generarlas hacen falta las corridas locales del banco de 2019 en `runs/`, que no se versionan. Desde la raíz del repositorio:
 
@@ -96,4 +97,5 @@ Sobre un relleno de color, la letra es blanca, salvo sobre `ambar` y `violeta`, 
 | `herramientas/pdf_a_imagenes.swift` | Pasa cada página a imagen en macOS |
 | `herramientas/extraer_curvas.py` | Genera las curvas de `datos/` |
 | `datos/` | Las curvas de ganancia de la diapositiva de los 4.500 envíos |
+| `imagenes/` | La captura del tablero de la diapositiva del jueves |
 | `fuentes/` | Nunito Sans y JetBrains Mono, con sus licencias (SIL Open Font License) |
