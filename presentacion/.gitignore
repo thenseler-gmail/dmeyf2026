@@ -1,0 +1,4 @@
+/.quarto/
+**/*.quarto_ipynb
+/diapositivas.pdf
+/diapositivas.tex

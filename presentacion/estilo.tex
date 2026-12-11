@@ -1,0 +1,174 @@
+% Identidad visual, versión 2: papel crema con grilla de puntos, tarjetas blancas,
+% rótulos en mayúsculas espaciadas, Nunito Sans y JetBrains Mono.
+\usepackage{tikz}
+\usetikzlibrary{babel,calc,positioning,shadows.blur,patterns}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{tabularx}
+\usepackage{array}
+
+% ---------- Tipografías ----------
+% Las fuentes se leen de la carpeta fuentes/ (licencia OFL): no hace falta instalarlas.
+% \bfseries dentro de \medio, \pesado y los rótulos usa ExtraBold, el peso más grueso.
+\setsansfont{NunitoSans}[Path=fuentes/, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-SemiBold]
+\setmainfont{NunitoSans}[Path=fuentes/, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-SemiBold]
+\setmonofont{JetBrainsMono}[Path=fuentes/, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold, Scale=0.92]
+\newfontfamily\medio{NunitoSans-Medium}[Path=fuentes/, Extension=.ttf, BoldFont=NunitoSans-ExtraBold]
+\newfontfamily\pesado{NunitoSans-Bold}[Path=fuentes/, Extension=.ttf, BoldFont=NunitoSans-ExtraBold]
+\newfontfamily\rotulo{NunitoSans-SemiBold}[Path=fuentes/, Extension=.ttf, BoldFont=NunitoSans-ExtraBold, LetterSpace=9]
+\newfontfamily\rotulofino{NunitoSans-Medium}[Path=fuentes/, Extension=.ttf, BoldFont=NunitoSans-ExtraBold, LetterSpace=6]
+\newfontfamily\flechas{JetBrainsMono-Regular}[Path=fuentes/, Extension=.ttf]
+\newcommand{\flecha}{{\flechas →}}
+
+% ---------- Colores ----------
+\definecolor{tinta}{HTML}{1F2733}
+\definecolor{gris}{HTML}{6B7380}
+\definecolor{tenue}{HTML}{A3A9B3}
+\definecolor{linea}{HTML}{DCE1E7}
+\definecolor{papel}{HTML}{FCFBF8}
+\definecolor{fondo}{HTML}{F2EFE7}
+\definecolor{puntos}{HTML}{D6CFBF}
+\definecolor{carbon}{HTML}{262D37}
+\definecolor{azul}{HTML}{3D6FA8}
+\definecolor{azulclaro}{HTML}{E4ECF6}
+\definecolor{verde}{HTML}{1F9D6B}
+\definecolor{verdeclaro}{HTML}{DDF2E8}
+\definecolor{ambar}{HTML}{D9952A}
+\definecolor{ambarclaro}{HTML}{FBEFD9}
+\definecolor{rojo}{HTML}{D64B4B}
+\definecolor{rojoclaro}{HTML}{FBE4E2}
+\definecolor{violeta}{HTML}{7B5EA7}
+\definecolor{violetaclaro}{HTML}{EEE8F6}
+\colorlet{acento}{azul}
+
+% ---------- Beamer ----------
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=azul}
+\setbeamercolor{itemize item}{fg=azul}
+\setbeamercolor{itemize subitem}{fg=gris}
+\setbeamertemplate{itemize item}{\raisebox{0.18em}{\tikz\fill[azul] (0,0) circle (1.6pt);}}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=11mm, text margin right=11mm}
+
+% Fondo: papel crema con grilla de puntos y un panel más claro donde va el contenido.
+\setbeamertemplate{background}{%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\the\paperwidth,\the\paperheight);
+    \fill[fondo] (0,0) rectangle (\the\paperwidth,\the\paperheight);
+    \foreach \x in {0,...,40} \foreach \y in {0,...,22}
+      \fill[puntos] (\x*4mm+2mm,\y*4mm+1mm) circle (0.28pt);
+    \ifnum\csname c@framenumber\endcsname=1\else
+      \fill[papel, rounded corners=3pt] (5mm,5mm) rectangle (\paperwidth-5mm,\paperheight-5mm);
+    \fi
+  \end{tikzpicture}}
+
+% Rótulo de la diapositiva: «BLOQUE 2 · GUARDIA  |  qué hace».
+\makeatletter
+\def\rotulo@uno{}\def\rotulo@dos{}
+\define@key{beamerframe}{rotulo}{\gdef\rotulo@uno{\detokenize{#1}}}
+\define@key{beamerframe}{detalle}{\gdef\rotulo@dos{\detokenize{#1}}}
+\define@key{beamerframe}{color}{\xglobal\colorlet{acento}{#1}}
+\BeforeBeginEnvironment{frame}{\gdef\rotulo@uno{}\gdef\rotulo@dos{}\xglobal\colorlet{acento}{azul}}
+
+\setbeamertemplate{frametitle}{%
+  \vbox{%
+    \vskip 7.5mm
+    \ifx\rotulo@uno\@empty\else
+      \hbox{{\color{acento}\rotulo\fontsize{7.2}{9}\selectfont\MakeUppercase{\rotulo@uno}}%
+        \ifx\rotulo@dos\@empty\else{\color{tenue}\fontsize{7.2}{9}\selectfont\hspace{0.7em}|\hspace{0.7em}}%
+        {\color{gris}\rotulofino\fontsize{7.2}{9}\selectfont\MakeUppercase{\rotulo@dos}}\fi}%
+      \vskip 2.2mm
+    \fi
+    \parbox{\linewidth}{\raggedright\color{tinta}\fontsize{17}{20.5}\selectfont\bfseries\insertframetitle}%
+    \vskip 1mm}}
+
+\setbeamertemplate{footline}{%
+  \ifnum\c@framenumber=1\else
+  \hbox to \paperwidth{\hspace{11mm}{\color{tenue}\rotulofino\fontsize{5.5}{7}\selectfont PIPELINE MENSUAL DE BAJAS · DMEYF 2026}\hfill
+    {\color{gris}\ttfamily\fontsize{6}{7}\selectfont\insertframenumber}\hspace{11mm}}\vskip 7.5mm
+  \fi}
+\makeatother
+
+% ---------- Portada ----------
+\providecommand{\repositorio}{}
+\setbeamertemplate{title page}{%
+  \vbox to \textheight{%
+    \vskip 14mm
+    {\color{azul}\rotulo\fontsize{8}{10}\selectfont COMPETENCIA 2 · DATA MINING EN ECONOMÍA Y FINANZAS · UBA}\par
+    \vskip 5mm
+    {\color{tinta}\pesado\fontsize{34}{38}\selectfont\inserttitle\par}
+    \vskip 3mm
+    {\color{gris}\medio\fontsize{13}{16}\selectfont\insertsubtitle\par}
+    \vskip 9mm
+    \lineadelmes{0.86\textwidth}\par
+    \vfill
+    {\color{tinta}\medio\fontsize{9}{12}\selectfont\insertauthor\par}
+    \vskip 1mm
+    {\color{gris}\fontsize{8}{11}\selectfont\insertinstitute\hspace{1.2em}{\ttfamily\fontsize{7}{10}\selectfont\repositorio}\par}
+    \vskip 9mm}}
+
+% La línea del mes de la portada: los bloques sobre los 900 s.
+\newcommand{\lineadelmes}[1]{%
+  \begin{tikzpicture}[x=#1/900]
+    \fill[linea, rounded corners=1.5pt] (0,0) rectangle (900,0.16);
+    \fill[azul, rounded corners=1.5pt] (38,0.08) rectangle (605,0.16);
+    \fill[verde, rounded corners=1.5pt] (38,0) rectangle (431,0.07);
+    \fill[tinta] (0,0) rectangle (38,0.16);
+    \fill[tinta] (605,0) rectangle (628.4,0.16);
+    \fill[pattern=north east lines, pattern color=tenue] (810,0) rectangle (900,0.16);
+    \foreach \t/\e in {0/0 s,431/431 s,605/605 s,810/810 s,900/900 s}
+      \node[anchor=north, font=\ttfamily\fontsize{6}{7}\selectfont, text=gris] at (\t,-0.06) {\e};
+  \end{tikzpicture}}
+
+% ---------- Piezas ----------
+\tikzset{
+  tarjeta/.style={draw=linea, fill=white, line width=0.6pt, rounded corners=4pt,
+    blur shadow={shadow blur steps=6, shadow xshift=0pt, shadow yshift=-0.6pt, shadow opacity=10, shadow blur radius=2.2pt}},
+  tarjetaacento/.style={tarjeta, draw=#1, line width=0.9pt},
+  pildora/.style={draw=#1, fill=white, rounded corners=5pt, inner xsep=5pt, inner ysep=2.2pt,
+    font=\rotulofino\fontsize{5.3}{6}\selectfont, text=#1},
+  oscuro/.style={fill=carbon, rounded corners=3pt, inner xsep=9pt, inner ysep=5pt, text=white,
+    font=\medio\fontsize{7.5}{9}\selectfont},
+  flechita/.style={-{Latex[length=4pt,width=3.5pt]}, line width=0.7pt, color=#1},
+}
+\usetikzlibrary{arrows.meta}
+% ---------- Relieve: barras de tiempo y hitos ----------
+\tikzset{
+  relieve/.style={rounded corners=2.2pt, top color=#1!62!white, bottom color=#1, draw=#1!80!black, line width=0.35pt,
+    blur shadow={shadow blur steps=6, shadow xshift=0pt, shadow yshift=-0.8pt, shadow opacity=18, shadow blur radius=1.8pt}},
+  riel/.style={rounded corners=2.2pt, fill=linea!70!white, draw=linea, line width=0.35pt},
+  hito/.style={circle, fill=white, draw=#1, line width=1.1pt, minimum size=5.2pt, inner sep=0pt},
+  rotulohito/.style={font=\ttfamily\bfseries\fontsize{6.6}{7.6}\selectfont, text=#1, inner sep=1.5pt},
+  textohito/.style={font=\fontsize{6.4}{7.6}\selectfont, text=gris, inner sep=1.5pt, align=center},
+  chip/.style={rounded corners=2.5pt, minimum height=0.62cm, minimum width=1.12cm, font=\ttfamily\fontsize{6.6}{7.6}\selectfont, inner sep=0pt},
+}
+
+
+% Barra de una columna en el esquema de la guardia: y, nombre, largo, color, etiqueta.
+\newcommand{\barra}[5]{% y, nombre, largo, color, etiqueta
+    \node[anchor=west, font=\ttfamily\fontsize{6.2}{8}\selectfont, text=tinta] at (0,#1) {#2};
+    \fill[linea, rounded corners=1.6pt] (2.75,#1-0.09) rectangle (4.75,#1+0.09);
+    \fill[#4, rounded corners=1.6pt] (2.75,#1-0.09) rectangle (2.75+#3*0.85,#1+0.09);
+    \node[anchor=west, text=#4, font=\medio\fontsize{6.6}{8}\selectfont] at (4.82,#1) {#5};}
+
+% Número grande con texto chico abajo.
+\newcommand{\cifra}[3][acento]{%
+  \begin{minipage}[t]{#2}\raggedright
+    {\color{#1}\pesado\fontsize{20}{23}\selectfont #3}%
+  \end{minipage}}
+\newcommand{\dato}[4][acento]{% [color], ancho, número, texto
+  \begin{minipage}[t]{#2}\raggedright
+    {\color{#1}\pesado\fontsize{16}{19}\selectfont #3\par}\vskip 1mm
+    {\color{gris}\fontsize{7.6}{9.6}\selectfont #4\par}
+  \end{minipage}}
+% Número muy grande, lo principal de la diapositiva.
+\newcommand{\enorme}[2][acento]{{\color{#1}\pesado\fontsize{30}{33}\selectfont #2}}
+% Texto chico gris y texto chico de las tarjetas.
+\newcommand{\nota}[1]{{\color{gris}\fontsize{7.4}{9.4}\selectfont #1}}
+\newcommand{\etapa}[1]{\mbox{{\color{tenue}\fontsize{6.5}{8}\selectfont(etapa #1)}}}
+\newcommand{\cod}[1]{\texttt{\detokenize{#1}}}
+
+\AtBeginDocument{\hyphenpenalty=10000 \exhyphenpenalty=10000 \emergencystretch=2em \raggedright}
+
+% Escala de la tasa de positivos (diapositiva de clientes faltantes): de 0 a 2 % ancha, de 2 a 20 % comprimida.
+\newcommand{\escpos}[1]{\fpeval{#1<=2 ? #1*3.0 : 6.0+(#1-2)*0.4}}
