@@ -189,7 +189,7 @@ Un solo reloj arranca con el archivo. A los 38 segundos arrancan a la vez 3a, el
 ```
 
 ::: notes
-Primer obstáculo: los datos. El bloque 1 registra el archivo con su huella sha256, para no procesarlo dos veces, lo valida contra el contrato y lo carga en DuckDB, en una sola transacción. Si el formato viene roto, entra saneado, en 10,4 segundos más.
+Primer obstáculo: los datos. Si el formato viene roto, el bloque 1 hace una copia saneada y el mes entra igual, en 10,4 segundos más.
 :::
 
 ## Cuánto recupera la guardia {frameoptions="rotulo={bloque 2 · guardia},detalle={ganancia por mes de un mes roto contra uno limpio · banco de 2019}"}
@@ -223,7 +223,7 @@ Primer obstáculo: los datos. El bloque 1 registra el archivo con su huella sha2
 ```
 
 ::: notes
-El bloque 2 es la guardia: detecta y repara columnas rotas. Sin defensa, un mes roto pierde 34,83 millones por mes. Reparar los ceros achica la pérdida a 27,87; la columna sola, a 10,63; el límite de antigüedad, a 9,17. En el mes roto, la oficial sube de 226,78 a 252,08.
+Lo que recupera la guardia: sin defensa, un mes roto pierde 34,83 millones por mes. Reparar los ceros achica la pérdida a 27,87; la columna sola, a 10,63; el límite de antigüedad, a 9,17. En el mes roto, la oficial sube de 226,78 a 252,08.
 :::
 
 ## Cinco señales contra el mes de referencia {frameoptions="rotulo={bloque 2 · guardia},detalle={152 columnas · cada señal con su rango normal de 2019}"}
@@ -522,7 +522,7 @@ La segunda estrategia va por el lado opuesto: la oficial arregla el dato; la alt
 ```
 
 ::: notes
-Tercer obstáculo: el reloj. Reentrenar y armar columnas a la vez, sin ajustes, fue peor que en serie: 749,1 segundos contra 726,7. Con tres ajustes —las columnas con nice 10 y 2 hilos; el reentrenamiento con 8 hilos que esperan dormidos— bajó a 616,0: 110,7 menos, con los mismos puntajes byte a byte.
+Tercer obstáculo: el reloj. Reentrenar y armar columnas a la vez, sin ajustes, fue peor que en serie: 749,1 segundos contra 726,7. Con tres ajustes de prioridad y de hilos, bajó a 616,0: 110,7 menos, con los mismos puntajes byte a byte.
 :::
 
 ## Siempre hay una lista {frameoptions="rotulo={bloque 4 · scoring y envíos},detalle={la cadena de respaldo}"}

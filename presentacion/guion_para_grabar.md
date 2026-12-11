@@ -29,13 +29,13 @@ Locutor: ___
 
 **Un solo reloj** `6` arranca con el archivo. A los 38 segundos arrancan a la vez 3a, el reentrenamiento, que termina a los 605, y 3b, Features SQL, que arma las columnas. A los 431 ya hay una lista provisoria; a los 628,4 cierra el mes, con 271,6 de margen. Desde el 810, el reloj queda reservado para el cierre.
 
-## C1. Primer obstáculo: los datos rotos · 2:45–5:11
+## C1. Primer obstáculo: los datos rotos · 2:45–5:00
 
 Locutor: ___
 
-**Primer obstáculo** `7`: los datos. El bloque 1 registra el archivo con su huella sha256, para no procesarlo dos veces, lo valida contra el contrato y lo carga en DuckDB, en una sola transacción. Si el formato viene roto, entra saneado, en 10,4 segundos más.
+**Primer obstáculo** `7`: los datos. Si el formato viene roto, el bloque 1 hace una copia saneada y el mes entra igual, en 10,4 segundos más.
 
-**El bloque 2** `8` es la guardia: detecta y repara columnas rotas. Sin defensa, un mes roto pierde 34,83 millones por mes. Reparar los ceros achica la pérdida a 27,87; la columna sola, a 10,63; el límite de antigüedad, a 9,17. En el mes roto, la oficial sube de 226,78 a 252,08.
+**Lo que recupera la guardia** `8`: sin defensa, un mes roto pierde 34,83 millones por mes. Reparar los ceros achica la pérdida a 27,87; la columna sola, a 10,63; el límite de antigüedad, a 9,17. En el mes roto, la oficial sube de 226,78 a 252,08.
 
 **La guardia compara** `9` las 152 columnas con su mes de referencia: el anterior o el último mes sano, solo con los clientes que están en los dos. Mira cinco señales —ceros, vacíos, correlación, valores iguales y cociente—, cada una con su rango normal de 2019. Encuentra 23 de 25 roturas; no ve los cambios suaves de escala, y el detector más fino no se adoptó.
 
@@ -45,7 +45,7 @@ Locutor: ___
 
 **Reparar es copiar** `12` a cada cliente su valor de t−1, o el de t−2 si también estaba rota; si el último mes sano está más lejos, el mes se acepta como nueva referencia, para no congelar la columna en un valor viejo. Los ceros dieron 6,33 millones; el límite de 2 meses, 1,10. Lo que no funcionó: llenar la media vacía, 0,00; reparar las columnas casi en cero, menos 1,93.
 
-## C2. Segundo obstáculo: el modelo viejo · 5:11–6:01
+## C2. Segundo obstáculo: el modelo viejo · 5:00–5:50
 
 Locutor: ___
 
@@ -53,17 +53,17 @@ Locutor: ___
 
 **La clase se arma** `14` por presencia: si al archivo le faltan clientes, parecen bajas en los dos meses anteriores, que entran al reentrenamiento. El máximo de positivos de 2019 fue 1,17 %. Desde 1,76 %, el pipeline avisa y entrena igual; desde 16,5 %, el mes sale. Un cliente que falta no es una baja.
 
-## C3. La segunda estrategia · 6:01–6:31
+## C3. La segunda estrategia · 5:50–6:20
 
 Locutor: ___
 
 **La segunda estrategia** `15` va por el lado opuesto: la oficial arregla el dato; la alternativa aprende a vivir sin él. Es un modelo fijo, de 201903 a 201910, entrenado con 5 columnas rotas por mes, una de cada tipo: en cero, media vacía, mezcla, ruido y escala. Puntúa en 20,3 segundos, sin alargar el mes, y empata: 0,55 millones, de menos 2,45 a 3,55. Promediar los dos perdió 0,27.
 
-## C4. Siempre una lista, siempre a tiempo · 6:31–8:06
+## C4. Siempre una lista, siempre a tiempo · 6:20–7:50
 
 Locutor: ___
 
-**Tercer obstáculo** `16`: el reloj. Reentrenar y armar columnas a la vez, sin ajustes, fue peor que en serie: 749,1 segundos contra 726,7. Con tres ajustes —las columnas con nice 10 y 2 hilos; el reentrenamiento con 8 hilos que esperan dormidos— bajó a 616,0: 110,7 menos, con los mismos puntajes byte a byte.
+**Tercer obstáculo** `16`: el reloj. Reentrenar y armar columnas a la vez, sin ajustes, fue peor que en serie: 749,1 segundos contra 726,7. Con tres ajustes de prioridad y de hilos, bajó a 616,0: 110,7 menos, con los mismos puntajes byte a byte.
 
 **La cadena de respaldo** `17` garantiza 4.500 envíos. Publica MAIN reentrenado este mes; si falla o el reloj lo corta, el del mes anterior, la lista provisoria; si no hay, MAIN fijo de 2019; si ningún MAIN puntuó, la alternativa. Lo que no funcionó: cambiar de modelo cuando el mes viene roto perdió 8,80 millones en 201910.
 
@@ -71,19 +71,19 @@ Locutor: ___
 
 **Y el reloj manda** `19`: los últimos 90 segundos son del cierre. Un mes normal, 628,4. Si el reentrenamiento se demora, el reloj lo corta y el mes cierra en 827,2, con el escalón 2; el peor caso medido, 890,9. Lista y reporte salen siempre antes de 900, con un aviso si algo se cortó.
 
-## D. El jueves · 8:06–8:52
+## D. El jueves · 7:50–8:36
 
 Locutor: ___
 
 **El jueves llegó 202007** `20`, el mes con el que la cátedra mide la competencia. Según el tablero, la guardia reparó una columna en cero, ccajas_transacciones; se publicó MAIN reentrenado ese mes, el escalón 1 de la cadena, sin aviso de tiempo. Al entrar 202009, el tablero evaluó julio: sobre 154.772 clientes y 4.500 envíos, MAIN, la oficial, ganó 199,65 millones; modelo_roturas, la alternativa que en 2019 empataba con 0,55 más, ganó 160,05: 39,60 menos. No es mérito de una sola pieza: la oficial reentrena con 2020 y la alternativa quedó fija en 2019. Pero en el mes que cuenta, la estrategia elegida con 2019 fue la mejor.
 
-## E. El cuadro de alternativas · 8:52–9:25
+## E. El cuadro de alternativas · 8:36–9:09
 
 Locutor: ___
 
 **El cuadro** `21`, en millones por mes contra lo vigente, en el banco de 2019. Mergeadas: la columna sola, 11,46; reentrenar, 8,07; los ceros, 6,33; el límite de antigüedad, 1,10. La alternativa, 0,55, queda como alternativa. Las otras seis no se adoptaron; la que más perdió, calibrar, 7,99. Las tres primeras y calibrar tienen un intervalo que no toca el cero. En rentabilidad: un mes sin lista pierde unos 250 millones; la cadena y el reloj lo evitan.
 
-## F. Lo que no podemos afirmar · 9:25–9:55
+## F. Lo que no podemos afirmar · 9:09–9:39
 
 Locutor: ___
 
@@ -102,19 +102,19 @@ Locutor: ___
 | 5 | Mapa completo | 1:55 | |
 | 6 | Cómo corre el mes en 900 s | 2:20 | |
 | 7 | Recepción e ingesta | 2:45 | |
-| 8 | Cuánto recupera la guardia | 3:04 | |
-| 9 | Cinco señales contra el mes de referencia | 3:26 | |
-| 10 | Las 19 familias | 3:54 | |
-| 11 | Una columna sola se repara; la familia entera, no | 4:15 | |
-| 12 | Se repara con el último valor sano | 4:41 | |
-| 13 | Reentrenar MAIN cada mes | 5:11 | |
-| 14 | Un cliente que falta no es una baja | 5:37 | |
-| 15 | La alternativa aprende con columnas rotas | 6:01 | |
-| 16 | 3a y 3b comparten la máquina | 6:31 | |
-| 17 | Siempre hay una lista | 6:54 | |
-| 18 | 4.500 envíos, en la zona plana de la curva | 7:18 | |
-| 19 | Un solo reloj para el mes | 7:43 | |
-| 20 | El jueves llegó 202007 | 8:06 | |
-| 21 | Qué ganó y qué no | 8:52 | |
-| 22 | Lo que no podemos afirmar | 9:25 | |
-| | **Final** | **9:55** | |
+| 8 | Cuánto recupera la guardia | 2:56 | |
+| 9 | Cinco señales contra el mes de referencia | 3:15 | |
+| 10 | Las 19 familias | 3:43 | |
+| 11 | Una columna sola se repara; la familia entera, no | 4:04 | |
+| 12 | Se repara con el último valor sano | 4:30 | |
+| 13 | Reentrenar MAIN cada mes | 5:00 | |
+| 14 | Un cliente que falta no es una baja | 5:26 | |
+| 15 | La alternativa aprende con columnas rotas | 5:50 | |
+| 16 | 3a y 3b comparten la máquina | 6:20 | |
+| 17 | Siempre hay una lista | 6:38 | |
+| 18 | 4.500 envíos, en la zona plana de la curva | 7:02 | |
+| 19 | Un solo reloj para el mes | 7:27 | |
+| 20 | El jueves llegó 202007 | 7:50 | |
+| 21 | Qué ganó y qué no | 8:36 | |
+| 22 | Lo que no podemos afirmar | 9:09 | |
+| | **Final** | **9:39** | |

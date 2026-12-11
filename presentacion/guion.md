@@ -1,6 +1,6 @@
 # Guion del video a Michelina Porto
 
-- **Duración:** menos de 10 minutos. Son 1.388 palabras: 9:55 leídas a 140 palabras por minuto y 10:41 a 130. El ensayo cronometrado dice si hay que recortar más. Cada tramo lo lee un locutor, que también pasa las diapositivas.
+- **Duración:** menos de 10 minutos. Son 1.352 palabras: 9:39 leídas a 140 palabras por minuto y 10:24 a 130. El ensayo cronometrado dice si hay que recortar más. Cada tramo lo lee un locutor, que también pasa las diapositivas.
 - **Cara en cámara:** el 95 % del tiempo. Sin cara pueden ir **28 s como máximo**: va sin cara solo el mapa (25 s a 140 palabras por minuto, 27 s a 130), marcado **SIN CARA**. La diapositiva de los cinco bloques tiene lugar para la cámara.
 - **Reglas:**
   - el problema dura menos de 30 s;
@@ -53,19 +53,19 @@ Locutor: ___
 
 ---
 
-## C1. Primer obstáculo: los datos rotos · 2:45–5:11
+## C1. Primer obstáculo: los datos rotos · 2:45–5:00
 
 Locutor: ___
 
-### Diapositiva 7 · Recepción e ingesta · 19 s
+### Diapositiva 7 · Recepción e ingesta · 11 s
 
-> Primer obstáculo: los datos. El bloque 1 registra el archivo con su huella sha256, para no procesarlo dos veces, lo valida contra el contrato y lo carga en DuckDB, en una sola transacción. Si el formato viene roto, entra saneado, en 10,4 segundos más.
+> Primer obstáculo: los datos. Si el formato viene roto, el bloque 1 hace una copia saneada y el mes entra igual, en 10,4 segundos más.
 
 *Origen:* experimento · etapa 25.
 
-### Diapositiva 8 · Cuánto recupera la guardia · 22 s
+### Diapositiva 8 · Cuánto recupera la guardia · 19 s
 
-> El bloque 2 es la guardia: detecta y repara columnas rotas. Sin defensa, un mes roto pierde 34,83 millones por mes. Reparar los ceros achica la pérdida a 27,87; la columna sola, a 10,63; el límite de antigüedad, a 9,17. En el mes roto, la oficial sube de 226,78 a 252,08.
+> Lo que recupera la guardia: sin defensa, un mes roto pierde 34,83 millones por mes. Reparar los ceros achica la pérdida a 27,87; la columna sola, a 10,63; el límite de antigüedad, a 9,17. En el mes roto, la oficial sube de 226,78 a 252,08.
 
 *Origen:* experimento · etapas 05, 09, 21 y 26.
 
@@ -95,7 +95,7 @@ Locutor: ___
 
 ---
 
-## C2. Segundo obstáculo: el modelo viejo · 5:11–6:01
+## C2. Segundo obstáculo: el modelo viejo · 5:00–5:50
 
 Locutor: ___
 
@@ -113,7 +113,7 @@ Locutor: ___
 
 ---
 
-## C3. La segunda estrategia · 6:01–6:31
+## C3. La segunda estrategia · 5:50–6:20
 
 Locutor: ___
 
@@ -125,13 +125,13 @@ Locutor: ___
 
 ---
 
-## C4. Siempre una lista, siempre a tiempo · 6:31–8:06
+## C4. Siempre una lista, siempre a tiempo · 6:20–7:50
 
 Locutor: ___
 
-### Diapositiva 16 · 3a y 3b comparten la máquina · 23 s
+### Diapositiva 16 · 3a y 3b comparten la máquina · 18 s
 
-> Tercer obstáculo: el reloj. Reentrenar y armar columnas a la vez, sin ajustes, fue peor que en serie: 749,1 segundos contra 726,7. Con tres ajustes —las columnas con nice 10 y 2 hilos; el reentrenamiento con 8 hilos que esperan dormidos— bajó a 616,0: 110,7 menos, con los mismos puntajes byte a byte.
+> Tercer obstáculo: el reloj. Reentrenar y armar columnas a la vez, sin ajustes, fue peor que en serie: 749,1 segundos contra 726,7. Con tres ajustes de prioridad y de hilos, bajó a 616,0: 110,7 menos, con los mismos puntajes byte a byte.
 
 *Origen:* experimento · etapa 22. Los tres ajustes se midieron juntos.
 
@@ -155,7 +155,7 @@ Locutor: ___
 
 ---
 
-## D. El jueves · 8:06–8:52
+## D. El jueves · 7:50–8:36
 
 Locutor: ___
 
@@ -167,7 +167,7 @@ Locutor: ___
 
 ---
 
-## E. El cuadro de alternativas · 8:52–9:25
+## E. El cuadro de alternativas · 8:36–9:09
 
 Locutor: ___
 
@@ -179,7 +179,7 @@ Locutor: ___
 
 ---
 
-## F. Lo que no podemos afirmar · 9:25–9:55
+## F. Lo que no podemos afirmar · 9:09–9:39
 
 Locutor: ___
 
@@ -197,14 +197,14 @@ Estimado a 140 palabras por minuto. Se corrige con el ensayo cronometrado.
 |---|---:|---|
 | A. Lo que está en juego | 73 | 0:00–0:31 (el problema, 26 s) |
 | B. Las reglas del juego | 315 | 0:31–2:45 |
-| C1. Primer obstáculo: los datos rotos | 340 | 2:45–5:11 |
-| C2. Segundo obstáculo: el modelo viejo | 116 | 5:11–6:01 |
-| C3. La segunda estrategia | 69 | 6:01–6:31 |
-| C4. Siempre una lista, siempre a tiempo | 221 | 6:31–8:06 |
-| D. El jueves | 107 | 8:06–8:52 |
-| E. El cuadro de alternativas | 77 | 8:52–9:25 |
-| F. Lo que no podemos afirmar | 70 | 9:25–9:55 |
-| **Total** | **1.388** | **9:55** |
+| C1. Primer obstáculo: los datos rotos | 315 | 2:45–5:00 |
+| C2. Segundo obstáculo: el modelo viejo | 116 | 5:00–5:50 |
+| C3. La segunda estrategia | 69 | 5:50–6:20 |
+| C4. Siempre una lista, siempre a tiempo | 210 | 6:20–7:50 |
+| D. El jueves | 107 | 7:50–8:36 |
+| E. El cuadro de alternativas | 77 | 8:36–9:09 |
+| F. Lo que no podemos afirmar | 70 | 9:09–9:39 |
+| **Total** | **1.352** | **9:39** |
 
 Si hay que recortar, la diapositiva 7 (recepción) y la 14 (el cliente que falta) son las que menos le cambian la historia a Michelina.
 
@@ -272,3 +272,4 @@ En orden, uno por commit:
    - la voz de la 4 recorre los cinco bloques con lo que muestra cada uno (unos 47 s, con cara);
    - el mapa sigue sin cara y se queda con el tope: unos 25 s;
    - para hacer lugar: la portada dice solo el grupo y el título; la 3 ya no cuenta los lags que no pasaron Holm; el cuadro (21) nombra juntas las seis que no se adoptaron.
+   - sin repetir lo que ya dice la 4: la 7 cuenta solo la copia saneada; la 8 ya no vuelve a definir la guardia; la 16 nombra los tres ajustes juntos («de prioridad y de hilos»).
