@@ -1,6 +1,6 @@
 # Guion del video a Michelina Porto
 
-- **Duración:** menos de 10 minutos. Son 1.314 palabras: 9:23 leídas a 140 palabras por minuto y 10:07 a 130. El ensayo cronometrado dice si hay que recortar más. Cada tramo lo lee un locutor, que también pasa las diapositivas.
+- **Duración:** menos de 10 minutos. Son 1.318 palabras: 9:25 leídas a 140 palabras por minuto y 10:08 a 130. El ensayo cronometrado dice si hay que recortar más. Cada tramo lo lee un locutor, que también pasa las diapositivas.
 - **Cara en cámara:** el 95 % del tiempo. Sin cara pueden ir **28 s como máximo**: van sin cara la diapositiva de los cinco bloques (8 s) y el mapa (15 s): 23 s a 140 palabras por minuto, 25 s a 130. Están marcadas **SIN CARA**.
 - **Reglas:**
   - el problema dura menos de 30 s;
@@ -29,13 +29,13 @@ Locutor: ___
 
 ---
 
-## B. Las reglas del juego · 0:39–2:15
+## B. Las reglas del juego · 0:39–2:17
 
 Locutor: ___
 
-### Diapositiva 20 (se adelanta) · Todo se decidió con 2019 · 49 s
+### Diapositiva 20 (se adelanta) · Todo se decidió con 2019 · 51 s
 
-> Primero, cómo decidimos. La consigna obliga a usar solo 2019, así que armamos el banco: una simulación de producción. Su MAIN se entrena con 201903 a 201906, y el pipeline real procesa 201908, 201909 y 201910 como meses nuevos, de a uno. Un cambio entra si gana más dinero esperado, si el mes sigue debajo de 900 segundos y si pasan las pruebas. El dinero esperado pesa 75 % un mes roto y 25 % uno limpio: un supuesto, fijado antes de medir. Y aceptamos cualquier ganancia positiva por un error anterior: los lags de 3 y 4 meses daban entre 3,5 y 5,4 millones más en 201910 y quedaron afuera por no pasar Holm.
+> Primero, cómo decidimos. La consigna obliga a usar solo 2019, así que armamos el banco: una simulación de producción. Su MAIN se entrena con 201903 a 201906, y el pipeline real procesa 201908, 201909 y 201910 como meses nuevos, de a uno. 2020 es solo seguimiento. Un cambio entra si gana más dinero esperado, si el mes sigue debajo de 900 segundos y si pasan las pruebas. El dinero esperado pesa 75 % un mes roto y 25 % uno limpio: un supuesto, fijado antes de medir. Y aceptamos cualquier ganancia positiva por un error anterior: los lags de 3 y 4 meses daban entre 3,5 y 5,4 millones más en 201910 y quedaron afuera por no pasar Holm.
 
 *Origen:* 75/25, supuesto. La lección de los lags sale de Experimentos Colaborativos (`ideas_cerradas.md:91-99`): se dice en voz alta y no va en la diapositiva.
 
@@ -53,7 +53,7 @@ Locutor: ___
 
 ---
 
-## C1. Primer obstáculo: los datos rotos · 2:15–4:39
+## C1. Primer obstáculo: los datos rotos · 2:17–4:41
 
 Locutor: ___
 
@@ -95,7 +95,7 @@ Locutor: ___
 
 ---
 
-## C2. Segundo obstáculo: el modelo viejo · 4:39–5:29
+## C2. Segundo obstáculo: el modelo viejo · 4:41–5:31
 
 Locutor: ___
 
@@ -113,7 +113,7 @@ Locutor: ___
 
 ---
 
-## C3. La segunda estrategia · 5:29–6:00
+## C3. La segunda estrategia · 5:31–6:01
 
 Locutor: ___
 
@@ -125,7 +125,7 @@ Locutor: ___
 
 ---
 
-## C4. Siempre una lista, siempre a tiempo · 6:00–7:34
+## C4. Siempre una lista, siempre a tiempo · 6:01–7:36
 
 Locutor: ___
 
@@ -155,7 +155,7 @@ Locutor: ___
 
 ---
 
-## D. El jueves · 7:34–8:16
+## D. El jueves · 7:36–8:18
 
 Locutor: ___
 
@@ -167,7 +167,7 @@ Locutor: ___
 
 ---
 
-## E. El cuadro de alternativas · 8:16–8:53
+## E. El cuadro de alternativas · 8:18–8:55
 
 Locutor: ___
 
@@ -179,7 +179,7 @@ Locutor: ___
 
 ---
 
-## F. Lo que no podemos afirmar · 8:53–9:23
+## F. Lo que no podemos afirmar · 8:55–9:25
 
 Locutor: ___
 
@@ -196,15 +196,15 @@ Estimado a 140 palabras por minuto. Se corrige con el ensayo cronometrado.
 | Tramo | Palabras | Tiempo |
 |---|---:|---|
 | A. Lo que está en juego | 92 | 0:00–0:39 (el problema, 26 s) |
-| B. Las reglas del juego | 224 | 0:39–2:15 |
-| C1. Primer obstáculo: los datos rotos | 336 | 2:15–4:39 |
-| C2. Segundo obstáculo: el modelo viejo | 116 | 4:39–5:29 |
-| C3. La segunda estrategia | 71 | 5:29–6:00 |
-| C4. Siempre una lista, siempre a tiempo | 221 | 6:00–7:34 |
-| D. El jueves | 97 | 7:34–8:16 |
-| E. El cuadro de alternativas | 87 | 8:16–8:53 |
-| F. Lo que no podemos afirmar | 70 | 8:53–9:23 |
-| **Total** | **1.314** | **9:23** |
+| B. Las reglas del juego | 228 | 0:39–2:17 |
+| C1. Primer obstáculo: los datos rotos | 336 | 2:17–4:41 |
+| C2. Segundo obstáculo: el modelo viejo | 116 | 4:41–5:31 |
+| C3. La segunda estrategia | 71 | 5:31–6:01 |
+| C4. Siempre una lista, siempre a tiempo | 221 | 6:01–7:36 |
+| D. El jueves | 97 | 7:36–8:18 |
+| E. El cuadro de alternativas | 87 | 8:18–8:55 |
+| F. Lo que no podemos afirmar | 70 | 8:55–9:25 |
+| **Total** | **1.318** | **9:25** |
 
 Si hay que recortar, la diapositiva 7 (recepción) y la 14 (el cliente que falta) son las que menos le cambian la historia a Michelina.
 
@@ -247,7 +247,7 @@ En orden, uno por commit:
    - 900 s.
    
    Salen las tres filas de dinero (1.072.500, 27.500, 2,5 %) y los cinco tipos de rotura.
-2. **Adelantar la 20** al tramo B, antes de los cinco bloques.
+2. **Hecho.** **Adelantar la 20** al tramo B, antes de los cinco bloques.
 3. **Marcar los supuestos:** las 19 familias (10), los 4.500 (18) y el 75/25 (20).
 4. **Diapositiva nueva del jueves:** lo que el tablero de 202007 muestra del mes, más la oficial y la alternativa evaluadas (199,65 y 160,05 M), con una captura del tablero real.
 5. **Rehacer la 21 como cuadro:**

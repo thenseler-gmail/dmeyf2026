@@ -38,6 +38,39 @@ lang: es
 Cada mes entra un archivo y salen los 4.500 clientes con estímulo. Tres cosas lo hacen difícil. MAIN, nuestro modelo, aprendió con 2019 y en clase puntuó con 9 a 11 meses de atraso. Los meses llegaron rotos a propósito: sin defensa, uno roto gana 34,83 millones menos por mes. Y todo entra en 900 segundos. ¿Cómo se gana dinero así?
 :::
 
+## Todo se decidió con 2019 {frameoptions="rotulo={cómo se decidió},detalle={el banco de 2019 · 2020 es solo seguimiento}"}
+
+```{=latex}
+\vspace{0mm}
+\centering
+\begin{tikzpicture}[font=\fontsize{6.8}{8.4}\selectfont]
+  \foreach \i/\m/\t in {0/201901/h,1/201902/h,2/201903/e,3/201904/e,4/201905/e,5/201906/e,6/201907/h,7/201908/n,8/201909/n,9/201910/n}{
+    \if\t h \node[chip, riel, text=gris] (m\i) at (\i*1.38,0) {\m};\fi
+    \if\t e \node[chip, relieve=ambar, text=ambarsobre] (m\i) at (\i*1.38,0) {\m};\fi
+    \if\t n \node[chip, relieve=azul, text=white] (m\i) at (\i*1.38,0) {\m};\fi
+  }
+  \draw[azul, line width=0.8pt] ([yshift=2.2mm]m7.north west) -- ([yshift=2.2mm]m9.north east);
+  \node[anchor=south east, text=azul, font=\bfseries\fontsize{7.2}{8.6}\selectfont] at ([yshift=2.6mm]m9.north east) {meses nuevos: el pipeline real los procesa de a uno};
+  \draw[ambar, line width=0.8pt] ([yshift=-2.2mm]m2.south west) -- ([yshift=-2.2mm]m5.south east);
+  \node[anchor=north, text=ambartx, font=\bfseries\fontsize{7.2}{8.6}\selectfont] at ($([yshift=-2.6mm]m3.south)!0.5!([yshift=-2.6mm]m4.south)$) {entrenan el MAIN del banco};
+  \node[anchor=north, text=gris] at ($([yshift=-2.6mm]m0.south)!0.5!([yshift=-2.6mm]m1.south)$) {solo historia};
+\end{tikzpicture}
+
+\begin{lamina}
+  \node[text=azul, anchor=north west, inner sep=0, font=\rotulo\fontsize{5.8}{7}\selectfont] at (11,48) {UN CAMBIO ENTRA SI};
+  \node[relieve=azul, text=white, minimum width=89mm, minimum height=10.5mm, text width=80mm, align=center, anchor=north west, font=\fontsize{7.4}{9}\selectfont] (r1) at (11,51.5)
+    {{\bfseries\fontsize{8.6}{10}\selectfont gana más dinero esperado}\\[1pt]{\fontsize{6.8}{8}\selectfont 75 \% mes roto · 25 \% mes limpio}};
+  \node[tarjeta, minimum width=42.5mm, minimum height=10.5mm, text width=38mm, align=center, anchor=north west, font=\fontsize{7.4}{9}\selectfont] (r2) at (11,66) {{\bfseries\fontsize{8.6}{10}\selectfont el mes sigue}\\{\fontsize{6.8}{8}\selectfont por debajo de 900 s}};
+  \node[tarjeta, minimum width=42.5mm, minimum height=10.5mm, text width=38mm, align=center, anchor=north west, font=\fontsize{7.4}{9}\selectfont] (r3) at (57.5,66) {{\bfseries\fontsize{8.6}{10}\selectfont pasan}\\{\fontsize{6.8}{8}\selectfont las pruebas del repositorio}};
+  \node[text=tenue, font=\bfseries\fontsize{9}{10}\selectfont] at (55.5,64) {+};
+  \node[text=tenue, font=\bfseries\fontsize{9}{10}\selectfont] at (55.5,71.25) {+};
+\end{lamina}
+```
+
+::: notes
+Primero, cómo decidimos. La consigna obliga a usar solo 2019, así que armamos el banco: una simulación de producción. Su MAIN se entrena con 201903 a 201906, y el pipeline real procesa 201908, 201909 y 201910 como meses nuevos, de a uno. 2020 es solo seguimiento. Un cambio entra si gana más dinero esperado, si el mes sigue debajo de 900 segundos y si pasan las pruebas. El dinero esperado pesa 75 % un mes roto y 25 % uno limpio: un supuesto, fijado antes de medir. Y aceptamos cualquier ganancia positiva por un error anterior: los lags de 3 y 4 meses daban entre 3,5 y 5,4 millones más en 201910 y quedaron afuera por no pasar Holm.
+:::
+
 ## El pipeline en cinco bloques {frameoptions="rotulo={el pipeline},detalle={un mes, de punta a punta},sincamara"}
 
 ```{=latex}
@@ -612,39 +645,6 @@ La curva muestra cuánto se gana según cuántos clientes reciben el estímulo, 
 
 ::: notes
 Un solo reloj arranca con el mes y reserva los últimos 90 s para el cierre. Si el reentrenamiento se demora, el reloj lo corta y publica el reentrenado del mes anterior, con un aviso: el mes cerró en 827,2 s. En el peor caso medido, con demoras forzadas, el mes terminó en 890,9 s. Siempre se publican lista y reporte.
-:::
-
-## Todo se decidió con 2019 {frameoptions="rotulo={cómo se decidió},detalle={el banco de 2019 · 2020 es solo seguimiento}"}
-
-```{=latex}
-\vspace{0mm}
-\centering
-\begin{tikzpicture}[font=\fontsize{6.8}{8.4}\selectfont]
-  \foreach \i/\m/\t in {0/201901/h,1/201902/h,2/201903/e,3/201904/e,4/201905/e,5/201906/e,6/201907/h,7/201908/n,8/201909/n,9/201910/n}{
-    \if\t h \node[chip, riel, text=gris] (m\i) at (\i*1.38,0) {\m};\fi
-    \if\t e \node[chip, relieve=ambar, text=ambarsobre] (m\i) at (\i*1.38,0) {\m};\fi
-    \if\t n \node[chip, relieve=azul, text=white] (m\i) at (\i*1.38,0) {\m};\fi
-  }
-  \draw[azul, line width=0.8pt] ([yshift=2.2mm]m7.north west) -- ([yshift=2.2mm]m9.north east);
-  \node[anchor=south east, text=azul, font=\bfseries\fontsize{7.2}{8.6}\selectfont] at ([yshift=2.6mm]m9.north east) {meses nuevos: el pipeline real los procesa de a uno};
-  \draw[ambar, line width=0.8pt] ([yshift=-2.2mm]m2.south west) -- ([yshift=-2.2mm]m5.south east);
-  \node[anchor=north, text=ambartx, font=\bfseries\fontsize{7.2}{8.6}\selectfont] at ($([yshift=-2.6mm]m3.south)!0.5!([yshift=-2.6mm]m4.south)$) {entrenan el MAIN del banco};
-  \node[anchor=north, text=gris] at ($([yshift=-2.6mm]m0.south)!0.5!([yshift=-2.6mm]m1.south)$) {solo historia};
-\end{tikzpicture}
-
-\begin{lamina}
-  \node[text=azul, anchor=north west, inner sep=0, font=\rotulo\fontsize{5.8}{7}\selectfont] at (11,48) {UN CAMBIO ENTRA SI};
-  \node[relieve=azul, text=white, minimum width=89mm, minimum height=10.5mm, text width=80mm, align=center, anchor=north west, font=\fontsize{7.4}{9}\selectfont] (r1) at (11,51.5)
-    {{\bfseries\fontsize{8.6}{10}\selectfont gana más dinero esperado}\\[1pt]{\fontsize{6.8}{8}\selectfont 75 \% mes roto · 25 \% mes limpio}};
-  \node[tarjeta, minimum width=42.5mm, minimum height=10.5mm, text width=38mm, align=center, anchor=north west, font=\fontsize{7.4}{9}\selectfont] (r2) at (11,66) {{\bfseries\fontsize{8.6}{10}\selectfont el mes sigue}\\{\fontsize{6.8}{8}\selectfont por debajo de 900 s}};
-  \node[tarjeta, minimum width=42.5mm, minimum height=10.5mm, text width=38mm, align=center, anchor=north west, font=\fontsize{7.4}{9}\selectfont] (r3) at (57.5,66) {{\bfseries\fontsize{8.6}{10}\selectfont pasan}\\{\fontsize{6.8}{8}\selectfont las pruebas del repositorio}};
-  \node[text=tenue, font=\bfseries\fontsize{9}{10}\selectfont] at (55.5,64) {+};
-  \node[text=tenue, font=\bfseries\fontsize{9}{10}\selectfont] at (55.5,71.25) {+};
-\end{lamina}
-```
-
-::: notes
-Todo se decidió con el banco de 2019: la historia de 2019 cargada y el pipeline real procesando 201908, 201909 y 201910 como meses nuevos, de a uno. MAIN se entrena con 201903–06, así que envejece 2 a 4 meses. Un cambio entra si gana más dinero esperado, con 75 % de peso para un mes roto y 25 % para uno limpio, fijado antes de medir; si el mes sigue por debajo de 900 s y si pasan las pruebas. 2020 es seguimiento: no se usa para decidir.
 :::
 
 ## Qué ganó y qué no {frameoptions="rotulo={resultados},detalle={M por mes contra lo vigente · banco de 2019}"}
