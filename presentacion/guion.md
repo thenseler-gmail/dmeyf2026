@@ -256,7 +256,7 @@ En orden, uno por commit:
    - los intervalos van como marca y no como número, para que se puedan decir;
    - la etapa 19 no tiene intervalo en el informe: va «—».
 6. **Hecho.** **Recortes:** lo que está en pantalla y el guion no dice. Las notas de cada diapositiva tienen el texto del guion.
-   - **4:** los códigos de cada paso y la línea de descripción de cada bloque.
+   - **4:** nada. Queda como en la primera versión, con los códigos de cada paso, la descripción de cada bloque y la flecha de entrada y salida (decisión del usuario); el guion dice solo los nombres de los bloques.
    - **6:** los rótulos «1 · 2» y «4 · 5», los «566 s» de la barra de 3a y «provisoria · alternativa» de la de 3b.
    - **7:** los tres pasos por separado: el guion los resume.
    - **9:** en cada tarjeta, la línea «qué mide» y la de «delata»; el texto de la referencia queda, porque se dice.
