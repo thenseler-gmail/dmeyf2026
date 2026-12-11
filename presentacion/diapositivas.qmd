@@ -671,47 +671,46 @@ Un solo reloj arranca con el mes y reserva los últimos 90 s para el cierre. Si 
 El jueves llegó 202007, el mes con el que la cátedra mide la competencia. Según el tablero, la guardia reparó una columna en cero, ccajas_transacciones; se publicó MAIN reentrenado ese mes, el escalón 1 de la cadena, sin aviso de tiempo. Al entrar 202009, el tablero evaluó julio: sobre 154.772 clientes y 4.500 envíos, MAIN, la oficial, ganó 199,65 millones; modelo_roturas, la alternativa que en 2019 empataba con 0,55 más, ganó 160,05: 39,60 menos. No es mérito de una sola pieza: la oficial reentrena con 2020 y la alternativa quedó fija en 2019. Pero en el mes que cuenta, la estrategia elegida con 2019 fue la mejor.
 :::
 
-## Qué ganó y qué no {frameoptions="rotulo={resultados},detalle={M por mes contra lo vigente · banco de 2019}"}
+## Qué ganó y qué no {frameoptions="rotulo={el cuadro de alternativas},detalle={M por mes contra lo vigente · banco de 2019}"}
 
 ```{=latex}
-\vspace{3mm}
-\centering
-\begin{tikzpicture}[x=0.34cm, y=1cm, font=\fontsize{7}{8.4}\selectfont]
-  \draw[tinta, line width=0.6pt] (0,0.25) -- (0,-4.05);
-  \foreach \e [count=\i from 0] in {
-    {21 · reparar la columna sola en su familia},
-    {03 · reentrenar MAIN cada mes},
-    {09 · reparar las columnas en cero},
-    {26 · límite de antigüedad},
-    {27 · la alternativa, \cod{modelo_roturas}}}
-    \node[anchor=east, text=tinta, font=\bfseries\fontsize{7}{8.4}\selectfont] at (-11.5,-\i*0.36) {\e};
-  \foreach \e [count=\i from 5] in {
-    {11 · llenar la media columna vacía},
-    {13 · promediar los dos modelos},
-    {18 · reordenar \cod{BAJA+2} contra \cod{BAJA+1}},
-    {19 · cambiar de modelo según una regla},
-    {10 · reparar columnas casi en cero},
-    {17 · calibrar y enviar desde 2,5 \%}}
-    \node[anchor=east, text=gris] at (-11.5,-\i*0.36) {\e};
-  \foreach \v/\l/\c [count=\i from 0] in {11.46/{+11,46}/verde, 8.07/{+8,07}/verde, 6.33/{+6,33}/verde, 1.10/{+1,10}/verde, 0.55/{+0,55}/violeta}{
-    \fill[rounded corners=1.2pt, top color=\c!65!white, bottom color=\c] (0,-\i*0.36-0.12) rectangle (\v,-\i*0.36+0.12);
-    \node[anchor=west, text=\c tx, font=\pesado\fontsize{7.4}{8.6}\selectfont] at (\v+0.2,-\i*0.36) {\l};
+\begin{lamina}
+  \tikzset{cab/.style={anchor=south west, inner sep=0, text=gris, align=left, font=\rotulo\fontsize{5}{6}\selectfont}}
+  \node[cab] at (11,29.6) {ETAPA · IDEA};
+  \node[cab, anchor=south east, align=right] at (66,29.6) {M POR MES};
+  \node[cab, anchor=south, align=center] at (76.5,29.6) {INTERVALO 95 \%\\SIN EL CERO};
+  \node[cab] at (85,29.6) {DECISIÓN};
+  \draw[tinta, line width=0.6pt] (11,30.3) -- (100,30.3);
+  \foreach \i/\e/\t/\v/\c/\s/\d/\f in {
+    0/21/{la columna sola}/{+11,46}/verde/sí/mergeada/verdeclaro,
+    1/03/{reentrenar}/{+8,07}/verde/sí/mergeada/verdeclaro,
+    2/09/{los ceros}/{+6,33}/verde/sí/mergeada/verdeclaro,
+    3/26/{el límite de antigüedad}/{+1,10}/verde/no/mergeada/verdeclaro,
+    4/27/{la alternativa}/{+0,55}/violeta/no/alternativa/violeta!14!white,
+    5/11/{la media vacía}/{0,00}/gris/no/{no se adopta}/papel,
+    6/13/{promediar los dos modelos}/{−0,27}/gris/no/{no se adopta}/papel,
+    7/18/{reordenar \cod{BAJA+2} contra \cod{BAJA+1}}/{−0,46}/gris/no/{no se adopta}/papel,
+    8/19/{cambiar de modelo}/{−0,73}/gris/—/{no se adopta}/papel,
+    9/10/{las columnas casi en cero}/{−1,93}/gris/no/{no se adopta}/papel,
+    10/17/{calibrar y enviar desde 2,5 \%}/{−7,99}/rojo/sí/{no se adopta}/papel}{
+    \pgfmathsetmacro{\y}{30.3+\i*4.15}
+    \fill[\f] (11,\y) rectangle (100,\y+4.15);
+    \draw[linea, line width=0.4pt] (11,\y+4.15) -- (100,\y+4.15);
+    \node[anchor=west, inner sep=0, text height=1.6ex, text depth=0.45ex, text=tenue, font=\ttfamily\bfseries\fontsize{6.4}{7.6}\selectfont] at (12.5,\y+2.1) {\e};
+    \node[anchor=west, inner sep=0, text height=1.6ex, text depth=0.45ex, text=tinta, font=\fontsize{7}{8.4}\selectfont] at (19,\y+2.1) {\t};
+    \node[anchor=east, inner sep=0, text height=1.6ex, text depth=0.45ex, text=\c tx, font=\pesado\fontsize{7.6}{8.6}\selectfont] at (66,\y+2.1) {\v};
+    \node[inner sep=0, text height=1.6ex, text depth=0.45ex, text=tinta, font=\fontsize{7}{8.4}\selectfont] at (76.5,\y+2.1) {\s};
+    \node[anchor=west, inner sep=0, text height=1.6ex, text depth=0.45ex, text=gris, font=\fontsize{7}{8.4}\selectfont] at (85,\y+2.1) {\d};
   }
-  \node[anchor=west, text=gris, font=\pesado\fontsize{7.4}{8.6}\selectfont] at (0.2,-1.8) {0,00};
-  \foreach \v/\l/\c/\tc [count=\i from 6] in {-0.27/{−0,27}/tenue/gris, -0.46/{−0,46}/tenue/gris, -0.73/{−0,73}/tenue/gris, -1.93/{−1,93}/tenue/gris, -7.99/{−7,99}/rojo/rojo}{
-    \fill[rounded corners=1.2pt, top color=\c!65!white, bottom color=\c] (\v,-\i*0.36-0.12) rectangle (0,-\i*0.36+0.12);
-    \node[anchor=east, text=\tc tx, font=\pesado\fontsize{7.4}{8.6}\selectfont] at (\v-0.2,-\i*0.36) {\l};
-  }
-  \fill[verde] (-25.9,0.12) rectangle (-25.75,-1.56);
-  \fill[tenue] (-25.9,-1.68) rectangle (-25.75,-3.72);
-\end{tikzpicture}
-
-\vspace{3mm}
-{\fontsize{7}{8.6}\selectfont{\color{verdetx}\rule{6pt}{6pt}}\ {\color{verdetx}\textbf{entró al pipeline}}\qquad\color{tenue}\rule{6pt}{6pt}\ \color{gris}no entró}
+  \node[tarjetaacento=azul, minimum width=45mm, minimum height=27mm, anchor=north west] at (104,26) {};
+  \node[anchor=north west, inner sep=0, text=azultx, font=\rotulo\fontsize{5.6}{7}\selectfont] at (108,30) {EN RENTABILIDAD};
+  \node[anchor=north west, inner sep=0, text=azulcf, font=\pesado\fontsize{22}{25}\selectfont] at (108,34) {250\hspace{0.15em}M};
+  \node[anchor=north west, inner sep=0, text width=37mm, align=flush left, text=gris, font=\fontsize{7}{8.8}\selectfont] at (108,43) {pierde, más o menos, un mes sin lista; la cadena y el reloj lo evitan};
+\end{lamina}
 ```
 
 ::: notes
-Cada barra es una etapa, medida en el banco de 2019 contra lo vigente en ese momento. Entraron al pipeline reentrenar, las tres reparaciones de la guardia y la alternativa, que empata. No entraron las ideas que cambiaban a quién se envía o con qué modelo: calibrar la probabilidad perdió 7,99 M por mes, porque la calibración de un mes no sirve para el siguiente.
+El cuadro, en millones por mes contra lo vigente, en el banco de 2019. Mergeadas: la columna sola, 11,46; reentrenar, 8,07; los ceros, 6,33; el límite de antigüedad, 1,10. La alternativa, 0,55, queda como alternativa. No se adoptaron: la media vacía, 0,00; promediar, menos 0,27; reordenar, menos 0,46; cambiar de modelo, menos 0,73; las casi en cero, menos 1,93; calibrar, menos 7,99. Las tres primeras y calibrar tienen un intervalo que no toca el cero. En rentabilidad: un mes sin lista pierde unos 250 millones; la cadena y el reloj lo evitan.
 :::
 
 ## Lo que no podemos afirmar {frameoptions="rotulo={límites}"}

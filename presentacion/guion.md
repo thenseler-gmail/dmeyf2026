@@ -1,6 +1,6 @@
 # Guion del video a Michelina Porto
 
-- **Duración:** menos de 10 minutos. Son 1.328 palabras: 9:29 leídas a 140 palabras por minuto y 10:13 a 130. El ensayo cronometrado dice si hay que recortar más. Cada tramo lo lee un locutor, que también pasa las diapositivas.
+- **Duración:** menos de 10 minutos. Son 1.333 palabras: 9:31 leídas a 140 palabras por minuto y 10:15 a 130. El ensayo cronometrado dice si hay que recortar más. Cada tramo lo lee un locutor, que también pasa las diapositivas.
 - **Cara en cámara:** el 95 % del tiempo. Sin cara pueden ir **28 s como máximo**: van sin cara la diapositiva de los cinco bloques (8 s) y el mapa (15 s): 23 s a 140 palabras por minuto, 25 s a 130. Están marcadas **SIN CARA**.
 - **Reglas:**
   - el problema dura menos de 30 s;
@@ -167,19 +167,19 @@ Locutor: ___
 
 ---
 
-## E. El cuadro de alternativas · 8:22–8:59
+## E. El cuadro de alternativas · 8:22–9:01
 
 Locutor: ___
 
-### Diapositiva 21 (rehecha) · El cuadro de alternativas · 37 s
+### Diapositiva 21 (rehecha) · El cuadro de alternativas · 39 s
 
-> El cuadro, en millones por mes contra lo vigente. Mergeadas: la columna sola, 11,46; reentrenar, 8,07; los ceros, 6,33; el límite de antigüedad, 1,10. La alternativa, 0,55, queda como alternativa. No se adoptaron: la media vacía, 0,00; promediar, menos 0,27; reordenar, menos 0,46; cambiar de modelo, menos 0,73; las casi en cero, menos 1,93; calibrar, menos 7,99. Las tres primeras y calibrar tienen un intervalo que no toca el cero. En rentabilidad: un mes sin lista pierde unos 250 millones; la cadena y el reloj lo evitan.
+> El cuadro, en millones por mes contra lo vigente, en el banco de 2019. Mergeadas: la columna sola, 11,46; reentrenar, 8,07; los ceros, 6,33; el límite de antigüedad, 1,10. La alternativa, 0,55, queda como alternativa. No se adoptaron: la media vacía, 0,00; promediar, menos 0,27; reordenar, menos 0,46; cambiar de modelo, menos 0,73; las casi en cero, menos 1,93; calibrar, menos 7,99. Las tres primeras y calibrar tienen un intervalo que no toca el cero. En rentabilidad: un mes sin lista pierde unos 250 millones; la cadena y el reloj lo evitan.
 
 *Origen:* informe, I.3 (decisión, M e intervalo del 95 %) e I.1 (los 250 M).
 
 ---
 
-## F. Lo que no podemos afirmar · 8:59–9:29
+## F. Lo que no podemos afirmar · 9:01–9:31
 
 Locutor: ___
 
@@ -202,9 +202,9 @@ Estimado a 140 palabras por minuto. Se corrige con el ensayo cronometrado.
 | C3. La segunda estrategia | 71 | 5:31–6:01 |
 | C4. Siempre una lista, siempre a tiempo | 221 | 6:01–7:36 |
 | D. El jueves | 107 | 7:36–8:22 |
-| E. El cuadro de alternativas | 87 | 8:22–8:59 |
-| F. Lo que no podemos afirmar | 70 | 8:59–9:29 |
-| **Total** | **1.328** | **9:29** |
+| E. El cuadro de alternativas | 92 | 8:22–9:01 |
+| F. Lo que no podemos afirmar | 70 | 9:01–9:31 |
+| **Total** | **1.333** | **9:31** |
 
 Si hay que recortar, la diapositiva 7 (recepción) y la 14 (el cliente que falta) son las que menos le cambian la historia a Michelina.
 
@@ -250,7 +250,7 @@ En orden, uno por commit:
 2. **Hecho.** **Adelantar la 20** al tramo B, antes de los cinco bloques.
 3. **Hecho.** **Marcar los supuestos:** las 19 familias (10), los 4.500 (18, «decisión operativa») y el 75/25 (20).
 4. **Hecho.** **Diapositiva nueva del jueves:** lo que el tablero de 202007 muestra del mes, más la oficial y la alternativa evaluadas (199,65 y 160,05 M), con una captura del tablero real.
-5. **Rehacer la 21 como cuadro:**
+5. **Hecho.** **Rehacer la 21 como cuadro:**
    - cuatro columnas: idea, M por mes, si el intervalo toca el cero y decisión, tal cual;
    - abajo, los 250 M de un mes sin lista;
    - los intervalos van como marca y no como número, para que se puedan decir;
