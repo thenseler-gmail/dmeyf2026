@@ -53,7 +53,6 @@ Cada mes entra un archivo y salen los 4.500 clientes con estímulo. Tres cosas l
   \node[anchor=south east, text=azul, font=\bfseries\fontsize{7.2}{8.6}\selectfont] at ([yshift=2.6mm]m9.north east) {meses nuevos: el pipeline real los procesa de a uno};
   \draw[ambar, line width=0.8pt] ([yshift=-2.2mm]m2.south west) -- ([yshift=-2.2mm]m5.south east);
   \node[anchor=north, text=ambartx, font=\bfseries\fontsize{7.2}{8.6}\selectfont] at ($([yshift=-2.6mm]m3.south)!0.5!([yshift=-2.6mm]m4.south)$) {entrenan el MAIN del banco};
-  \node[anchor=north, text=gris] at ($([yshift=-2.6mm]m0.south)!0.5!([yshift=-2.6mm]m1.south)$) {solo historia};
 \end{tikzpicture}
 
 \begin{lamina}
@@ -79,12 +78,12 @@ Primero, cómo decidimos. La consigna obliga a usar solo 2019, así que armamos 
 \centering
 \begin{tikzpicture}
   \tikzset{nombre/.style={anchor=north west, align=left, inner sep=0, font=\fontsize{7}{8.4}\selectfont}}
-  \node[tarjeta, minimum width=2.4cm, minimum height=4.6cm] (b1) at (1.2,0) {};
-  \node[tarjeta, minimum width=2.4cm, minimum height=4.6cm] (b2) at (3.88,0) {};
-  \node[tarjetaacento=azul, minimum width=3.2cm, minimum height=1.7cm] (b3a) at (6.96,1.45) {};
-  \node[tarjetaacento=verde, minimum width=3.2cm, minimum height=2.7cm] (b3b) at (6.96,-0.95) {};
-  \node[tarjeta, minimum width=2.4cm, minimum height=4.6cm] (b4) at (10.04,0) {};
-  \node[tarjeta, minimum width=2.4cm, minimum height=4.6cm] (b5) at (12.72,0) {};
+  \node[tarjeta, minimum width=2.4cm, minimum height=2.3cm] (b1) at (1.2,0) {};
+  \node[tarjeta, minimum width=2.4cm, minimum height=2.3cm] (b2) at (3.88,0) {};
+  \node[tarjetaacento=azul, minimum width=3.2cm, minimum height=1.1cm] (b3a) at (6.96,0.6) {};
+  \node[tarjetaacento=verde, minimum width=3.2cm, minimum height=1.1cm] (b3b) at (6.96,-0.6) {};
+  \node[tarjeta, minimum width=2.4cm, minimum height=2.3cm] (b4) at (10.04,0) {};
+  \node[tarjeta, minimum width=2.4cm, minimum height=2.3cm] (b5) at (12.72,0) {};
   \draw[flechita=tenue] (b1.east) -- (b2.west);
   \draw[flechita=tenue] (b2.east) -- ++(0.14,0) |- (b3a.west);
   \draw[flechita=tenue] (b2.east) -- ++(0.14,0) |- (b3b.west);
@@ -97,19 +96,16 @@ Primero, cómo decidimos. La consigna obliga a usar solo 2019, así que armamos 
     b4/BLOQUE 4/{Scoring\\y envíos}/{06 Scoring de MAIN\\07 Persistir scores\\08 Estrategia\\\phantom{08} de envío}/{Cadena de respaldo y 4.500 envíos},
     b5/BLOQUE 5/{Cierre}/{EVAL Evaluación t+2\\09 CSV y reportes\\PUB · 09C\_CIERRE}/{Ganancia de t−2, tablero y recibo}}
     \node[nombre, text width=2.1cm] at ([xshift=1.6mm,yshift=-2.6mm]\n.north west)
-      {{\color{tinta}\rotulo\fontsize{5.4}{6.5}\selectfont \k}\\[4pt]{\color{tinta}\bfseries\fontsize{9.4}{10.4}\selectfont \t}\\[6pt]{\color{gris}\ttfamily\fontsize{5.1}{6.4}\selectfont \p}\\[8pt]{\color{gris}\d}};
+      {{\color{tinta}\rotulo\fontsize{5.4}{6.5}\selectfont \k}\\[4pt]{\color{tinta}\bfseries\fontsize{9.4}{10.4}\selectfont \t}};
   \node[nombre, text width=2.9cm] at ([xshift=1.8mm,yshift=-2.4mm]b3a.north west)
-    {{\color{azul}\rotulo\fontsize{5.4}{6.5}\selectfont BLOQUE 3A}\\[3pt]{\color{tinta}\bfseries\fontsize{9.4}{10.4}\selectfont Reentrenamiento}\\[3pt]{\color{gris}\ttfamily\fontsize{5.1}{6.4}\selectfont 04\_REFRESCO}\\[3pt]{\color{gris}MAIN con t−5 a t−2}};
+    {{\color{azul}\rotulo\fontsize{5.4}{6.5}\selectfont BLOQUE 3A}\\[3pt]{\color{tinta}\bfseries\fontsize{9.4}{10.4}\selectfont Reentrenamiento}};
   \node[nombre, text width=2.9cm] at ([xshift=1.8mm,yshift=-2.4mm]b3b.north west)
-    {{\color{verdetx}\rotulo\fontsize{5.4}{6.5}\selectfont BLOQUE 3B}\\[3pt]{\color{tinta}\bfseries\fontsize{9.4}{10.4}\selectfont Features SQL}\\[3pt]{\color{gris}\ttfamily\fontsize{5.1}{6.4}\selectfont 04 Features SQL\\05 Validación matriz\\06P\_PROVISORIO\\06 Scoring alternativa}\\[3pt]{\color{gris}1.653 columnas y lista provisoria}};
-  \draw[flechita=tinta] (0,-2.7) -- (13.92,-2.7);
-  \node[anchor=north west, font=\ttfamily\fontsize{6.4}{7.6}\selectfont, text=tinta] at (0,-2.77) {entra input/<mes>.csv};
-  \node[anchor=north east, font=\ttfamily\fontsize{6.4}{7.6}\selectfont, text=tinta] at (13.92,-2.77) {sale output/churn\_<mes>.csv y el reporte};
+    {{\color{verdetx}\rotulo\fontsize{5.4}{6.5}\selectfont BLOQUE 3B}\\[3pt]{\color{tinta}\bfseries\fontsize{9.4}{10.4}\selectfont Features SQL}};
 \end{tikzpicture}
 ```
 
 ::: notes
-Este es el núcleo: el mes tiene cinco bloques. El 1 recibe el archivo, lo valida y lo carga. El 2, la guardia, repara las columnas rotas. En el 3 corren a la vez dos tareas: 3a reentrena MAIN y 3b arma las 1.653 columnas, deja una lista provisoria y puntúa la alternativa. El 4 elige el modelo con la cadena de respaldo y arma los 4.500 envíos, y el 5 cierra: evalúa la campaña de t−2, arma el tablero y escribe el recibo.
+Cinco bloques: recepción e ingesta; guardia e imputación; reentrenamiento y Features SQL, a la vez; scoring y envíos; y cierre.
 :::
 
 ## {.plain}
@@ -117,7 +113,7 @@ Este es el núcleo: el mes tiene cinco bloques. El 1 recibe el archivo, lo valid
 \figuracompleta{01_mapa_completo.png}
 
 ::: notes
-Es el mismo mapa de la cátedra, con cuatro zonas: datos guardados en azul, entrenamiento en ámbar, producción en verde y lo que sale. Dentro del mes, el violeta es 3a, el reentrenamiento, y el frambuesa es 3b, Features SQL: corren a la vez. Un borde grueso con etiqueta es una pieza que agregó el grupo, con el número de su etapa.
+El mapa de la cátedra: azul, los datos guardados; ámbar, el entrenamiento; verde, la producción; y lo que sale. Violeta, el reentrenamiento; frambuesa, las columnas. Cada borde grueso es una pieza nuestra, con su etapa.
 :::
 
 ## Cómo corre el mes en 900 s {frameoptions="rotulo={el pipeline},detalle={un solo reloj desde que entra el archivo}"}
@@ -133,10 +129,8 @@ Es el mismo mapa de la cátedra, con cuatro zonas: datos guardados en azul, entr
   \node[relieve=azul, minimum width=8.69cm, minimum height=0.55cm, anchor=south west, inner sep=0] at (38,0.6) {};
   \node[relieve=verde, minimum width=6.02cm, minimum height=0.55cm, anchor=south west, inner sep=0] at (38,0) {};
   \node[relieve=carbon, minimum width=0.36cm, minimum height=1.15cm, anchor=south west, inner sep=0] at (605,0) {};
-  \node[text=white, rotate=90, font=\bfseries\fontsize{6.4}{7.4}\selectfont] at (19,0.575) {1 · 2};
-  \node[text=white, rotate=90, font=\bfseries\fontsize{6.4}{7.4}\selectfont] at (616.7,0.575) {4 · 5};
-  \node[anchor=west, text=white, font=\bfseries\fontsize{8.4}{9.6}\selectfont] at (52,0.875) {3a Reentrenamiento · 566 s};
-  \node[anchor=west, text=white, font=\bfseries\fontsize{8.4}{9.6}\selectfont] at (52,0.275) {3b Features SQL · provisoria · alternativa};
+  \node[anchor=west, text=white, font=\bfseries\fontsize{8.4}{9.6}\selectfont] at (52,0.875) {3a Reentrenamiento};
+  \node[anchor=west, text=white, font=\bfseries\fontsize{8.4}{9.6}\selectfont] at (52,0.275) {3b Features SQL};
   \draw[rojo, line width=1.6pt] (900,-0.24) -- (900,1.5);
   \node[hito=tinta] at (38,1.15) {};
   \node[rotulohito=tinta, anchor=south] at (38,1.25) {38 s};
@@ -148,7 +142,7 @@ Es el mismo mapa de la cátedra, con cuatro zonas: datos guardados en azul, entr
   \node[textohito, anchor=south] at (810,1.67) {reserva de cierre};
   \node[rotulohito=rojo, anchor=south] at (900,1.55) {900 s};
   \node[hito=verde] at (431,0) {};
-  \node[anchor=north east, inner sep=1.5pt] at (441,-0.14) {{\ttfamily\bfseries\fontsize{6.6}{7.6}\selectfont\color{verdetx}431 s}\ \ {\fontsize{6.4}{7.6}\selectfont\color{gris}lista provisoria en output/}};
+  \node[anchor=north east, inner sep=1.5pt] at (441,-0.14) {{\ttfamily\bfseries\fontsize{6.6}{7.6}\selectfont\color{verdetx}431 s}\ \ {\fontsize{6.4}{7.6}\selectfont\color{gris}lista provisoria}};
   \node[hito=tinta] at (628.4,0) {};
   \node[anchor=north west, inner sep=1.5pt] at (618,-0.14) {{\ttfamily\bfseries\fontsize{6.6}{7.6}\selectfont\color{tintatx}628,4 s}\ \ {\fontsize{6.4}{7.6}\selectfont\color{gris}fin del mes}};
   \draw[{Latex[length=4pt]}-{Latex[length=4pt]}, verde, line width=1pt] (628.4,-0.68) -- (900,-0.68);
@@ -158,10 +152,10 @@ Es el mismo mapa de la cátedra, con cuatro zonas: datos guardados en azul, entr
 ```
 
 ::: notes
-Un solo reloj arranca cuando entra el archivo. Los bloques 1 y 2 terminan a los 38 s; ahí arrancan a la vez 3a y 3b. 3b deja la lista provisoria escrita a los 431 s, y 3a termina a los 605 s. Los bloques 4 y 5 cierran el mes a los 628,4 s, con 271,6 s de margen. Los últimos 90 s, desde los 810 s, quedan reservados para el cierre.
+Un solo reloj arranca con el archivo. A los 38 segundos arrancan a la vez 3a, el reentrenamiento, que termina a los 605, y 3b, Features SQL, que arma las columnas. A los 431 ya hay una lista provisoria; a los 628,4 cierra el mes, con 271,6 de margen. Desde el 810, el reloj queda reservado para el cierre.
 :::
 
-## Recepción e ingesta {frameoptions="rotulo={bloque 1},detalle={01 · 02 · 03 · de 0 a 38 s con el bloque 2}"}
+## Recepción e ingesta {frameoptions="rotulo={bloque 1}"}
 
 ```{=latex}
 \vspace{2mm}
@@ -170,7 +164,7 @@ Un solo reloj arranca cuando entra el archivo. Los bloques 1 y 2 terminan a los 
   \node[relieve=carbon, minimum width=1.6cm, minimum height=1.9cm, text=white, align=center, font=\ttfamily\fontsize{7}{9}\selectfont] (csv) at (0.8,0) {CSV\\del mes};
   \foreach \n/\x/\k/\t/\d in {
     r/3.75/01/Recepción/{huella sha256: cada archivo, una sola vez},
-    v/7.25/02/Validación raw/{columnas, tipos y mes contra el contrato},
+    v/7.25/02/Validación raw/{contra el contrato},
     i/10.75/03/Ingesta/{a DuckDB, en una sola transacción}}{
     \node[tarjeta, minimum width=3.0cm, minimum height=1.9cm] (\n) at (\x,0) {};
     \node[anchor=north west, text width=2.6cm, align=left, inner sep=0] at ([xshift=2mm,yshift=-2.4mm]\n.north west)
@@ -192,7 +186,7 @@ Un solo reloj arranca cuando entra el archivo. Los bloques 1 y 2 terminan a los 
 ```
 
 ::: notes
-El bloque 1 registra el archivo con su huella sha256, así un mes ya publicado no se procesa dos veces. Después valida columnas, tipos y mes contra el contrato, y carga el mes en DuckDB en una sola transacción. Si el CSV llega con formato roto, el pipeline arma una copia saneada y sigue; solo rechaza el mes si no se puede arreglar.
+Primer obstáculo: los datos. El bloque 1 registra el archivo con su huella sha256, para no procesarlo dos veces, lo valida contra el contrato y lo carga en DuckDB, en una sola transacción. Si el formato viene roto, entra saneado, en 10,4 segundos más.
 :::
 
 ## Cuánto recupera la guardia {frameoptions="rotulo={bloque 2 · guardia},detalle={lo que pierde por mes un mes roto contra uno limpio · banco de 2019}"}
@@ -225,7 +219,7 @@ El bloque 1 registra el archivo con su huella sha256, así un mes ya publicado n
 ```
 
 ::: notes
-Sin defensa, un mes roto ganaba 34,83 M por mes menos que uno limpio: es lo que está en juego. La guardia apila tres reparaciones: las columnas en cero, la columna que se mueve sola en su familia y el límite de antigüedad. Con las tres, la distancia baja a 9,17 M, y la oficial en el mes roto pasa de 226,78 a 252,08 M por mes. Los escalones intermedios son los de la figura 5 del informe.
+El bloque 2 es la guardia: detecta y repara columnas rotas. Sin defensa, un mes roto pierde 34,83 millones por mes. Reparar los ceros lo baja a 27,87; la columna sola, a 10,63; el límite de antigüedad, a 9,17. En el mes roto, la oficial sube de 226,78 a 252,08.
 :::
 
 ## Cinco señales contra el mes de referencia {frameoptions="rotulo={bloque 2 · guardia},detalle={152 columnas · cada señal con su rango normal de 2019}"}
@@ -238,13 +232,11 @@ Sin defensa, un mes roto ganaba 34,83 M por mes menos que uno limpio: es lo que 
     3/Correlación/{si los altos del mes anterior siguen altos}/{mezcla o ruido},
     4/Valores iguales/{qué parte repite su valor}/{mezcla, ruido o escala},
     5/Cociente/{la mediana del mes sobre la de la referencia}/{cambio de escala}}{
-    \node[tarjeta, minimum width=25.5mm, minimum height=30mm, anchor=north west] (s\i) at ({11+(\i-1)*28.12},24) {};
+    \node[tarjeta, minimum width=25.5mm, minimum height=11mm, anchor=north west] (s\i) at ({11+(\i-1)*28.12},24) {};
     \node[anchor=north west, text width=21.5mm, align=flush left, inner sep=0, font=\fontsize{7}{8.6}\selectfont] at ([xshift=2mm,yshift=-2.4mm]s\i.north west)
-      {{\color{tenue}\pesado\fontsize{9}{10.6}\selectfont 0\i}\hspace{0.4em}{\color{tinta}\bfseries\fontsize{9}{10.6}\selectfont \n}\\[4pt]{\color{gris}\m}};
-    \node[anchor=south west, inner sep=0, text width=21.5mm, align=flush left, font=\fontsize{7}{8.4}\selectfont] at ([xshift=2mm,yshift=2.4mm]s\i.south west)
-      {{\color{rojotx}\rotulo\fontsize{5}{6}\selectfont DELATA}\\[1pt]{\color{rojotx}\bfseries\fontsize{7}{8.4}\selectfont \r}};
+      {{\color{tenue}\pesado\fontsize{9}{10.6}\selectfont 0\i}\hspace{0.4em}{\color{tinta}\bfseries\fontsize{9}{10.6}\selectfont \n}};
   }
-  \node[anchor=north west, text width=89mm, align=flush left, inner sep=0, text=gris, font=\fontsize{7.4}{9.4}\selectfont] (ref) at (11,57.5)
+  \node[anchor=north west, text width=89mm, align=flush left, inner sep=0, text=gris, font=\fontsize{7.4}{9.4}\selectfont] (ref) at (11,40)
     {La referencia es el mes anterior o, si ahí la columna estaba rota, el último mes sano. Solo cuentan los clientes que están en los dos meses.};
   \node[oscuro, align=left, anchor=north west, font=\medio\fontsize{8.6}{10.5}\selectfont] at ([yshift=-2.5mm]ref.south west)
     {Encuentra {\color{verdeclaro}\bfseries 23 de 25 roturas};\\su punto débil son los cambios suaves de escala};
@@ -252,7 +244,7 @@ Sin defensa, un mes roto ganaba 34,83 M por mes menos que uno limpio: es lo que 
 ```
 
 ::: notes
-La guardia compara cada una de las 152 columnas con su mes de referencia: el mes anterior o, si ahí estaba rota, el último mes sano. Calcula cinco señales, cada una con un rango normal sacado de 2019, que depende de cuántos meses separan los dos meses. Una señal fuera de rango marca la columna. Encuentra 23 de las 25 roturas del escenario de la clase.
+La guardia compara las 152 columnas con su mes de referencia: el anterior o el último mes sano, solo con los clientes que están en los dos. Mira cinco señales —ceros, vacíos, correlación, valores iguales y cociente—, cada una con su rango normal de 2019. Encuentra 23 de 25 roturas; no ve los cambios suaves de escala, y el detector más fino no se adoptó.
 :::
 
 ## Las 19 familias {frameoptions="rotulo={bloque 2 · guardia},detalle={152 columnas agrupadas por producto}"}
@@ -280,12 +272,12 @@ La guardia compara cada una de las 152 columnas con su mes de referencia: el mes
   \node[text=white, anchor=west, font=\rotulo\fontsize{5.6}{6.6}\selectfont] at ([xshift=1.8mm]tot.west) {TOTAL};
   \node[text=white, anchor=east, font=\pesado\fontsize{12}{13}\selectfont] at ([xshift=-1.8mm]tot.east) {152};
   \node[anchor=north west, text width=45mm, align=flush left, inner sep=0, text=gris, font=\fontsize{7.4}{9.4}\selectfont] at (104,25)
-    {Se armaron por nombre, con el diccionario de datos de la cátedra.\\[1.5mm]{\color{verdetx}\bfseries Canales} tiene a \cod{ctrx_quarter}, la variable que más pesa en MAIN.\\[1.5mm]{\color{azul}\bfseries Visa y Master} son las más grandes: una falsa alarma en una columna puede bloquear la reparación de otra.};
+    {Se armaron por nombre, con el diccionario de datos de la cátedra.\\[1.5mm]{\color{verdetx}\bfseries Canales} tiene a \cod{ctrx_quarter}, la variable que más pesa en MAIN.\\[1.5mm]{\color{azul}\bfseries Visa y Master} son las más grandes, con 25 columnas cada una.};
 \end{lamina}
 ```
 
 ::: notes
-Las 152 columnas se agruparon en 19 familias por producto del banco, con el orden y las secciones del diccionario de datos, una sola vez y antes de medir. Visa y Master son las más grandes, con 25 columnas cada una; Canales tiene a `ctrx_quarter`, la variable que más pesa en MAIN. Las familias sirven para separar una rotura de un cambio real, que es lo que muestra la diapositiva siguiente.
+Para separar una rotura de un cambio real, las 152 columnas van en 19 familias por producto, armadas por nombre con el diccionario de la cátedra: un supuesto, fijado antes de medir. Visa y Master tienen 25 cada una; Canales tiene a ctrx_quarter, la que más pesa en MAIN.
 :::
 
 ## Una columna sola se repara; la familia entera, no {frameoptions="rotulo={bloque 2 · guardia},detalle={la familia separa una rotura de un cambio real}"}
@@ -326,7 +318,7 @@ Las 152 columnas se agruparon en 19 familias por producto del banco, con el orde
 ```
 
 ::: notes
-La guardia compara cada una de las 152 columnas con su mes de referencia y mira cinco señales, cada una con un rango normal sacado de 2019. Para separar una rotura de un cambio real, las columnas se agruparon en 19 familias por producto. Si una columna se mueve sola en su familia, es una rotura y se repara con el último valor sano de cada cliente; si se mueve la familia entera, puede ser el aguinaldo y no se toca. Una columna en cero se repara siempre: un cero en todos parece abandono.
+En el esquema, la familia Visa. Si una columna se mueve sola, es una rotura: se repara con el último valor sano de cada cliente. Si se mueve la familia entera, puede ser un cambio real, como el aguinaldo: queda un aviso. Reparar la columna sola gana 11,46 millones por mes; en un mes sano pierde 1,47, porque repara el aguinaldo.
 :::
 
 ## Se repara con el último valor sano {frameoptions="rotulo={bloque 2 · guardia},detalle={de cada cliente · hasta 2 meses atrás}"}
@@ -366,7 +358,7 @@ La guardia compara cada una de las 152 columnas con su mes de referencia y mira 
 ```
 
 ::: notes
-Reparar es poner a cada cliente su valor del mes de referencia, el último mes en que la columna estaba sana. Si la columna llega rota en t, se copia el valor de t−1; si también estaba rota en t−1, el de t−2. Si el último mes sano está a más de 2 meses, la guardia acepta el mes como está y lo usa de nueva referencia: así la columna no queda congelada en un valor viejo, como pasaba con el aguinaldo de junio. Una columna en cero se repara porque un cero en todos parece abandono.
+Reparar es copiar a cada cliente su valor de t−1, o el de t−2 si también estaba rota; si el último mes sano está más lejos, el mes se acepta como nueva referencia, para no congelar la columna en un valor viejo. Los ceros dieron 6,33 millones; el límite de 2 meses, 1,10. Lo que no funcionó: llenar la media vacía, 0,00; reparar las columnas casi en cero, menos 1,93.
 :::
 
 ## Reentrenar MAIN cada mes {frameoptions="color=azul,rotulo={bloque 3a · 04_REFRESCO},detalle={al entrar 202007}"}
@@ -415,7 +407,7 @@ Reparar es poner a cada cliente su valor del mes de referencia, el último mes e
 ```
 
 ::: notes
-La estrategia oficial entrena MAIN otra vez cada mes, con los 4 meses más recientes con clase ya conocida: al entrar 202007, la ventana es 202002–05, porque 202006 todavía no tiene clase. Gana 8,07 M por mes en el banco de 2019. En 201908 pierde 1,10 M porque usa los mismos meses con menos semillas; gana cuando la ventana avanza: +16,50 M en 201909 y +8,80 M en 201910.
+Segundo obstáculo: el modelo viejo. La oficial entrena MAIN otra vez cada mes, con 3 semillas y los 4 meses más recientes con clase: al entrar 202007, de 202002 a 202005; 202006 todavía no tiene clase. Gana 8,07 millones por mes, de 2,77 a 13,56. En 201908 perdió 1,10; gana cuando la ventana avanza: 16,50 en 201909 y 8,80 en 201910.
 :::
 
 ## Un cliente que falta no es una baja {frameoptions="color=azul,rotulo={bloque 3a · 04_REFRESCO},detalle={la clase se arma por presencia}"}
@@ -458,43 +450,30 @@ La estrategia oficial entrena MAIN otra vez cada mes, con los 4 meses más recie
 ```
 
 ::: notes
-La clase se arma por presencia: un cliente que no aparece en el mes siguiente cuenta como baja. Si al archivo de 202007 le faltan clientes, aparecen como bajas falsas en 202005 y 202006, que entran al reentrenamiento. Desde la etapa 30, el reentrenamiento controla la tasa de positivos de cada mes: desde 1,76 %, 1,5 veces el máximo de 2019, deja un aviso y entrena igual; desde 16,5 %, el mes sale del entrenamiento.
+La clase se arma por presencia: si al archivo le faltan clientes, parecen bajas en los dos meses anteriores, que entran al reentrenamiento. El máximo de positivos de 2019 fue 1,17 %. Desde 1,76 %, el pipeline avisa y entrena igual; desde 16,5 %, el mes sale. Un cliente que falta no es una baja.
 :::
 
-## La alternativa aprende con columnas rotas {frameoptions="color=verde,rotulo={bloque 3b · features sql},detalle={a la vez que 3a}"}
+## La alternativa aprende con columnas rotas {frameoptions="color=verde,rotulo={bloque 3b · features sql}"}
 
 ```{=latex}
-\vspace{0mm}
-\centering
-\begin{tikzpicture}[font=\fontsize{7}{8.6}\selectfont]
-  \node[anchor=east, text=gris] at (-0.2,0.5) {del archivo};
-  \node[relieve=tenue, minimum width=0.55cm, minimum height=0.36cm, anchor=west, inner sep=0] at (0,0.5) {};
-  \node[anchor=west, rotulohito=gris] at (0.65,0.5) {152};
-  \node[anchor=east, text=tinta, font=\bfseries\fontsize{7}{8.6}\selectfont] at (-0.2,0) {para el modelo};
-  \node[relieve=verde, minimum width=6.0cm, minimum height=0.36cm, anchor=west, inner sep=0] at (0,0) {};
-  \node[anchor=west, rotulohito=verde] at (6.1,0) {1.653 columnas};
-  \node[anchor=west, text=gris] at (8.4,0.25) {y a los {\bfseries\color{verdetx}431 s}, la lista provisoria:};
-  \node[anchor=west, text=gris] at (8.4,-0.08) {el respaldo si 3a no termina};
-\end{tikzpicture}
-
 \begin{lamina}
-  \node[tarjetaacento=violeta, minimum width=89mm, minimum height=36mm, anchor=north west] at (11,38) {};
-  \node[anchor=north west, text width=44mm, align=flush left, inner sep=0, font=\fontsize{7.4}{9.2}\selectfont] at (14.5,41.5)
-    {{\color{violetatx}\rotulo\fontsize{5.8}{7}\selectfont LA ALTERNATIVA · \cod{modelo_roturas}}\\[4pt]
+  \node[tarjetaacento=violeta, minimum width=89mm, minimum height=36mm, anchor=north west] at (11,26) {};
+  \node[anchor=north west, text width=44mm, align=flush left, inner sep=0, font=\fontsize{7.4}{9.2}\selectfont] at (14.5,29.5)
+    {{\color{violetatx}\rotulo\fontsize{5.8}{7}\selectfont LA ALTERNATIVA}\\[4pt]
      {\color{tinta}\bfseries\fontsize{9.4}{11}\selectfont Aprender a vivir sin el dato}\\[3pt]
      {\color{gris}Modelo fijo, 201903–201910. En cada mes de entrenamiento se rompen 5 columnas, una de cada tipo:}};
-  \node[pildora=violeta, anchor=north west, font=\medio\fontsize{6.8}{8}\selectfont] (q1) at (14.5,62) {en cero};
+  \node[pildora=violeta, anchor=north west, font=\medio\fontsize{6.8}{8}\selectfont] (q1) at (14.5,50) {en cero};
   \node[pildora=violeta, anchor=west, font=\medio\fontsize{6.8}{8}\selectfont] (q2) at ([xshift=1.6mm]q1.east) {media vacía};
   \node[pildora=violeta, anchor=west, font=\medio\fontsize{6.8}{8}\selectfont] (q3) at ([xshift=1.6mm]q2.east) {mezcla};
   \node[pildora=violeta, anchor=north west, font=\medio\fontsize{6.8}{8}\selectfont] (q4) at ([yshift=-1.4mm]q1.south west) {ruido};
   \node[pildora=violeta, anchor=west, font=\medio\fontsize{6.8}{8}\selectfont] (q5) at ([xshift=1.6mm]q4.east) {escala};
-  \node[anchor=north east, align=right, inner sep=0, font=\fontsize{7}{8.6}\selectfont] at (96.5,41.5)
+  \node[anchor=north east, align=right, inner sep=0, font=\fontsize{7}{8.6}\selectfont] at (96.5,29.5)
     {{\enorme[violeta]{+0,55 M}}\\[2pt]{\color{gris}\fontsize{7}{8.6}\selectfont empate: [−2,45 ; 3,55] \etapa{27}}\\[5pt]{\color{gris}\fontsize{7}{8.6}\selectfont puntúa en {\bfseries 20,3 s},}\\{\color{gris}\fontsize{7}{8.6}\selectfont sin alargar el mes}};
 \end{lamina}
 ```
 
 ::: notes
-3b arma las 1.653 columnas del modelo a partir de las 152 del archivo, a la vez que 3a reentrena. A los 431 s deja una lista provisoria, que es el respaldo si el reentrenamiento no termina. También puntúa la alternativa, `modelo_roturas`: un modelo fijo que aprendió con columnas rotas a propósito, para no depender de una sola. Empata con +0,55 M porque puntúa la tabla que la guardia ya reparó; se compara en el reporte y es el último escalón de respaldo.
+La segunda estrategia va por el lado opuesto: la oficial arregla el dato; la alternativa aprende a vivir sin él. Es un modelo fijo, de 201903 a 201910, entrenado con 5 columnas rotas por mes, una de cada tipo: en cero, media vacía, mezcla, ruido y escala. Puntúa en 20,3 segundos, sin alargar el mes, y empata: 0,55 millones, de menos 2,45 a 3,55. Promediar los dos perdió 0,27.
 :::
 
 ## 3a y 3b comparten la máquina {frameoptions="rotulo={bloques 3a y 3b},detalle={mes completo, en segundos · etapa 22}"}
@@ -539,7 +518,7 @@ La clase se arma por presencia: un cliente que no aparece en el mes siguiente cu
 ```
 
 ::: notes
-Correr 3a y 3b a la vez sin ajustes fue peor que en serie: los hilos del reentrenamiento se esperaban unos a otros. Con tres ajustes —menos prioridad y menos hilos para 3b, y espera pasiva en 3a— el mes bajó de 726,7 a 616,0 s, con los mismos puntajes byte a byte. Los tres ajustes se midieron juntos: no se sabe cuánto aporta cada uno.
+Tercer obstáculo: el reloj. Reentrenar y armar columnas a la vez, sin ajustes, fue peor que en serie: 749,1 segundos contra 726,7. Con tres ajustes —las columnas con nice 10 y 2 hilos; el reentrenamiento con 8 hilos que esperan dormidos— bajó a 616,0: 110,7 menos, con los mismos puntajes byte a byte.
 :::
 
 ## Siempre hay una lista {frameoptions="rotulo={bloque 4 · scoring y envíos},detalle={la cadena de respaldo}"}
@@ -553,7 +532,6 @@ Correr 3a y 3b a la vez sin ajustes fue peor que en serie: los hilos del reentre
     \node[tarjeta, minimum width=8.5cm, minimum height=0.78cm, anchor=north west] (L\i) at (0,{-(\i-1)*1.12}) {};
     \node[relieve=\c, minimum size=0.48cm, text=\c sobre, font=\pesado\fontsize{8}{9}\selectfont, inner sep=0] at ([xshift=4.4mm]L\i.west) {\i};
     \node[anchor=west, text=tinta, font=\bfseries\fontsize{7.8}{9}\selectfont] at ([xshift=8.5mm]L\i.west) {\t};
-    \node[pildora=\c, anchor=east, font=\ttfamily\fontsize{5.6}{6.6}\selectfont] at ([xshift=-2mm]L\i.east) {\r};
   }
   \foreach \i/\j/\t in {1/2/{si falla o el reloj lo corta}, 2/3/{si no hay reentrenado anterior}, 3/4/{si ningún MAIN pudo puntuar}}{
     \draw[flechita=rojo] ([xshift=4.4mm]L\i.south west) -- ([xshift=4.4mm]L\j.north west);
@@ -574,7 +552,7 @@ Correr 3a y 3b a la vez sin ajustes fue peor que en serie: los hilos del reentre
 ```
 
 ::: notes
-La cadena de respaldo garantiza que siempre haya una lista. Primero publica MAIN reentrenado este mes; si falla o el reloj lo corta, el reentrenado del mes anterior, que ya es la lista provisoria; si no hay ninguno, MAIN fijo de 2019; y por último la alternativa. El recibo del mes dice qué escalón publicó. Cambiar de modelo por un mes roto, en cambio, perdió 8,80 M en 201910.
+La cadena de respaldo garantiza 4.500 envíos. Publica MAIN reentrenado este mes; si falla o el reloj lo corta, el del mes anterior, la lista provisoria; si no hay, MAIN fijo de 2019; si ningún MAIN puntuó, la alternativa. Lo que no funcionó: cambiar de modelo cuando el mes viene roto perdió 8,80 millones en 201910.
 :::
 
 ## 4.500 envíos, en la zona plana de la curva {frameoptions="rotulo={bloque 4 · 08 estrategia de envío},detalle={ganancia en M según la cantidad de envíos · banco de 2019}"}
@@ -610,7 +588,7 @@ La cadena de respaldo garantiza que siempre haya una lista. Primero publica MAIN
 ```
 
 ::: notes
-La curva muestra cuánto se gana según cuántos clientes reciben el estímulo, ordenados por puntaje. Es casi plana entre unos 3.000 y 6.000 envíos, así que el corte fijo de 4.500 pierde poco. El mejor corte cambia cada mes y no se puede saber de antemano. La columna `probabilidad` es el puntaje de MAIN y sirve para ordenar: calibrarla y enviar desde 2,5 % perdió 7,99 M por mes.
+¿A cuántos enviar? En el banco, limpio o roto, la ganancia es casi plana entre 3.000 y 6.000 envíos. Elegimos 4.500, el centro: una decisión operativa, porque el mejor corte cambia cada mes, 3.771, 3.546 y 3.737, y no se sabe antes. Calibrar y enviar desde 2,5 % perdió 7,99 millones por mes; reordenar BAJA+2 contra BAJA+1, 0,46.
 :::
 
 ## Un solo reloj para el mes {frameoptions="rotulo={bloque 5 · cierre},detalle={los últimos 90 s quedan para el cierre · etapa 24}"}
@@ -646,7 +624,7 @@ La curva muestra cuánto se gana según cuántos clientes reciben el estímulo, 
 ```
 
 ::: notes
-Un solo reloj arranca con el mes y reserva los últimos 90 s para el cierre. Si el reentrenamiento se demora, el reloj lo corta y publica el reentrenado del mes anterior, con un aviso: el mes cerró en 827,2 s. En el peor caso medido, con demoras forzadas, el mes terminó en 890,9 s. Siempre se publican lista y reporte.
+Y el reloj manda: los últimos 90 segundos son del cierre. Un mes normal, 628,4. Si el reentrenamiento se demora, el reloj lo corta y el mes cierra en 827,2, con el escalón 2; el peor caso medido, 890,9. Lista y reporte salen siempre antes de 900, con un aviso si algo se cortó.
 :::
 
 ## El jueves llegó 202007 {frameoptions="rotulo={el jueves},detalle={el mes con el que la cátedra mide la competencia}"}
@@ -718,10 +696,10 @@ El cuadro, en millones por mes contra lo vigente, en el banco de 2019. Mergeadas
 ```{=latex}
 \begin{lamina}
   \foreach \x/\y/\w/\h/\c/\k/\t in {
-    11/25/44.67/25/ambar/QUE VALGA IGUAL EN 2020/{El banco tiene 3 meses, sin pandemia, y su modelo envejece 2 a 4 meses, no 9 a 11},
-    57.67/25/44.67/25/rojo/QUE LA GUARDIA VEA TODO/{Casi no detecta los cambios suaves de escala},
-    104.33/25/44.67/25/azul/QUE 4.500 SEA EL MEJOR CORTE/{Es el centro de la zona plana de la curva; el mejor corte cambia cada mes},
-    11/53.5/89/19.5/violeta/CUÁNTO APORTA CADA PIEZA DE MAIN/{Se decidió con meses ya mirados: se afirma MAIN completo, no cada pieza}}{
+    11/25/89/18.5/ambar/QUE VALGA IGUAL EN 2020/{El banco tiene 3 meses, sin pandemia, y su modelo envejece 2 a 4 meses, no 9 a 11},
+    11/45/89/9.5/rojo/QUE LA GUARDIA VEA TODO/{},
+    11/56/89/9.5/azul/QUE 4.500 SEA EL MEJOR CORTE/{},
+    11/67/89/9.5/violeta/CUÁNTO APORTA CADA PIEZA DE MAIN/{}}{
     \node[tarjeta, minimum width=\w mm, minimum height=\h mm, anchor=north west] at (\x,\y) {};
     \fill[\c, rounded corners=1pt] (\x+3.5,\y+3.8) rectangle ++(5,0.7);
     \node[anchor=north west, text width=\w mm - 7mm, align=flush left, inner sep=0, font=\fontsize{7.6}{9.6}\selectfont] at (\x+3.5,\y+5.8)
@@ -731,5 +709,5 @@ El cuadro, en millones por mes contra lo vigente, en el banco de 2019. Mergeadas
 ```
 
 ::: notes
-Hay cuatro cosas que no podemos afirmar. Que reentrenar valga lo mismo en 2020: el banco tiene 3 meses sin pandemia, y en clase el modelo envejece 9 a 11 meses. Que la guardia vea todo: su punto débil son los cambios suaves de escala. Que 4.500 sea el mejor corte, y cuánto aporta cada pieza de MAIN por separado.
+Lo que no podemos afirmar: que valga igual en 2020, porque el banco tiene 3 meses sin pandemia y su modelo envejece 2 a 4 meses, no 9 a 11; que la guardia vea todo; que 4.500 sea el mejor corte; ni cuánto aporta cada pieza de MAIN. Lo que traemos no es un patrón: es una lista que llega cada mes, a tiempo, con la cuenta de cuánto gana.
 :::

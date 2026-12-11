@@ -1,7 +1,7 @@
 # Guion del video a Michelina Porto
 
-- **Duración:** menos de 10 minutos. Son 1.333 palabras: 9:31 leídas a 140 palabras por minuto y 10:15 a 130. El ensayo cronometrado dice si hay que recortar más. Cada tramo lo lee un locutor, que también pasa las diapositivas.
-- **Cara en cámara:** el 95 % del tiempo. Sin cara pueden ir **28 s como máximo**: van sin cara la diapositiva de los cinco bloques (8 s) y el mapa (15 s): 23 s a 140 palabras por minuto, 25 s a 130. Están marcadas **SIN CARA**.
+- **Duración:** menos de 10 minutos. Son 1.339 palabras: 9:34 leídas a 140 palabras por minuto y 10:18 a 130. El ensayo cronometrado dice si hay que recortar más. Cada tramo lo lee un locutor, que también pasa las diapositivas.
+- **Cara en cámara:** el 95 % del tiempo. Sin cara pueden ir **28 s como máximo**: van sin cara la diapositiva de los cinco bloques (9 s) y el mapa (15 s): 24 s a 140 palabras por minuto, 25 s a 130. Están marcadas **SIN CARA**.
 - **Reglas:**
   - el problema dura menos de 30 s;
   - no se repiten la clase ni la fórmula de ganancia;
@@ -29,7 +29,7 @@ Locutor: ___
 
 ---
 
-## B. Las reglas del juego · 0:39–2:17
+## B. Las reglas del juego · 0:39–2:19
 
 Locutor: ___
 
@@ -39,27 +39,27 @@ Locutor: ___
 
 *Origen:* 75/25, supuesto. La lección de los lags sale de Experimentos Colaborativos (`ideas_cerradas.md:91-99`): se dice en voz alta y no va en la diapositiva.
 
-### Diapositiva 4 · El pipeline en cinco bloques · 8 s · **SIN CARA**
+### Diapositiva 4 · El pipeline en cinco bloques · 9 s · **SIN CARA**
 
-> Cinco bloques: recepción e ingesta; guardia e imputación; reentrenamiento y columnas, a la vez; scoring y envíos; y cierre.
+> Cinco bloques: recepción e ingesta; guardia e imputación; reentrenamiento y Features SQL, a la vez; scoring y envíos; y cierre.
 
 ### Diapositiva 5 · Mapa completo · 15 s · **SIN CARA**
 
 > El mapa de la cátedra: azul, los datos guardados; ámbar, el entrenamiento; verde, la producción; y lo que sale. Violeta, el reentrenamiento; frambuesa, las columnas. Cada borde grueso es una pieza nuestra, con su etapa.
 
-### Diapositiva 6 · Cómo corre el mes en 900 s · 24 s
+### Diapositiva 6 · Cómo corre el mes en 900 s · 25 s
 
-> Un solo reloj arranca con el archivo. A los 38 segundos arrancan a la vez el reentrenamiento, que termina a los 605, y el armado de columnas. A los 431 ya hay una lista provisoria; a los 628,4 cierra el mes, con 271,6 de margen. Desde el 810, el reloj queda reservado para el cierre.
+> Un solo reloj arranca con el archivo. A los 38 segundos arrancan a la vez 3a, el reentrenamiento, que termina a los 605, y 3b, Features SQL, que arma las columnas. A los 431 ya hay una lista provisoria; a los 628,4 cierra el mes, con 271,6 de margen. Desde el 810, el reloj queda reservado para el cierre.
 
 ---
 
-## C1. Primer obstáculo: los datos rotos · 2:17–4:41
+## C1. Primer obstáculo: los datos rotos · 2:19–4:44
 
 Locutor: ___
 
-### Diapositiva 7 · Recepción e ingesta · 18 s
+### Diapositiva 7 · Recepción e ingesta · 19 s
 
-> Primer obstáculo: los datos. El bloque 1 registra el archivo con su huella sha256, para no procesarlo dos veces, lo valida y lo carga en DuckDB en una sola transacción. Si el formato viene roto, entra saneado, en 10,4 segundos más.
+> Primer obstáculo: los datos. El bloque 1 registra el archivo con su huella sha256, para no procesarlo dos veces, lo valida contra el contrato y lo carga en DuckDB, en una sola transacción. Si el formato viene roto, entra saneado, en 10,4 segundos más.
 
 *Origen:* experimento · etapa 25.
 
@@ -95,7 +95,7 @@ Locutor: ___
 
 ---
 
-## C2. Segundo obstáculo: el modelo viejo · 4:41–5:31
+## C2. Segundo obstáculo: el modelo viejo · 4:44–5:34
 
 Locutor: ___
 
@@ -113,19 +113,19 @@ Locutor: ___
 
 ---
 
-## C3. La segunda estrategia · 5:31–6:01
+## C3. La segunda estrategia · 5:34–6:04
 
 Locutor: ___
 
 ### Diapositiva 15 · La alternativa aprende con columnas rotas · 30 s
 
-> La segunda estrategia va por el lado opuesto: la oficial arregla el dato; la alternativa aprende a vivir sin él. Es un modelo fijo, de 201903 a 201910, entrenado con 5 columnas rotas por mes, una de cada tipo: en cero, media vacía, mezcla, ruido y escala. Puntúa en 20,3 segundos, a la vez que se reentrena, y empata: 0,55 millones, de menos 2,45 a 3,55. Promediar los dos perdió 0,27.
+> La segunda estrategia va por el lado opuesto: la oficial arregla el dato; la alternativa aprende a vivir sin él. Es un modelo fijo, de 201903 a 201910, entrenado con 5 columnas rotas por mes, una de cada tipo: en cero, media vacía, mezcla, ruido y escala. Puntúa en 20,3 segundos, sin alargar el mes, y empata: 0,55 millones, de menos 2,45 a 3,55. Promediar los dos perdió 0,27.
 
 *Origen:* experimento · etapas 27 y 13. Las 5 roturas por mes son un supuesto: no se probaron otras cantidades.
 
 ---
 
-## C4. Siempre una lista, siempre a tiempo · 6:01–7:36
+## C4. Siempre una lista, siempre a tiempo · 6:04–7:39
 
 Locutor: ___
 
@@ -155,7 +155,7 @@ Locutor: ___
 
 ---
 
-## D. El jueves · 7:36–8:22
+## D. El jueves · 7:39–8:25
 
 Locutor: ___
 
@@ -167,7 +167,7 @@ Locutor: ___
 
 ---
 
-## E. El cuadro de alternativas · 8:22–9:01
+## E. El cuadro de alternativas · 8:25–9:04
 
 Locutor: ___
 
@@ -179,7 +179,7 @@ Locutor: ___
 
 ---
 
-## F. Lo que no podemos afirmar · 9:01–9:31
+## F. Lo que no podemos afirmar · 9:04–9:34
 
 Locutor: ___
 
@@ -196,15 +196,15 @@ Estimado a 140 palabras por minuto. Se corrige con el ensayo cronometrado.
 | Tramo | Palabras | Tiempo |
 |---|---:|---|
 | A. Lo que está en juego | 92 | 0:00–0:39 (el problema, 26 s) |
-| B. Las reglas del juego | 228 | 0:39–2:17 |
-| C1. Primer obstáculo: los datos rotos | 336 | 2:17–4:41 |
-| C2. Segundo obstáculo: el modelo viejo | 116 | 4:41–5:31 |
-| C3. La segunda estrategia | 71 | 5:31–6:01 |
-| C4. Siempre una lista, siempre a tiempo | 221 | 6:01–7:36 |
-| D. El jueves | 107 | 7:36–8:22 |
-| E. El cuadro de alternativas | 92 | 8:22–9:01 |
-| F. Lo que no podemos afirmar | 70 | 9:01–9:31 |
-| **Total** | **1.333** | **9:31** |
+| B. Las reglas del juego | 233 | 0:39–2:19 |
+| C1. Primer obstáculo: los datos rotos | 339 | 2:19–4:44 |
+| C2. Segundo obstáculo: el modelo viejo | 116 | 4:44–5:34 |
+| C3. La segunda estrategia | 69 | 5:34–6:04 |
+| C4. Siempre una lista, siempre a tiempo | 221 | 6:04–7:39 |
+| D. El jueves | 107 | 7:39–8:25 |
+| E. El cuadro de alternativas | 92 | 8:25–9:04 |
+| F. Lo que no podemos afirmar | 70 | 9:04–9:34 |
+| **Total** | **1.339** | **9:34** |
 
 Si hay que recortar, la diapositiva 7 (recepción) y la 14 (el cliente que falta) son las que menos le cambian la historia a Michelina.
 
@@ -255,12 +255,12 @@ En orden, uno por commit:
    - abajo, los 250 M de un mes sin lista;
    - los intervalos van como marca y no como número, para que se puedan decir;
    - la etapa 19 no tiene intervalo en el informe: va «—».
-6. **Recortes:** lo que está en pantalla y el guion no dice.
+6. **Hecho.** **Recortes:** lo que está en pantalla y el guion no dice. Las notas de cada diapositiva tienen el texto del guion.
    - **4:** los códigos de cada paso y la línea de descripción de cada bloque.
    - **6:** los rótulos «1 · 2» y «4 · 5», los «566 s» de la barra de 3a y «provisoria · alternativa» de la de 3b.
    - **7:** los tres pasos por separado: el guion los resume.
    - **9:** en cada tarjeta, la línea «qué mide» y la de «delata»; el texto de la referencia queda, porque se dice.
-   - **10:** los 17 nombres de familia que el guion no lee. Si se quedan, se leen (unos 12 s más).
+   - **10:** los nombres de las 19 familias se quedan en pantalla; el guion menciona solo Visa, Master y Canales (decisión del usuario).
    - **10:** la frase de Visa y Master sobre la falsa alarma.
    - **12:** nada.
    - **15:** la franja de arriba (152 → 1.653 columnas y la provisoria a los 431 s), que ya se dice en la 6 y la 17; y el nombre `modelo_roturas`.
