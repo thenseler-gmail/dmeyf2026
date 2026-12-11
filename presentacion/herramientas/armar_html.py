@@ -57,6 +57,8 @@ def leer_qmd() -> tuple[str, list[dict]]:
                 diapositivas[-1]["titulo"] = divisoria.group(1)
             elif "\\figuracompleta" in linea:
                 diapositivas[-1]["titulo"] = "Mapa completo del pipeline"
+        if "\\figuracompleta" in linea:
+            diapositivas[-1]["sin_camara"] = True
         if linea.startswith("::: notes"):
             en_notas, notas = True, []
             continue
@@ -129,6 +131,14 @@ PLANTILLA = """<!DOCTYPE html>
   #notas p { margin: 0 0 8px; max-width: 70em; }
   #notas code { font-family: Menlo, Consolas, monospace; font-size: .9em; }
   #notas .vacias { color: var(--gris); }
+  /* Lugar de la cámara del locutor: 640×360 en 1920×1080, a 40 del borde de abajo y del de la derecha.
+     La tecla C muestra la guía punteada; las figuras a pantalla completa no dejan ese lugar. */
+  #camara { position: absolute; display: none; pointer-events: none;
+    right: calc(100% * 40 / 1920); bottom: calc(100% * 40 / 1080);
+    width: calc(100% * 640 / 1920); height: calc(100% * 360 / 1080);
+    border: 2px dashed rgba(231, 111, 81, .85); border-radius: 6px; background: rgba(231, 111, 81, .06); }
+  body.guia-camara #camara { display: block; }
+  body.guia-camara #lienzo.sin-camara #camara { display: none; }
   #ayuda { position: absolute; right: 14px; top: 10px; color: #C9CDD3; font-size: 13px;
     font-family: Menlo, Consolas, monospace; background: rgba(0,0,0,.35); padding: 6px 10px;
     border-radius: 3px; transition: opacity .6s; pointer-events: none; }
@@ -138,16 +148,17 @@ PLANTILLA = """<!DOCTYPE html>
     #escena { position: static; display: block; }
     #lienzo { width: 100%; aspect-ratio: auto; }
     .diapositiva { display: block; width: 100%; height: auto; page-break-after: always; }
-    #notas, #ayuda { display: none !important; }
+    #notas, #ayuda, #camara { display: none !important; }
   }
 </style>
 </head>
 <body>
 <div id="escena"><div id="lienzo">
 __IMAGENES__
+<div id="camara"></div>
 </div></div>
 <section id="notas" aria-live="polite"></section>
-<div id="ayuda">&larr; &rarr; avanzar &middot; N notas &middot; F pantalla completa</div>
+<div id="ayuda">&larr; &rarr; avanzar &middot; N notas &middot; C cámara &middot; F pantalla completa</div>
 <script type="application/json" id="datos">__DATOS__</script>
 <script>
 (function () {
@@ -155,12 +166,14 @@ __IMAGENES__
   var imgs = document.querySelectorAll('.diapositiva');
   var notas = document.getElementById('notas');
   var ayuda = document.getElementById('ayuda');
+  var lienzo = document.getElementById('lienzo');
   var n = imgs.length, actual = 0;
 
   function mostrar(i) {
     actual = Math.max(0, Math.min(n - 1, i));
     imgs.forEach(function (img, k) { img.classList.toggle('actual', k === actual); });
     var d = datos[actual];
+    lienzo.classList.toggle('sin-camara', !!d.sin_camara);
     notas.innerHTML = '<h2>' + (actual + 1) + ' / ' + n + ' · ' + d.titulo + '</h2>' +
       (d.notas || '<p class="vacias">Esta diapositiva no tiene notas.</p>');
     document.title = d.titulo;
@@ -178,6 +191,7 @@ __IMAGENES__
     else if (k === 'Home') { mostrar(0); }
     else if (k === 'End') { mostrar(n - 1); }
     else if (k === 'n' || k === 'N') { document.body.classList.toggle('con-notas'); }
+    else if (k === 'c' || k === 'C') { document.body.classList.toggle('guia-camara'); }
     else if (k === 'f' || k === 'F') {
       if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
     } else { return; }
@@ -221,7 +235,8 @@ def main() -> None:
     )
     import json
     datos = json.dumps(
-        [{"titulo": html.escape(d["titulo"]), "notas": markdown_simple(d["notas"])} for d in diapositivas[:len(paginas)]],
+        [{"titulo": html.escape(d["titulo"]), "notas": markdown_simple(d["notas"]),
+          **({"sin_camara": True} if d.get("sin_camara") else {})} for d in diapositivas[:len(paginas)]],
         ensure_ascii=False,
     ).replace("</", "<\\/")
     contenido = (PLANTILLA.replace("__TITULO__", html.escape(titulo))

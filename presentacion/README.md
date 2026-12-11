@@ -8,8 +8,15 @@ Abrir `diapositivas.html` en cualquier navegador. No necesita internet: las imá
 
 - ← y → (o la barra espaciadora) para avanzar y retroceder; también se puede hacer clic en la mitad derecha o izquierda;
 - **N** muestra u oculta las notas de cada diapositiva, con lo que se dice en el oral;
+- **C** muestra u oculta, punteado, el lugar de la cámara (sirve para ensayar);
 - **F** pasa a pantalla completa;
 - `diapositivas.html#5` abre directo la diapositiva 5.
+
+## Lugar para la cámara
+
+Abajo a la derecha queda libre un rectángulo para la cámara de quien habla: 640×360 px en una pantalla de 1920×1080, a 40 px del borde de abajo y del de la derecha (en la página de LaTeX, de x = 103,3 a 156,7 mm y de y = 56,7 a 86,7 mm desde arriba). Ninguna diapositiva pone nada ahí, salvo la del mapa completo, que va a pantalla completa y sin cámara. Por eso el número de diapositiva está abajo a la izquierda.
+
+Al agregar o mover algo, conviene mirar la diapositiva con la tecla **C**: lo que toque el rectángulo punteado queda tapado por la cámara.
 
 ## Qué hace falta instalar para rearmarlas
 
@@ -34,7 +41,7 @@ quarto render diapositivas.qmd
 
 El comando arma `diapositivas.html`. Si falta el conversor de páginas a imagen, avisa qué instalar y no toca el HTML anterior.
 
-Cada cambio en las diapositivas rehace el HTML entero, de unos 5 MB.
+Cada cambio en las diapositivas rehace el HTML entero, de unos 6 MB.
 
 Por dentro: los dibujos están hechos en LaTeX, así que LaTeX arma primero cada diapositiva como página y `herramientas/armar_html.py` las pasa a imagen, arma el HTML con las notas y borra ese archivo intermedio.
 
@@ -52,7 +59,9 @@ Todo el contenido está en `diapositivas.qmd`. Cada diapositiva empieza con una 
 - Los dibujos están hechos en TikZ, dentro de bloques ```` ```{=latex} ````.
 - Las notas para el que habla van en un bloque `::: notes ... :::` al final de cada diapositiva. No salen en la diapositiva; en el HTML se ven con la tecla **N**.
 
-`estilo.tex` tiene la identidad visual: el papel plano, las tarjetas, los rótulos, las barras en relieve, los colores, las fuentes y las macros (`\nota`, `\etapa`, `\cod`, `\enorme`, `\dato`, `\cifra`).
+`estilo.tex` tiene la identidad visual: el papel plano, las tarjetas, los rótulos, las barras en relieve, los colores, las fuentes y las macros (`\nota`, `\etapa`, `\cod`, `\enorme`, `\dato`, `\datofila`, `\cifra`).
+
+Para ubicar piezas en milímetros exactos, el entorno `lamina` dibuja sobre la página entera: el origen está arriba a la izquierda y la *y* crece hacia abajo (`\begin{lamina} ... \end{lamina}`). Así es fácil respetar el lugar de la cámara.
 
 **Colores.** La paleta es 264653 (`azul`), 2a9d8f (`verde`), f4a261 (`ambar`), e76f51 (`rojo`) y e9c46a (`violeta`, la alternativa). El naranja y el amarillo no se leen como letra sobre el fondo claro, así que cada color tiene tres versiones:
 

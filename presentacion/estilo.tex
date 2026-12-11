@@ -85,6 +85,15 @@
 \setbeamertemplate{navigation symbols}{}
 \setbeamersize{text margin left=11mm, text margin right=11mm}
 
+% Lugar de la cámara del locutor (abajo a la derecha): 640×360 px en 1920×1080, a 40 px del borde
+% de abajo y del de la derecha. En la diapositiva de 160×90 mm: x de 103,3 a 156,7 mm, y de 3,3 a
+% 33,3 mm desde abajo. Ahí no va nada. El contenido usa el ancho entero hasta 36,7 mm del borde
+% de abajo, y más abajo solo la columna izquierda (hasta x = 100 mm). En el HTML, la tecla C
+% muestra la guía punteada.
+% \begin{lamina} … \end{lamina}: un dibujo ubicado en milímetros de la página, con el origen arriba a
+% la izquierda y la y hacia abajo (la diapositiva va de (0,0) a (160,90)). Sirve para dejar libre
+% el lugar de la cámara con exactitud: x > 100 solo hasta y = 53.
+\newenvironment{lamina}{\begin{tikzpicture}[remember picture, overlay, shift={(current page.north west)}, x=1mm, y=-1mm]}{\end{tikzpicture}}
 % Fondo: papel plano en toda la diapositiva.
 \setbeamertemplate{background}{%
   \begin{tikzpicture}
@@ -112,10 +121,12 @@
     \parbox{\linewidth}{\raggedright\color{tinta}\fontsize{17}{20.5}\selectfont\bfseries\insertframetitle}%
     \vskip 1mm}}
 
+% Pie: el número a la izquierda y el rótulo al lado; a la derecha no va nada (es el lugar de la cámara).
 \setbeamertemplate{footline}{%
   \ifnum\c@framenumber=1\else
-  \hbox to \paperwidth{\hspace{11mm}{\color{tenue}\rotulofino\fontsize{5.5}{7}\selectfont PIPELINE MENSUAL DE BAJAS · DMEYF 2026}\hfill
-    {\color{gris}\ttfamily\fontsize{6}{7}\selectfont\insertframenumber}\hspace{11mm}}\vskip 7.5mm
+  \hbox to \paperwidth{\hspace{11mm}{\color{gris}\ttfamily\fontsize{6}{7}\selectfont\insertframenumber}%
+    {\color{linea}\fontsize{6}{7}\selectfont\hspace{0.9em}|\hspace{0.9em}}%
+    {\color{tenue}\rotulofino\fontsize{5.5}{7}\selectfont PIPELINE MENSUAL DE BAJAS · DMEYF 2026}\hfill}\vskip 7.5mm
   \fi}
 \makeatother
 
@@ -130,11 +141,12 @@
     \vskip 3mm
     {\color{gris}\medio\fontsize{13}{16}\selectfont\insertsubtitle\par}
     \vskip 9mm
-    \lineadelmes{0.86\textwidth}\par
+    \lineadelmes{0.6\textwidth}\par
     \vfill
     {\color{tinta}\medio\fontsize{9}{12}\selectfont\insertauthor\par}
     \vskip 1mm
-    {\color{gris}\fontsize{8}{11}\selectfont\insertinstitute\hspace{1.2em}{\ttfamily\fontsize{7}{10}\selectfont\repositorio}\par}
+    {\color{gris}\fontsize{8}{11}\selectfont\insertinstitute\par}
+    {\color{gris}\ttfamily\fontsize{7}{10}\selectfont\repositorio\par}
     \vskip 9mm}}
 
 % La línea del mes de la portada: los bloques sobre los 900 s.
@@ -155,11 +167,13 @@
   tarjeta/.style={draw=linea, fill=white, line width=0.6pt, rounded corners=4pt,
     blur shadow={shadow blur steps=6, shadow xshift=0pt, shadow yshift=-0.6pt, shadow opacity=10, shadow blur radius=2.2pt}},
   tarjetaacento/.style={tarjeta, draw=#1, line width=0.9pt},
-  pildora/.style={draw=#1, fill=white, rounded corners=5pt, inner xsep=5pt, inner ysep=2.2pt,
+  pildora/.style={draw=#1, fill=white, rounded corners=3.5pt, inner xsep=5pt, inner ysep=2.2pt, text height=1.55ex, text depth=0.45ex,
     font=\rotulofino\fontsize{5.3}{6}\selectfont, text=#1tx},
   oscuro/.style={fill=carbon, rounded corners=3pt, inner xsep=9pt, inner ysep=5pt, text=white,
     font=\medio\fontsize{7.5}{9}\selectfont},
   flechita/.style={-{Latex[length=4pt,width=3.5pt]}, line width=0.7pt, color=#1},
+  % Número de bloque en la esquina de una tarjeta, como en el mapa completo.
+  esquina/.style={draw=#1, fill=white, line width=0.5pt, rounded corners=2pt, text=#1tx, anchor=north east, font=\rotulo\fontsize{5.6}{6.4}\selectfont, inner xsep=2.6pt, inner ysep=1.6pt, minimum width=4.2mm},
 }
 \usetikzlibrary{arrows.meta}
 % ---------- Relieve: barras de tiempo y hitos ----------
@@ -192,10 +206,15 @@
     {\color{#1cf}\pesado\fontsize{16}{19}\selectfont #3\par}\vskip 1mm
     {\color{gris}\fontsize{7.6}{9.6}\selectfont #4\par}
   \end{minipage}}
+% Lo mismo en una fila: la cifra a la izquierda y el texto al lado. Tres filas entran en la
+% columna izquierda, al lado del lugar de la cámara.
+\newcommand{\datofila}[3][acento]{% [color], número, texto
+  \noindent\begin{minipage}[c]{3.4cm}\raggedright{\color{#1cf}\pesado\fontsize{16}{19}\selectfont #2\par}\end{minipage}%
+  \begin{minipage}[c]{5.45cm}\raggedright{\color{gris}\fontsize{7.6}{9.6}\selectfont #3\par}\end{minipage}\par}
 % Número muy grande, lo principal de la diapositiva.
 \newcommand{\enorme}[2][acento]{{\color{#1cf}\pesado\fontsize{30}{33}\selectfont #2}}
 % Texto chico gris y texto chico de las tarjetas.
-\newcommand{\nota}[1]{{\color{gris}\fontsize{7.4}{9.4}\selectfont #1}}
+\newcommand{\nota}[1]{{\color{gris}\fontsize{7.4}{9.4}\selectfont #1\par}}
 \newcommand{\etapa}[1]{\mbox{{\color{tenue}\fontsize{6.5}{8}\selectfont(etapa #1)}}}
 \newcommand{\cod}[1]{\texttt{\detokenize{#1}}}
 
