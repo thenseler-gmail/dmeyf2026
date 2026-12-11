@@ -92,6 +92,8 @@ Sobre un relleno de color, la letra es blanca, salvo sobre `ambar` y `violeta`, 
 | `diapositivas.qmd` | El contenido y las notas |
 | `estilo.tex` | La identidad visual y las macros |
 | `diapositivas.html` | Las diapositivas armadas, con notas |
+| `guion.md` | El guion del video: texto por diapositiva, origen de cada decisión, tiempos y fuente de cada cifra |
+| `guion_para_grabar.md` | El mismo texto, corrido, con el número de diapositiva en la palabra en la que se pasa; para el ensayo y la grabación |
 | `_quarto.yml` | Le indica a Quarto que corra `armar_html.py` al terminar |
 | `herramientas/armar_html.py` | Arma el HTML con las imágenes y las notas |
 | `herramientas/pdf_a_imagenes.swift` | Pasa cada página a imagen en macOS |
