@@ -16,7 +16,7 @@ Abrir `diapositivas.html` en cualquier navegador. No necesita internet: las imá
 - [Quarto](https://quarto.org/docs/get-started/).
 - TinyTeX, la distribución de LaTeX que usa Quarto: `quarto install tinytex`. La primera vez que se arman las diapositivas, Quarto baja solo los paquetes de LaTeX que falten.
 - Python 3, sin paquetes extra.
-- Para pasar cada página a imagen y armar el HTML:
+- Un conversor de páginas a imagen:
   - **macOS:** nada más (se usa `swift`, que viene con las herramientas de línea de comandos de Xcode);
   - **Linux:** `poppler-utils` (por ejemplo, `sudo apt install poppler-utils`);
   - **Windows:** poppler, con su carpeta `bin` en el PATH.
@@ -32,9 +32,11 @@ cd presentacion
 quarto render diapositivas.qmd
 ```
 
-Primero se arma `diapositivas.pdf` con LaTeX (beamer, 16:9) y después `herramientas/armar_html.py` pasa cada página a imagen y arma `diapositivas.html` con las notas. El PDF es un paso intermedio: no se versiona. Si no está el conversor de páginas a imagen, el comando avisa qué instalar y termina sin error, con el PDF solo.
+El comando arma `diapositivas.html`. Si falta el conversor de páginas a imagen, avisa qué instalar y no toca el HTML anterior.
 
 Cada cambio en las diapositivas rehace el HTML entero, de unos 5 MB.
+
+Por dentro: los dibujos están hechos en LaTeX, así que LaTeX arma primero cada diapositiva como página y `herramientas/armar_html.py` las pasa a imagen, arma el HTML con las notas y borra ese archivo intermedio.
 
 ## Cómo se edita una diapositiva
 
@@ -69,9 +71,9 @@ Todo el contenido está en `diapositivas.qmd`. Cada diapositiva empieza con una 
 | `diapositivas.qmd` | El contenido y las notas |
 | `estilo.tex` | La identidad visual y las macros |
 | `diapositivas.html` | Las diapositivas armadas, con notas |
-| `_quarto.yml` | Le indica a Quarto que arme el HTML después del PDF |
-| `herramientas/armar_html.py` | Arma el HTML desde el PDF y las notas |
-| `herramientas/pdf_a_imagenes.swift` | Pasa cada página del PDF a imagen en macOS |
+| `_quarto.yml` | Le indica a Quarto que corra `armar_html.py` al terminar |
+| `herramientas/armar_html.py` | Arma el HTML con las imágenes y las notas |
+| `herramientas/pdf_a_imagenes.swift` | Pasa cada página a imagen en macOS |
 | `herramientas/extraer_curvas.py` | Genera las curvas de `datos/` |
 | `datos/` | Las curvas de ganancia de la diapositiva de los 4.500 envíos |
 | `fuentes/` | Nunito Sans y JetBrains Mono, con sus licencias (SIL Open Font License) |

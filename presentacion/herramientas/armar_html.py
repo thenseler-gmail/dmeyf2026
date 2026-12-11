@@ -1,15 +1,12 @@
-"""Arma diapositivas.html a partir de diapositivas.pdf y de las notas de diapositivas.qmd.
+"""Arma diapositivas.html, el único producto de las diapositivas.
 
-Cada diapositiva es la imagen de su página del PDF, así el HTML muestra exactamente
-lo mismo que el PDF. Las notas de cada diapositiva van ocultas y se muestran con la tecla N.
-El archivo sale autocontenido: se abre en cualquier navegador sin internet.
-
-Quarto lo corre solo al terminar `quarto render` (ver _quarto.yml). También se puede correr a mano,
-desde presentacion/:
-    python3 herramientas/armar_html.py
+Quarto lo corre solo al terminar `quarto render diapositivas.qmd` (ver _quarto.yml). LaTeX deja un
+diapositivas.pdf intermedio; este script pasa cada página a imagen, arma el HTML con las notas de
+diapositivas.qmd (ocultas, se muestran con la tecla N) y borra el PDF. El HTML sale autocontenido:
+se abre en cualquier navegador sin internet.
 
 Para pasar cada página a imagen usa swift con PDFKit en macOS, o pdftoppm (de poppler) en Linux y
-Windows. Si no hay ninguno, avisa y termina sin error: queda solo el PDF.
+Windows. Si no hay ninguno, avisa qué instalar y termina sin error, sin tocar el HTML anterior.
 """
 
 from __future__ import annotations
@@ -33,7 +30,7 @@ ESCALA = "4"
 
 
 def hay_que_armar() -> bool:
-    """Solo se rearma el HTML si Quarto acaba de armar diapositivas.pdf (o si se corre a mano)."""
+    """Solo se rearma el HTML si Quarto acaba de armar diapositivas.pdf."""
     salidas = os.environ.get("QUARTO_PROJECT_OUTPUT_FILES")
     if salidas is None:
         return True
@@ -206,10 +203,10 @@ def main() -> None:
     if paginas is None:
         print("Aviso: no se armó diapositivas.html porque falta el conversor de páginas a imagen. "
               "En Linux: instalar poppler-utils (trae pdftoppm). En Windows: instalar poppler y sumar "
-              "su carpeta bin al PATH. Quedó solo diapositivas.pdf.", file=sys.stderr)
+              "su carpeta bin al PATH. Después, volver a correr quarto render.", file=sys.stderr)
         return
     if len(paginas) != len(diapositivas):
-        print(f"Aviso: el PDF tiene {len(paginas)} páginas y el .qmd {len(diapositivas)} diapositivas; "
+        print(f"Aviso: salieron {len(paginas)} diapositivas y el .qmd tiene {len(diapositivas)}; "
               "las notas pueden quedar corridas.", file=sys.stderr)
     while len(diapositivas) < len(paginas):
         diapositivas.append({"titulo": f"Diapositiva {len(diapositivas) + 1}", "notas": ""})
@@ -228,6 +225,7 @@ def main() -> None:
                  .replace("__IMAGENES__", imagenes)
                  .replace("__DATOS__", datos))
     HTML_SALIDA.write_text(contenido, encoding="utf-8")
+    PDF.unlink()
     print(f"HTML: {HTML_SALIDA.name} ({len(paginas)} diapositivas, {HTML_SALIDA.stat().st_size / 1e6:.1f} MB)")
 
 
