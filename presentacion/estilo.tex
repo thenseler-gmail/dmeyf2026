@@ -26,18 +26,55 @@
 \definecolor{tenue}{HTML}{A3A9B3}
 \definecolor{linea}{HTML}{DCE1E7}
 \definecolor{papel}{HTML}{FCFBF8}
-\definecolor{carbon}{HTML}{262D37}
-\definecolor{azul}{HTML}{3D6FA8}
-\definecolor{azulclaro}{HTML}{E4ECF6}
-\definecolor{verde}{HTML}{1F9D6B}
-\definecolor{verdeclaro}{HTML}{DDF2E8}
-\definecolor{ambar}{HTML}{D9952A}
-\definecolor{ambarclaro}{HTML}{FBEFD9}
-\definecolor{rojo}{HTML}{D64B4B}
-\definecolor{rojoclaro}{HTML}{FBE4E2}
-\definecolor{violeta}{HTML}{7B5EA7}
-\definecolor{violetaclaro}{HTML}{EEE8F6}
+% Paleta: 264653 · 2a9d8f · e9c46a · f4a261 · e76f51. Cada nombre conserva su significado:
+% azul = estructura y MAIN, verde = lo que entra y gana, ambar = avisos y reparaciones,
+% rojo = pérdidas y roturas, violeta = la alternativa (modelo_roturas; hoy es amarillo).
+\definecolor{azul}{HTML}{264653}
+\definecolor{verde}{HTML}{2A9D8F}
+\definecolor{ambar}{HTML}{F4A261}
+\definecolor{rojo}{HTML}{E76F51}
+\definecolor{violeta}{HTML}{E9C46A}
+\colorlet{carbon}{azul}
+% Tintes claros, para fondos de tarjetas y barras suaves.
+\colorlet{azulclaro}{azul!12!white}
+\colorlet{verdeclaro}{verde!18!white}
+\colorlet{ambarclaro}{ambar!22!white}
+\colorlet{rojoclaro}{rojo!18!white}
+\colorlet{violetaclaro}{violeta!25!white}
+% Letra en color sobre fondo claro: <color>tx, con contraste de al menos 4,5:1 sobre el papel.
+% Los rellenos y las líneas usan el color de la paleta; la letra, su versión tx.
+\colorlet{azultx}{azul}
+\colorlet{verdetx}{verde!82!black}
+\colorlet{ambartx}{ambar!64!black}
+\colorlet{rojotx}{rojo!79!black}
+\colorlet{violetatx}{violeta!58!black}
+\colorlet{carbontx}{carbon}
+\colorlet{tintatx}{tinta}
+\colorlet{gristx}{gris}
+\colorlet{tenuetx}{tenue}
+\colorlet{whitetx}{white}
+% Cifras grandes y textos de 11 pt o más: <color>cf, con al menos 3:1 (lo que pide la letra grande).
+\colorlet{azulcf}{azul}
+\colorlet{verdecf}{verde}
+\colorlet{ambarcf}{ambar!81!black}
+\colorlet{rojocf}{rojo!99!black}
+\colorlet{violetacf}{violeta!73!black}
+\colorlet{carboncf}{carbon}
+\colorlet{tintacf}{tinta}
+\colorlet{griscf}{gris}
+\colorlet{tenuecf}{tenue}
+\colorlet{whitecf}{white}
+% Letra encima de un relleno de color: blanca sobre los oscuros, azul sobre naranja y amarillo.
+\colorlet{azulsobre}{white}
+\colorlet{verdesobre}{white}
+\colorlet{rojosobre}{white}
+\colorlet{carbonsobre}{white}
+\colorlet{grissobre}{white}
+\colorlet{ambarsobre}{azul}
+\colorlet{violetasobre}{azul}
 \colorlet{acento}{azul}
+\colorlet{acentotx}{azultx}
+\colorlet{acentocf}{azulcf}
 
 % ---------- Beamer ----------
 \setbeamercolor{normal text}{fg=tinta}
@@ -60,14 +97,14 @@
 \def\rotulo@uno{}\def\rotulo@dos{}
 \define@key{beamerframe}{rotulo}{\gdef\rotulo@uno{\detokenize{#1}}}
 \define@key{beamerframe}{detalle}{\gdef\rotulo@dos{\detokenize{#1}}}
-\define@key{beamerframe}{color}{\xglobal\colorlet{acento}{#1}}
-\BeforeBeginEnvironment{frame}{\gdef\rotulo@uno{}\gdef\rotulo@dos{}\xglobal\colorlet{acento}{azul}}
+\define@key{beamerframe}{color}{\xglobal\colorlet{acento}{#1}\xglobal\colorlet{acentotx}{#1tx}\xglobal\colorlet{acentocf}{#1cf}}
+\BeforeBeginEnvironment{frame}{\gdef\rotulo@uno{}\gdef\rotulo@dos{}\xglobal\colorlet{acento}{azul}\xglobal\colorlet{acentotx}{azultx}\xglobal\colorlet{acentocf}{azulcf}}
 
 \setbeamertemplate{frametitle}{%
   \vbox{%
     \vskip 7.5mm
     \ifx\rotulo@uno\@empty\else
-      \hbox{{\color{acento}\rotulo\fontsize{7.2}{9}\selectfont\MakeUppercase{\rotulo@uno}}%
+      \hbox{{\color{acentotx}\rotulo\fontsize{7.2}{9}\selectfont\MakeUppercase{\rotulo@uno}}%
         \ifx\rotulo@dos\@empty\else{\color{tenue}\fontsize{7.2}{9}\selectfont\hspace{0.7em}|\hspace{0.7em}}%
         {\color{gris}\rotulofino\fontsize{7.2}{9}\selectfont\MakeUppercase{\rotulo@dos}}\fi}%
       \vskip 2.2mm
@@ -119,7 +156,7 @@
     blur shadow={shadow blur steps=6, shadow xshift=0pt, shadow yshift=-0.6pt, shadow opacity=10, shadow blur radius=2.2pt}},
   tarjetaacento/.style={tarjeta, draw=#1, line width=0.9pt},
   pildora/.style={draw=#1, fill=white, rounded corners=5pt, inner xsep=5pt, inner ysep=2.2pt,
-    font=\rotulofino\fontsize{5.3}{6}\selectfont, text=#1},
+    font=\rotulofino\fontsize{5.3}{6}\selectfont, text=#1tx},
   oscuro/.style={fill=carbon, rounded corners=3pt, inner xsep=9pt, inner ysep=5pt, text=white,
     font=\medio\fontsize{7.5}{9}\selectfont},
   flechita/.style={-{Latex[length=4pt,width=3.5pt]}, line width=0.7pt, color=#1},
@@ -131,7 +168,7 @@
     blur shadow={shadow blur steps=6, shadow xshift=0pt, shadow yshift=-0.8pt, shadow opacity=18, shadow blur radius=1.8pt}},
   riel/.style={rounded corners=2.2pt, fill=linea!70!white, draw=linea, line width=0.35pt},
   hito/.style={circle, fill=white, draw=#1, line width=1.1pt, minimum size=5.2pt, inner sep=0pt},
-  rotulohito/.style={font=\ttfamily\bfseries\fontsize{6.6}{7.6}\selectfont, text=#1, inner sep=1.5pt},
+  rotulohito/.style={font=\ttfamily\bfseries\fontsize{6.6}{7.6}\selectfont, text=#1tx, inner sep=1.5pt},
   textohito/.style={font=\fontsize{6.4}{7.6}\selectfont, text=gris, inner sep=1.5pt, align=center},
   chip/.style={rounded corners=2.5pt, minimum height=0.62cm, minimum width=1.12cm, font=\ttfamily\fontsize{6.6}{7.6}\selectfont, inner sep=0pt},
 }
@@ -142,20 +179,21 @@
     \node[anchor=west, font=\ttfamily\fontsize{6.2}{8}\selectfont, text=tinta] at (0,#1) {#2};
     \fill[linea, rounded corners=1.6pt] (2.75,#1-0.09) rectangle (4.75,#1+0.09);
     \fill[#4, rounded corners=1.6pt] (2.75,#1-0.09) rectangle (2.75+#3*0.85,#1+0.09);
-    \node[anchor=west, text=#4, font=\medio\fontsize{6.6}{8}\selectfont] at (4.82,#1) {#5};}
+    \node[anchor=west, text=#4tx, font=\medio\fontsize{6.6}{8}\selectfont] at (4.82,#1) {#5};}
 
 % Número grande con texto chico abajo.
+% El color se da por su nombre (verde, rojo…); la cifra usa su versión cf.
 \newcommand{\cifra}[3][acento]{%
   \begin{minipage}[t]{#2}\raggedright
-    {\color{#1}\pesado\fontsize{20}{23}\selectfont #3}%
+    {\color{#1cf}\pesado\fontsize{20}{23}\selectfont #3}%
   \end{minipage}}
 \newcommand{\dato}[4][acento]{% [color], ancho, número, texto
   \begin{minipage}[t]{#2}\raggedright
-    {\color{#1}\pesado\fontsize{16}{19}\selectfont #3\par}\vskip 1mm
+    {\color{#1cf}\pesado\fontsize{16}{19}\selectfont #3\par}\vskip 1mm
     {\color{gris}\fontsize{7.6}{9.6}\selectfont #4\par}
   \end{minipage}}
 % Número muy grande, lo principal de la diapositiva.
-\newcommand{\enorme}[2][acento]{{\color{#1}\pesado\fontsize{30}{33}\selectfont #2}}
+\newcommand{\enorme}[2][acento]{{\color{#1cf}\pesado\fontsize{30}{33}\selectfont #2}}
 % Texto chico gris y texto chico de las tarjetas.
 \newcommand{\nota}[1]{{\color{gris}\fontsize{7.4}{9.4}\selectfont #1}}
 \newcommand{\etapa}[1]{\mbox{{\color{tenue}\fontsize{6.5}{8}\selectfont(etapa #1)}}}

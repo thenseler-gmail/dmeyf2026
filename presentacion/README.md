@@ -52,7 +52,15 @@ Todo el contenido está en `diapositivas.qmd`. Cada diapositiva empieza con una 
 - Los dibujos están hechos en TikZ, dentro de bloques ```` ```{=latex} ````.
 - Las notas para el que habla van en un bloque `::: notes ... :::` al final de cada diapositiva. No salen en la diapositiva; en el HTML se ven con la tecla **N**.
 
-`estilo.tex` tiene la identidad visual: el papel con grilla de puntos, las tarjetas, los rótulos, las barras en relieve, los colores, las fuentes y las macros (`\nota`, `\etapa`, `\cod`, `\enorme`, `\dato`, `\cifra`).
+`estilo.tex` tiene la identidad visual: el papel plano, las tarjetas, los rótulos, las barras en relieve, los colores, las fuentes y las macros (`\nota`, `\etapa`, `\cod`, `\enorme`, `\dato`, `\cifra`).
+
+**Colores.** La paleta es 264653 (`azul`), 2a9d8f (`verde`), f4a261 (`ambar`), e76f51 (`rojo`) y e9c46a (`violeta`, la alternativa). El naranja y el amarillo no se leen como letra sobre el fondo claro, así que cada color tiene tres versiones:
+
+- el nombre solo (`verde`) para rellenos, barras y líneas;
+- `verdetx` para letra en color sobre el fondo claro;
+- `verdecf` para cifras grandes (de 11 pt o más).
+
+Sobre un relleno de color, la letra es blanca, salvo sobre `ambar` y `violeta`, que llevan `ambarsobre` y `violetasobre` (azul oscuro).
 
 ## De dónde salen los números
 

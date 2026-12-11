@@ -109,7 +109,7 @@ PLANTILLA = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__TITULO__</title>
 <style>
-  :root { --texto: #2B2F36; --papel: #FCFBF8; --azul: #0B4C8C; --gris: #6B7280; }
+  :root { --texto: #2B2F36; --papel: #FCFBF8; --azul: #264653; --gris: #6B7280; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--papel); overflow: hidden;
     font-family: Arial, Helvetica, sans-serif; }
