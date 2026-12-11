@@ -9,7 +9,7 @@
   - cada decisión dice de dónde sale: un **experimento**, con su etapa, o un **supuesto**;
   - se cuenta también lo que no funcionó.
 
-Los números de diapositiva son los de `diapositivas.html` hoy. El guion ya está escrito para la versión con los cambios de la lista del final: la 2 y la 3 fusionadas, la 20 adelantada, la diapositiva nueva del jueves y la 21 como cuadro.
+Los números de diapositiva son los de la versión de 22 diapositivas (commit `6e9b3df`), para que no cambien mientras se hacen los cambios de la lista del final. El guion ya está escrito para la versión con esos cambios: la 2 y la 3 fusionadas, la 20 adelantada, la diapositiva nueva del jueves y la 21 como cuadro.
 
 ---
 
@@ -240,7 +240,7 @@ Si hay que recortar, la diapositiva 7 (recepción) y la 14 (el cliente que falta
 
 En orden, uno por commit:
 
-1. **Fusionar la 2 y la 3** en «Lo que está en juego»:
+1. **Hecho.** **Fusionar la 2 y la 3** en «Lo que está en juego»:
    - entra el archivo y salen 4.500;
    - MAIN con 9 a 11 meses de atraso;
    - un mes roto pierde 34,83 M por mes;

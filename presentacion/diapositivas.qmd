@@ -17,48 +17,17 @@ format:
 lang: es
 ---
 
-## Entra un archivo, sale una lista {frameoptions="rotulo={el problema},detalle={cada mes}"}
-
-```{=latex}
-\vspace{1mm}
-\centering
-\begin{tikzpicture}[font=\fontsize{7.4}{9.4}\selectfont]
-  \node[tarjeta, minimum width=3.9cm, minimum height=2.3cm] (in) at (1.95,0) {};
-  \node[anchor=north west, text width=3.4cm, align=left, inner sep=0] at ([xshift=2.5mm,yshift=-2.6mm]in.north west)
-    {{\color{azul}\rotulo\fontsize{5.6}{7}\selectfont ENTRA}\\[3pt]{\ttfamily\fontsize{8.4}{10}\selectfont input/<mes>.csv}\\[6pt]{\color{gris}todos los clientes\\152 columnas\\sin la clase}};
-  \node[relieve=carbon, minimum width=3.6cm, minimum height=2.3cm] (p) at (6.9,0) {};
-  \node[text=white, align=center] at (p) {{\rotulo\fontsize{5.6}{7}\selectfont\color{tenue} EL PIPELINE}\\[5pt]{\pesado\fontsize{26}{28}\selectfont < 900 s}\\[4pt]{\color{tenue}\fontsize{6.8}{8}\selectfont el mes entero}};
-  \node[tarjeta, minimum width=3.9cm, minimum height=2.3cm] (out) at (11.85,0) {};
-  \node[anchor=north west, text width=3.4cm, align=left, inner sep=0] at ([xshift=2.5mm,yshift=-2.6mm]out.north west)
-    {{\color{verdetx}\rotulo\fontsize{5.6}{7}\selectfont SALE}\\[2pt]{\color{verdecf}\pesado\fontsize{22}{25}\selectfont 4.500}\\[2pt]{\color{gris}clientes con estímulo\\y un reporte acumulativo}};
-  \draw[flechita=tenue] (in.east) -- (p.west);
-  \draw[flechita=tenue] (p.east) -- (out.west);
-\end{tikzpicture}
-
-\vspace{3mm}
-\raggedright
-\datofila[verde]{+1.072.500 \$}{por cada \cod{BAJA+2} con estímulo: el cliente que se va en dos meses}
-\vspace{0.6mm}
-\datofila[rojo]{−27.500 \$}{por cualquier otro cliente con estímulo}
-\vspace{0.6mm}
-\datofila[azul]{2,5 \%}{la probabilidad desde la que enviar gana: un acierto paga 39 errores}
-```
-
-::: notes
-Cada mes llega un CSV con todos los clientes y 152 columnas, sin la clase. En menos de 900 s, contados para el mes entero, el pipeline entrega la lista de 4.500 clientes que reciben el estímulo y actualiza un reporte. Un BAJA+2 con estímulo gana 1.072.500; cualquier otro cuesta 27.500. Por eso se envía desde una probabilidad de 2,5 %.
-:::
-
-## Lo que hace difícil el mes {frameoptions="rotulo={el problema}"}
+## Lo que está en juego {frameoptions="rotulo={el problema},detalle={cada mes entra un archivo y salen los 4.500 clientes con estímulo}"}
 
 ```{=latex}
 \begin{lamina}
   \foreach \x/\y/\c/\k/\n/\a/\t in {
-    11/25/ambar/MODELO VIEJO/{9\hspace{0.25em}a\hspace{0.25em}11}/29/{meses de atraso de MAIN, el modelo del grupo, entrenado con 2019},
-    82/25/rojo/MESES ROTOS A PROPÓSITO/5/49/{tipos de rotura en 202007, 202008 y 202009: en cero, media columna vacía, mezcla, ruido y escala},
-    11/53.5/azul/UN SOLO RELOJ/{900\hspace{0.2em}s}/30/{para el mes entero, desde que se copia el archivo hasta la lista y el reporte}}{
+    11/25/ambar/MODELO VIEJO/{9\hspace{0.25em}a\hspace{0.25em}11}/29/{meses de atraso de MAIN, el modelo del grupo, que aprendió con 2019},
+    82/25/rojo/MESES ROTOS A PROPÓSITO/{34,83\hspace{0.15em}M}/20/{menos gana por mes un mes roto sin defensa \etapa{05}},
+    11/53.5/azul/UN SOLO RELOJ/{900\hspace{0.2em}s}/30/{para que entre todo el mes}}{
     \node[tarjeta, minimum width=67mm, minimum height=24.5mm, anchor=north west] at (\x,\y) {};
     \fill[\c, rounded corners=1pt] (\x+4,\y+3.6) rectangle ++(5,0.7);
-    \node[anchor=north west, inner sep=0, text=\c tx, font=\rotulo\fontsize{5.6}{7}\selectfont] at (\x+4,\y+6) {\k};
+    \node[anchor=north west, inner sep=0, text height=1.2ex, text=\c tx, font=\rotulo\fontsize{5.6}{7}\selectfont] at (\x+4,\y+6) {\k};
     \node[anchor=north west, inner sep=0, text=\c cf, font=\pesado\fontsize{30}{33}\selectfont] at (\x+4,\y+10.8) {\n};
     \node[anchor=north west, inner sep=0, text width=\a mm, align=flush left, text=gris, font=\fontsize{7.4}{9.4}\selectfont] at (\x+63-\a,\y+10.8) {\t};
   }
@@ -66,7 +35,7 @@ Cada mes llega un CSV con todos los clientes y 152 columnas, sin la clase. En me
 ```
 
 ::: notes
-Tres cosas hacen difícil el mes. MAIN, el modelo del grupo, aprendió con 2019 y en clase puntúa con 9 a 11 meses de atraso, con la pandemia en el medio. Los meses de la clase llegan rotos a propósito, con cinco tipos de rotura. Y todo tiene que entrar en 900 s, medidos para el mes entero.
+Cada mes entra un archivo y salen los 4.500 clientes con estímulo. Tres cosas lo hacen difícil. MAIN, nuestro modelo, aprendió con 2019 y en clase puntuó con 9 a 11 meses de atraso. Los meses llegaron rotos a propósito: sin defensa, uno roto gana 34,83 millones menos por mes. Y todo entra en 900 segundos. ¿Cómo se gana dinero así?
 :::
 
 ## El pipeline en cinco bloques {frameoptions="rotulo={el pipeline},detalle={un mes, de punta a punta},sincamara"}
