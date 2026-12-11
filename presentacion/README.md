@@ -1,6 +1,6 @@
 # Diapositivas del oral: competencia 2
 
-Las diapositivas de la presentación del pipeline mensual de bajas: 21 diapositivas de apoyo visual. Primero el problema, el mapa de los cinco bloques y cómo corre el mes en 900 s; después, los bloques en el orden en que corren; al final, cómo se decidió, qué ganó y qué no se puede afirmar.
+Las diapositivas de la presentación del pipeline mensual de bajas: 22 diapositivas de apoyo visual. Primero el problema, el mapa de los cinco bloques, el mapa completo del pipeline (una figura del informe a pantalla completa) y cómo corre el mes en 900 s; después, los bloques en el orden en que corren; al final, cómo se decidió, qué ganó y qué no se puede afirmar.
 
 ## Cómo se miran
 

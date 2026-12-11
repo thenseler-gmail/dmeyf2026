@@ -108,6 +108,14 @@ Tres cosas hacen difícil el mes. MAIN, el modelo del grupo, aprendió con 2019 
 Este es el núcleo: el mes tiene cinco bloques. El 1 recibe el archivo, lo valida y lo carga. El 2, la guardia, repara las columnas rotas. En el 3 corren a la vez dos tareas: 3a reentrena MAIN y 3b arma las 1.653 columnas, deja una lista provisoria y puntúa la alternativa. El 4 elige el modelo con la cadena de respaldo y arma los 4.500 envíos, y el 5 cierra: evalúa la campaña de t−2, arma el tablero y escribe el recibo.
 :::
 
+## {.plain}
+
+\figuracompleta{01_mapa_completo.png}
+
+::: notes
+Es el mismo mapa de la cátedra, con cuatro zonas: datos guardados en azul, entrenamiento en ámbar, producción en verde y lo que sale. Dentro del mes, el violeta es 3a, el reentrenamiento, y el frambuesa es 3b, Features SQL: corren a la vez. Un borde grueso con etiqueta es una pieza que agregó el grupo, con el número de su etapa.
+:::
+
 ## Cómo corre el mes en 900 s {frameoptions="rotulo={el pipeline},detalle={un solo reloj desde que entra el archivo}"}
 
 ```{=latex}

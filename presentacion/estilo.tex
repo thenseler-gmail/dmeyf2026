@@ -199,6 +199,14 @@
 \newcommand{\etapa}[1]{\mbox{{\color{tenue}\fontsize{6.5}{8}\selectfont(etapa #1)}}}
 \newcommand{\cod}[1]{\texttt{\detokenize{#1}}}
 
+% Figura del informe a pantalla completa, sobre blanco (el fondo de las figuras): \figuracompleta{archivo.png}.
+% Va en una diapositiva `## {.plain}`, sin título, número ni zona de cámara.
+\newcommand{\figuracompleta}[1]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[white] (current page.south west) rectangle (current page.north east);
+    \node at (current page.center) {\includegraphics[width=\paperwidth,height=\paperheight,keepaspectratio]{../informe/figuras/#1}};
+  \end{tikzpicture}}
+
 \AtBeginDocument{\hyphenpenalty=10000 \exhyphenpenalty=10000 \emergencystretch=2em \raggedright}
 
 % Escala de la tasa de positivos (diapositiva de clientes faltantes): de 0 a 2 % ancha, de 2 a 20 % comprimida.
