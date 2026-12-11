@@ -57,7 +57,8 @@ Cada mes entra un archivo y salen los 4.500 clientes con estímulo. Tres cosas l
 \end{tikzpicture}
 
 \begin{lamina}
-  \node[text=azul, anchor=north west, inner sep=0, font=\rotulo\fontsize{5.8}{7}\selectfont] at (11,48) {UN CAMBIO ENTRA SI};
+  \node[text=azul, anchor=north west, inner sep=0, font=\rotulo\fontsize{5.8}{7}\selectfont] (entra) at (11,46.8) {UN CAMBIO ENTRA SI};
+  \node[supuesto, anchor=west] at ([xshift=4mm]entra.east) {75/25 · SUPUESTO, FIJADO ANTES DE MEDIR};
   \node[relieve=azul, text=white, minimum width=89mm, minimum height=10.5mm, text width=80mm, align=center, anchor=north west, font=\fontsize{7.4}{9}\selectfont] (r1) at (11,51.5)
     {{\bfseries\fontsize{8.6}{10}\selectfont gana más dinero esperado}\\[1pt]{\fontsize{6.8}{8}\selectfont 75 \% mes roto · 25 \% mes limpio}};
   \node[tarjeta, minimum width=42.5mm, minimum height=10.5mm, text width=38mm, align=center, anchor=north west, font=\fontsize{7.4}{9}\selectfont] (r2) at (11,66) {{\bfseries\fontsize{8.6}{10}\selectfont el mes sigue}\\{\fontsize{6.8}{8}\selectfont por debajo de 900 s}};
@@ -254,10 +255,11 @@ Sin defensa, un mes roto ganaba 34,83 M por mes menos que uno limpio: es lo que 
 La guardia compara cada una de las 152 columnas con su mes de referencia: el mes anterior o, si ahí estaba rota, el último mes sano. Calcula cinco señales, cada una con un rango normal sacado de 2019, que depende de cuántos meses separan los dos meses. Una señal fuera de rango marca la columna. Encuentra 23 de las 25 roturas del escenario de la clase.
 :::
 
-## Las 19 familias {frameoptions="rotulo={bloque 2 · guardia},detalle={152 columnas agrupadas por producto, antes de medir}"}
+## Las 19 familias {frameoptions="rotulo={bloque 2 · guardia},detalle={152 columnas agrupadas por producto}"}
 
 ```{=latex}
 \begin{lamina}
+  \node[supuesto, anchor=west] at (52,18) {SUPUESTO · FIJADO ANTES DE MEDIR};
   \foreach \i/\n/\k in {0/Perfil/5,1/Rentabilidad/6,2/Cuentas/10,3/Débito/3,4/Visa/25,5/Master/25,6/Préstamos/6,7/Plazo fijo e inversiones/8,8/Seguros/5,9/Haberes/4,10/Débitos automáticos/6,11/Pagos/4,12/Descuentos/6,13/Comisiones/4,14/Moneda extranjera/5,15/Transferencias/4,16/Cajeros/6,17/Cheques/8,18/Canales/12}{
     \pgfmathsetmacro{\x}{11+mod(\i,4)*22.4}
     \pgfmathsetmacro{\y}{24+div(\i,4)*10.9}
@@ -604,7 +606,7 @@ La cadena de respaldo garantiza que siempre haya una lista. Primero publica MAIN
 \vspace{2.5mm}
 \begin{tikzpicture}
   \node[oscuro, align=left, font=\medio\fontsize{8.4}{10.2}\selectfont] {El mejor corte cambia cada mes\\{\color{tenue}(3.771 · 3.546 · 3.737)} y no se sabe antes.\\Calibrar y enviar desde 2,5 \% {\color{rojo!45!white}\bfseries perdió 7,99 M} \textcolor{tenue}{\fontsize{6.5}{8}\selectfont(etapa 17)}};
-\end{tikzpicture}
+\end{tikzpicture}\begin{lamina}\node[supuesto, anchor=west] at (118,18) {DECISIÓN OPERATIVA};\end{lamina}
 ```
 
 ::: notes

@@ -248,7 +248,7 @@ En orden, uno por commit:
    
    Salen las tres filas de dinero (1.072.500, 27.500, 2,5 %) y los cinco tipos de rotura.
 2. **Hecho.** **Adelantar la 20** al tramo B, antes de los cinco bloques.
-3. **Marcar los supuestos:** las 19 familias (10), los 4.500 (18) y el 75/25 (20).
+3. **Hecho.** **Marcar los supuestos:** las 19 familias (10), los 4.500 (18, «decisión operativa») y el 75/25 (20).
 4. **Diapositiva nueva del jueves:** lo que el tablero de 202007 muestra del mes, más la oficial y la alternativa evaluadas (199,65 y 160,05 M), con una captura del tablero real.
 5. **Rehacer la 21 como cuadro:**
    - cuatro columnas: idea, M por mes, si el intervalo toca el cero y decisión, tal cual;

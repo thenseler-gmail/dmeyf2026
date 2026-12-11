@@ -62,6 +62,8 @@ Todo el contenido está en `diapositivas.qmd`. Cada diapositiva empieza con una 
 
 `estilo.tex` tiene la identidad visual: el papel plano, las tarjetas, los rótulos, las barras en relieve, los colores, las fuentes y las macros (`\nota`, `\etapa`, `\cod`, `\enorme`, `\dato`, `\datofila`, `\cifra`).
 
+**Experimento o supuesto.** Lo que se midió lleva su etapa, con `\etapa{NN}`. Lo que se decidió sin medirlo (el 75/25, las 19 familias, los 4.500 envíos) lleva una píldora de borde punteado, con el estilo `supuesto`: `\node[supuesto, anchor=west] at (x,y) {SUPUESTO · FIJADO ANTES DE MEDIR};`, dentro de un `lamina`. Al lado del título va en y = 18.
+
 Para ubicar piezas en milímetros exactos, el entorno `lamina` dibuja sobre la página entera: el origen está arriba a la izquierda y la *y* crece hacia abajo (`\begin{lamina} ... \end{lamina}`). Así es fácil respetar el lugar de la cámara.
 
 **Colores.** La paleta es 264653 (`azul`), 2a9d8f (`verde`), f4a261 (`ambar`), e76f51 (`rojo`) y e9c46a (`violeta`, la alternativa). El naranja y el amarillo no se leen como letra sobre el fondo claro, así que cada color tiene tres versiones:
