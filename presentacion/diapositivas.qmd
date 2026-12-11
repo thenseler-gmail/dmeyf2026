@@ -69,50 +69,40 @@ Cada mes llega un CSV con todos los clientes y 152 columnas, sin la clase. En me
 Tres cosas hacen difícil el mes. MAIN, el modelo del grupo, aprendió con 2019 y en clase puntúa con 9 a 11 meses de atraso, con la pandemia en el medio. Los meses de la clase llegan rotos a propósito, con cinco tipos de rotura. Y todo tiene que entrar en 900 s, medidos para el mes entero.
 :::
 
-## El pipeline en cinco bloques {frameoptions="rotulo={el pipeline},detalle={un mes, de punta a punta}"}
+## El pipeline en cinco bloques {frameoptions="rotulo={el pipeline},detalle={un mes, de punta a punta},sincamara"}
 
 ```{=latex}
-\begin{lamina}
-  \tikzset{nombre/.style={anchor=north west, align=flush left, inner sep=0, font=\fontsize{6.6}{7.8}\selectfont}}
-  \node[anchor=north east, align=right, inner sep=0, font=\ttfamily\fontsize{6.4}{8.4}\selectfont, text=tinta] at (149,11.5)
-    {entra input/<mes>.csv\\sale output/churn\_<mes>.csv y el reporte};
-  % Fila de arriba: 1, 2 y el par 3a · 3b, que corre a la vez.
-  \node[tarjeta, minimum width=29mm, minimum height=28.4mm, anchor=north west] (b1) at (11,26) {};
-  \node[tarjeta, minimum width=29mm, minimum height=28.4mm, anchor=north west] (b2) at (42.6,26) {};
-  \draw[tenue, densely dashed, line width=0.5pt, rounded corners=4pt] (74.2,26) rectangle (149,54.4);
-  \node[fill=papel, inner xsep=3pt, inner ysep=0.5pt, text=gris, font=\rotulofino\fontsize{5.2}{6}\selectfont] at (111.6,26) {A LA VEZ};
-  \node[tarjetaacento=azul, minimum width=35.5mm, minimum height=25.6mm, anchor=north west] (b3a) at (75.4,27.4) {};
-  \node[tarjetaacento=verde, minimum width=35.5mm, minimum height=25.6mm, anchor=north west] (b3b) at (112.3,27.4) {};
-  % Fila de abajo, al lado de la cámara: 4 y 5.
-  \node[tarjeta, minimum width=43mm, minimum height=20mm, anchor=north west] (b4) at (11,58.4) {};
-  \node[tarjeta, minimum width=43mm, minimum height=20mm, anchor=north west] (b5) at (57,58.4) {};
+\vspace{1mm}
+\centering
+\begin{tikzpicture}
+  \tikzset{nombre/.style={anchor=north west, align=left, inner sep=0, font=\fontsize{7}{8.4}\selectfont}}
+  \node[tarjeta, minimum width=2.4cm, minimum height=4.6cm] (b1) at (1.2,0) {};
+  \node[tarjeta, minimum width=2.4cm, minimum height=4.6cm] (b2) at (3.88,0) {};
+  \node[tarjetaacento=azul, minimum width=3.2cm, minimum height=1.7cm] (b3a) at (6.96,1.45) {};
+  \node[tarjetaacento=verde, minimum width=3.2cm, minimum height=2.7cm] (b3b) at (6.96,-0.95) {};
+  \node[tarjeta, minimum width=2.4cm, minimum height=4.6cm] (b4) at (10.04,0) {};
+  \node[tarjeta, minimum width=2.4cm, minimum height=4.6cm] (b5) at (12.72,0) {};
   \draw[flechita=tenue] (b1.east) -- (b2.west);
-  \draw[flechita=tenue] (b2.east) -- (74.2,40.2);
-  \draw[flechita=tenue] (92,54.4) -- (92,56.3) -| (32.5,58.4);
+  \draw[flechita=tenue] (b2.east) -- ++(0.14,0) |- (b3a.west);
+  \draw[flechita=tenue] (b2.east) -- ++(0.14,0) |- (b3b.west);
+  \draw[flechita=tenue] (b3a.east) -- ++(0.14,0) |- (b4.west);
+  \draw[tenue, line width=0.7pt] (b3b.east) -- ++(0.14,0) |- (b4.west);
   \draw[flechita=tenue] (b4.east) -- (b5.west);
   \foreach \n/\k/\t/\p/\d in {
-    b1/1/{Recepción\\e ingesta}/{01 Recepción\\02 Validación raw\\03 Ingesta}/{Huella del archivo, contrato y carga en la base},
-    b2/2/{Guardia\\e imputación}/{03A\_GUARDIA\\03B Imputación}/{Detecta y repara columnas rotas}}{
-    \node[esquina=tinta] at ([xshift=-1.6mm,yshift=-1.6mm]\n.north east) {\k};
-    \node[nombre, text width=25mm] at ([xshift=2mm,yshift=-2.4mm]\n.north west)
-      {{\color{tinta}\bfseries\fontsize{8.6}{9.4}\selectfont \t}\\[3pt]{\color{gris}\ttfamily\fontsize{5.1}{6.4}\selectfont \p}\\[4pt]{\color{gris}\d}};
-  }
-  \node[esquina=azul] at ([xshift=-1.6mm,yshift=-1.6mm]b3a.north east) {3a};
-  \node[nombre, text width=31mm] at ([xshift=2mm,yshift=-2.4mm]b3a.north west)
-    {{\color{tinta}\bfseries\fontsize{8.6}{9.4}\selectfont Reentrenamiento}\\[3pt]{\color{gris}\ttfamily\fontsize{5.1}{6.4}\selectfont 04\_REFRESCO}\\[4pt]{\color{gris}MAIN con t−5 a t−2}};
-  \node[esquina=verde] at ([xshift=-1.6mm,yshift=-1.6mm]b3b.north east) {3b};
-  \node[nombre, text width=31mm] at ([xshift=2mm,yshift=-2.4mm]b3b.north west)
-    {{\color{tinta}\bfseries\fontsize{8.6}{9.4}\selectfont Features SQL}\\[3pt]{\color{gris}\ttfamily\fontsize{5.1}{6.4}\selectfont 04 Features SQL\\05 Validación matriz\\06P\_PROVISORIO\\06 Scoring alternativa}\\[4pt]{\color{gris}1.653 columnas y lista provisoria}};
-  \foreach \n/\k/\t/\p/\d in {
-    b4/4/{Scoring y envíos}/{06 Scoring de MAIN\\07 Persistir scores\\08 Estrategia\\\phantom{08} de envío}/{Cadena de respaldo y 4.500 envíos},
-    b5/5/{Cierre}/{EVAL Evaluación t+2\\09 CSV y reportes\\PUB · 09C\_CIERRE}/{Ganancia de t−2, tablero y recibo}}{
-    \node[esquina=tinta] at ([xshift=-1.6mm,yshift=-1.6mm]\n.north east) {\k};
-    \node[nombre, text width=30mm] at ([xshift=2mm,yshift=-2.4mm]\n.north west)
-      {\color{tinta}\bfseries\fontsize{8.6}{9.4}\selectfont \t};
-    \node[nombre, text width=21mm, font=\ttfamily\fontsize{5.1}{6.4}\selectfont, text=gris] at ([xshift=2mm,yshift=-7.6mm]\n.north west) {\p};
-    \node[nombre, text width=16.5mm, text=gris] at ([xshift=24.5mm,yshift=-7.6mm]\n.north west) {\d};
-  }
-\end{lamina}
+    b1/BLOQUE 1/{Recepción\\e ingesta}/{01 Recepción\\02 Validación raw\\03 Ingesta}/{Huella del archivo, contrato y carga en la base},
+    b2/BLOQUE 2/{Guardia\\e imputación}/{03A\_GUARDIA\\03B Imputación}/{Detecta y repara columnas rotas},
+    b4/BLOQUE 4/{Scoring\\y envíos}/{06 Scoring de MAIN\\07 Persistir scores\\08 Estrategia\\\phantom{08} de envío}/{Cadena de respaldo y 4.500 envíos},
+    b5/BLOQUE 5/{Cierre}/{EVAL Evaluación t+2\\09 CSV y reportes\\PUB · 09C\_CIERRE}/{Ganancia de t−2, tablero y recibo}}
+    \node[nombre, text width=2.1cm] at ([xshift=1.6mm,yshift=-2.6mm]\n.north west)
+      {{\color{tinta}\rotulo\fontsize{5.4}{6.5}\selectfont \k}\\[4pt]{\color{tinta}\bfseries\fontsize{9.4}{10.4}\selectfont \t}\\[6pt]{\color{gris}\ttfamily\fontsize{5.1}{6.4}\selectfont \p}\\[8pt]{\color{gris}\d}};
+  \node[nombre, text width=2.9cm] at ([xshift=1.8mm,yshift=-2.4mm]b3a.north west)
+    {{\color{azul}\rotulo\fontsize{5.4}{6.5}\selectfont BLOQUE 3A}\\[3pt]{\color{tinta}\bfseries\fontsize{9.4}{10.4}\selectfont Reentrenamiento}\\[3pt]{\color{gris}\ttfamily\fontsize{5.1}{6.4}\selectfont 04\_REFRESCO}\\[3pt]{\color{gris}MAIN con t−5 a t−2}};
+  \node[nombre, text width=2.9cm] at ([xshift=1.8mm,yshift=-2.4mm]b3b.north west)
+    {{\color{verdetx}\rotulo\fontsize{5.4}{6.5}\selectfont BLOQUE 3B}\\[3pt]{\color{tinta}\bfseries\fontsize{9.4}{10.4}\selectfont Features SQL}\\[3pt]{\color{gris}\ttfamily\fontsize{5.1}{6.4}\selectfont 04 Features SQL\\05 Validación matriz\\06P\_PROVISORIO\\06 Scoring alternativa}\\[3pt]{\color{gris}1.653 columnas y lista provisoria}};
+  \draw[flechita=tinta] (0,-2.7) -- (13.92,-2.7);
+  \node[anchor=north west, font=\ttfamily\fontsize{6.4}{7.6}\selectfont, text=tinta] at (0,-2.77) {entra input/<mes>.csv};
+  \node[anchor=north east, font=\ttfamily\fontsize{6.4}{7.6}\selectfont, text=tinta] at (13.92,-2.77) {sale output/churn\_<mes>.csv y el reporte};
+\end{tikzpicture}
 ```
 
 ::: notes

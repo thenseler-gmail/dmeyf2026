@@ -106,6 +106,8 @@
 \def\rotulo@uno{}\def\rotulo@dos{}
 \define@key{beamerframe}{rotulo}{\gdef\rotulo@uno{\detokenize{#1}}}
 \define@key{beamerframe}{detalle}{\gdef\rotulo@dos{\detokenize{#1}}}
+% sincamara: la diapositiva va sin cámara en el HTML (lo lee armar_html.py; acá no cambia nada).
+\define@key{beamerframe}{sincamara}[]{}
 \define@key{beamerframe}{color}{\xglobal\colorlet{acento}{#1}\xglobal\colorlet{acentotx}{#1tx}\xglobal\colorlet{acentocf}{#1cf}}
 \BeforeBeginEnvironment{frame}{\gdef\rotulo@uno{}\gdef\rotulo@dos{}\xglobal\colorlet{acento}{azul}\xglobal\colorlet{acentotx}{azultx}\xglobal\colorlet{acentocf}{azulcf}}
 

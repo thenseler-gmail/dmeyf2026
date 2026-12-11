@@ -14,7 +14,7 @@ Abrir `diapositivas.html` en cualquier navegador. No necesita internet: las imá
 
 ## Lugar para la cámara
 
-Abajo a la derecha queda libre un rectángulo para la cámara de quien habla: 640×360 px en una pantalla de 1920×1080, a 40 px del borde de abajo y del de la derecha (en la página de LaTeX, de x = 103,3 a 156,7 mm y de y = 56,7 a 86,7 mm desde arriba). Ninguna diapositiva pone nada ahí, salvo la del mapa completo, que va a pantalla completa y sin cámara. Por eso el número de diapositiva está abajo a la izquierda.
+Abajo a la derecha queda libre un rectángulo para la cámara de quien habla: 640×360 px en una pantalla de 1920×1080, a 40 px del borde de abajo y del de la derecha (en la página de LaTeX, de x = 103,3 a 156,7 mm y de y = 56,7 a 86,7 mm desde arriba). Ninguna diapositiva pone nada ahí, salvo dos que van sin cámara: «El pipeline en cinco bloques», que necesita todo el ancho para los cinco bloques en fila, y la del mapa completo, que va a pantalla completa. Por eso el número de diapositiva está abajo a la izquierda.
 
 Al agregar o mover algo, conviene mirar la diapositiva con la tecla **C**: lo que toque el rectángulo punteado queda tapado por la cámara.
 
@@ -56,6 +56,7 @@ Todo el contenido está en `diapositivas.qmd`. Cada diapositiva empieza con una 
 - El texto después de `##` es el título grande.
 - `rotulo` es el rótulo en mayúsculas de arriba, en color; `detalle`, la parte gris que sigue después de la barra. Los dos son opcionales.
 - `color` es el color del rótulo y de las cifras destacadas; sin `color`, es azul. Los colores disponibles están en `estilo.tex`: `azul`, `verde`, `ambar`, `rojo`, `violeta`, `gris`, `tinta`.
+- `sincamara` (sin valor) deja la diapositiva sin cámara: puede usar la esquina de abajo a la derecha, y en el HTML la guía de la tecla **C** no aparece. Las diapositivas con `\figuracompleta` ya van sin cámara.
 - Los dibujos están hechos en TikZ, dentro de bloques ```` ```{=latex} ````.
 - Las notas para el que habla van en un bloque `::: notes ... :::` al final de cada diapositiva. No salen en la diapositiva; en el HTML se ven con la tecla **N**.
 

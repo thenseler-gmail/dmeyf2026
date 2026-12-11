@@ -50,6 +50,8 @@ def leer_qmd() -> tuple[str, list[dict]]:
         if linea.startswith("## "):
             nombre = re.sub(r"\s*\{.*\}\s*$", "", linea[3:]).strip()
             diapositivas.append({"titulo": nombre, "notas": ""})
+            if re.search(r"frameoptions=\"[^\"]*\bsincamara\b", linea):
+                diapositivas[-1]["sin_camara"] = True
             continue
         if not diapositivas[-1]["titulo"]:
             divisoria = re.search(r"\\divisoria\{([^{}]*)\}", linea)
