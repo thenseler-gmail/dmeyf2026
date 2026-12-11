@@ -35,7 +35,7 @@ Locutor: ___
 
 **Primer obstáculo** `7`: los datos. El bloque 1 registra el archivo con su huella sha256, para no procesarlo dos veces, lo valida contra el contrato y lo carga en DuckDB, en una sola transacción. Si el formato viene roto, entra saneado, en 10,4 segundos más.
 
-**El bloque 2** `8` es la guardia: detecta y repara columnas rotas. Sin defensa, un mes roto pierde 34,83 millones por mes. Reparar los ceros lo baja a 27,87; la columna sola, a 10,63; el límite de antigüedad, a 9,17. En el mes roto, la oficial sube de 226,78 a 252,08.
+**El bloque 2** `8` es la guardia: detecta y repara columnas rotas. Sin defensa, un mes roto pierde 34,83 millones por mes. Reparar los ceros achica la pérdida a 27,87; la columna sola, a 10,63; el límite de antigüedad, a 9,17. En el mes roto, la oficial sube de 226,78 a 252,08.
 
 **La guardia compara** `9` las 152 columnas con su mes de referencia: el anterior o el último mes sano, solo con los clientes que están en los dos. Mira cinco señales —ceros, vacíos, correlación, valores iguales y cociente—, cada una con su rango normal de 2019. Encuentra 23 de 25 roturas; no ve los cambios suaves de escala, y el detector más fino no se adoptó.
 

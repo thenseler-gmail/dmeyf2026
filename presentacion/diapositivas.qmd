@@ -189,37 +189,38 @@ Un solo reloj arranca con el archivo. A los 38 segundos arrancan a la vez 3a, el
 Primer obstáculo: los datos. El bloque 1 registra el archivo con su huella sha256, para no procesarlo dos veces, lo valida contra el contrato y lo carga en DuckDB, en una sola transacción. Si el formato viene roto, entra saneado, en 10,4 segundos más.
 :::
 
-## Cuánto recupera la guardia {frameoptions="rotulo={bloque 2 · guardia},detalle={lo que pierde por mes un mes roto contra uno limpio · banco de 2019}"}
+## Cuánto recupera la guardia {frameoptions="rotulo={bloque 2 · guardia},detalle={ganancia por mes de un mes roto contra uno limpio · banco de 2019}"}
 
 ```{=latex}
 \vspace{0mm}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{0.6\textwidth}
 \begin{tikzpicture}[y=0.08cm, font=\fontsize{7}{8.6}\selectfont]
-  \draw[linea, line width=0.5pt] (-0.2,0) -- (8.1,0);
-  \foreach \x/\v/\l/\c/\r in {0/34.83/{34,83}/rojo/{Sin defensa\\\etapa{05}}, 2.1/27.87/{27,87}/ambar/{+ reparar ceros\\\etapa{09}}, 4.2/10.63/{10,63}/verde!75!ambar/{+ columna sola\\\etapa{21}}, 6.3/9.17/{9,17}/verde/{+ antigüedad\\\etapa{26}}}{
-    \node[relieve=\c, minimum width=1.5cm, minimum height=0.8*\v mm, anchor=south west, inner sep=0] at (\x,0) {};
-    \node[anchor=south, text=\c cf, font=\pesado\fontsize{11}{12}\selectfont] at (\x+0.75,\v+0.8) {\l};
-    \node[anchor=north, align=center, text=tinta, font=\fontsize{6.8}{8.2}\selectfont] at (\x+0.75,-0.8) {\r};
+  \foreach \x/\v/\l/\c/\r in {0/34.83/{−34,83}/rojo/{Sin defensa\\\etapa{05}}, 2.1/27.87/{−27,87}/ambar/{+ reparar ceros\\\etapa{09}}, 4.2/10.63/{−10,63}/verde!75!ambar/{+ columna sola\\\etapa{21}}, 6.3/9.17/{−9,17}/verde/{+ antigüedad\\\etapa{26}}}{
+    \node[relieve=\c, minimum width=1.5cm, minimum height=0.8*\v mm, anchor=north west, inner sep=0] at (\x,0) {};
+    \node[anchor=north, text=\c cf, font=\pesado\fontsize{11}{12}\selectfont] at (\x+0.75,-\v-0.8) {\l};
+    \node[anchor=south, align=center, text=tinta, font=\fontsize{6.8}{8.2}\selectfont] at (\x+0.75,0.8) {\r};
   }
-  \draw[flechita=tenue, densely dashed] (1.6,36.5) to[out=10, in=150] (6.4,13.5);
+  \draw[linea, line width=0.6pt] (-0.2,0) -- (8.1,0);
+  \node[overlay, anchor=east, text=gris, font=\fontsize{7}{8}\selectfont] at (-0.25,0) {0};
+  \draw[flechita=tenue, densely dashed] (1.6,-37) to[out=-10, in=-120] (6.6,-16.5);
 \end{tikzpicture}
 
 \vspace{3mm}
 \nota{Con las tres reparaciones, la oficial en el mes roto sube de {\bfseries 226,78} a {\bfseries 252,08 M} por mes.\par}
 \end{column}
 \begin{column}{0.38\textwidth}
-\vspace{4mm}
-{\color{gris}\rotulo\fontsize{5.8}{7}\selectfont PÉRDIDA POR MES DE UN MES ROTO}\par\vspace{2mm}
-{\color{rojocf}\pesado\fontsize{20}{23}\selectfont 34,83 M}\par\vspace{0.5mm}
+\vspace{9mm}
+{\color{gris}\rotulo\fontsize{5.8}{7}\selectfont CONTRA UN MES LIMPIO, POR MES}\par\vspace{2mm}
+{\color{rojocf}\pesado\fontsize{20}{23}\selectfont −34,83 M}\par\vspace{0.5mm}
 {\color{tenue}\fontsize{14}{16}\selectfont \flecha{} con la guardia}\par\vspace{0.5mm}
-{\enorme[verde]{9,17 M}}\par
+{\enorme[verde]{−9,17 M}}\par
 \end{column}
 \end{columns}
 ```
 
 ::: notes
-El bloque 2 es la guardia: detecta y repara columnas rotas. Sin defensa, un mes roto pierde 34,83 millones por mes. Reparar los ceros lo baja a 27,87; la columna sola, a 10,63; el límite de antigüedad, a 9,17. En el mes roto, la oficial sube de 226,78 a 252,08.
+El bloque 2 es la guardia: detecta y repara columnas rotas. Sin defensa, un mes roto pierde 34,83 millones por mes. Reparar los ceros achica la pérdida a 27,87; la columna sola, a 10,63; el límite de antigüedad, a 9,17. En el mes roto, la oficial sube de 226,78 a 252,08.
 :::
 
 ## Cinco señales contra el mes de referencia {frameoptions="rotulo={bloque 2 · guardia},detalle={152 columnas · cada señal con su rango normal de 2019}"}
