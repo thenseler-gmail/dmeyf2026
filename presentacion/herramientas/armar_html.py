@@ -26,7 +26,7 @@ QMD = CARPETA / "diapositivas.qmd"
 PDF = CARPETA / "diapositivas.pdf"
 HTML_SALIDA = CARPETA / "diapositivas.html"
 CONVERSOR = CARPETA / "herramientas" / "pdf_a_imagenes.swift"
-ESCALA = "4"
+ESCALA = "4.25"  # 160 mm de ancho a 4,25 = 1.928 px: llena una pantalla de 1920 sin estirarse
 
 
 def hay_que_armar() -> bool:
@@ -88,7 +88,7 @@ def comando_conversor(carpeta: str) -> list[str] | None:
     if sys.platform == "darwin" and shutil.which("swift"):
         return ["swift", str(CONVERSOR), str(PDF), carpeta, ESCALA, "png"]
     if shutil.which("pdftoppm"):
-        return ["pdftoppm", "-png", "-r", str(72 * int(ESCALA)), str(PDF), str(Path(carpeta) / "p")]
+        return ["pdftoppm", "-png", "-r", str(round(72 * float(ESCALA))), str(PDF), str(Path(carpeta) / "p")]
     return None
 
 
@@ -109,14 +109,16 @@ PLANTILLA = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__TITULO__</title>
 <style>
-  :root { --fondo: #1F2329; --texto: #2B2F36; --papel: #FBFAF7; --azul: #0B4C8C; --gris: #6B7280; }
+  :root { --texto: #2B2F36; --papel: #FCFBF8; --azul: #0B4C8C; --gris: #6B7280; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--fondo); overflow: hidden;
+  html, body { margin: 0; height: 100%; background: var(--papel); overflow: hidden;
     font-family: Arial, Helvetica, sans-serif; }
-  #escena { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  /* La diapositiva ocupa todo lo que permite la ventana, sin deformarse; el sobrante es del mismo papel. */
+  #escena { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    container-type: size; }
   body.con-notas #escena { bottom: 32vh; }
-  .diapositiva { display: none; max-width: 100%; max-height: 100%; aspect-ratio: 16 / 9;
-    box-shadow: 0 4px 24px rgba(0,0,0,.45); background: #fff; }
+  #lienzo { position: relative; width: min(100cqw, calc(100cqh * 16 / 9)); aspect-ratio: 16 / 9; }
+  .diapositiva { display: none; width: 100%; height: 100%; }
   .diapositiva.actual { display: block; }
   #notas { position: absolute; left: 0; right: 0; bottom: 0; height: 32vh; display: none;
     background: var(--papel); color: var(--texto); border-top: 3px solid var(--azul);
@@ -134,15 +136,16 @@ PLANTILLA = """<!DOCTYPE html>
   @media print {
     html, body { overflow: visible; height: auto; background: #fff; }
     #escena { position: static; display: block; }
-    .diapositiva { display: block; width: 100%; height: auto; box-shadow: none; page-break-after: always; }
+    #lienzo { width: 100%; aspect-ratio: auto; }
+    .diapositiva { display: block; width: 100%; height: auto; page-break-after: always; }
     #notas, #ayuda { display: none !important; }
   }
 </style>
 </head>
 <body>
-<div id="escena">
+<div id="escena"><div id="lienzo">
 __IMAGENES__
-</div>
+</div></div>
 <section id="notas" aria-live="polite"></section>
 <div id="ayuda">&larr; &rarr; avanzar &middot; N notas &middot; F pantalla completa</div>
 <script type="application/json" id="datos">__DATOS__</script>

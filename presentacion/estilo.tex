@@ -1,4 +1,4 @@
-% Identidad visual, versión 2: papel crema con grilla de puntos, tarjetas blancas,
+% Identidad visual, versión 3: papel plano, tarjetas blancas,
 % rótulos en mayúsculas espaciadas, Nunito Sans y JetBrains Mono.
 \usepackage{tikz}
 \usetikzlibrary{babel,calc,positioning,shadows.blur,patterns}
@@ -26,8 +26,6 @@
 \definecolor{tenue}{HTML}{A3A9B3}
 \definecolor{linea}{HTML}{DCE1E7}
 \definecolor{papel}{HTML}{FCFBF8}
-\definecolor{fondo}{HTML}{F2EFE7}
-\definecolor{puntos}{HTML}{D6CFBF}
 \definecolor{carbon}{HTML}{262D37}
 \definecolor{azul}{HTML}{3D6FA8}
 \definecolor{azulclaro}{HTML}{E4ECF6}
@@ -50,16 +48,11 @@
 \setbeamertemplate{navigation symbols}{}
 \setbeamersize{text margin left=11mm, text margin right=11mm}
 
-% Fondo: papel crema con grilla de puntos y un panel más claro donde va el contenido.
+% Fondo: papel plano en toda la diapositiva.
 \setbeamertemplate{background}{%
   \begin{tikzpicture}
     \useasboundingbox (0,0) rectangle (\the\paperwidth,\the\paperheight);
-    \fill[fondo] (0,0) rectangle (\the\paperwidth,\the\paperheight);
-    \foreach \x in {0,...,40} \foreach \y in {0,...,22}
-      \fill[puntos] (\x*4mm+2mm,\y*4mm+1mm) circle (0.28pt);
-    \ifnum\csname c@framenumber\endcsname=1\else
-      \fill[papel, rounded corners=3pt] (5mm,5mm) rectangle (\paperwidth-5mm,\paperheight-5mm);
-    \fi
+    \fill[papel] (0,0) rectangle (\the\paperwidth,\the\paperheight);
   \end{tikzpicture}}
 
 % Rótulo de la diapositiva: «BLOQUE 2 · GUARDIA  |  qué hace».
